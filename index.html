@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:none;height:100%;margin:0;overflow:hidden;background:#14171c;color:var(--ink);font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #w{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#1d2228;touch-action:none;font-size:calc(var(--u)*14)}
-canvas{display:block;width:100%;height:100%}
+canvas{display:block;width:100%;height:100%}img{-webkit-user-drag:none}
 .o{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}.o.on{display:flex}
 button{font:400 1.25em/1 var(--h);color:var(--ink);border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .go{background:linear-gradient(#ffe8ae,#f0982f);color:#43200c;border-radius:99px;width:76%;height:calc(var(--u)*54);font-size:1.6em;box-shadow:0 calc(var(--u)*4) 0 #7a3c10}
@@ -69,4 +69,10 @@ button{font:400 1.25em/1 var(--h);color:var(--ink);border:0;cursor:pointer;touch
 <section class="o" id="se"><h2>설정</h2><div id="sl"></div><button class="s" id="sx">돌아가기</button></section>
 <section class="o" id="rc"></section>
 <section class="o on" id="ld"><span id="lt">불러오는 중 0%</span></section></div>
-<script src="skin.js?v=2"></script><script src="craft3d.js?v=2"></script><script src="ch2.js?v=5"></script><script src="ch3.js?v=2"></script><script src="bosses.js?v=3"></script><script src="extras.js?v=5"></script><script src="grow.js?v=3"></script><script src="game.js?v=15"></script></body></html>
+<script>
+// 새로 올린 직후에는 예전 파일과 새 파일이 섞여 시작하지 못할 수 있다. 그때는 한 번 새로 받고, 또 안 되면 버튼을 보여 준다
+addEventListener('error',e=>{const l=document.getElementById('ld');if(!l.classList.contains('on')||e.target!=window&&e.target.tagName!='SCRIPT')return;
+const go=()=>location.replace(location.pathname+'?r='+Date.now()+location.hash);if(!/[?&]r=/.test(location.search))return go();
+l.innerHTML='<p>게임을 불러오지 못했어요.</p><button class="go">다시 불러오기</button>';l.querySelector('button').onclick=go},true);
+addEventListener('unhandledrejection',e=>dispatchEvent(new ErrorEvent('error',{message:String(e.reason)})));
+</script><script src="skin.js?v=2"></script><script src="craft3d.js?v=2"></script><script src="ch2.js?v=5"></script><script src="ch3.js?v=2"></script><script src="bosses.js?v=3"></script><script src="extras.js?v=5"></script><script src="grow.js?v=3"></script><script src="game.js?v=17"></script></body></html>
