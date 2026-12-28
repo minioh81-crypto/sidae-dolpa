@@ -72,7 +72,7 @@ let cr='mir',frag=0,own={},seen2=false,seen3=false;                             
 const mine=k=>own[k]||(own[k]={r:1,t:1,g5:0}),josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
 const pick=k=>{cr=k;rank=mine(k).r;top=mine(k).t};
 // 단계(1~5)마다 모형 하나. 2, 4단계는 grow.js의 dress가 앞 단계 그림에 빛나는 무늬를 새긴다
-const model=(k,r)=>{if(M[k+r])return M[k+r];const a=art(r);return M[k+r]=Craft3D.make(GR.dress(I[k+a],k,r),GR.dress(I[k+a+'b'],k,r),{...Craft3D.KIND[CR[k].kind],cy:CR[k].cy[a][0],cyb:CR[k].cy[a][1]})};
+const model=(k,r)=>{if(M[k+r])return M[k+r];const a=art(r);return M[k+r]=Craft3D.make(GR.dress(I[k+a],k,r),GR.dress(I[k+a+'b'],k,r),{...Craft3D.KIND[CR[k].kind],cy:CR[k].cy[a][0],cyb:CR[k].cy[a][1],ac:CR[k].k,...(CR[k].kind=='hawk'?{nac:[a==1?.47:.34,.1]}:{})})};
 const SC=[1,1.15,1.35,1.6,1.8],M={},SP={},art=r=>r<3?1:r<5?3:5;
 let who='haram',rank=1,top=1,gold=0,stars={},stars2={},stars3={},sel=1;
 function models(){if(Craft3D.ok)model(cr,rank);

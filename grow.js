@@ -6,14 +6,17 @@ const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,abs}=Math,T=PI*2
 /* ========== 부위 ==========
  열쇠는 모든 기체가 같다: h 필살기, a 공격력, w 회피, t 금화, b 체력. 이름과 자리만 기체 종류(CR.kind)마다 다르다.
  at: 그림에서 부위의 자리 [가로, 세로](0~1). 기체 그림 1, 3, 5단계 순서 */
-const KEY=['h','a','w','t','b'],MAXL=10,
+const KEY=['h','a','w','t','b'],MAXL=20,
 KIND={mir:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 비늘',at:[{h:[.5,.13],a:[.42,.62],w:[.86,.42],t:[.5,.93],b:[.5,.43]},{h:[.5,.14],a:[.44,.58],w:[.86,.38],t:[.5,.93],b:[.5,.36]},{h:[.5,.12],a:[.45,.57],w:[.86,.36],t:[.5,.87],b:[.5,.36]}]},
  hawk:{n:{h:'조종석',a:'기관포',w:'날개',t:'꼬리날개',b:'동체'},m:'강철 부품',at:[{h:[.5,.32],a:[.5,.05],w:[.9,.42],t:[.68,.86],b:[.5,.58]},{h:[.5,.3],a:[.5,.05],w:[.88,.4],t:[.62,.86],b:[.5,.55]},{h:[.5,.3],a:[.5,.05],w:[.9,.42],t:[.68,.86],b:[.5,.58]}]},
  star:{n:{h:'함교',a:'레이저 포',w:'날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.27],a:[.5,.05],w:[.84,.66],t:[.5,.86],b:[.5,.55]},{h:[.5,.28],a:[.635,.17],w:[.86,.62],t:[.5,.86],b:[.5,.58]},{h:[.5,.4],a:[.5,.1],w:[.88,.3],t:[.5,.88],b:[.5,.62]}]}},
-/* 부위 효과. 모두 끝까지 올려도 공격력은 예전 최대치(1.8배)를 넘지 않게 맞췄다: 1.5 x 1.075 x 1.11 */
-FXT={h:l=>`필살기가 ${l*4}% 빨리 차요`,a:l=>`공격력 +${l*5}%`,w:l=>`회피를 ${l*2}% 빨리 다시 써요`,t:l=>`금화 +${l*4}%, 멀리서도 주워요`,b:l=>`하트 ${3+floor(l/3)}개, 맞아도 화력 유지 ${l*5}%`},
-cost=(k,l)=>k=='a'?30+30*l:20+22*l,upCost=r=>r*100,capOf=r=>r*2;
-const kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k];
+/* 부위 효과. 부위는 20레벨까지 오르고, 두 레벨이 아래 식의 한 칸이다.
+ 모두 끝까지 올려도 공격력은 예전 최대치(1.8배)를 넘지 않게 맞췄다: 1.5 x 1.075 x 1.11
+ capOf: 그 단계에서 금화만으로 올릴 수 있는 레벨, needOf: 승급에 필요한 레벨 */
+FXT={h:l=>`필살기가 ${l*2}% 빨리 차요`,a:l=>`공격력 +${l*2.5}%`,w:l=>`회피를 ${l}% 빨리 다시 써요`,t:l=>`금화 +${l*2}%, 멀리서도 주워요`,b:l=>`하트 ${3+floor(l/6)}개, 맞아도 화력 유지 ${l*2.5}%`},
+cost=(k,l)=>k=='a'?11+floor(7.5*l):7+floor(5.5*l),upCost=r=>r*100,capOf=r=>[10,13,16,18,20][r-1],needOf=r=>r*4;
+const kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);if(o.p&&!o.v)for(const q of KEY)o.p[q]*=2;o.v=2;   // 예전 10레벨 기록은 20레벨 기준으로 옮긴다
+ o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k]/2;
 
 /* ========== 조종사 ========== 출격하면 경험을 얻고, 레벨이 오를 때마다 기량 점수 1점. 10레벨이면 셋을 모두 끝까지 올린다 */
 const PILOT={haram:{n:'하람',t:['견습 비행사','하늘의 싸움꾼','시대의 돌격대장'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
@@ -53,7 +56,7 @@ function dress(im,k,r){if(r%2)return im;const jet=CR[k].jet,iw=im.naturalWidth,i
 
 /* 부위 자리: 기체 가운데에서의 거리(기체 너비가 1) */
 const spot=(k,r,q)=>{const a=g.art(r),i=g.I[k+a],s=kd(k).at[a==1?0:a==3?1:2][q];return[s[0]-.5,(s[1]-CR[k].cy[a][0])*i.naturalHeight/i.naturalWidth]};
-// 전투 중: 5레벨부터 그 부위가 빛나고, 10레벨이면 꼬리빛이 길어진다. x,y 기체 자리, w 너비
+// 전투 중: 10레벨부터 그 부위가 빛나고, 20레벨이면 꼬리빛이 길어진다. x,y 기체 자리, w 너비
 function aura(c,x,y,w,t,roll){const L=G[CR[g.cr].g],k=cos(roll||0);
  for(const q of['h','a','t','b']){const n=lv(q);if(n<5)continue;const[a,b]=spot(g.cr,g.rank,q),r=w*(n<10?.09:.14)*(1+.15*sin(t*6+b*9));for(const m of q=='a'&&abs(a)>.02?[-1,1]:[1])g.put(L,x+a*m*k*w,y+b*w,r*1.5,n<10?.25:.4)}
  if(lv('w')>4){const[a,b]=spot(g.cr,g.rank,'w'),n=lv('w')<10?26:46;for(const m of[-1,1]){const X=x+a*m*k*w,Y=y+b*w,f=c.createLinearGradient(0,Y,0,Y+n);f.addColorStop(0,CR[g.cr].k);f.addColorStop(1,'#0000');c.globalAlpha=.45;c.fillStyle=f;c.beginPath();c.moveTo(X-2.4,Y);c.lineTo(X+2.4,Y);c.lineTo(X,Y+n);c.fill()}}
@@ -62,7 +65,7 @@ function aura(c,x,y,w,t,roll){const L=G[CR[g.cr].g],k=cos(roll||0);
 
 /* ========== 화면 ========== */
 let tab='c',sel='a',back=null,seen=0,raf=0,spin=0,vs=0,grab=null,pops=[],cv,cx;
-const canUp=k=>{const o=own(k);return o.t<5&&o.m>0&&KEY.every(q=>o.p[q]>=capOf(o.t))&&g.gold>=upCost(o.t)},ready=()=>canUp(g.cr)||pts(g.who)>0;
+const canUp=k=>{const o=own(k);return o.t<5&&o.m>0&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},ready=()=>canUp(g.cr)||pts(g.who)>0;
 const list=()=>Object.keys(CR).filter(k=>CR[k].un());
 function open(b,t){back=b;if(t)tab=t;seen=0;g.show('ug');draw()}
 const pips=(n,m)=>`<s class="pp">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</s>`;
@@ -73,19 +76,19 @@ function draw(){const k=g.cr,q=CR[k];
 
 /* 기체 탭 */
 const PIN={h:[0,8],a:[0,96],w:[1,8],b:[1,84],t:[1,160]};       // [오른쪽인지, 위에서 거리]
-function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capOf(o.t),p=cost(sel,l),full=KEY.filter(q=>o.p[q]>=c).length;
+function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capOf(o.t),p=cost(sel,l),need=needOf(o.t),full=KEY.filter(q=>o.p[q]>=need).length;
  const how=l>=MAXL?'다 올렸어요':l>=c?`승급하면 더 올릴 수 있어요`:`${FXT[sel](l)}<br>→ ${FXT[sel](l+1)}`;
  return`<div class="gs"><canvas id="gv" role="img" aria-label="${CR[k].n} ${r}단계 모습. 옆으로 끌면 돌아가요"></canvas>${KEY.map(q=>`<button class="pin" id="g-${q}" data-part="${q}" aria-pressed="${q==sel}" style="${PIN[q][0]?'right':'left'}:0;top:calc(var(--u)*${PIN[q][1]})"><b>${K.n[q]}</b><i>${o.p[q]}<small>/${c}</small></i></button>`).join('')}</div>
  <div class="rk">${[1,2,3,4,5].map(i=>`<button id="g-r${i}" data-see="${i}" aria-pressed="${i==r}" class="${i>o.t?'no':''}" aria-label="${i}단계 ${i>o.t?'미리 보기':'모습으로 바꾸기'}">${i}단계</button>`).join('')}</div>
  <div class="pn"><section><b>${K.n[sel]} ${l}레벨</b><p>${l>=c?FXT[sel](l)+'<br>':''}${how}</p></section><button class="go" id="g-up" data-up="1" ${l>=c||g.gold<p?'disabled':''}>${l>=MAXL?'최대':l>=c?'승급 필요':'금화 '+num(p)}</button></div>
- <div class="pn">${o.t>4?`<section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section>`:`<section><b>${o.t+1}단계 승급</b><p><em class="${full==5?'ok':''}">부위 ${c}레벨 ${full}/5</em> <em class="${o.m?'ok':''}">${K.m} ${min(1,o.m)}/1</em><br>${o.m?CR[k].ev[o.t-1]:K.m+': 5번, 10번 보스를 이기면 얻어요'}</p></section><button class="go" id="g-ev" data-ev="1" ${canUp(k)?'':'disabled'}>금화 ${upCost(o.t)}</button>`}</div>`}
+ <div class="pn">${o.t>4?`<section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section>`:`<section><b>${o.t+1}단계 승급</b><p><em class="${full==5?'ok':''}">부위 모두 ${need}레벨 ${full}/5</em> <em class="${o.m?'ok':''}">${K.m} ${min(1,o.m)}/1</em><br>${o.m?CR[k].ev[o.t-1]:K.m+': 5번, 10번 보스를 이기면 얻어요'}</p></section><button class="go" id="g-ev" data-ev="1" ${canUp(k)?'':'disabled'}>금화 ${upCost(o.t)}</button>`}</div>`}
 function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;const b=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r)],as=im.naturalHeight/im.naturalWidth,w=min(W*.56,H*.9/as),x=W/2,y=H*.48+(q.cy[g.art(r)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';glow(x,y,w*(.62+.03*sin(t*2)),.16+r*.05);
- c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{roll,pitch:-.12+.05*sin(t*1.3),...(q.jet?{}:{flap:.16*sin(t*2.6)+.06,curl:.14*sin(t*2.6-1.1)}),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r)][0],w,h)}
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),...(q.jet?{}:{flap:.16*sin(t*2.6)+.06,curl:.14*sin(t*2.6-1.1)}),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r)][0],w,h)}
  for(const p of KEY){const[a,d]=spot(k,r,p),R=PIN[p][0],side=R?1:-1,X=x+abs(a)*(p=='a'||p=='w'?side:0)*cos(roll)*w+(p=='t'?a*w*cos(roll):0),Y=y+d*w,on=p==sel,ex=R?W-W*.225:W*.225,ey=(PIN[p][1]+22)*b.width/332*z;
-  c.globalCompositeOperation='source-over';c.globalAlpha=on?.95:.4;c.strokeStyle=on?'#ffd27a':'#e9e2d0';c.lineWidth=(on?1.8:1)*z;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-side*W*.04,ey);c.lineTo(X,Y);c.stroke();c.globalCompositeOperation='lighter';const n=o.p[p];glow(X,Y,w*(.04+n*.009)*(on?1.5+.3*sin(t*6):1),on?.95:n?.55:.2)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=on?.95:.4;c.strokeStyle=on?'#ffd27a':'#e9e2d0';c.lineWidth=(on?1.8:1)*z;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-side*W*.04,ey);c.lineTo(X,Y);c.stroke();c.globalCompositeOperation='lighter';const n=o.p[p];glow(X,Y,w*(.04+n*.0045)*(on?1.5+.3*sin(t*6):1),on?.95:n?.55:.2)}
  pops=pops.filter(p=>t-p.t<.9);for(const p of pops){const u=(t-p.t)/.9,[a,d]=spot(k,r,p.k);glow(x+a*w,y+d*w,w*(.15+u*.5),1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=5*z*(1-u);c.beginPath();c.arc(x+a*w,y+d*w,w*u*.5,0,T);c.stroke()}
  c.globalAlpha=1;raf=requestAnimationFrame(paint)}
 
