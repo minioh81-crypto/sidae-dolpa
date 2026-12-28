@@ -179,17 +179,6 @@ def nest():
             t=i*pi/4+pi/8;x,y=cos(t)*3.65,sin(t)*3.65;ball(x,y,1.5,.2,mat(['ff5a3a','4ad0ff','7dff8a','c78aff'][i%4],emit=.8));tor(x,y,1.42,.22,.05,gold)
         for x in(-1.9,1.9):
             y=5.4;cyl(x,y,0,.5,.3,stn0,None,8,.05,smooth=False);cyl(x,y,.3,.27,2.5,stn0);tube([[(x+cos(j*.55)*.34,y+sin(j*.55)*.34,.35+j*.055,.09*(1-.5*j/42)) for j in range(43)]],gold);ball(x,y,3.0,.3,mat('ffb23a',emit=1.2));tor(x,y,2.82,.27,.06,gold);lamp(x,y-.6,3.3,60,(1,.75,.4),.3)
-    # 기록비
-    X,Y=2.75,-4.0;stn=mat('55524c','8b857a',.85,0,3,.7);glow=mat('ffb03a',emit=2.2)
-    box(X,Y,0,2.0,1.1,.3,stn,-.12,.08);box(X,Y+.12,.3,1.45,.42,2.0,stn,-.12,.12,radians(-10))
-    from mathutils import Matrix
-    import os
-    for j,(w,sz) in enumerate((('비',.62),('행',.62),('록',.62))):
-        cu=D.curves.new('t','FONT');cu.body=w;cu.size=sz;cu.extrude=.03;cu.align_x='CENTER';cu.align_y='CENTER'
-        p=os.environ.get('HOME_FONT','')and os.environ['HOME_FONT']+f'/font-{j}.ttf' # 비, 행, 록 글자가 든 글꼴
-        if p:cu.font=D.fonts.load(p)
-        cu.materials.append(glow);o=link(D.objects.new('t',cu));o.matrix_world=Matrix.Translation((X,Y+.12,1.3))@Matrix.Rotation(-.12,4,'Z')@Matrix.Rotation(radians(-10),4,'X')@Matrix.Translation((0,-.23,(1-j)*.6))@Matrix.Rotation(pi/2,4,'X')
-    lamp(X,Y-1,1.5,45,(1,.7,.3),.3);[ (cyl(X+dx,Y-.62,.3,.07,.22,mat('e8dcc0',rough=.5)),ball(X+dx,Y-.62,.6,.05,fl,(1,1,1.7))) for dx in(-.75,.8)]
 
 def hangar():
     world((.15,.17,.25),.75);sun(1.3,(.60,.70,1),(38,35,0));sun(1.2,(1,.62,.38),(-68,-28,0))
@@ -306,14 +295,6 @@ def hangar():
         for k in(-.32,.32):box(X+a+k*w*cos(rz),Y+b+k*w*sin(rz),z-.005,.08,w*.78+.05,h+.03,dk if z or a<0 else stl,rz,.01)
     for i in range([0,3,6,6][LV-1]):cyl(X-1.25+i*.17,Y-1.35-.02*i,0,.065,.38,gold,v=16);cyl(X-1.25+i*.17,Y-1.35-.02*i,.38,.065,.16,mat('a05a28','c87a3c',.3,1),.01,16,0)
     lamp(X-.2,Y-.6,2.6,120,(1,.78,.45),.2)
-    # 작전 칠판 (기록)
-    X,Y=2.95,-3.9;box(X,Y+.1,.45,1.9,.1,1.5,wood,-.18,.03,radians(-14));box(X,Y+.045,.55,1.7,.05,1.3,mat('c9b68a','e2d3a8',.9,0,2,.1),-.18,.01,radians(-14))
-    for s in(-.8,.8):box(X+s,Y+.15,0,.09,.09,1.2,wood,-.18)
-    pr=mat('c62d1e');pts=[(-.6,.2),(-.25,.55),(.1,.35),(.5,.85)]
-    tube([[(X+a*cos(-.18)+.0,Y-.04+a*sin(-.18)+(b-.6)*.25,.62+b*1.0,.022) for a,b in pts]],pr)
-    for a,b in pts:ball(X+a*cos(-.18),Y-.07+a*sin(-.18)+(b-.6)*.25,.62+b,.065,pr)
-    box(X,Y-.95,0,1.5,.55,.55,olive,-.18,.04);[ (cyl(X-.45+i*.42,Y-.98-.07*i,.55,.14,.03,gold,v=20),box(X-.45+i*.42,Y-.8-.07*i,.55,.11,.22,.02,[pr,mat('2f4f8a'),olive][i],-.18,0)) for i in range(3)]
-    lamp(X-.2,Y-1.1,2.6,85,(1,.8,.5),.2)
     # 천장 등
 
 def station():
@@ -390,13 +371,6 @@ def station():
     for a,b,z,w,rz,m in((-.45,.45,.08,1.15,0,wh),(.7,.5,.08,.95,.1,nv),(-.35,.5,.95,.85,.15,org),(.55,-.75,.08,.95,-.12,wh))[:LV+1]:
         h=w*.74;box(X+a,Y+b,z,w,w*.85,h,m,rz,.07);box(X+a,Y+b,z+h*.42,w+.03,w*.85+.03,.07,cy if m!=org else gd,rz,.01);box(X+a,Y+b,z+h,w*.5,w*.4,.04,gy,rz,.02)
     cyl(X-.65,Y-.75,.08,.42,.1,gy);ball(X-.65,Y-.75,.75,.25,mat('ffd070',emit=5),(1,1,1.3),0,1);lamp(X-.5,Y-1,1.5,55,(1,.8,.45),.2)
-    # 기록 홀로그램
-    X,Y=2.95,-3.9;cyl(X,Y,.08,.75,.28,gy,.6,8,.04,smooth=False);tor(X,Y,.36,.55,.04,cy)
-    h=mat('5ff0ff',emit=1.6);h.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.34;box(X,Y+.1,.75,1.75,.02,1.15,h,0,0,radians(-18))
-    L=mat('d6fbff',emit=5)
-    for i,w in enumerate((1.3,.95,1.15,.7)):box(X-.72+w/2,Y-.02+(1.62-i*.24-1.33)*.32,1.62-i*.24,w,.03,.07,L,0,0,radians(-18))
-    for i in range(3):ball(X-.45+i*.45,Y-.17,.86,.09,mat('ffd070',emit=4),(1,.4,1),0,1)
-    lamp(X,Y-.6,1.4,50,(.35,.9,1),.2)
     if LV>2:
         for s in(-1,1):
             for y in(-5.5,-1.5,6.4):tube([[(s*8.2,y,0,.09),(s*8.2,y,2.6,.05)]],wh);ball(s*8.2,y,2.7,.16,wb)
