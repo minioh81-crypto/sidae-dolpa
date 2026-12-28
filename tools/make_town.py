@@ -203,7 +203,7 @@ def castle_town():
     while n<200:
         x,y=R(-60,60),R(-34,75)
         if min(math.dist((x,y),q) for q in keep)<(3.4 if y<14 else 8) or abs(x-P[0])<3 and y<P[1]:continue
-        if y<-14:continue
+        if y<-14 or math.dist((x,y),at(238,474))<7.5:continue
         s=R(.7,1.5);z=h(x,y);cyl(x,y,z,.16*s,.9*s,tim,v=8,bev=0);[cyl(x,y,z+(.6+k*.75)*s,(1.05-.26*k)*s,1.3*s,tre,.03,9,0) for k in range(3)];n+=1
 def dome(x,y,r,m,z=0,s=1,seg=20): # 반구
     n=32;vs=[];fs=[]
