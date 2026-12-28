@@ -1,4 +1,4 @@
-# 시대별 버튼과 판 그림을 만든다. 저장소 맨 위에서: python3 tools/make_skin.py [stone steel]
+# 시대별 버튼과 판 그림을 만든다. 저장소 맨 위에서: python3 tools/make_skin.py [stone steel ceramic]
 # 필요: numpy, scipy, pillow
 import numpy as np, sys, os, math
 from PIL import Image, ImageDraw, ImageFont
@@ -88,6 +88,10 @@ def fillmat(p,T,m,tone,seed,q=1):
     elif T=='steel':
         n=noise(*W,50,seed,1.5); b=noise(*W,3,seed+1,14,2); sc=sm(noise(*W,26,seed+3,3),1.7,2.3)
         c=hexc(tone)*(1.18-.42*g)*(1+.07*n+.045*b)[...,None]; c=c*(1-sc[...,None]*.45)+hexc('#a9a294')*sc[...,None]*.42; p.hm+=m*(.05*b-.12*sc); p.paint(m,c.astype(np.float32),.12)
+    elif T=='ceramic':   # dark glassy hull with fine panel seams
+        n=noise(*W,46,seed,2); f=noise(*W,4,seed+1,10,2); sx=np.abs((p.xx-p.w/2+18)%36-18); sy=np.abs((p.yy-p.h/2+13)%26-13)
+        ln=np.exp(-(np.minimum(sx,sy)/.3)**2)*(q>.6); c=hexc(tone)*(1.3-.6*g)*(1+.07*n+.025*f-.35*ln)[...,None]
+        c=c+(np.exp(-((p.yy/p.h-.2)/.15)**2)*.06)[...,None]; p.hm+=m*(-.18*ln); p.paint(m,c.astype(np.float32),.05)
     elif T=='lacquer':
         n=noise(*W,40,seed,9); f=noise(*W,6,seed+1,16,2)
         c=hexc(tone)*(1.25-.55*g)*(1+.10*n+.06*f)[...,None]; c=c+(np.exp(-((p.yy/p.h-.2)/.16)**2)*.07)[...,None]; p.hm+=m*.03*f; p.paint(m,c.astype(np.float32),0)
@@ -97,7 +101,8 @@ def fillmat(p,T,m,tone,seed,q=1):
 def rivet(p,x,y,r,col):
     q=np.hypot(p.xx-x,p.yy-y); m=sm(r-q,-.1,.1); p.hm+=m*np.sqrt(np.clip(1-(q/r)**2,0,1))*r*.75; p.paint(m,col,1); p.col*=(1-.35*np.exp(-((q-r-.3)/.5)**2))[...,None]
 SK={'stone':dict(k='step',fr='#8b8577',met=GOLD,tone='#3b4048',pri='#cf9238',sel='#b3752b',card='#5a4a38',gem='#ff9a2e'),
-    'steel':dict(k='chamfer',fr='#7d8a90',met=STEEL,tone='#39444a',pri='#b5402a',sel='#b98a2c',card='#56636a',gem='#ffb53a')}
+    'steel':dict(k='chamfer',fr='#7d8a90',met=STEEL,tone='#39444a',pri='#b5402a',sel='#b98a2c',card='#56636a',gem='#ffb53a'),
+    'ceramic':dict(k='chamfer',fr='#dfe6ec',met=hexc('#c9d6de'),tone='#22304e',pri='#1c8fa6',sel='#2aa0b4',card='#33507a',gem='#5ff0ff')}
 def plate(T,w,h,kind='row',seed=1,state=''):
     """kind: go, sub, tab, row, card, act"""
     q=SK[T]; p=P(w,h); big=kind in('card','board'); r={'go':9,'sub':7,'tab':6,'row':7,'card':10,'board':10}[kind]; f={'go':3.4,'sub':2.6,'tab':2.4,'row':2.2,'card':3.4,'board':3.4}[kind]
@@ -117,6 +122,11 @@ def plate(T,w,h,kind='row',seed=1,state=''):
             for x0,x1 in((f+1,f+13),(w-f-13,w-f-1)):
                 z=sm(p.xx,x0-.1,x0+.1)*(1-sm(p.xx,x1-.1,x1+.1))*sm(d,f+.7,f+.9); st=sm(np.sin((p.xx+p.yy)*2*math.pi/9),-.12,.12)[...,None]
                 wr=noise(p.H,p.W,14,seed+6)[...,None]; p.paint(z,((hexc('#e3a92b')*st+hexc('#23262a')*(1-st))*(1+.08*wr)).astype(np.float32),.1)
+    elif T=='ceramic':   # rounded white shell, then a thin line of light
+        n=noise(p.H,p.W,30,seed+4,1.4); p.hm+=ring*prof*2.4; p.paint(ring,(hexc(q['fr'])*(1+.035*n)[...,None]).astype(np.float32),.12)
+        for x in(w*.27,w*.73): z=ring*np.exp(-((p.xx-x)/.35)**2); p.hm-=z*.7; p.col*=(1-.45*z)[...,None]
+        g=np.exp(-((d-f-1.0)/.42)**4); e=1 if kind=='go' or state=='sel' else .62; p.paint(np.clip(g,0,1),hexc(q['gem'])*e,0)
+        p.glow+=(np.exp(-((d-f-1.0)/1.7)**2)*(d>f)*.30*e)[...,None]*hexc(q['gem']); p.col*=(1-.4*np.exp(-((d-f+.1)/.3)**2))[...,None]
     elif T=='lacquer':
         p.hm+=ring*prof*2.2; p.paint(ring,GOLD,1); g=np.exp(-((d-f-2.0)/.3)**2); p.hm+=g*.5; p.paint(np.clip(g,0,1),DGOLD,1); p.col*=(1-.4*np.exp(-((d-f-.4)/.6)**2))[...,None]
     else:
@@ -133,6 +143,9 @@ def plate(T,w,h,kind='row',seed=1,state=''):
         if kind!='go':
             for x in(i,w-i):
                 for y in(i,h-i): rivet(p,x+(3 if x<w/2 else -3)*(kind!='tab'),y+(.6 if y<h/2 else -.6),1.05 if kind=='tab' else 1.45,STEEL*1.05)
+    if T=='ceramic' and kind in('go','card','board'):
+        for x in((0+1,w-1) if kind=='go' else (w/2,)):
+            y=h/2 if kind=='go' else 1.5; dd=4.6-np.hypot(p.xx-x,p.yy-y); p.a=np.maximum(p.a,sm(dd,-.12,.12)); p.bead(dd,2,2.4,GOLD*1.05); p.gem(x,y,2.8,q['gem'],.9)
     if T=='lacquer' and kind!='tab':
         s={'go':.86,'sub':.7,'row':.8,'card':1.25,'board':1.25}[kind]; o=f+1.6+(r*.42)
         L=[c for fx,fy,x,y in((1,1,o,o),(-1,1,w-o,o),(1,-1,o,h-o),(-1,-1,w-o,h-o)) if big or kind=='go'or fx*fy>0 for c in cloud(x,y,s,fx,fy)]
@@ -169,6 +182,11 @@ def medal(T,D,state='',seed=3,boss=0):
         prof=np.sqrt(np.clip(1-((di-f/2)/(f/2))**2,0,1)); p.hm+=ring*prof*3; p.paint(ring,mc,1)
         th=np.arctan2(p.yy-c,p.xx-c); k=(np.abs((th/(2*math.pi)*24+.5)%1-.5)<.07)*sm(-di,.9,1.1)*(1-sm(-di,3.0,3.2)); p.paint(k.astype(np.float32),hexc('#e9dfb8')*(.4 if lock else 1),0)
         for i in range(4): a=math.radians(45+90*i); rivet(p,c+(inner+f/2)*math.cos(a),c+(inner+f/2)*math.sin(a),D*.026,mc*.8)
+    elif T=='ceramic':
+        prof=np.sqrt(np.clip(1-((di-f/2)/(f/2))**2,0,1)); n=noise(p.H,p.W,24,seed+4); p.hm+=ring*prof*3
+        p.paint(ring,(hexc('#c9a9d8' if boss else '#3f5478' if D>100 else '#dfe6ec')*(.34 if lock else 1)*(1+.035*n)[...,None]).astype(np.float32),.12)
+        g=np.exp(-((di+.9)/.5)**4); e=.25 if lock else 1; gc=hexc('#ff7af0' if boss else q['gem']); p.paint(np.clip(g,0,1),gc*e,0); p.glow+=(np.exp(-((di+.9)/1.9)**2)*(di<0)*.32*e)[...,None]*gc
+        th=np.arctan2(p.yy-c,p.xx-c); k=ring*np.exp(-((np.abs((th/(2*math.pi)*4)%1-.5)*rr*1.57)/.4)**2); p.hm-=k*.8; p.col*=(1-.5*k)[...,None]
     elif T=='lacquer':
         prof=np.sqrt(np.clip(1-((di-f*.3)/(f*.42))**2,0,1)); p.hm+=ring*(prof*2.2+np.clip(d/1.2,0,1)); p.paint(ring,mc,1)
         g=np.exp(-((di+D*.045)/.35)**2); p.hm+=g*.5; p.paint(np.clip(g,0,1),mc*.8,1)
