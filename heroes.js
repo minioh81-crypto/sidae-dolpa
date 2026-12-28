@@ -5,7 +5,7 @@
 const HERO={
  haram:{n:'하람',t:'불꽃 조종사',el:'fire',sd:-1,rim:'#ffcf6b',k:'#ffb35c',ab:'적이 터질 때 크게 폭발해요',am:'맞은 적이 더 타고, 쓰러지면 불이 옮겨붙어요',p:[350,.53,.265],px:134,bg:'#4a1f0c'},
  ara:{n:'아라',t:'시간 기술자',el:'wind',sd:1,rim:'#9ff0ea',k:'#86f0c4',ab:'방패가 다시 차고, 총알을 막으면 반격해요',am:'맞히는 동안 방패가 더 빨리 차요',p:[392,.555,.235],px:222,bg:'#123a34'},
- seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[330,.62,.35],px:134,bg:'#173a60'},
+ seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 얼어 작아지고 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[330,.62,.35],px:134,bg:'#173a60'},
  ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[340,.585,.27],px:222,bg:'#371c5c'}},
 HK=Object.keys(HERO),nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
 // 속성마다 무기. 모든 기체의 무기 네 가지에 네 속성이 하나씩 들어간다
@@ -15,7 +15,7 @@ const HEROES=g=>{
 const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10&&e.y<650;
 // 가까운 적 n마리
 const close=(x,y,n,r,no)=>g.en.filter(e=>e!=no&&live(e)&&hypot(e.x-x,e.y-y)<r+g.DEF[e.k].r).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y)).slice(0,n);
-const BURN=.1,SLOW=.3,RNG=105;                      // 불씨 피해(초당 공격력 비율), 총알 느려짐, 느려지는 거리
+const BURN=.1,SLOW=.15,TINY=.55,RNG=105;             // 불씨 피해(초당 공격력 비율), 언 총알이 느려지고 작아지는 비율, 어는 거리. 느려지기만 하면 총알이 곁에 오래 머물러 오히려 더 맞는다
 let hot=0;
 const reset=()=>{hot=0};
 // 내 무기가 적이나 보스를 맞혔을 때. d 피해
@@ -39,9 +39,11 @@ const burn=(e,dt,f)=>{if(!(e.bu>0))return;e.bu-=dt;e.bnT=(e.bnT||0)+dt;if(R()<.3
 function tick(dt){const P=g.P;if(P.out)return;const k=el();
  if(k=='fire'){for(const e of[...g.en])if(!e.dead)burn(e,dt,d=>g.hurtE(e,d,e.x,e.y,G.f1,0));const b=g.boss;if(b&&g.S=='play'&&b.md!='in')burn(b,dt,d=>g.hurtB(d,b.x+(R()-.5)*40,b.y+10,G.f1))}
  else if(k=='wind'){if(hot>0){hot-=dt;if(!P.sh)P.sc-=dt*.6}}
- else if(k=='ice'){const q=SLOW+g.val().cold();for(const b of g.eb)if(hypot(b.x-P.x,b.y-P.y)<RNG){b.x-=b.vx*dt*q;b.y-=b.vy*dt*q;if(R()<.05)g.ps.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,r:7,g:G.ice})}}}
+ else if(k=='ice'){const z=1-TINY-g.val().cold();for(const b of g.eb)if(hypot(b.x-P.x,b.y-P.y)<RNG){b.x-=b.vx*dt*SLOW;b.y-=b.vy*dt*SLOW;if(!b.fr){b.fr=z;b.r*=z}if(R()<.05)g.ps.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,r:7,g:G.ice})}}}
+// 언 총알. 작아져도 잘 보이도록 빛 대신 테두리가 있는 얼음 구슬로 그린다
+function bead(c,b){g.put(G.ice,b.x,b.y,13,.8);c.globalAlpha=1;c.beginPath();c.arc(b.x,b.y,5,0,T);c.fillStyle='#f2fbff';c.fill();c.strokeStyle='#1670c8';c.lineWidth=2.2;c.stroke()}
 // 서린 둘레의 서리 원. 총알이 느려지는 자리를 보여 준다
-function draw(c){const P=g.P;if(el()!='ice'||P.out||g.S!='play')return;const t=g.t;c.save();c.translate(P.x,P.y);c.rotate(t*.25);c.strokeStyle='#bfe6ff';c.lineWidth=1.2;c.globalAlpha=.24+.06*sin(t*3);c.setLineDash([3,9]);c.beginPath();c.arc(0,0,RNG,0,T);c.stroke();c.restore()}
+function draw(c){const P=g.P;if(el()!='ice'||P.out||g.S!='play')return;const t=g.t;c.save();c.translate(P.x,P.y);c.rotate(t*.25);c.strokeStyle='#bfe6ff';c.lineWidth=1.2;c.globalAlpha=.4+.08*sin(t*3);c.setLineDash([3,9]);c.beginPath();c.arc(0,0,RNG,0,T);c.stroke();c.restore()}
 
 /* ========== 대사 ========== 서린과 우레가 주인공일 때. 장마다 [시작, 보스, 끝] */
 const SAY=[,{seorin:{intro:[['seorin','조용한 하늘이네. {n}, 숨소리까지 낮춰.'],['ara','금빛 뱀을 잡아. 여러 힘이 담긴 구슬을 떨어뜨릴 거야.']],boss:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['seorin','목소리만 크구나. 보랏빛 구슬, 조준 끝났어.']]},
@@ -60,4 +62,4 @@ function layout(box,who){let y=8;HK.forEach((k,i)=>{const h=HERO[k],b=box.queryS
   b.setAttribute('aria-pressed',on);b.style.clipPath=`polygon(0 ${i?u(a+SK):0},100% ${i?u(a-SK):0},100% ${last?u(640):u(z-SK)},0 ${last?u(640):u(z+SK)})`;
   im.style.width=u(w);im.style.transform=`translate(${u(h.px-w*fx)},${u(m-w*fy)})`;q.style.transform=`translateY(${u(m-28+(h.px>180?10:-8))})`;if(i)box.querySelector('#pl'+(i-1)).style.transform=`translateY(${a}px)`})}
 const about=k=>`${HERO[k].ab}<br><em style="color:${HERO[k].k}">${ELEM[HERO[k].el].n} 무기</em> ${HERO[k].am}`;
-return{hit,kill,dodge,tick,draw,reset,say,build,layout,about,on,close}};
+return{bead,hit,kill,dodge,tick,draw,reset,say,build,layout,about,on,close}};
