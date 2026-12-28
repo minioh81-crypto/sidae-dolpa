@@ -118,7 +118,15 @@ function dragon({J,Y,hw,top,zc,plate,cone,ny,avg}){const ac=hex(this.ac||'#ffd27
    for(const k of[-1,0,1])cone([[m*w*.82+k*.013,Y0+.05*l,z-.17*l],[m*w*.82+k*.02,Y0+.085*l,z-.185*l]],[.008,.001],[ac])}}}
 // 전투기와 우주선에 더하는 입체: 곧추선 꼬리날개
 function fin({J,Y,top,plate}){for(const m of[-1,1]){const[a,b,h]=this.fin,x=m*.006;plate([[x,Y(J(a)),top(J(a))-.02],[x,Y(J(b)),top(J(b))-.02],[x*.5,Y(J(b))-.015,top(J(b))+h],[x*.5,Y(J(b))+.075,top(J(b))+h]],[m*.6,.3,.7],p=>[.5+m*.02,p[2]>top(J(b))+h/2?b-.02:b-.05],[0,0,0,0])}}
+// 거북선 등딱지 가운데에 한 줄로 솟은 쇠못
+function spikes({J,Y,top,cone}){for(let i=0;i<8;i++){const j=J(.3+i*.065),z=top(j);cone([[0,Y(j),z-.02],[0,Y(j)-.01,z+.1]],[.026,.002],[[.95,.72,.3]],3,6)}}
 const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
  hawk:{lim:.17,cap:.11,thin:.16,nh:.85,nac:[.47,.1],sh:.16,dih:.07,zc:flat,up:v=>1+.35*hump(v,.31,.1),dn:()=>1,more:fin,fin:[.74,.95,.17]},
- star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]}};
+ star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]},
+ tri:{lim:.19,cap:.08,thin:.2,nh:0,sh:.19,dih:.03,zc:flat,up:v=>1+.2*hump(v,.2,.12),dn:()=>1,more:fin,fin:[.72,.93,.2]},
+ swal:{lim:.17,cap:.1,thin:.17,nh:0,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.31,.1),dn:()=>1,more:fin,fin:[.6,.76,.12]},
+ byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
+ turt:{lim:.48,cap:.1,thin:.16,nh:0,sh:.48,dih:.06,zc:flat,up:()=>.62,dn:()=>.4,more:spikes},
+ kite:{lim:.36,cap:.1,thin:.18,nh:0,sh:.36,dih:.08,zc:flat,up:()=>.6,dn:()=>.5},
+ come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]}};
 return{ok:true,cv,EXT,size:n=>{if(n!=S)S=cv.width=cv.height=n},make,render,gear,at,life,KIND}})();
