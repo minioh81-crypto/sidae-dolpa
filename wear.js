@@ -187,4 +187,4 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.go){const i=d.go,s=IT[i].s,on=worn();if(!data.o[i]){if(g.gold<IT[i].p)return;g.gold-=IT[i].p;data.o[i]=1;g.bought(i);if(s!='suit')tab=='p'&&delete on.suit;on[s]=i;g.FX.power();note='샀어요! 바로 착용했어요.'}else if(on[s]==i&&!cover(on,s)){delete on[s];pickd=''}else{if(tab=='p'&&s!='suit')delete on.suit;on[s]=i;g.FX.swap()}g.save()}
  draw();$(id)?.focus({preventScroll:true})};
 
-return{match,bonus,SETS,load,fit,pilot,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{icon,has:i=>!!data.o[i],give(i){data.o[i]=1},match,bonus,SETS,load,fit,pilot,ride,open,IT,get data(){return data},get on(){return data.d}}};

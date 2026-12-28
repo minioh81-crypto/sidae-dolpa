@@ -4,7 +4,7 @@ const HOME=g=>{
 const $=i=>document.getElementById(i),{sin}=Math,STEP=[0,3,6,10];
 // 첫 화면은 마을 전체(town)이고, 뒤쪽 끝의 둥지, 격납고, 정박장을 누르면 고른 기체가 있는 장면(nest)이 열린다.
 // at: 건물 일곱 곳 [이름, 가운데 x, y, 너비, 높이](360x640), BD와 같은 순서. n 마을, t 마을 이름, b 기체가 있는 곳의 이름, up: 단계가 오를 때 알림
-const BD=[['mu2','강화'],['wb','상점과 옷장'],['rb','임무와 업적'],['tw','조종사 성장'],['tp','뽑기'],['tg','보스 다시 도전'],['tn','기체가 있는 곳']];
+const BD=[['mu2','강화'],['wb','상점과 옷장'],['rb','임무와 업적'],['tw','조종사 성장'],['tp','뽑기'],['tg','보스 다시 도전과 끝없는 비행'],['tn','기체가 있는 곳']];
 const HM=[,
 {n:'마을',t:'용의 성 마을',b:'용의 큰 둥지',at:[['대장간',86,372,92,92],['상점',294,378,104,80],['업적',306,292,86,84],['마탑',56,272,78,130],['뽑기',180,374,84,84],['게임장',240,456,118,92],['용의 둥지',266,146,120,86]],up:['집이 늘고 성벽이 섰어요','성에 큰 탑이 올라갔어요','마을이 집으로 가득 찼어요']},
 {n:'기지',t:'산속 비밀 기지',b:'군부대 격납고',at:[['정비창',70,352,96,82],['보급소',298,376,100,80],['훈장관',304,284,90,84],['관제탑',52,258,78,120],['뽑기',114,458,100,94],['게임장',264,458,110,90],['격납고',180,178,110,76,1]],up:['막사와 전투기가 늘었어요','창고와 전투기가 더 들어왔어요','기지가 빈틈없이 찼어요']},
@@ -27,6 +27,6 @@ function draw(){const c=g.ch,m=HM[c],l=level(c),k=count(c),u=v=>`calc(var(--u)*$
 $('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.ch&&!e.target.disabled){g.btn();g.go(n);$('hh'+n)?.focus()}};
 const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
 $('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
-$('tp').onclick=()=>{g.btn();g.pop({now:1,h:'뽑기',p:'아직 준비하고 있어요. 곧 문을 열게요.',b:'알겠어요'})};
+$('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,level,scene:SC,get n(){return HM[g.ch].n}}};
+return{open,draw,on,level,scene:SC,get n(){return HM[g.ch].n},get arena(){return HM[g.ch].at[5][0]}}};
