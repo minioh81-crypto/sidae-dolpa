@@ -25,7 +25,7 @@ function draw(){const c=g.ch,m=HM[c],l=level(c),k=count(c),u=v=>`calc(var(--u)*$
  $('hp').src=`img/${g.who}.webp`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
 // 가운데 기체: 용은 숨 쉬듯 움직이고, 입힌 장비도 보인다
 function paint(){if(!on())return;cv=cv||$('hv');cx=cx||cv.getContext('2d');const b=cv.getBoundingClientRect(),z=Math.min(2,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
- const t=performance.now()/1000,k=g.cr,r=g.rank,q=g.CR[k],a=g.art(r),im=g.I[k+a],as=im.naturalHeight/im.naturalWidth,w=Math.min(W*.8,H*.86/as),x=W/2,y=H/2+(q.cy[a][0]-.5)*as*w+(q.jet?sin(t*1.4)*2*z:0),c=cx,s=w*g.C3.EXT;
+ const t=performance.now()/1000,k=g.cr,r=g.rank,q=g.CR[k],a=g.art(r,k),im=g.I[k+a],as=im.naturalHeight/im.naturalWidth,w=Math.min(W*.8,H*.86/as),x=W/2,y=H/2+(q.cy[a][0]-.5)*as*w+(q.jet?sin(t*1.4)*2*z:0),c=cx,s=w*g.C3.EXT;
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);
  if(g.C3.ok){const m=g.model(k,r),p={...(q.jet?{}:g.LF(t,{calm:1,beat:3})),roll:.05*sin(t*.8),pitch:-.14+.02*sin(t*1.1)};c.globalAlpha=.5;c.drawImage(g.C3.render(m,{...p,tint:[0,0,0,1]}),x-s/2+7*z,y-s/2+11*z,s,s);c.globalAlpha=1;c.drawImage(g.C3.render(m,p),x-s/2,y-s/2,s,s)}
  else c.drawImage(im,x-w/2,y-w*as*q.cy[a][0],w,w*as);
