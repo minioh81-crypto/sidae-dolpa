@@ -46,20 +46,21 @@ button{font:400 1.25em/1 var(--h);color:var(--ink);border:0;cursor:pointer;touch
 #xl.b>div,#xl.r>div{display:grid;grid-template-columns:calc(var(--u)*72) 1fr;gap:calc(var(--u)*11);align-items:center}#xl.b canvas,#xl.r canvas{width:calc(var(--u)*72);height:calc(var(--u)*72);border-radius:calc(var(--u)*11);background:radial-gradient(#5f949b,#24545a)}#xl.b em{font:700 .86em/1.5 "Noto Sans KR",sans-serif;color:var(--gold)}#xl.b .no canvas{filter:brightness(.18)}#xl.b .no section{color:#a9c4be}#xl.b .bs b{color:#ffb98a}
 #xl.r span{display:flex;gap:calc(var(--u)*6);margin-top:calc(var(--u)*5)}#xl.r button{flex:1;min-width:0;padding:0;height:calc(var(--u)*42);border-radius:calc(var(--u)*11);font-size:1em}#xl.r button.ok{background:#1b5650;color:var(--ink);box-shadow:inset 0 0 0 calc(var(--u)*2) var(--gold)}
 #ld{background:#14171c;justify-content:center;font-weight:700}
-</style><link rel="stylesheet" href="skin.css?v=6"><link rel="stylesheet" href="grow.css?v=1"></head><body data-skin="gold">
+</style><link rel="stylesheet" href="skin.css?v=6"><link rel="stylesheet" href="grow.css?v=1"><link rel="stylesheet" href="wear.css?v=1"></head><body data-skin="gold">
 <div id="w"><canvas id="c" role="img" aria-label="용, 전투기, 우주선을 조종하는 비행 슈팅 게임 화면"></canvas>
 <div id="hb"><button id="mu" aria-label="소리 끄기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff4dc"/><path id="mw" d="M17 9q2.5 3 0 6M20 6q5 6 0 12"/></svg></button><button id="gs" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3" fill="#fff4dc"/><circle cx="9" cy="17" r="3" fill="#fff4dc"/></svg></button><button id="pa" aria-label="잠시 멈춤"><svg viewBox="0 0 24 24" fill="#fff4dc"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
 <section class="o" id="in"><i id="ia"></i><i id="ib"></i><button id="is" aria-label="화면을 눌러 시작"><span class="lg">시대돌파</span><span class="tp">화면을 눌러 시작</span></button></section>
 <section class="o" id="ti"><p id="tc"></p>
 <div id="pk"><button id="p-haram"><img src="img/haram-dark.webp" alt=""><b>하람</b><i>불꽃 조종사</i></button><button id="p-ara"><img src="img/ara-dark.webp" alt=""><b>아라</b><i>시간 기술자</i></button><svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M-5 334L70 303L64 312L176 258L168 268L286 205L280 215L365 172L365 178L284 222L290 213L172 276L180 266L68 320L74 311L-5 344Z"/><path d="M-5 336L70 305L64 313L176 260L168 269L286 207L280 216L365 174L365 177L284 220L290 212L172 274L180 265L68 318L74 310L-5 342Z"/></svg></div>
 <p id="ab" aria-live="polite"></p><button class="cb" id="cb"></button><button class="go" id="st">모험 시작</button></section>
-<section class="o" id="mp"><header><div id="ct"><button id="h1" data-h="1">1장</button><button id="h2" data-h="2">2장</button><button id="h3" data-h="3">3장</button></div><h2 id="mt"></h2><span class="au" id="mg"></span></header><div id="mv"></div><button id="rb">임무와 기록</button><div id="ms"><b id="mn"></b><p id="md"></p><i id="mb"></i><div class="r2 r3"><button class="s" id="mc"></button><button class="s" id="mu2">강화</button><button class="go" id="mgo">출격</button></div></div></section>
+<section class="o" id="mp"><header><div id="ct"><button id="h1" data-h="1">1장</button><button id="h2" data-h="2">2장</button><button id="h3" data-h="3">3장</button></div><h2 id="mt"></h2><span class="au" id="mg"></span></header><div id="mv"></div><button id="rb">임무와 기록</button><div id="ms"><b id="mn"></b><p id="md"></p><i id="mb"></i><div class="r2 r3"><button class="s" id="mc"></button><button class="s" id="mu2">강화</button><button class="s" id="wb" aria-label="상점과 옷장">상점</button><button class="go" id="mgo">출격</button></div></div></section>
 <section class="o" id="ug"></section>
 <section class="o" id="cf"><h2>기체 고르기</h2><div id="cl"></div><button class="s" id="cx">돌아가기</button></section>
 <section class="o" id="dl"><img id="di" alt=""><div><b id="dn"></b><p id="dt"></p><small>눌러서 계속</small></div></section>
 <section class="o" id="en"><h2 id="eh"></h2><p id="ep"></p><button class="go" id="e1"></button><button class="s" id="e2">지도로</button><div id="er" hidden><button class="s" id="e3">처음부터 다시</button><button class="s" id="e4">설정</button></div></section>
 <section class="o" id="se"><h2>설정</h2><div id="sl"></div><button class="s" id="sx">돌아가기</button></section>
 <section class="o" id="rc"></section>
+<section class="o" id="wr"></section>
 <section class="o on" id="ld"><span id="lt">불러오는 중 0%</span></section></div>
 <script>
 // 새로 올린 직후에는 예전 파일과 새 파일이 섞여 시작하지 못할 수 있다. 그때는 한 번 새로 받고, 또 안 되면 버튼을 보여 준다
@@ -67,4 +68,4 @@ addEventListener('error',e=>{const l=document.getElementById('ld');if(!l.classLi
 const go=()=>location.replace(location.pathname+'?r='+Date.now()+location.hash);if(!/[?&]r=/.test(location.search))return go();
 l.innerHTML='<p>게임을 불러오지 못했어요.</p><button class="go">다시 불러오기</button>';l.querySelector('button').onclick=go},true);
 addEventListener('unhandledrejection',e=>dispatchEvent(new ErrorEvent('error',{message:String(e.reason)})));
-</script><script src="skin.js?v=4"></script><script src="craft3d.js?v=2"></script><script src="ch2.js?v=6"></script><script src="ch3.js?v=3"></script><script src="bosses.js?v=4"></script><script src="extras.js?v=6"></script><script src="grow.js?v=3"></script><script src="game.js?v=19"></script></body></html>
+</script><script src="skin.js?v=4"></script><script src="craft3d.js?v=3"></script><script src="ch2.js?v=6"></script><script src="ch3.js?v=3"></script><script src="bosses.js?v=4"></script><script src="extras.js?v=6"></script><script src="wear.js?v=1"></script><script src="grow.js?v=4"></script><script src="game.js?v=20"></script></body></html>

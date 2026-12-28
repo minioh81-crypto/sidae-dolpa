@@ -124,7 +124,7 @@ const wants=k=>own(k).t+own(k).m<5,give=k=>{own(k).m++;return kd(k).m};
 const LEN=3.5,ez=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),seg=(t,a,b)=>cl((t-a)/(b-a),0,1),LINE={haram:{0:'가자, {n}! 하늘을 뚫자!',1:'{n}, 시동 걸어! 돌파한다!'},ara:{0:'{n}, 함께 날자. 길은 내가 볼게.',1:'{n} 점검 끝. 출격할게!'}};
 // 조종사 전신. 그림은 img/<이름>_j, _r이고, 불러오지 못하면 빛을 등진 검은 모습을 쓴다. m: j 뛰어오름, r 올라탐. s 키
 const RIM={haram:'#ffcf6b',ara:'#9ff0ea'};
-function body(c,w,m,s){const i=g.I[w+'_'+m];if(i?.naturalWidth){const h=s,q=h*i.naturalWidth/i.naturalHeight;c.drawImage(i,-q/2,-h/2,q,h);return}
+function body(c,w,m,s){const i=g.I[w+'_'+m];if(i?.naturalWidth){const h=s,q=h*i.naturalWidth/i.naturalHeight;g.wear.pilot(c,i,w,m,q,h);return}
  const z=s/100;c.save();c.scale(z,z);c.lineCap=c.lineJoin='round';
  for(const[e,f]of[[2.6,RIM[w]],[0,'#0d1016']]){c.strokeStyle=c.fillStyle=f;const L=(p,l)=>{c.lineWidth=l+e;c.beginPath();c.moveTo(...p[0]);c.quadraticCurveTo(...p[1],...p[2]);c.stroke()},F=p=>{c.beginPath();c.moveTo(...p[0]);for(const q of p.slice(1))c.quadraticCurveTo(...q);c.closePath();c.fill();if(e){c.lineWidth=e;c.stroke()}};
   if(m=='j'){L([[-5,12],[-19,22],[-13,44]],9);L([[6,12],[24,14],[27,36]],9);L([[-11,-17],[-28,-19],[-39,-40]],7);L([[11,-17],[27,-12],[43,-27]],7);F([[-15,-22],[0,-28,15,-22],[13,0,22,32],[8,22,0,30],[-10,20,-24,34],[-12,0,-15,-22]])}
@@ -133,7 +133,7 @@ function body(c,w,m,s){const i=g.I[w+'_'+m];if(i?.naturalWidth){const h=s,q=h*i.
  c.restore()}
 // 안장 자리: 용은 등, 전투기와 우주선은 조종석
 const seat=()=>{const[a,b]=spot(g.cr,g.rank,CR[g.cr].jet?'h':'b');return[a,CR[g.cr].jet?b:b-.03]};
-function rider(c,x,y,w,roll){if(CR[g.cr].jet)return;const[a,b]=seat();c.save();c.translate(x+a*w+sin(roll)*w*.05,y+b*w);c.rotate(roll*.35);c.scale(cos(roll),1);body(c,g.who,'r',w*.32);c.restore()}
+function rider(c,x,y,w,roll,pitch=0){if(CR[g.cr].jet)return;if(g.wear.on.sad)return g.wear.ride(c,x,y,w,roll,{pitch});const[a,b]=seat();c.save();c.translate(x+a*w+sin(roll)*w*.05,y+b*w);c.rotate(roll*.35);c.scale(cos(roll),cos(pitch));body(c,g.who,'r',w*.32);c.restore()}
 let bt=0,mark=0;const boardStart=()=>{bt=0;mark=0;g.FX.swap()};
 function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.jet,cue=(n,at,f)=>{if(mark==n&&t>=at){mark++;f()}},side=g.who=='haram'?-1:1;
  cue(0,1.12,()=>g.FX.dodge());cue(1,2.05,()=>{g.FX.boom(0);g.FX.power()});cue(2,2.7,()=>jet?g.noise(.9,300,2600,.5):g.snd('roar',.7,1.25));cue(3,2.8,()=>g.FX.dive());
@@ -153,4 +153,6 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  if(fly>.6){c.globalAlpha=(fly-.6)*2;c.fillStyle='#fff';c.fillRect(0,0,W,H)}c.globalAlpha=1;return t>=LEN}
 const lp=(a,b,u)=>a+(b-a)*u;
 
-return{board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
+// 안장이 놓일 자리(그림 세로에서의 비율)
+const seatAt=(k,m)=>kd(k).at[m.o.rk==1?0:m.o.rk==3?1:2].b[1];
+return{seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
