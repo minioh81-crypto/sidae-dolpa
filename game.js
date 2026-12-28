@@ -102,7 +102,7 @@ const ST1=[0,
  {n:'이무기 둥지',s:'V D T E F D Z U H S | C D X G E D T Z S H | U D C E G T D X P',boss:'imugi',c:'rgba(60,8,60,.36)',sp:'moon',t:'용이 되지 못한 천 년의 한, 이무기를 쓰러뜨리세요.'}];
 let ST=ST1,ch=1;const CH2_OPEN=true,CH3_OPEN=true;      // 2장과 3장을 바로 열어 둔다. false로 바꾸면 앞 장의 10번째 스테이지를 깨야 열린다
 const DEF={e1:{i:'e1',hp:13,w:62,r:19,s:100,g:1},e5:{i:'e1',hp:16,w:58,r:18,s:180,g:2,tint:'#ff2a20'},e2:{i:'e2',hp:34,w:52,r:19,s:250,g:2},ee:{i:'e2',hp:120,w:74,r:27,s:800,g:8,tint:'#ffc020'},e3:{i:'e3',hp:260,w:108,r:37,s:1200,g:12},e4:{i:'e4',hp:150,w:92,r:34,s:900,g:9},lion:{i:'e3',hp:4600,w:196,r:62,s:6000,g:60,n:'돌사자 수문장'}};
-const HEAVY=k=>['e3','e4','ee','lion'].includes(k)||!!DEF[k].hv,MID=k=>k=='lion'||!!DEF[k].mid,half=()=>en.find(e=>DEF[e.k].half&&!e.dead);   // half 중간 보스
+const HEAVY=k=>['e3','e4','ee','lion'].includes(k)||!!DEF[k].hv,MID=k=>k=='lion'||!!DEF[k].mid,half=()=>en.find(e=>DEF[e.k].half&&!e.dead),clean=()=>en.every(e=>e.k=='rk');   // half 중간 보스, clean 적이 다 사라졌는지(계속 떨어지는 운석은 빼고 본다)
 function build(n){const s=ST[n],out=[],sg=s.s.split('|').map(q=>q.trim().split(' '));sg[1].splice(ceil(sg[1].length/2),0,'M');let a=1;const add=(k,x,d=0,o={})=>out.push({at:a+d,k:GX.KEY[k]||k,x,...o}),q=(n>2?1:0)+(ch>1&&n>8?1:0);
  for(const z of sg.map(q=>q.join(' ')).join(' | ').split(' ')){let g=2.5;
   if(z=='V'){[0,1,-1,2,-2].forEach(i=>add('e1',180+i*52,abs(i)*.18));if(q)[1,-1].forEach(i=>add('e1',180+i*156,.6));if(q>1)[-1.5,-.5,.5,1.5].forEach(i=>add('e1',180+i*52,.9))}
@@ -237,11 +237,11 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
  const UG=CR[cr].u;if(P.ultT>0){P.ultT-=dt;shake=max(shake,6);if(CR[cr].jet)CX[CR[cr].jet].ult(dt);else{eb=eb.filter(b=>abs(b.x-P.x)>95||b.y>P.y);P.uk=(P.uk||0)-dt;if(P.uk<=0){P.uk=.1;for(const e of en)if(!e.dead&&abs(e.x-P.x)<95+DEF[e.k].r&&e.y<P.y){if(cr=='seol')chill(e,e.big);if(cr=='heuk')poison(e,2);hurtE(e,dps()*(MID(e.k)?.4:.75),e.x+(R()-.5)*30,e.y,G[UG[0]])};if(boss&&S=='play'&&abs(boss.x-P.x)<120&&boss.y<P.y){if(cr=='seol')boss.slow=2;if(cr=='heuk')poison(boss,2);hurtB(dps()*.45,boss.x+(R()-.5)*50,boss.y+30,G[UG[0]])}}for(let i=0;i<5;i++)ps.push({x:P.x+(R()-.5)*70,y:P.y-50-R()*40,vx:(R()-.5)*150,vy:-620-R()*300,l:.7,r:26+R()*24,g:R()<.4?G[UG[0]]:G[UG[1]]})}}
  // 등장과 끝
  if(S=='play'&&!P.out&&!boss){if(half())hold+=dt;else while(wi<wv.length&&wv[wi].at<=t-hold){const w=wv[wi],d=DEF[w.k];
-   if(w.mb&&en.length&&mw<6){mw+=dt;hold+=dt;break}wi++;     // 앞의 적이 물러난 뒤에 중간 보스가 나온다
+   if(w.mb&&!clean()&&mw<6){mw+=dt;hold+=dt;break}wi++;     // 앞의 적이 물러난 뒤에 중간 보스가 나온다
    if(w.mb){cp={i:wi-1,n:cp?.n||1,m:1};snd('warn',.8);eb=[];en.push({k:w.k,x:180,x0:180,y:-130,hp:d.hp*BH,mx:d.hp*BH,t:0,f:0,a:0,big:1,sh:1});break}
    if(w.k=='|'){cp={i:wi,n:(cp?.n||1)+1};FX.power();fx.push({x:180,y:250,l:1.6,s:cp.n+'구간'});drop(120,40,food('pearl'));drop(240,40,P.hp<HP()?food('peach'):special());continue}en.push({...w,y:w.y??d.y0??-60,hp:d.hp*HM,mx:d.hp*HM,t:0,f:0,x0:w.x,a:0,big:HEAVY(w.k),sh:(.5+R()*.8)*CM})}
   if(cur?.n==bgm()&&wi>wv.length*.6)music(bgm(),1.05+N*.006);
-  if(wi>=wv.length&&!en.length&&t>4){if(s.boss&&!P.bs){P.bs=1;cp={b:1,n:'보스'};S='warn';t=0;eb=[];music(null);snd('warn',1);flame(false);drag=null}else if(!s.boss)P.out=.01}}
+  if(wi>=wv.length&&clean()&&t>4){if(s.boss&&!P.bs){P.bs=1;cp={b:1,n:'보스'};S='warn';t=0;eb=[];music(null);snd('warn',1);flame(false);drag=null}else if(!s.boss)P.out=.01}}
  // 벼락
  if(s.w=='storm'&&S=='play'&&!P.out){if(!bolt){wx-=dt;if(wx<0)bolt={x:R()<.6?cl(P.x+(R()-.5)*40,30,330):40+R()*280,t:0}}else{bolt.t+=dt;if(bolt.t>.95&&!bolt.z){bolt.z=1;FX.zap();flash=.45;shake=12;for(let i=0;i<4;i++)arcTo(bolt.x+(R()-.5)*16,-10,bolt.x+(R()-.5)*10,H);if(abs(P.x-bolt.x)<24)hurtP();for(const e of en)if(abs(e.x-bolt.x)<30&&!DEF[e.k].sea)hurtE(e,60)}if(bolt.t>1.15){bolt=null;wx=2+R()*1.8}}}
  for(const e of en){if(e.boom){const b=e.boom;e.boom=0;hurtE(e,b,e.x,e.y,G.f1);if(e.dead)continue}ail(e,dt,h=>hurtE(e,h,e.x+(R()-.5)*20,e.y,G.psn,0));if(e.dead)continue;e.ice=max(0,(e.ice||0)-dt);const q=e.ice>0?.04:e.slow>0?e.fz?.38:.5:1;e.slow=max(0,(e.slow||0)-dt);const d=dt*q;e.t+=d;e.f=max(0,e.f-dt);e.fc=max(0,(e.fc||0)-dt);e.sq=max(0,(e.sq||0)-dt*9);e.sh-=d*(MID(e.k)?BS:1);if(e.ky){e.y+=e.ky*dt*3;e.ky*=1-min(1,dt*9)}pop(e,e.x,e.y-DEF[e.k].r,dt);
