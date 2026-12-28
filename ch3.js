@@ -29,7 +29,7 @@ const last=o=>Object.assign(g.eb[g.eb.length-1],o),jet=(x,y,r=8)=>g.ps.push({x,y
 const muz=(x,y,q=G.red)=>g.ps.push({x,y,vx:0,vy:0,l:.14,r:14,g:q});
 const AI={
  s1(e,d){const k=e.t*2.1;e.y+=(e.m?120:134)*d*(1+.5*sin(k*1.6));if(e.m)e.x=e.x0+e.m*sin(e.t*1.5)*120;else e.x=e.x0+cl(sin(k)*2,-1,1)*18;e.a=cos(k)*-.3;
-  if(e.sh<0&&e.y>24&&e.y<350){e.sh=g.N>1?1.75*g.CM:9;shoot(e.x,e.y+16,aim(e.x,e.y),168,'bv',4);muz(e.x,e.y+16,G.vio);FX.shot()}},
+  if(e.sh<0&&e.y>24&&e.y<350){e.sh=1.75*g.CM;shoot(e.x,e.y+16,aim(e.x,e.y),168,'bv',4);muz(e.x,e.y+16,G.vio);FX.shot()}},
  s5(e,d){if(e.t<.8){e.y+=(80-e.y)*d*4;e.a=atan2(-(g.P.x-e.x),g.P.y-e.y)}else{if(!e.vx){const a=aim(e.x,e.y),v=335+g.N*9;e.vx=cos(a)*v;e.vy=max(120,sin(a)*v);tone(300,1400,.25,'square',.03)}e.x+=e.vx*d;e.y+=e.vy*d;jet(e.x,e.y-16,11);
    if(!e.bm&&g.N>3&&e.y>g.P.y-150){e.bm=1;ring(e.x,e.y,g.N>7?8:6,120,'bo',e.t)}}},
  s2(e,d){e.y+=(e.y<120?110:54)*d;e.x=cl(e.x0+sin(e.t*1.6)*52,26,W-26);e.a=cos(e.t*1.6)*-.38;if(R()<.4)jet(e.x,e.y-26);
@@ -88,7 +88,7 @@ const WP={
  photon:{n:'추적 광자',d:'휘어 날아가 적을 찾아요',g:'vio',k:'#d79bff',f(x,y,L,D){const P=g.P,n=2+floor(L/2);P.shot+=.2;P.br=!P.br;for(let i=0;i<n;i++){const o=i-(n-1)/2,a=-PI/2+o*.6+(P.br?.12:-.12);g.fb.push({x:P.x+o*14,y:P.y-8,vx:cos(a)*560,vy:sin(a)*560,d:D*.2*.82/n,r:8,l:1.5,L:1.5,k:'phot',g:G.vio})}if(gate('w',.12))tone(700,1300,.1,'triangle',.07)}},
  sat:{n:'위성포',d:'둘레를 도는 위성이 함께 쏴요',g:'gold',k:'#ffd27a',f(x,y,L,D){const P=g.P,q=sats(),n=q.length+1;P.shot+=.13;for(const[a,b]of[[x,y],...q])g.fb.push({x:a,y:b-8,vx:0,vy:-760,d:D*.13*1.04/n,r:7,l:1,L:1,k:'sb',g:G.gold});if(gate('w',.1))tone(980,520,.07,'square',.03)}}};
 // 필살기: 하늘을 가르는 별빛 광선
-function ult(dt){const P=g.P;g.eb=g.eb.filter(b=>abs(b.x-P.x)>78||b.y>P.y+20);P.uk=(P.uk||0)-dt;if(P.uk<=0){P.uk=.1;const D=g.dps();for(const e of g.en)if(!e.dead&&abs(e.x-P.x)<62+g.DEF[e.k].r&&e.y<P.y)g.hurtE(e,D*.8,e.x+(R()-.5)*30,e.y,G.cyan);const b=g.boss;if(b&&g.S=='play'&&b.md!='in'&&abs(b.x-P.x)<125&&b.y<P.y)g.hurtB(D*.48,b.x+(R()-.5)*50,b.y+30,G.cyan)}for(let i=0;i<3;i++)g.ps.push({x:P.x+(R()-.5)*110,y:P.y-R()*400,vx:(R()-.5)*40,vy:-500,l:.4,r:6+R()*10,g:R()<.5?G.cyan:G.white})}
+function ult(dt){const P=g.P;g.eb=g.eb.filter(b=>abs(b.x-P.x)>78||b.y>P.y+20);P.uk=(P.uk||0)-dt;if(P.uk<=0){P.uk=.1;const D=g.dps();for(const e of g.en)if(!e.dead&&abs(e.x-P.x)<62+g.DEF[e.k].r&&e.y<P.y)g.hurtE(e,D*(g.DEF[e.k].mid?.42:.8),e.x+(R()-.5)*30,e.y,G.cyan);const b=g.boss;if(b&&g.S=='play'&&b.md!='in'&&abs(b.x-P.x)<125&&b.y<P.y)g.hurtB(D*.48,b.x+(R()-.5)*50,b.y+30,G.cyan)}for(let i=0;i<3;i++)g.ps.push({x:P.x+(R()-.5)*110,y:P.y-R()*400,vx:(R()-.5)*40,vy:-500,l:.4,r:6+R()*10,g:R()<.5?G.cyan:G.white})}
 
 /* ========== 아이템 ========== */
 function eat(k,say){const P=g.P;

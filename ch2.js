@@ -29,7 +29,7 @@ const muz=(x,y)=>g.ps.push({x,y,vx:0,vy:0,l:.12,r:13,g:G.f0});
 const AI={
  z1(e,d){if(e.m){e.x=e.x0+e.m*sin(e.t*1.5)*120;e.y+=124*d;e.a=cos(e.t*1.5)*-.5*e.m}
   else{e.y+=142*d;if(e.y>300){e.bv=(e.bv||0)+(e.x0<180?-1:1)*170*d;e.x+=e.bv*d;e.a=cl(-e.bv/260,-.8,.8)}else e.x=e.x0+sin(e.t*2.4)*12}
-  if(e.sh<0&&e.y>24&&e.y<350){e.sh=g.N>1?1.75*g.CM:9;const a=aim(e.x,e.y);for(const o of[-7,7])shoot(e.x+o,e.y+16,a,165,'bo',4);muz(e.x,e.y+18);FX.shot()}},
+  if(e.sh<0&&e.y>24&&e.y<350){e.sh=1.75*g.CM;const a=aim(e.x,e.y);for(const o of[-7,7])shoot(e.x+o,e.y+16,a,165,'bo',4);muz(e.x,e.y+18);FX.shot()}},
  z5(e,d){if(e.t<.8){e.y+=(80-e.y)*d*4;e.a=atan2(-(g.P.x-e.x),g.P.y-e.y)*.8;if(!e.si&&e.t>.3){e.si=1;siren()}}
   else{if(!e.vx){const a=aim(e.x,e.y),v=325+g.N*9;e.vx=cos(a)*v;e.vy=max(120,sin(a)*v)}e.x+=e.vx*d;e.y+=e.vy*d;if(!e.bm&&e.y>g.P.y-190){e.bm=1;if(g.N>2)fan(e.x,e.y+10,3,.34,150,'bv',PI/2)}g.ps.push({x:e.x,y:e.y-20,vx:0,vy:0,l:.3,r:10,g:G.smoke,sm:1})}},
  z2(e,d){e.y+=(e.y<120?100:56)*d;e.x=e.x0+sin(e.t*1.7)*46;e.a=cos(e.t*1.7)*-.35;if(e.sh<0&&e.y>40&&e.y<400){e.sh=1.95*g.CM;const a=aim(e.x,e.y);later(e,g.N>5?4:3,.11,()=>{for(const o of[-15,15])shoot(e.x+o,e.y+16,a+o*.004,190);muz(e.x,e.y+22);FX.shot()})}},
@@ -70,9 +70,9 @@ const WP={
  gun:{n:'기관포',d:'아주 빠르게 쏴요',g:'gold',k:'#ffd27a',f(x,y,L,D){const P=g.P,n=L<3?1:2,s=g.scale();P.shot+=.06;P.br=!P.br;for(let i=0;i<n;i++)for(const m of[-1,1])g.fb.push({x:x+m*(5+i*15)*s,y:y+i*16+(P.br?0:8),vx:0,vy:-880,d:D*.06*.98/(n*2),r:6,l:.95,L:.95,k:'gun',g:G.gold});gunS()}},
  ap:{n:'철갑탄',d:'적을 꿰뚫어요',g:'cyan',k:'#8fe6ff',f(x,y,L,D){const P=g.P,n=1+floor(L/2);P.shot+=.2;for(let i=0;i<n;i++){const o=i-(n-1)/2;g.fb.push({x:x+o*17,y:y+abs(o)*9,vx:o*8,vy:-820,d:D*.2*.92/n,r:9,l:1,L:1,k:'ap',g:G.cyan,p:4,hit:new Set})}if(gate('w',.1)){noise(.12,1500,200,.2);tone(140,50,.12,'triangle',.14)}}},
  rocket:{n:'유도 로켓',d:'적을 쫓아가요',g:'f1',k:'#ff9a5a',f(x,y,L,D){const P=g.P,n=2+floor(L/2);P.shot+=.3;for(let i=0;i<n;i++){const o=i-(n-1)/2;miss(P.x+o*22,P.y-6,o*90,D*.3*.84/n)}if(gate('w',.12))noise(.22,900,2400,.14,'bandpass',1)}},
- shot:{n:'산탄포',d:'가까이에서 강하고 총알을 지워요',g:'wind',k:'#9dffb8',f(x,y,L,D){const P=g.P,n=6+L;P.shot+=.21;for(let i=0;i<n;i++){const o=(i-(n-1)/2)/(n-1)*1.05+(R()-.5)*.05,v=640+R()*80;g.fb.push({x,y,vx:sin(o)*v,vy:-cos(o)*v,d:D*.21*1.65/n,r:7,l:.62,L:.62,k:'pel',g:G.wind,a:o,er:1})}if(gate('w',.1)){noise(.13,1900,260,.26);tone(120,48,.1,'square',.05)}}}};
+ shot:{n:'산탄포',d:'가까이에서 아주 강해요',g:'wind',k:'#9dffb8',f(x,y,L,D){const P=g.P,n=6+L;P.shot+=.21;for(let i=0;i<n;i++){const o=(i-(n-1)/2)/(n-1)*1.05+(R()-.5)*.05,v=640+R()*80;g.fb.push({x,y,vx:sin(o)*v,vy:-cos(o)*v,d:D*.21*1.65/n,r:7,l:.62,L:.62,k:'pel',g:G.wind,a:o})}if(gate('w',.1)){noise(.13,1900,260,.26);tone(120,48,.1,'square',.05)}}}};
 // 필살기: 유도 로켓 일제 사격
-function ult(dt){const P=g.P;P.uk=(P.uk||0)-dt;g.eb=g.eb.filter(b=>hypot(b.x-P.x,b.y-P.y)>120);while(P.uk<=0){P.uk+=.07;for(const m of[-1,1])miss(P.x+m*24,P.y,m*(120+R()*190),g.dps()*.33);if(gate('ul',.13))noise(.2,800,2600,.2,'bandpass',1)}}
+function ult(dt){const P=g.P;P.uk=(P.uk||0)-dt;g.eb=g.eb.filter(b=>hypot(b.x-P.x,b.y-P.y)>120);while(P.uk<=0){P.uk+=.07;for(const m of[-1,1])miss(P.x+m*24,P.y,m*(120+R()*190),g.dps()*(g.boss||g.en.some(e=>g.DEF[e.k].mid)?.17:.33));if(gate('ul',.13))noise(.2,800,2600,.2,'bandpass',1)}}
 
 /* ========== 아이템 ========== */
 function eat(k,say){const P=g.P;
@@ -104,7 +104,7 @@ function bossTick(b,dt){const P=g.P;b.t+=dt;b.mt+=dt;b.f=max(0,b.f-dt);for(const
  TP.forEach(([x,y],i)=>{b.ta[i]=lerp(b.ta[i],atan2(-(P.x-b.x-x),P.y-b.y-y),min(1,dt*3.5))});
  if(b.md=='in'){const u=min(1,b.mt/3.6);b.y=-150+(1-(1-u)**3)*292;if(u>=1){b.md='fight';b.mt=0;b.w0=b.t;g.shake=12}}
  else if(b.md=='rage'){b.x+=(180-b.x)*dt*2;if(b.mt>1.1){b.md='fight';b.mt=0;b.w0=b.t;b.atk=.3}}
- else if(b.md=='fight'){const w=b.t-b.w0;b.x+=(180+sin(w*.7)*34-b.x)*min(1,dt*2);b.y+=(142+sin(w*1.1)*14-b.y)*min(1,dt*2);b.atk-=dt;
+ else if(b.md=='fight'){const w=b.t-b.w0;b.x+=(180+sin(w*.7)*34-b.x)*min(1,dt*2);b.y+=(142+sin(w*1.1)*14-b.y)*min(1,dt*2);b.atk-=dt*g.BS;
   if(b.atk<=0&&!b.beam){const kd=b.sp++%(4+b.ph);
    if(kd==0){later(b,b.ph?3:2,.42,()=>{for(const i of[0,1]){const x=b.x+TP[i][0],y=b.y+TP[i][1]+18;fan(x,y,b.ph==2?6:5,.16,178+b.ph*14,'bv',b.ta[i]+PI/2);muz(x,y)}cannon()});b.atk=1.9-b.ph*.2}
    else if(kd==1){const n=5+b.ph*2;later(b,n,.13,i=>{mark(i%3?30+R()*300:P.x,i%3?300+R()*290:P.y,b.ph?46:42,1.1,{n:b.ph==2?6:0});tone(900,380,.2,'sine',.05)});b.atk=2.3-b.ph*.25}
