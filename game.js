@@ -374,7 +374,7 @@ for(const q of[C2,C3]){Object.assign(DEF,q.DEF);Object.assign(WP,q.WP);Object.as
 Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,SB.AI);Object.assign(SB.ATK,C3.ATK);I.tp=C2.TPI;
 
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */
-const PL=PLUS({W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale:()=>SC[rank-1],stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
+const PL=PLUS({W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale:()=>SC[rank-1],stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(HO.on())HO.draw();else if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
  get X(){return X},get P(){return P},get S(){return S},set S(v){S=v;if(v=='perk')flame(false)},get t(){return t},get ch(){return ch},get boss(){return S=='bossdie'?null:boss},get en(){return en},get fb(){return fb},get fx(){return fx},get wv(){return[wi,wv.length]},get half(){return!!half()},get ed(){return ed}});
 let EP=null;
 
@@ -392,12 +392,12 @@ const NM={haram:'하람',ara:'아라'},LINES={intro:{haram:[['haram','여기가 
  boss:{haram:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['haram','날개는 빼앗는 게 아니야. 보랏빛 구슬을 노리자, {n}!']],ara:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['ara','심연에 속은 거야. 몸통의 보랏빛 구슬이 약점이야!']]}};
 // 장마다 다른 것: 이름, 음악, 보스 그림, 대사. 2장과 3장은 각 파일의 info에 있다
 const CX=[,{info:{title:'1장 고대의 하늘',mid:'수문장',boss:'이무기',LINES,warn:'강한 기운이 다가온다',bgm:'bgm',bb:'bossbgm',pic:'bh',midPic:'e3'}},C2,C3],CI=()=>CX[ch].info,stgs=c=>CX[c].ST||ST1,stOf=c=>c==3?stars3:c==2?stars2:stars;
-let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr'])$(k).classList.toggle('on',k==id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
+let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho'])$(k).classList.toggle('on',k==id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
 function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next()}
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:k}.webp`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
 const ABIL={haram:'적이 터질 때 크게 폭발해 주변까지 휩쓸어요',ara:'방패가 다시 차오르고, 총알을 막으면 반격해요'};
-function title(){S='title';show('ti');$('tc').textContent=CHN[ch];music(bgm());flame(false);for(const k of['haram','ara'])$('p-'+k).setAttribute('aria-pressed',k==who);$('ab').textContent=ABIL[who];$('cb').innerHTML=badge()}
+function title(){S='title';show('ti');HO.draw();$('tc').textContent=CHN[ch];music(bgm());flame(false);for(const k of['haram','ara'])$('p-'+k).setAttribute('aria-pressed',k==who);$('ab').textContent=ABIL[who];$('cb').innerHTML=badge()}
 /* 첫 화면: 접속할 때마다 두 그림 중 하나가 무작위로 뜬다 */
 function intro(){$(Math.random()<.5?'ia':'ib').classList.add('on');show('in')}
 $('is').onclick=()=>{audio();FX.btn();title()};
@@ -408,21 +408,25 @@ let cfBack=title;
 function crafts(){show('cf');$('cl').innerHTML=Object.entries(CR).map(([k,q])=>{const ok=q.un(),o=mine(k),w=WP[q.wp[0]];return`<div class="${k==cr?'on':''}${ok?'':' no'}"><button class="pick" id="c-${k}" data-c="${k}" aria-pressed="${k==cr}" ${ok?'':'disabled'} aria-label="${q.n}${ok?' 강화하기':' 잠김'}"><img src="img/${k}${art(ok?o.r:1)}.webp" alt=""></button><section><b>${q.n}${k==cr?' <em>출격 중</em>':''}</b><p>${ok?`${w.n}: ${q.d}`:q.ho()}</p>${ok?`<span>${[1,2,3,4,5].map(i=>`<button id="r-${k}${i}" data-c="${k}" data-r="${i}" aria-pressed="${i==o.r}" ${i>o.t?'disabled':''} aria-label="${q.n} ${i}단계${i>o.t?' 잠김':''}">${i}</button>`).join('')} 단계</span>`:''}</section></div>`}).join('');$('cl').querySelector('.on')?.scrollIntoView({block:'nearest'})}
 $('cl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.c,r=+b.dataset.r;if(r)mine(k).r=r;pick(k);save();audio();FX.btn();if(!r)return GR.open(crafts,'c');crafts();$(b.id).focus()};
 $('cb').onclick=()=>{audio();FX.btn();cfBack=title;crafts()};$('mc').onclick=()=>{audio();FX.btn();cfBack=()=>map(sel);crafts()};$('cx').onclick=()=>{FX.btn();cfBack()};
-$('st').onclick=()=>{audio();FX.btn();map()};
+$('st').onclick=()=>{audio();FX.btn();home()};
 const XY=[0,[62,358],[158,378],[252,352],[300,284],[202,272],[96,262],[54,176],[146,158],[238,186],[284,84]],open=n=>n==1||stN()[n-1]>0;
 const CHN=CX.map(q=>q.info.title),stN=()=>stOf(ch),xy=()=>CI().xy||XY,openC=n=>n==1||(n==2?CH2_OPEN||seen2||stars[10]>0:CH3_OPEN||seen3||stars2[10]>0);
 const setCh=n=>{ch=n;U.wear(n);ST=stgs(n);N=1};
 // 2장에 처음 들어가면 참매를, 3장에 처음 들어가면 샛별을 만난다
-function goCh(n){setCh(n);const k=n==2&&!seen2?'hawk':n==3&&!seen3?'star':0;if(k){n==2?seen2=true:seen3=true;S='map';music(bgm());meet(k,()=>map());save()}else{save();map()}}
+function goCh(n,to=()=>map()){setCh(n);const k=n==2&&!seen2?'hawk':n==3&&!seen3?'star':0;if(k){n==2?seen2=true:seen3=true;S='map';music(bgm());meet(k,to);save()}else{save();to()}}
 $('ct').onclick=e=>{const n=+e.target.dataset.h;if(n==4&&!e.target.disabled){audio();FX.btn();return edMenu()}if(n&&n!=ch&&!e.target.disabled){audio();FX.btn();goCh(n);$('h'+n).focus()}};
 function map(n){if(ed)edEnd();S='map';show('mp');music(bgm());flame(false);boss=null;if(n)sel=n;else{sel=1;while(sel<10&&stN()[sel])sel++}drawMap();PL.onMap()}
-function drawMap(){N=sel;if(!PL.can(ch,sel,df))df=0;$('h4').disabled=!edOpen();$('dfr').innerHTML=PL.DF.map((q,i)=>`<button id="d${i}" data-d="${i}" aria-pressed="${i==df}" ${PL.can(ch,sel,i)?'':'disabled'} aria-label="${q.n}${PL.can(ch,sel,i)?'':' 잠김, 앞 단계에서 별 3개를 모으면 열려요'}">${q.n}</button>`).join('');{const v=GR.plv(who);$('lc').innerHTML=`<img src="img/${who}.webp" alt=""><b>${NM[who]} ${v.l}레벨</b><i>${X.ttl||GR.title(who)}</i><s><i style="width:${v.l<30?v.x/v.n*100:100}%"></i></s>`;$('lc').setAttribute('aria-label',`${NM[who]} ${v.l}레벨, 조종사 성장 보기`)}const XY=xy(),stars=stN();for(const n of[1,2,3]){$('h'+n).setAttribute('aria-pressed',n==ch);$('h'+n).disabled=!openC(n)}$('mt').textContent=CHN[ch].slice(3);let d='M'+XY[1];for(let i=2;i<11;i++){const a=XY[i-1],b=XY[i];d+=` Q${(a[0]+b[0])/2+(b[1]-a[1])*.25},${(a[1]+b[1])/2-(b[0]-a[0])*.18} ${b}`}
+function drawMap(){N=sel;if(!PL.can(ch,sel,df))df=0;$('h4').disabled=!edOpen();$('dfr').innerHTML=PL.DF.map((q,i)=>`<button id="d${i}" data-d="${i}" aria-pressed="${i==df}" ${PL.can(ch,sel,i)?'':'disabled'} aria-label="${q.n}${PL.can(ch,sel,i)?'':' 잠김, 앞 단계에서 별 3개를 모으면 열려요'}">${q.n}</button>`).join('');const XY=xy(),stars=stN();for(const n of[1,2,3]){$('h'+n).setAttribute('aria-pressed',n==ch);$('h'+n).disabled=!openC(n)}$('mt').textContent=CHN[ch].slice(3);let d='M'+XY[1];for(let i=2;i<11;i++){const a=XY[i-1],b=XY[i];d+=` Q${(a[0]+b[0])/2+(b[1]-a[1])*.25},${(a[1]+b[1])/2-(b[0]-a[0])*.18} ${b}`}
  $('mv').innerHTML=`<svg viewBox="0 0 360 400"><path d="${d}" fill="none" stroke="#0b0c10" stroke-width="13" stroke-linecap="round" opacity=".6"/><path d="${d}" fill="none" stroke="#ffcf6b" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/></svg>`+XY.map((p,n)=>n?`<button id="s${n}" data-n="${n}" class="${n%5?'':'b'}" aria-pressed="${n==sel}" ${open(n)?'':'disabled'} aria-label="${ch}-${n} ${ST[n].n}${open(n)?'':' 잠김'}" style="left:${p[0]/3.6}%;top:${p[1]/4}%">${n%5==0?`<img src="img/${n==5?CI().midPic:CI().pic}.webp" alt=""><s>${ch}-${n}</s>`:ch+'-'+n}${(()=>{let d=2;while(d&&!PL.starsAt(ch,n,d))d--;const z=PL.starsAt(ch,n,d);return z?`<u>${[1,2,3].map(i=>starS(i<=z,PL.DF[d].k)).join('')}</u>`:''})()}</button>`:'').join('');
- $('rb').classList.toggle('nw',X.ready()>0);$('mg').textContent='금화 '+gold.toLocaleString('en-US');$('mn').textContent=`${ch}-${sel} ${ST[sel].n}`;$('md').textContent=ST[sel].t;$('mu2').classList.toggle('nw',GR.ready());$('mb').textContent='보스 '+(DEF[ST[sel].boss]?.n||CI().boss);$('mgo').textContent=`${ch}-${sel} 출격`;$('mc').innerHTML=`<img src="img/${cr}${art(rank)}.webp" alt="">${CR[cr].n}`;$('mc').setAttribute('aria-label',`기체 고르기, 지금 ${CR[cr].n} ${rank}단계`)}
+ $('mg').textContent='금화 '+gold.toLocaleString('en-US');$('mn').textContent=`${ch}-${sel} ${ST[sel].n}`;$('md').textContent=ST[sel].t;$('hm').textContent=josa(HO.n,'으로','로');$('mb').textContent='보스 '+(DEF[ST[sel].boss]?.n||CI().boss);$('mgo').textContent=`${ch}-${sel} 출격`;$('mc').innerHTML=`<img src="img/${cr}${art(rank)}.webp" alt="">${CR[cr].n}`;$('mc').setAttribute('aria-label',`기체 고르기, 지금 ${CR[cr].n} ${rank}단계`)}
 $('mv').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){sel=+b.dataset.n;audio();FX.btn();drawMap();$('s'+sel).focus()}};
-$('dfr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){df=+b.dataset.d;audio();FX.btn();drawMap();$('d'+df).focus()}};$('lc').onclick=()=>{audio();FX.btn();GR.open(()=>map(sel),'p')};
-$('mgo').onclick=()=>{audio();FX.btn();start(sel,0,1)};$('mu2').onclick=()=>{audio();FX.btn();shop()};
-function shop(){S='map';GR.open(()=>map(sel),'c')}
+$('dfr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){df=+b.dataset.d;audio();FX.btn();drawMap();$('d'+df).focus()}};$('lc').onclick=()=>{audio();FX.btn();GR.open(home,'p')};
+$('mgo').onclick=()=>{audio();FX.btn();start(sel,0,1)};$('mu2').onclick=()=>{audio();FX.btn();shop()};$('hm').onclick=()=>{audio();FX.btn();home()};
+function shop(){S='map';GR.open(home,'c')}
+/* ========== 홈 화면: 둥지, 격납고, 정거장 (home.js) ========== */
+const HO=HOME({CR,I,C3:Craft3D,LF,art,model,josa,show:id=>show(id),pop:o=>PL.pop(o),stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()},enter(){if(ed)edEnd();S='map';music(bgm());flame(false);boss=null},go:n=>goCh(n,home),map:()=>map(),crafts(){cfBack=home;crafts()},
+ seen:v=>v?store.set({hv:v}):store.get().hv||{},next(){for(let n=1;n<11;n++)if(!stN()[n])return n;return 0},name:n=>ST[n].n,nm:w=>NM[w],up:()=>GR.ready(),news:()=>X.ready()>0,chip(){const v=GR.plv(who);$('lc').innerHTML=`<img src="img/${who}.webp" alt=""><b>${NM[who]} ${v.l}레벨</b><i>${X.ttl||GR.title(who)}</i><s><i style="width:${v.l<30?v.x/v.n*100:100}%"></i></s>`;$('lc').setAttribute('aria-label',`${NM[who]} ${v.l}레벨, 조종사 성장 보기`)},get ch(){return ch},get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold}});
+function home(){HO.open();PL.onMap()}
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;
 function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show(null);f()}
@@ -434,7 +438,7 @@ function remWin(){S='clear';flame(false);FX.win();const l=rem,n=N,m=X.RM[l-1],b=
  end('재도전 성공!',`${bossName(n)} · ${m.n}<br>${coinN()} ${g}개 획득<br>피격 ${P.hitN}번${l<3?`<br>${X.RM[l].n} 단계가 열려 있어요.`:''}`,l<3?X.RM[l].n+' 도전':'다른 보스 고르기',()=>l<3?rematch(ch,n,l+1):(S='map',X.open(()=>map(sel),'r')))}
 const bossName=(n,c=ch)=>{const b=stgs(c)[n].boss;return DEF[b]?.n||CX[c].info.boss};
 const bossRun=(n,bh=1,bs=1)=>start(n,{cp:{b:1,n:'보스'},bh,bs,kill:0,hitN:0,score:0});
-function end(h,p,b,f){$('er').hidden=true;$('eh').textContent=h;$('ep').innerHTML=p;$('e1').textContent=b;$('e1').onclick=()=>{audio();FX.btn();f()};$('e2').onclick=()=>{FX.btn();map(sel)};$('e2').textContent='지도로';show('en')}
+function end(h,p,b,f){$('er').hidden=true;$('eh').textContent=h;$('ep').innerHTML=p;$('e1').textContent=b;$('e1').onclick=()=>{audio();FX.btn();f()};$('e2').onclick=()=>{FX.btn();home()};$('e2').textContent=josa(HO.n,'으로','로');show('en')}
 const coinN=()=>kit()?.cn||'금화';
 function lose(){S='over';flame(false);music(null);burst(P.x,P.y,90,40);snd('big',1);FX.lose();slow=.6;gold+=P.gold;save();if(ed)return edLose();const xg=rem?'':GR.xp(4+floor(8*min(1,wi/wv.length)));save();const re=cp&&{cp,...RB,kill:P.kill,hitN:P.hitN,score:P.score,pk:P.pk,xl:P.xl,xp:P.xp,sd:P.sd};setTimeout(()=>S=='over'&&end('쓰러졌다',`모은 ${coinN()} ${P.gold}개는 가져왔어요.<br>강화로 공격력과 체력을 올리면 수월해져요.${xg}`,re?(re.cp.b?'보스부터 다시':re.cp.m?'중간 보스부터 다시':re.cp.n+'구간부터 다시'):'다시 도전',()=>start(N,re)),1300)}
 /* 끝없는 비행: 하늘을 하나 넘을 때마다 다음 장으로 이어진다. 쓰러지거나 나가면 기록을 남긴다 */
@@ -448,7 +452,7 @@ function edEnd(){const w=ed-1,sc=P?.score||0,nw=PL.best(w,sc);const xg=w?GR.xp(9
 function edLose(){const g=P.gold;setTimeout(()=>{if(S!='over')return;const{w,sc,nw,xg}=edEnd();end(w?w+'번째 하늘까지':'여기까지',`${nw&&w?'새 기록이에요!<br>':''}점수 ${sc.toLocaleString('en-US')}<br>${coinN()} ${g}개 획득${xg}<br>최고 기록 ${PL.data.ed.w}번째 하늘`,'다시 도전',edStart)},1300)}
 function win(){if(rem)return remWin();if(ed)return edNext();S='clear';X.add('clear');if(P.hitN<3)X.add('neat');flame(false);FX.win();sel=N;const kr=min(1,P.kill/tot),st=1+(P.hitN<4?1:0)+(kr>=.85?1:0),q=PL.DF[df],was=PL.starsAt(ch,N,df),first=!was,all=P.sv>=PL.total(),g=ceil((P.gold+(first?30+N*8:10)*q.g+(all?20:0))*(df?1+(q.g-1)*.6:1)*GR.val.gold());gold+=g;const st0=stN(),bN=CI().boss;const ev=(N==5&&!mine(cr)[G5()]||N==10)&&GR.wants(cr),had=Object.keys(CR).filter(k=>CR[k].un()),f0=frag;const st1={...st0,[N]:max(st0[N]||0,st)};if(df)PL.setStar(ch,N,df,st);else if(ch==3)stars3=st1;else if(ch==2)stars2=st1;else stars=st1;if(N==10&&ch==1)frag=min(NEED,frag+st);const mt=ev&&GR.give(cr);if(ev&&N==5)mine(cr)[G5()]=1;const xg=GR.xp(Math.round((12+N*2+st*4)*q.x))+PL.petXp(12+N*2),op=st>2&&was<3&&df<2?`<br>${ch}-${N} ${PL.DF[df+1].n} 단계가 열렸어요!`:'';const got=Object.keys(CR).filter(k=>CR[k].un()&&!had.includes(k));save();
  const p=`<u>${[1,2,3].map(i=>starS(i<=st)).join('')}</u>${coinN()} ${g}개 획득<br>격파 ${floor(kr*100)}% · 피격 ${P.hitN}번 · 구출 ${P.sv}/${PL.total()}${all?' (금화 +20)':''}${st<3?'<br>별 3개: 피격 3번 이하, 85% 이상 격파':''}${frag>f0?`<br>이무기 조각 ${frag-f0}개 획득 (${frag}/${NEED})`:''}${xg}${op}`;for(let i=0;i<st;i++)setTimeout(()=>FX.star(i),350+i*230);
- const nx=()=>{const k=got.shift();k?meet(k,nx):N<10?map(N+1):ch<3&&first&&!df&&openC(ch+1)?goCh(ch+1):ch==3&&first&&!df?talk(CI().LINES.end,()=>map(10)):map(10)};
+ const nx=()=>{const k=got.shift();k?meet(k,nx):N<10?map(N+1):ch<3&&first&&!df&&openC(ch+1)?goCh(ch+1,home):ch==3&&first&&!df?talk(CI().LINES.end,()=>map(10)):map(10)};
  if(ev)end(N==10?bN+' 격파!':CI().mid+' 격파!',p+`<br>${josa(mt,'을','를')} 얻었어요. 강화 화면에서 ${top+1}단계로 승급할 때 써요.`,'승급하러 가기',()=>{S='map';GR.open(nx,'c')});else end(N==10?bN+' 격파!':`${ch}-${N}${df?' '+q.n:''} 돌파!`,p,N<10?'다음 스테이지':'지도로',nx);if(got.length)$('e2').onclick=()=>{FX.btn();nx()}}
 function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>지도에서 기체를 바꿀 수 있어요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
 const G5=()=>[,'g5','h5','i5'][ch];
@@ -459,7 +463,7 @@ let evoT=0,evoN=1;
 function evoStep(dt){if(!(evoT>0))return;evoT-=dt;for(let i=0;i<2;i++){const a=R()*T,r=150+R()*60;ps.push({x:180+cos(a)*r,y:330+sin(a)*r,vx:-cos(a)*r*2.4,vy:-sin(a)*r*2.4,l:.45,r:5+R()*5,g:G[CR[cr].g]})}
  if(evoT<=0){rank=top=evoN;save();snd('evolve',1);flash=1;fx.push({x:180,y:330,r:260,l:1,g:G[CR[cr].g],ring:CR[cr].k},{x:180,y:330,r:150,l:1,g:G.white});for(let i=0;i<40;i++){const a=R()*T,v=90+R()*260;ps.push({x:180,y:330,vx:cos(a)*v,vy:sin(a)*v,l:.6+R()*.7,r:4+R()*6,g:G[CR[cr].g]})}}}
 function pause(){if(S!='play'||P.out)return;S='pause';flame(false);vol();pauseUI()}
-function pauseUI(){end('잠시 멈춤','끌어서 움직여요. 가운데를 톡톡 치면 공중제비,<br>왼쪽이나 오른쪽을 톡톡 치면 그쪽으로 돌아요.<br>움직이는 중에는 다른 손가락으로 한 번만 쳐요.<br>키보드는 방향키, 스페이스바, X키를 써요.'+PL.chosen(),'계속하기',()=>{show(null);S='play';vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();map(sel);vol()}}
+function pauseUI(){end('잠시 멈춤','끌어서 움직여요. 가운데를 톡톡 치면 공중제비,<br>왼쪽이나 오른쪽을 톡톡 치면 그쪽으로 돌아요.<br>움직이는 중에는 다른 손가락으로 한 번만 쳐요.<br>키보드는 방향키, 스페이스바, X키를 써요.'+PL.chosen(),'계속하기',()=>{show(null);S='play';vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();home();vol()}}
 // 멈춤에서 나가도 쓰러졌을 때처럼 모은 금화를 가져온다
 function quit(){gold+=P.gold;P.gold=0;save()}
 $('e3').onclick=()=>{FX.btn();quit();rem?rematch(ch,N,rem):ed?(edEnd(),edStart()):start(N);vol()};$('e4').onclick=()=>{FX.btn();settings(pauseUI)};
@@ -469,8 +473,8 @@ let seBack=null;
 const SE=[['m','소리',['끔','켬']],['bg','음악 크기',0,100],['fx','효과음 크기',0,100],['sen','이동 감도',50,200],['vib','진동',['끔','켬']],['shk','화면 흔들림',['끔','약하게','보통']],['fl','번쩍임',['끔','약하게','보통']],['sw','회피와 필살 버튼',['기본','좌우 바꿈']],['brd','탑승 장면',['끔','처음만','항상']]];
 function settings(back){seBack=back;show('se');$('sl').innerHTML=SE.map(([k,n,a,b])=>{const v=k=='m'?+!muted:opt[k];return`<div role="group" aria-label="${n}"><b>${n}${k=='vib'&&!navigator.vibrate?'<i>이 기기는 지원하지 않아요</i>':''}</b><span>${Array.isArray(a)?a.map((s,i)=>`<button id="o-${k}${i}" data-k="${k}" data-v="${i}" aria-pressed="${i==v}">${s}</button>`).join(''):`<button id="o-${k}-" data-k="${k}" data-v="${v-10}" ${v<=a?'disabled':''} aria-label="${n} 줄이기">-</button><em>${v}%</em><button id="o-${k}+" data-k="${k}" data-v="${v+10}" ${v>=b?'disabled':''} aria-label="${n} 키우기">+</button>`}</span></div>`}).join('')}
 $('sl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k,v=+b.dataset.v;audio();if(k=='m')setMute(!v);else{opt[k]=v;store.set({opt});vol()}FX.btn();if(k=='vib')vib(35);settings(seBack);$(b.id)?.focus()};
-$('wb').onclick=()=>{audio();FX.btn();WR.open(()=>map(sel))};$('rb').onclick=()=>{audio();FX.btn();X.open(()=>map(sel))};
-$('gs').onclick=()=>{audio();FX.btn();const m=S=='map';settings(m?()=>map(sel):title)};$('sx').onclick=()=>{FX.btn();seBack()};
+$('wb').onclick=()=>{audio();FX.btn();WR.open(home)};$('rb').onclick=()=>{audio();FX.btn();X.open(home)};
+$('gs').onclick=()=>{audio();FX.btn();const m=S=='map',h=HO.on();settings(h?home:m?()=>map(sel):title)};$('sx').onclick=()=>{FX.btn();seBack()};
 $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
 
 // 마우스로 누르다 조금 움직이면 브라우저가 그림 끌기를 시작해 클릭이 사라진다. 끌기를 막는다
