@@ -61,7 +61,7 @@ function tick(dt){const P=g.P,s=ST[g.N];
  if(g.ch==2&&(s.w=='flak'||s.flak)&&g.S=='play'&&!P.out&&g.t>3&&!g.boss){fw-=dt;if(fw<0){fw=2.5-g.N*.08;mark(P.x+(R()-.5)*30,P.y+(R()-.5)*30);mark(50+R()*260,240+R()*330,38,1.25)}}
  for(const b of bz){b.t+=dt;if(b.t>=b.T){b.dead=1;burst(b.x,b.y,b.r*1.15,14,G.f1);cannon();g.shake=max(g.shake,6);if(hypot(P.x-b.x,P.y-b.y)<b.r)g.hurtP();if(b.n)ring(b.x,b.y,b.n,110,'bo',R())}}bz=bz.filter(b=>!b.dead);
  if(raid){raid.y-=dt*330;raid.k-=dt;if(raid.k<=0){raid.k=.09;const x=30+R()*300,y=raid.y+(R()-.5)*90;burst(x,y,58,10,G.f0);FX.boom(0);g.shake=max(g.shake,7);const D=g.dps()*.55;for(const e of g.en)if(!e.dead&&abs(e.y-y)<90)g.hurtE(e,D,e.x+(R()-.5)*20,e.y,G.f0);if(g.boss&&g.S=='play'&&g.boss.md!='in'&&abs(g.boss.y-y)<90)g.hurtB(D*.8,g.boss.x+(R()-.5)*80,g.boss.y+20,G.f0);g.eb=g.eb.filter(b=>abs(b.y-y)>80)}if(raid.y<-120)raid=null}
- for(const b of g.fb)if(b.k=='miss'){const q=target(b.x,b.y);if(q){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*7.5,dt*7.5),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}const v=hypot(b.vx,b.vy),z=min(620,v+900*dt)/v;b.vx*=z;b.vy*=z;b.a=atan2(b.vx,-b.vy);if(R()<.7)g.ps.push({x:b.x-b.vx*.02,y:b.y-b.vy*.02,vx:0,vy:0,l:.3,r:6,g:R()<.5?G.f1:G.smoke,sm:R()<.4?1:0})}}
+ for(const b of g.fb)if(b.k=='miss'){const q=g.target(b.x,b.y);if(q){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*7.5,dt*7.5),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}const v=hypot(b.vx,b.vy),z=min(620,v+900*dt)/v;b.vx*=z;b.vy*=z;b.a=atan2(b.vx,-b.vy);if(R()<.7)g.ps.push({x:b.x-b.vx*.02,y:b.y-b.vy*.02,vx:0,vy:0,l:.3,r:6,g:R()<.5?G.f1:G.smoke,sm:R()<.4?1:0})}}
 function target(x,y){let m=1e9,o=null;for(const e of g.en)if(!e.dead&&e.y>-10){const q=hypot(e.x-x,e.y-y);if(q<m){m=q;o=e}}const b=g.boss;if(b&&b.md!='in'){const L=b.kind?b.eng.filter(e=>e.hp>0).map(e=>({x:b.x+e.x,y:b.y+e.y})):g.GEM.map(i=>({x:b.n[i][0],y:b.n[i][1]})).filter(p=>p.x>0&&p.x<W&&p.y>0);L.push({x:b.x,y:b.y+12});for(const p of L){const q=hypot(p.x-x,p.y-y);if(q<m){m=q;o=p}}}return o}
 
 /* ========== 참매 무기 ========== */
@@ -149,7 +149,7 @@ function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillR
  else return false;return true}
 function over(){if(raid)for(const[x,y,w]of[[180,0,120],[72,56,92],[288,56,92]]){const i=I.hawk5,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
 // 참매 4단계부터 함께 나는 호위기
-function escort(P,rank){if(rank<4||P.out)return;const i=I.hawk1,w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
+function escort(P,rank){if(rank<4||P.out)return;const i=I[g.kit()+1],w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
 const TPI0=cvs(13,44,x=>{Pa(x,'M6.5,43 Q1.5,38 2,26 V8 H11 V26 Q11.5,38 6.5,43Z','#7c8890','#1c242a',1.2);Pa(x,'M2.2,28 H10.8 V32 H2.2Z','#d8402e');Pa(x,'M3,8 L0.6,1 H12.4 L10,8Z','#4a545c','#1c242a',1)});
 
 /* ========== 이야기 ========== */
@@ -159,4 +159,4 @@ const TPI=Object.assign(TPI0,{naturalWidth:TPI0.width,naturalHeight:TPI0.height}
 return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship',
   xy:[0,[70,356],[172,372],[286,338],[230,272],[116,284],[48,216],[130,176],[216,190],[306,196],[290,92]]},
  kit:{coin:'medal',cn:'훈장',food:{pearl:'ammo',peach:'tool'},sp:['fuel','raid'],part:'강철 부품을'},
- DEF,KEY,AI,IC,TPI,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,drawB,over,escort,runQ,bz:()=>bz}};
+ DEF,KEY,AI,IC,TPI,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,drawB,over,escort,runQ,bz:()=>bz}};
