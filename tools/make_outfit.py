@@ -84,34 +84,112 @@ def edge(a, b):                                # a에서 b와 만나는 가장�
 def bandof(d, a, b, w=2.2): f = edge(a, b); return np.where(f > 19, -1, mn(f, w - f))
 SV, GO = [.80, .84, .95], [1, .68, .27]
 
-def galaxy(d):                                 # 은하 무대복: 스팽글 재킷, 등에 큰 별, 어깨를 잇는 구슬 사슬
-    k = Kit(d); x, y, h = d['x'], d['y'], d['har']; m = d['m']; t = np.clip(y / 130, 0, 1)[..., None]
-    q, r = cells(d['sx'], d['sy'], 1.75); tw = (.35 + 1.0 * q ** 2.2 + 1.5 * (q > .955)) * ss(.62, .30, r); C = [[.10, .10, .34], [.24, .08, .42], [.42, .10, .40]] if h else [[.70, .66, .92], [.62, .60, .98], [.90, .58, .86]]
-    C = np.array(C, F); b = np.where(t < .5, mix(C[0], C[1], t * 2), mix(C[1], C[2], t * 2 - 1)); hue = sin(q * 40)[..., None] * np.array([.10, .02, -.06], F); jk = (b + hue * (1 if h else .8)) * (d['sh'][..., None] ** .8) * (.55 + tw[..., None] * (1.0 if h else .62)) + (tw * ss(1.0, 1.9, d['sh']) * (.22 if h else .3))[..., None] + ((q > .975) & (r < .4))[..., None] * .55
-    k.put('J', jk); k.put('A', cloth(d, [.045, .035, .10] if h else [.16, .08, .36], .9, .30, (.7, .65, 1), 1.1)); k.put('T', cloth(d, [.05, .045, .085] if h else [.075, .065, .12], .6, .06, (.75, .7, 1))); k.put('B', cloth(d, [.50, .52, .62] if h else [.74, .72, .84], .75, .35)); k.put('G', cloth(d, [.62, .62, .72], .7, .2))
-    on = m['J']
-    f = star(x, y - 45, 25); k.add(mn(f, 3.1 - f), SV, 1.4, on); k.add(star(x, y - 45, 15.5), [.55, .50, 1.0] if h else [1, .45, .75], 3, on, True)
-    for i, (e, dp) in enumerate(((40, 13), (37, 21))):         # 구슬 사슬
-        for u in np.linspace(-1, 1, 33 - i * 2): cx, cy = u * e, 1 + 4 * ab(u) + dp * (1 - u * u); k.add(1.15 - np.sqrt((x - cx) ** 2 + (y - cy) ** 2), SV, 1.1, on)
-    k.add(bandof(d, m['J'], m['T'], 2.4), SV, 1.2); k.add(bandof(d, m['B'], m['T'], 3), SV, 1.4); k.add(bandof(d, m['J'], m['G'], 2.4), SV, 1.2); return k.out()
-def royal(d):                                  # 하얀 제복: 금실 날개 자수와 금 단추, 금빛 견장
-    k = Kit(d); x, y, h = d['x'], d['y'], d['har']; m = d['m']; ax = ab(x); nv = [.035, .06, .19]
-    k.put('J', cloth(d, [.80, .79, .80], .5 if h else .8, .12)); k.put('A', cloth(d, nv if h else [.10, .19, .46], .8, .16, (.6, .75, 1))); k.put('T', cloth(d, [.72, .71, .73] if h else nv, .5 if h else .6, .05)); k.put('B', cloth(d, [.045, .045, .06] if h else [.80, .79, .82], 1.1 if h else .7, .55, (1, 1, 1), 1.2)); k.put('G', cloth(d, [.80, .79, .80], .6, .12)); on = m['J']
-    for w, a in (((3, 27), .0), ((4, 33), .0), ((5, 39), .0), ((6, 45), .0)):
-        i = w[0] - 3; k.add(1.15 - poly(ax, y, bezier((3 + i * .3, 38 + i * 6), (12 - i, 33 + i * 6), (26 - i * 3.6, 21 + i * 8.5))), GO, 1.1, on)
-    k.add(1.0 - poly(ax, y, bezier((3, 37), (14, 28), (27, 18))), GO, 1, on); k.add(star(x, y - 45, 8, 8, .5), GO, 1.6, on); k.add(3.0 - np.sqrt(x * x + (y - 45) ** 2), [.05, .16, .62], 2.4, on, True)
-    for yy in range(66, 108, 10): k.add(2.0 - np.sqrt((ax - 7) ** 2 + (y - yy) ** 2), GO, 1.6, on); k.add(.55 - seg(x, y, (-7, yy), (7, yy)), GO, .6, on)
-    A = m['A']; k.add(bandof(d, np.clip(m['J'] - A, 0, 1), A, 1.5), GO, .9); k.add(bandof(d, m['J'], m['T'], 3), GO, 1.4); k.add(bandof(d, m['B'], m['T'], 3.4), GO, 1.6); k.add(bandof(d, m['G'], m['J'], 2.4), GO, 1.2); return k.out()
-def neon(d):                                   # 네온 시티: 검은 에나멜 재킷에 빛나는 선과 날개
-    k = Kit(d); x, y, h = d['x'], d['y'], d['har']; m = d['m']; ax = ab(x); c1, c2 = ([.05, .75, 1], [.45, .25, 1]) if h else ([1, .12, .62], [.10, .75, 1]); on = m['J']
-    k.put('J', cloth(d, [.05, .052, .068], 1.1, .62, (.75, .85, 1), 1.0)); k.put('A', cloth(d, np.array(c2, F) * .22 + .02, .9, .5, c2, 1.0)); k.put('T', cloth(d, [.055, .056, .07], .6, .06, (.7, .8, 1))); k.put('B', cloth(d, [.05, .05, .062], 1.0, .7, (.8, .9, 1), 1.05)); k.put('G', cloth(d, [.05, .05, .06], .9, .4, c1, 1.0))
-    for i in range(4): k.neon(poly(ax, y, [(3.5, 52 + i * 3), (13 - i, 40 + i * 6.5), (30 - i * 5.0, 22 + i * 9)]), c1, .62, on)
-    k.neon(ab(star(x, y - 47, 6, 4, .4)), c2, .5, on); k.neon(ax + (y < 60) * 99 + (y > 122) * 99, c1, .5, on)
-    for a, b, c, w in (('J', 'T', c1, .7), ('B', 'T', c1, .8), ('J', 'G', c1, .8)): k.neon(ab(edge(m[a], m[b]) - .8), c, w)
-    k.neon(ab(edge(m['A'], np.clip(m['J'] - m['A'], 0, 1)) - .3), c2, .45, on, .6)
-    return k.out()
-OUT = dict(gal=galaxy, roy=royal, neo=neon)
-def make(who, pose, o): v = OUT[o](parts(who, pose)); return Image.fromarray((v * 255 + .5).astype('uint8'))
+# ---------- 옷의 모양 ---------- 몸 좌표(x 오른쪽, y 아래, 목 아래가 0)로 만들어 자세마다 옮겨 붙인다
+Q = 4                                          # 한 단위의 점 수
+def pane(x0, x1, y0, y1): X, Y = grid((x1 - x0) * Q, (y1 - y0) * Q); return X / Q + x0, Y / Q + y0
+def rgba(v, a): return np.concatenate([np.clip(v, 0, 1), np.clip(a, 0, 1)[..., None]], -1)
+def stack(*ls):                                # 겹쳐 하나로
+    o = ls[0].copy()
+    for t in ls[1:]: a = t[..., 3:]; b = o[..., 3:]; n = a + b * (1 - a); o = np.concatenate([(t[..., :3] * a + o[..., :3] * b * (1 - a)) / (n + 1e-6), n], -1)
+    return o
+def place(d, layer, x0, y0, q=Q):              # 몸 좌표의 그림을 자세에 맞춰 놓는다
+    o = d['o']; k, a, n = o['k'], o['a'], o['n']; H, W = d['L'].shape; ca, sa = np.cos(a) / k / Z * q, np.sin(a) / k / Z * q; cx, cy = n[0] * Z, n[1] * Z
+    pm = layer.copy(); pm[..., :3] *= pm[..., 3:]; ch = [Image.fromarray((pm[..., i] * 255).astype(F), 'F').transform((W, H), Image.AFFINE, (ca, sa, -ca * cx - sa * cy - x0 * q, -sa, ca, sa * cx - ca * cy - y0 * q), Image.BICUBIC) for i in range(4)]; r = np.stack([np.asarray(c) for c in ch], -1) / 255; r[..., :3] /= r[..., 3:] + 1e-5; return np.clip(r, 0, 1)
+def panel(X, Y, d, Zh, base, trim, metal, h=.9):   # 천 한 장. d 가장자리까지의 거리, trim 쇠 장식 자리
+    z = (Zh + 1.6 * ss(0, 2.2, d) + trim * h) * Q; return relief(z, paint(base, trim, np.array(metal, F)), trim, np.clip(d * Q + .5, 0, 1), flat=1.5, gl=.10)
+def deco(kind, X, Y, seed=1):                  # 천에 뿌리는 별이나 불티
+    rs = np.random.RandomState(seed); e = np.zeros_like(X)
+    for _ in range(70): x, y, r = rs.uniform(X.min(), X.max()), rs.uniform(Y.min(), Y.max()), .22 + rs.rand() ** 4 * 1.0; q, w = ab(X - x), ab(Y - y); e = e + ex(-(q * q + w * w) / (r * r)) + (r > .7) * ex(-(q * w * 4 + (q + w) * .9))
+    return np.clip(e, 0, 1.2)
+TH = dict(                                     # 주제마다의 색: c 겉, i 안감, m 쇠, g 보석, e 빛
+    gal=dict(c=[[.10, .09, .36], [.36, .10, .50], [.66, .22, .60]], i=[.40, .34, .72], m=SV, g=[.35, .45, 1.], e=[.72, .80, 1.]),
+    roy=dict(c=[[.80, .77, .74], [.80, .77, .74], [.78, .74, .70]], i=[.52, .02, .04], m=GO, g=[.70, .0, .03], e=[1, .82, .45]),
+    neo=dict(c=[[.035, .035, .055], [.06, .035, .10], [.16, .03, .22]], i=[.12, .02, .16], m=[.26, .27, .36], g=[.95, .06, .6], e=[1, .16, .66]))
+def grad(C, v): C = np.array(C, F); v = np.clip(v, 0, 1)[..., None]; return np.where(v < .5, mix(C[0], C[1], v * 2), mix(C[1], C[2], v * 2 - 1))
+def sheen(b, X, Y): return b * (1 + .22 * fbm(X * .06, Y * .03)[..., None])
+def glowline(L, dd, c, w=.5):                  # 그림 L 위에 빛나는 선
+    k = ex(-(mx(0, dd - w * .5) / (w * .6)) ** 2)[..., None]; h = ex(-dd / (w * 4.5))[..., None] * .5; L = L.copy(); L[..., :3] = np.clip(L[..., :3] + (k * (np.array(c, F) * .8 + .5) + h * np.array(c, F)), 0, 1); return L
+
+def skirt(t, kind):                            # 두 겹 주름 스커트. 아래에는 레깅스와 긴 부츠를 갖춘다
+    X, Y = pane(-90, 90, 70, 165); y0 = 82; out = []
+    for l, (y1, h1, n) in enumerate(((146, 66, 13), (134, 60, 9))):
+        v = np.clip((Y - y0) / (y1 - y0), 0, 1); hw = 29 + (h1 - 29) * v ** .72; u = X / hw; hem = y1 - 15 * u * u + 1.6 * sin(u * n * np.pi); f = mn(mn((1 - ab(u)) * hw, hem - Y), Y - (y0 - 2 + 3 * (1 - u * u)))
+        ph = u * n / 2 + .5; saw = ph - np.floor(ph); z = (4.6 * saw ** .8 - 4.6 * ss(.90, 1, saw)) * (.25 + .9 * v) + 20 * np.sqrt(mx(0, 1 - (u * .96) ** 2)); hd = hem - Y
+        if l == 0: b = sheen(np.zeros(X.shape + (3,), F) + np.array(t['i'], F), X, Y); tr = ss(.8, 1.1, hd) * ss(2.4, 2.1, hd)
+        else: b = sheen(grad(t['c'], v), X, Y); tr = mx(ss(1.6, 1.9, hd) * ss(5.2, 4.9, hd), ss(6.6, 6.8, hd) * ss(7.6, 7.4, hd))
+        L = panel(X, Y, f, z, b, tr, t['m'])
+        if kind == 'gal': L[..., :3] = np.clip(L[..., :3] + (deco(kind, X, Y, 3 + l) * (tr < .5))[..., None] * np.array(t['e'], F) * .9, 0, 1)
+        if kind == 'neo': L = glowline(L, ab(hd - (1.6 if l == 0 else 3.4)), t['e'], .7)
+        out.append(L)
+    return stack(*out), -90, 70
+def ribbons(t, kind, y0=84, big=1.):           # 허리 뒤의 큰 리본과 길게 날리는 두 끈
+    X, Y = pane(-95, 95, 55, 245); ls = []; ax = ab(X); vv = np.clip((Y - y0) / 128, 0, 1)
+    for s, ln, ph in ((-1, 128, 0.), (1, 116, 1.3)):
+        v = np.clip((Y - y0) / ln, 0, 1); cx = s * (5 + 44 * v ** 1.1) + 7 * sin(v * 6 + ph) * v; hw = 4.5 + 8 * v; q = (X - cx) / hw; f = mn((1 - ab(q)) * hw, mn(Y - y0, y0 + ln - 13 * (1 - ab(q)) - Y)); z = 3.4 * sin(v * 13 + q * 1.5 + ph) + 1.6 * sin(q * 5 + v * 5); b = sheen(mix(np.array(t['i'], F), np.array(t['i'] if kind == 'roy' else t['c'][2], F), v[..., None] * .5), X, Y); tr = ss(1, 1.2, f) * ss(2.4, 2.2, f); L = panel(X, Y, f, z, b, tr, t['m'])
+        if kind == 'neo': L = glowline(L, ab(f - 1.5), t['e'], .5)
+        ls.append(L)
+    for s in (-1, 1):                          # 리본의 고리
+        w = 30 * big; x = X * s / w; yy = (Y - y0 + 1 + 8 * mx(0, x)) / (13 * big); r = np.sqrt(((x - .53) / .50) ** 2 + (yy / (.35 + .75 * np.clip(x, 0, 1) ** .7)) ** 2); f = (1 - r) * 9 * big; z = 9 * np.sqrt(mx(0, 1 - r * r)) + 2.0 * sin(yy * 5 + x * 3) * np.clip(1.1 - x, 0, 1); b = sheen(np.zeros(X.shape + (3,), F) + np.array(t['i'], F) * 1.15, X, Y); tr = ss(.9, 1.1, f) * ss(2.2, 2.0, f); L = panel(X, Y, f, z, b, tr, t['m']); ls.append(glowline(L, ab(f - 1.4), t['e'], .5) if kind == 'neo' else L)
+    r = np.sqrt((X / 7) ** 2 + ((Y - y0) / 8) ** 2); f = (1 - r) * 7; g = r < .66; b = np.where(g[..., None], np.array(t['g'], F), np.array(t['m'], F)); ls.append(relief((9 * np.sqrt(mx(0, 1 - r * r)) + 2 * (ab(r - .75) < .1)) * Q, b, np.ones_like(X), np.clip(f * Q + .5, 0, 1), g * 1., flat=1.3)); return stack(*ls), -95, 55
+def coat(t, kind):                             # 길게 갈라진 코트 자락: 안쪽 한 장, 겉 두 장
+    X, Y = pane(-105, 105, 98, 245); ls = []; y0 = 106
+    v = np.clip((Y - y0) / 104, 0, 1); hw = 34 + 14 * v; u = X / hw; f = mn(mn((1 - ab(u)) * hw, Y - y0), y0 + 96 + 6 * sin(u * 7) - Y); z = 3 * sin(u * 9 + v * 2) * (.3 + v); ls.append(panel(X, Y, f, z, sheen(np.zeros(X.shape + (3,), F) + np.array(t['i'], F) * .8, X, Y), ss(1, 1.2, f) * ss(2.6, 2.4, f), t['m']))
+    for s in (-1, 1):
+        v = np.clip((Y - y0) / 128, 0, 1); a = 1.5 + 24 * v ** 1.5 + 2 * sin(v * 7 + s); b_ = 45 + 40 * v ** .85 + 3 * sin(v * 5 + 1); x = X * s; q = (x - a) / (b_ - a); hem = y0 + 126 - 30 * mx(0, q - .25) ** 1.2 - 12 * mx(0, .25 - q) + 2 * sin(q * 9); f = mn(mn(x - a, b_ - x), mn(Y - y0 - 2, hem - Y)); z = (2.8 * sin(q * 8.5 + v * 2.5 + s) + 1.6 * sin(q * 17 + 2)) * (.35 + v * 1.1) + 7 * np.sqrt(mx(0, 1 - (q * 2 - 1) ** 2)); b = sheen(grad(t['c'], v), X, Y); tr = mx(ss(1.2, 1.5, f) * ss(5.0, 4.7, f), ss(6.6, 6.8, f) * ss(7.6, 7.4, f))
+        g = ab(star(x - mix(a, b_, .5), Y - (y0 + 78), 11, 8, .42)); g2 = star(x - mix(a, b_, .5), Y - (y0 + 78), 11, 8, .42); tr = mx(tr, ss(0, .3, g2) * (f > 8)); L = panel(X, Y, f, z, b, tr, t['m'])
+        if kind == 'gal': L[..., :3] = np.clip(L[..., :3] + (deco(kind, X, Y, 9 + s) * (tr < .5))[..., None] * np.array(t['e'], F), 0, 1)
+        if kind == 'neo': L = glowline(glowline(L, ab(f - 3.2), t['e'], .8), np.where(f > 8, ab(g2), 9), t['e'], .5)
+        ls.append(L)
+    return stack(*ls), -105, 98
+def belt(t, y, hw, kind):                      # 보석 허리띠
+    X, Y = pane(-60, 60, int(y) - 14, int(y) + 16); u = X / hw; yc = y + 3.5 * (1 - u * u); f = mn((1 - ab(u)) * hw, 5.2 - ab(Y - yc)); z = 7 * np.sqrt(mx(0, 1 - u * u)) + 1.8 * (ab(ab(Y - yc) - 4.2) < .8); b = np.zeros(X.shape + (3,), F) + np.array(t['m'], F); g = np.zeros_like(X)
+    for i in range(-3, 4):
+        cx = i * hw / 3.7; R = 3.0 if i else 6.6; r = np.sqrt((X - cx) ** 2 + (Y - yc) ** 2) / R; f = mx(f, (1.3 - r) * R) if i == 0 else f; z = np.where(r < 1.3, z + 4 * np.sqrt(mx(0, 1.69 - r * r)), z); k = r < .86; b = np.where(k[..., None], np.array(t['g'], F), b); g = np.where(k, 1., g)
+    return relief(z * Q, b, np.ones_like(X), np.clip(f * Q + .5, 0, 1), g, flat=1.3), -60, int(y) - 14
+def pauldron(t, kind, male):                   # 어깨 장식(입체). 남자는 크고 겹친 판, 여자는 작은 판과 날개 장식
+    k = 1. if male else .70; sx = 47. if male else 41.; mt = M(t['m'], 1, .9, scr); dk = M([.05, .05, .08], 1, .9, scr) if kind == 'neo' else M(np.array(t['c'][0], F) * .9, 1, .6, scr) if kind == 'gal' else M([.86, .84, .82], 0, .6, None, .05); gm = M(t['g'], 0, 2.4, None, 0); fe = M(np.array(t['e'], F) * .8 if kind == 'gal' else [1, .72, .32] if kind == 'roy' else [.10, .07, .16], 0 if kind == 'gal' else 1, 1.6 if kind == 'gal' else .9, scr if kind != 'gal' else None, .05)
+    def f(p):
+        q = np.stack([(ab(p[..., 0]) - sx) / k, (p[..., 1] + 6) / k, p[..., 2] / k], -1); a = .45; c, s = np.cos(a), np.sin(a); r = np.stack([q[..., 0] * c - q[..., 1] * s, q[..., 0] * s + q[..., 1] * c, q[..., 2]], -1); pl, rm = 1e9, 1e9
+        for i in range(3): e = ell(r, (3 + i * 2.5, 2 - i * 8.5, 0), (21 - i * 1.6, 13.5 - i * .6, 21 - i * 1.5)); sh = mx(shell(e, .9), -(r[..., 1] - (-4 - i * 8.5))); pl = mn(pl, sh); rm = mn(rm, np.sqrt(e ** 2 + (r[..., 1] - (-4 - i * 8.5)) ** 2) - 1.5)
+        g = ell(r, (3, 6, 17.5), (5.2, 6.6, 3.6)); gr = mx(ell(r, (3, 6, 16.5), (7.2, 8.8, 3.8)), -ell(r, (3, 6, 18), (5.4, 6.8, 6))); bl = 1e9; n = 5 if kind != 'gal' else 4
+        for i in range(n):                     # 위로 뻗는 날개깃, 수정, 칼날
+            th = (.20 + i * .30) if kind != 'gal' else (.30 + i * .36); L = (34 - abs(i - 1.2) * 4.5) * (1.15 if male else 1.25); st = np.array([6 + i * 2.2, 8 - i * 2.6, 2 - i * 1.5]); e = st + np.array([np.sin(th) * L, np.cos(th) * L, -3 - i]); m_ = st + np.array([np.sin(th + .45) * L * .5, np.cos(th + .45) * L * .5, 3.]) if kind != 'gal' else (st + e) / 2; z = q * np.array([1, 1, 2.1], F); w = 4.0 if kind == 'roy' else 3.0 if kind == 'neo' else 4.4
+            pts = [np.array([*v[:2], v[2] * 2.1]) for v in curve(st, m_, e, 7)]; rs = [w * v for v in ((.55, .9, 1, .95, .78, .5, .05) if kind != 'gal' else (.5, .85, 1, .8, .55, .3, .03))]; bl = mn(bl, tube(z, pts, rs) / 2.1)
+        return [(pl * k, dk), (rm * k, mt), (g * k, gm), (gr * k, mt), (bl * k, fe)]
+    return render(f, 260, 130, 130, 75, Q), -130, -75
+def tiara(t):                                  # 뒷머리 장식
+    X, Y = pane(-45, 45, -75, -25); ls = []; u = X / 26; yc = -46 - 9 * (1 - u * u); f = mn((1 - ab(u)) * 26, 1.7 - ab(Y - yc)); z = 2 * np.sqrt(mx(0, 1 - ((Y - yc) / 1.8) ** 2)); b = np.zeros(X.shape + (3,), F) + np.array(t['m'], F); g = np.zeros_like(X)
+    for i in range(-3, 4):
+        cx = i * 6.6; cy = -46 - 9 * (1 - (cx / 26) ** 2); h = 11 - 2.2 * abs(i); f = mx(f, mn(2.6 * (1 - (cy - Y) / h) - ab(X - cx), Y - cy + h) * ((Y < cy) * 1.) - (Y >= cy) * 9); r = np.sqrt((X - cx) ** 2 + (Y - cy + 1) ** 2); f = mx(f, 2.6 - r); k = r < 1.9; b = np.where(k[..., None], np.array(t['g'], F), b); g = np.where(k, 1., g); z = z + 3 * np.sqrt(mx(0, 1 - (r / 2.6) ** 2))
+    return relief(z * Q, b, np.ones_like(X), np.clip(f * Q + .5, 0, 1), g, flat=1.2), -45, -75
+def glints(d, t, male, seed=4):                # 둘레에 떠도는 빛
+    x, y = d['x'], d['y']; rs = np.random.RandomState(seed); e = np.zeros_like(x)
+    for _ in range(16): a = rs.uniform(0, 2 * np.pi); X0, Y0, r = cos(a) * rs.uniform(48, 92), rs.uniform(-35, 150), rs.uniform(.8, 2.3); q, w = ab(x - X0), ab(y - Y0); e = e + ex(-(q * w * 5 / r + (q + w) * .75 / r)) + .35 * ex(-(q * q + w * w) / (r * r * 7))
+    a = np.clip(e, 0, 1); return rgba(np.ones(x.shape + (3,), F) * mix(np.array(t['e'], F), np.ones(3, F), np.clip(e, 0, 1)[..., None] ** 2), a)
+def dress(d, kind):
+    t = dict(TH[kind], **(dict(e=[.10, .72, 1], g=[.03, .42, .95], c=[[.03, .04, .06], [.03, .05, .12], [.03, .10, .24]], i=[.02, .08, .20]) if kind == 'neo' and d['har'] else {})); k = Kit(d); x, y, male = d['x'], d['y'], d['har']; m = d['m']; ax = ab(x); on = m['J']; tt = np.clip(y / 120, 0, 1); C = grad(t['c'], tt)
+    top = cloth(d, [.80, .77, .74], .5 if male else .8, .14) if kind == 'roy' else cloth(d, C if male or kind == 'neo' else mix(C, np.array([.72, .70, .95], F), .55), .85, .45 if kind == 'neo' else .2, t['e'], 1.05)
+    if kind == 'gal': q, r = cells(d['sx'], d['sy'], 1.75); tw = (.45 + q ** 2.2 + 1.3 * (q > .955)) * ss(.62, .30, r); top = top * (.6 + tw[..., None] * .8) + ((q > .97) & (r < .4))[..., None] * .5
+    k.put('J', top); k.put('A', cloth(d, np.array(t['i'], F) * (1 if kind != 'gal' else .6), .8, .25, t['e'], 1.1)); leg = [.05, .045, .07]; k.put('T', cloth(d, leg if kind != 'roy' or not male else [.66, .63, .61], .55, .04)); k.put('B', cloth(d, dict(gal=[.70, .70, .86], roy=[.80, .77, .74], neo=[.045, .045, .06])[kind], .75 if kind != 'neo' else 1, .5, t['e'] if kind == 'neo' else (1, 1, 1), 1.15)); k.put('G', cloth(d, dict(gal=[.6, .6, .75], roy=[.80, .77, .74], neo=[.05, .045, .065])[kind], .7, .25, t['e'] if kind == 'neo' else (1, 1, 1)))
+    A, B_ = np.clip(m['J'] - m['A'], 0, 1), m['A']
+    if not male:                               # 짧은 상의: 허리가 드러나고 그 아래는 스커트
+        crop = 60 - 7 * ex(-(x / 9) ** 2); w = (ax < 40) * ss(crop - .4, crop + .4, y) * (d['y'] < 100) * on; bl = np.clip(.72 + .28 * blur(np.clip(d['al'], 0, 1), 14) + .10 * (d['sh'] - 1), .5, 1.1); skin = np.array([.93, .70, .58], F) * bl[..., None] ** 1.5 * (1 - .10 * ex(-(x / 1.8) ** 2))[..., None] * (1 - .35 * ex(-((y - crop) / 3.5) ** 2))[..., None]; k.v = k.v * (1 - w[..., None]) + skin * w[..., None]; keep = 1 - w
+        k.add(mn(y - crop + 3.2, crop + .2 - y) - (ax > 36) * 9, t['m'], 1.2, on)
+    else: keep = 1.
+    if kind == 'neo': k.neon(ab(edge(B_, A)) + (keep if male else (1 - keep) * 99) * 0 + (0 if male else (1 - keep) * 99), t['e'], .5, on, .7)
+    else: k.add(np.where(np.asarray(keep) * np.ones_like(x) > .5, bandof(d, A, B_, 1.7), -1), t['m'], .9)
+    for a, b in (('B', 'T'), ('G', 'J')): k.add(bandof(d, m[a], m[b], 3.4), t['m'], 1.5); kind == 'neo' and k.neon(ab(edge(m[a], m[b]) - 4), t['e'], .5)
+    yy = 40 if male else 32; f = star(x, y - yy, 17 if male else 13, 8, .42); k.add(f, t['m'], 1.8, on); r = np.sqrt((x / 4.6) ** 2 + ((y - yy) / 6) ** 2); k.add((1 - r) * 4.6, t['g'], 2.6, on, True)
+    for i in range(3): k.add(.75 - poly(ax, y, bezier((6 + i, yy + 4 + i * 5), (17, yy + 3 + i * 5), (27 - i * 3, yy - 13 + i * 7))), t['m'], .8, on)
+    if kind == 'neo': k.neon(ab(f + 1.2), t['e'], .5, on)
+    v = k.out()
+    if not male and d['pose'] == 'j': cut = blur((on > .3) * (((x < -33) & ((x > -78) | (y > 68)) & (x > -110) | (x > 36) & (x < 52) & (y > 84)) & (y > 60)) * 1., 2); v[..., 3] *= 1 - np.clip(cut * 1.6, 0, 1)      # 원래 옷자락은 지운다
+    fx = lambda L, x0, y0: place(d, L, x0, y0); P = pauldron(t, kind, male); layers = ([coat(t, kind), belt(t, 109, 48, kind)] if male else [skirt(t, kind), belt(t, 83, 30, kind), ribbons(t, kind)]) + [P] + ([] if male else [tiara(t)])
+    for L in layers: v = stack(v, fx(*L))
+    if kind == 'neo': v = stack(v)
+    return stack(v, glints(d, t, male))
+OUT = {k: (lambda d, k=k: dress(d, k)) for k in TH}
+def make(who, pose, o): v = OUT[o](parts(who, pose)); return Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype('uint8'))
 if __name__ == '__main__':
     for n in sys.argv[1:] or [f'{w}_{p}_{o}' for w in WHO for p in 'srj' for o in OUT]:
         im = make(*n.split('_')); im = im.resize((im.width * 2 // Z, im.height * 2 // Z), Image.LANCZOS); im.save(os.path.join(D, n + '.webp'), quality=88, method=6); print(n, im.size)
