@@ -13,7 +13,7 @@ IT={cap:{s:'head',n:'비행 모자',p:150,d:'귀까지 덮는 따뜻한 가죽 �
  h1:{s:'helm',n:'강철 이마 갑옷',p:200,d:'이마와 콧등을 덮는 강철판'},h2:{s:'helm',n:'황금 뿔 투구',p:600,d:'큰 황금 뿔과 붉은 보석'},
  w1:{s:'wing',n:'강철 날개 칼날',p:250,d:'날개 앞쪽에 두른 강철 칼날'},w2:{s:'wing',n:'황금 날개 깃발',p:600,d:'황금 테와 휘날리는 붉은 깃발'},
  t1:{s:'tail',n:'가시 철퇴',p:220,d:'꼬리 끝에 단 가시 철퇴'},t2:{s:'tail',n:'초승달 칼날',p:550,d:'꼬리 끝에 단 황금 칼날'}};
-let data;const fresh=()=>({o:{},d:{},p:{haram:{},ara:{}}});data=fresh();
+let data;const fresh=()=>({o:{},d:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
 // 저장된 것 가운데 지금도 있는 장비만 읽는다
 function load(s){data=fresh();if(!s)return;for(const i in s.o)if(IT[i])data.o[i]=1;const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');for(const w in data.p)put(data.p[w],s.p?.[w],'p')}
 
@@ -66,7 +66,9 @@ function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Objec
 /* ========== 주인공 장비 ========== 자세: r 그냥 탐, s 안장에 앉음, j 뛰어오름
  n 목 아래 자리, s 어깨 반너비, a 기울기, h 머리 [x, y, 반너비, 반높이]. 그림 크기는 img/<이름>_<자세> */
 const AT={haram:{r:{n:[131,70],s:50,a:0,h:[131,30,29,28]},s:{n:[110,70],s:50,a:0,h:[110,30,29,28]},j:{n:[226,64],s:56,a:.27,h:[234,29,31,28]}},
- ara:{r:{n:[137,64],s:44,a:0,h:[137,28,32,29]},s:{n:[110,64],s:44,a:0,h:[110,28,32,29]},j:{n:[203,62],s:48,a:.22,h:[207,28,38,30]}}};
+ ara:{r:{n:[137,64],s:44,a:0,h:[137,28,32,29]},s:{n:[110,64],s:44,a:0,h:[110,28,32,29]},j:{n:[203,62],s:48,a:.22,h:[207,28,38,30]}},
+ seorin:{r:{n:[100,70],s:46,a:0,h:[100,34,27,29]},s:{n:[110,72],s:46,a:0,h:[110,36,25,28]},j:{n:[222,88],s:50,a:.08,h:[224,42,32,33]}},
+ ure:{r:{n:[104,62],s:52,a:0,h:[104,28,30,28]},s:{n:[108,66],s:54,a:0,h:[108,30,27,28]},j:{n:[238,72],s:54,a:.08,h:[239,30,32,31]}}};
 const lin=(x,a,b,...c)=>{const q=x.createLinearGradient(...a,...b);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q},rad=(x,X,Y,r,...c)=>{const q=x.createRadialGradient(X-r*.35,Y-r*.4,r*.05,X,Y,r);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q},
 F=(x,d,f,s,w=2)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(s){x.strokeStyle=s;x.lineWidth=w*.7;x.lineJoin=x.lineCap='round';x.stroke(p)}},
 GOLD=['#fff3bf','#f0b63a','#a8661a','#5e330c'],IRON=['#ffffff','#b8c6d4','#6a7887','#2f3842'],HIDE=['#c98a54','#8a4f28','#54290f','#2a1307'];
@@ -117,7 +119,7 @@ const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab
 const tryOn=()=>{const o={...worn()};if(pickd)o[slot[tab]]=pickd;else if(pickd==='')delete o[slot[tab]];return o};
 function open(b){back=b;vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note='';zoom=0;g.show('wr');draw()}
 function draw(){const on=worn(),sl=slot[tab],cur=on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel];
- $('wr').innerHTML=`<div class="gh"><button data-mv="-1" id="w-l" aria-label="이전">‹</button><h2>${tab=='p'?({haram:'하람',ara:'아라'})[vw]:CR[vk].n}</h2><button data-mv="1" id="w-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
+ $('wr').innerHTML=`<div class="gh"><button data-mv="-1" id="w-l" aria-label="이전">‹</button><h2>${tab=='p'?HERO[vw].n:CR[vk].n}</h2><button data-mv="1" id="w-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
  <nav>${[['p','주인공'],['d','용']].map(([k,n])=>`<button data-tab="${k}" id="w-t${k}" aria-pressed="${k==tab}">${n}</button>`).join('')}</nav>
  <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 기울어져요"></canvas></div>
  <nav>${Object.entries(SLOT[tab]).map(([k,n])=>`<button data-sl="${k}" id="w-s${k}" aria-pressed="${k==sl}">${n}</button>`).join('')}</nav>
@@ -140,7 +142,7 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(d.back)return back();
  if(d.tab){tab=d.tab;pickd=null}
  else if(d.sl){slot[tab]=d.sl;pickd=null}
- else if(d.mv){if(tab=='p')vw=vw=='haram'?'ara':'haram';else{const a=dragons();vk=a[(a.indexOf(vk)+ +d.mv+a.length)%a.length]}pickd=null}
+ else if(d.mv){if(tab=='p')vw=nextHero(vw,+d.mv);else{const a=dragons();vk=a[(a.indexOf(vk)+ +d.mv+a.length)%a.length]}pickd=null}
  else if(d.i)pickd=d.i;
  else if(d.go){const i=d.go,s=IT[i].s,on=worn();if(!data.o[i]){if(g.gold<IT[i].p)return;g.gold-=IT[i].p;data.o[i]=1;on[s]=i;g.FX.power();note='샀어요! 바로 착용했어요.'}else if(on[s]==i){delete on[s];pickd=''}else{on[s]=i;g.FX.swap()}g.save()}
  draw();$(id)?.focus({preventScroll:true})};
