@@ -91,7 +91,7 @@ const M=[,[
  ['되살아난 포대',[one('s4','#60e0b0',.7,140,{sp:.6}),...orb('s4',{c:'#60e0b0',a:.7},46,2,96,1)],['orbit','torp','curtain'],'hold',{g:G.wind}],
  ['어둠 요격기',[one('s2','#40206a',.8,166,{k:.35,sw:.05}),eye('#ff50c0',-4)],['blink','snipe','halt'],'roam',{g:G.vio}],
  ['심연의 사도',[one('s4','#a01060',.75,136,{k:.2,sp:-.5}),...orb('s1',{c:'#c02080',a:.75},50,3,96,.9),eye('#ff60c0',0,36)],['spokes','orbit','halt'],'eight',{g:G.vio}]]];
-M.forEach((l,ch)=>l.forEach(([n,p,pt,mv,o],i)=>{B[`m${ch}_${i+1}`]={n,p,pt,mv,rg:[],w:220,r:46,y:150,gp:[[0,48]],hp:[850,1050,1250,1450,1650,1850,2000,2150,2300,2500][i]*(ch>1?1.1:1),m:i+1,...o}}));
+M.forEach((l,ch)=>l.forEach(([n,p,pt,mv,o],i)=>{B[`m${ch}_${i+1}`]={n,p,pt,mv,rg:[],w:220,r:46,y:150,gp:[[0,48]],hp:[1000,1300,1600,1900,2200,2450,2650,2850,3050,3300][i]*(ch>1?1.1:1),m:i+1,...o}}));
 const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:b.m?12+b.m:20+ +k[1]*3,ug:b.m?15:30,hv:1,mid:1,half:!!b.m,sb:1,sea:b.sea,n:b.n}}
 
 /* ========== 그림: 조각에 색을 입혀 두고 매번 움직여 그린다 ========== */
@@ -151,7 +151,7 @@ const A={
 
 /* ========== 보스의 하루 ========== */
 function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g.BS;e.no=e.no||0;
- if(!b.m&&!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x,e.y+50,g.food('pearl'))}
+ if(!b.m&&!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x-20,e.y+50,g.food('pearl'));if(g.P.hp<g.HP())drop(e.x+24,e.y+50,g.food('peach'))}
  e.rt=max(0,(e.rt||0)-dt);e.bm=max(0,(e.bm||0)-d);
  if(e.ch){e.ch+=d;if(e.ch<.8){e.x+=(e.cx-e.x)*d*5;e.y+=(70-e.y)*d*5}else if(e.ch<9&&e.y<H+130)e.y+=620*d;else{if(e.ch<9){e.ch=10;e.y=-140;e.x=180}e.y+=(b.y-e.y)*d*3;if(e.y>b.y-14)e.ch=0}return}
  if(e.bk){const q=e.bk;e.bk+=d;e.al=q<.5?1-q*1.8:.1+cl((q-.75)*2.2,0,.9);if(q<.6&&e.bk>=.6){e.x=e.xx=e.bx;ring(e.x,e.y,12+lv()*3,116,'bv',R())}if(e.bk>1.2){e.bk=0;e.al=1}return}
@@ -160,7 +160,9 @@ function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g
  else{if(!(e.wt>0)){e.wt=1.5;e.wx=cl(P.x+(R()-.5)*150,70,290);e.wy=120+R()*80}e.wt-=d*s;x=e.wx;y=e.wy}
  const lim=b.hw?max(20,180-b.hw):110;x=cl(x,180-lim,180+lim);
  if(e.bm<=0){const ox=e.x;e.x+=(x-e.x)*min(1,d*2.6);e.a=lerp(e.a,cl(-(e.x-ox)/max(d,.001)/420,-.3,.3),min(1,dt*6))}e.y+=(y-e.y)*min(1,d*2);
- if(e.cd<0&&e.y>60&&!P.out){const L=e.rg?[...b.rg,...b.pt]:b.pt;e.cd=A[L[e.no++%L.length]](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)*(b.m?g.N<4?1.4:1.15:1)}}}
+ if(e.cd<0&&e.y>60&&!P.out){const L=e.rg?[...b.rg,...b.pt]:b.pt;e.cd=A[next(e,L)](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)*(b.m&&g.N<3?1.2:1)}}}
+// 같은 공격을 잇달아 쓰지 않게 순서를 섞는다
+const next=(e,L)=>{let k;do k=L[floor(R()*L.length)];while(k==e.lk&&L.length>1);return e.lk=k};
 const AI={};for(const k in B)AI[k]=brain(k);
 
 /* ========== 새 대형: x 엇갈려 지나기, u 크게 돌아 나가기, c 원을 그리며 내려오기, z 뱀처럼 줄지어 ========== */
