@@ -128,5 +128,9 @@ const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:
  byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
  turt:{lim:.48,cap:.1,thin:.16,nh:0,sh:.48,dih:.06,zc:flat,up:()=>.62,dn:()=>.4,more:spikes},
  kite:{lim:.36,cap:.1,thin:.18,nh:0,sh:.36,dih:.08,zc:flat,up:()=>.6,dn:()=>.5},
- come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]}};
+ come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]},
+ // 의상과 세트인 기체: 용, 전투기, 함선(sets.js)
+ sdrg:{one:1,lim:.13,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
+ sfig:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16]},
+ ssip:{lim:.24,cap:.1,thin:.2,nh:0,sh:.24,dih:.07,zc:flat,up:v=>.75+.25*hump(v,.4,.16),dn:()=>.65}};
 return{ok:true,cv,EXT,size:n=>{if(n!=S)S=cv.width=cv.height=n},make,render,gear,at,life,KIND}})();

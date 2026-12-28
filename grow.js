@@ -15,7 +15,11 @@ KIND={mir:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 
  byeo:{n:{h:'조종석',a:'폭탄창',w:'벼락 날개',t:'분사구',b:'동체'},m:'강철 부품',at:[{h:[.5,.22],a:[.39,.36],w:[.88,.68],t:[.59,.88],b:[.5,.58]},{h:[.5,.22],a:[.36,.2],w:[.9,.68],t:[.59,.88],b:[.5,.5]},{h:[.5,.23],a:[.38,.36],w:[.9,.55],t:[.61,.9],b:[.5,.6]}]},
  turt:{n:{h:'용머리',a:'함포',w:'노 날개',t:'추진기',b:'등딱지'},m:'별의 핵',at:[{h:[.5,.12],a:[.33,.38],w:[.83,.47],t:[.5,.86],b:[.5,.5]},{h:[.5,.17],a:[.29,.2],w:[.93,.5],t:[.59,.9],b:[.5,.52]},{h:[.5,.17],a:[.36,.44],w:[.92,.36],t:[.5,.9],b:[.5,.58]}]},
  kite:{n:{h:'수호 구슬',a:'뱃머리',w:'연 날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.58],a:[.5,.06],w:[.8,.62],t:[.5,.86],b:[.5,.36]},{h:[.5,.56],a:[.5,.07],w:[.86,.3],t:[.5,.9],b:[.5,.38]},{h:[.5,.43],a:[.5,.07],w:[.85,.22],t:[.5,.76],b:[.5,.28]}]},
- come:{n:{h:'수정 심장',a:'수정 창',w:'달 날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.27],a:[.5,.04],w:[.8,.75],t:[.5,.76],b:[.5,.55]},{h:[.5,.26],a:[.5,.04],w:[.89,.48],t:[.5,.78],b:[.5,.54]},{h:[.5,.17],a:[.5,.04],w:[.9,.42],t:[.5,.76],b:[.5,.5]}]}},
+ come:{n:{h:'수정 심장',a:'수정 창',w:'달 날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.27],a:[.5,.04],w:[.8,.75],t:[.5,.76],b:[.5,.55]},{h:[.5,.26],a:[.5,.04],w:[.89,.48],t:[.5,.78],b:[.5,.54]},{h:[.5,.17],a:[.5,.04],w:[.9,.42],t:[.5,.76],b:[.5,.5]}]},
+ // 의상과 세트인 기체(sets.js)
+ sdrg:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 비늘',at:[{h:[.5,.12],a:[.41,.62],w:[.86,.42],t:[.5,.92],b:[.5,.4]},{h:[.5,.12],a:[.42,.62],w:[.86,.4],t:[.5,.92],b:[.5,.4]},{h:[.5,.16],a:[.44,.6],w:[.86,.32],t:[.5,.9],b:[.5,.43]}]},
+ sfig:{n:{h:'조종석',a:'기관포',w:'날개',t:'꼬리날개',b:'동체'},m:'강철 부품',at:[{h:[.5,.38],a:[.5,.08],w:[.9,.4],t:[.65,.88],b:[.5,.62]},{h:[.5,.38],a:[.28,.14],w:[.9,.42],t:[.62,.86],b:[.5,.6]},{h:[.5,.4],a:[.34,.18],w:[.92,.45],t:[.6,.88],b:[.5,.62]}]},
+ ssip:{n:{h:'함교',a:'함포',w:'날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.25],a:[.27,.32],w:[.86,.62],t:[.5,.84],b:[.5,.48]},{h:[.5,.26],a:[.3,.24],w:[.88,.6],t:[.5,.84],b:[.5,.46]},{h:[.5,.3],a:[.32,.2],w:[.92,.45],t:[.5,.85],b:[.5,.49]}]}},
 /* 부위 효과. 부위는 20레벨까지 오르고, 두 레벨이 아래 식의 한 칸이다.
  모두 끝까지 올려도 공격력은 예전 최대치(1.8배)를 넘지 않게 맞췄다: 1.5 x 1.075 x 1.11
  capOf: 그 단계에서 금화만으로 올릴 수 있는 레벨, needOf: 승급에 필요한 레벨 */
@@ -39,17 +43,17 @@ function xp(n){const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){l
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
-SET={haram:{mir:['불꽃 형제','blast'],seol:['눈보라 질주','dodge'],heuk:['밤의 약탈자','gold'],hawk:['불타는 활주로','ult'],star:['유성 돌격대','blast'],tri:['붉은 에이스','blast'],swal:['바람을 앞지르는 자','dodge'],byeo:['천둥 폭격대','blast'],turt:['불굴의 돌격선','ult'],kite:['되받는 방패','ult'],come:['세 갈래 불꽃','gold']},
- ara:{mir:['푸른 하늘의 서약','shield'],seol:['서리꽃 수호','shield'],heuk:['달그림자 추적','dodge'],hawk:['폭풍의 항로','gold'],star:['시간의 항해','ult'],tri:['노을의 곡예','dodge'],swal:['봄을 데려오는 새','gold'],byeo:['먹구름 항로','ult'],turt:['바다를 지킨 약속','shield'],kite:['소원을 띄운 연','shield'],come:['거울 별의 항로','dodge']},
- seorin:{mir:['불과 얼음','ult'],seol:['설원의 여왕','ult'],heuk:['검은 서리','gold'],hawk:['북풍 정찰대','dodge'],star:['얼어붙은 별','ult'],tri:['겨울 노을','gold'],swal:['눈 위의 제비','ult'],byeo:['차가운 천둥','ult'],turt:['얼음 바다의 성','dodge'],kite:['서리 연','dodge'],come:['얼음 꼬리별','ult']},
- ure:{mir:['천둥 용춤','dodge'],seol:['눈 속의 번개','dodge'],heuk:['먹구름 유랑단','gold'],hawk:['벼락 비행단','ult'],star:['은하 순회공연','ult'],tri:['하늘 서커스','dodge'],swal:['제비 곡예단','dodge'],byeo:['벼락의 주인','ult'],turt:['바다 위의 북소리','gold'],kite:['번개 잡는 연','ult'],come:['앙코르 혜성','gold']}},
+SET={haram:{mir:['불꽃 형제','blast'],seol:['눈보라 질주','dodge'],heuk:['밤의 약탈자','gold'],hawk:['불타는 활주로','ult'],star:['유성 돌격대','blast'],tri:['붉은 에이스','blast'],swal:['바람을 앞지르는 자','dodge'],byeo:['천둥 폭격대','blast'],turt:['불굴의 돌격선','ult'],kite:['되받는 방패','ult'],come:['세 갈래 불꽃','gold'],'@fire':['홍염의 형제','blast'],'@sera':['빛을 단 불꽃','ult'],'@abys':['심연을 태우는 자','gold']},
+ ara:{mir:['푸른 하늘의 서약','shield'],seol:['서리꽃 수호','shield'],heuk:['달그림자 추적','dodge'],hawk:['폭풍의 항로','gold'],star:['시간의 항해','ult'],tri:['노을의 곡예','dodge'],swal:['봄을 데려오는 새','gold'],byeo:['먹구름 항로','ult'],turt:['바다를 지킨 약속','shield'],kite:['소원을 띄운 연','shield'],come:['거울 별의 항로','dodge'],'@fire':['불길 속의 항로','ult'],'@sera':['천상의 맹세','shield'],'@abys':['밤을 읽는 별','dodge']},
+ seorin:{mir:['불과 얼음','ult'],seol:['설원의 여왕','ult'],heuk:['검은 서리','gold'],hawk:['북풍 정찰대','dodge'],star:['얼어붙은 별','ult'],tri:['겨울 노을','gold'],swal:['눈 위의 제비','ult'],byeo:['차가운 천둥','ult'],turt:['얼음 바다의 성','dodge'],kite:['서리 연','dodge'],come:['얼음 꼬리별','ult'],'@fire':['불꽃을 겨눈 눈','ult'],'@sera':['새벽의 저격수','dodge'],'@abys':['소리 없는 심연','dodge']},
+ ure:{mir:['천둥 용춤','dodge'],seol:['눈 속의 번개','dodge'],heuk:['먹구름 유랑단','gold'],hawk:['벼락 비행단','ult'],star:['은하 순회공연','ult'],tri:['하늘 서커스','dodge'],swal:['제비 곡예단','dodge'],byeo:['벼락의 주인','ult'],turt:['바다 위의 북소리','gold'],kite:['번개 잡는 연','ult'],come:['앙코르 혜성','gold'],'@fire':['불꽃 축제','ult'],'@sera':['빛의 무대','dodge'],'@abys':['한밤의 공연','gold']}},
 TIER=[{a:3,t:'함께 타기',ok:()=>true},{a:6,t:'조종사 4레벨, 기체 3단계',ok:(w,k)=>plv(w).l>=4&&g.mine(k).t>=3},{a:11,t:'조종사 8레벨, 기체 5단계',ok:(w,k)=>plv(w).l>=8&&g.mine(k).t>=5}];
-const setOf=(w,k)=>SET[w][k]||['새로운 짝','ult'],tier=(w=g.who,k=g.cr)=>TIER.reduce((a,t,i)=>t.ok(w,k)?i+1:a,0),
+const setOf=(w,k)=>SET[w][k]||SET[w]['@'+CR[k].set]||['새로운 짝','ult'],tier=(w=g.who,k=g.cr)=>TIER.reduce((a,t,i)=>t.ok(w,k)?i+1:a,0),
  sp=k=>{const n=tier();return n>1&&setOf(g.who,g.cr)[1]==k?SP[k][1][n-2]/100:0};
 
 /* ========== 게임에 주는 값 ========== */
 const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+sp('ult')+g.wear.bonus('ult'),hearts:()=>floor(lv('b')/3),keep:()=>lv('b')*.05,dodge:()=>1-lv('w')*.02-sp('dodge')-g.wear.bonus('dodge'),gold:()=>1+lv('t')*.04+sk('d')*.02+sp('gold')+g.wear.bonus('gold'),pull:()=>(74+lv('t')*4)*(1+g.wear.bonus('pull')),
- blast:()=>g.who=='haram'?1+sk('b')*.06+sp('blast'):1,blastD:()=>g.who=='haram'?1+sk('b')*.1:1,shield:()=>g.who=='ara'?11*(1-sk('b')*.06-sp('shield')-g.wear.bonus('guard')):11,counter:()=>g.who=='ara'?1+sk('c')*.3:1,start:()=>g.who=='haram'?sk('c')*10:0,
+ blast:()=>g.who=='haram'?1+sk('b')*.06+sp('blast'):1,blastD:()=>g.who=='haram'?1+sk('b')*.1:1,shield:()=>g.who=='ara'?11*(1-sk('b')*.06-sp('shield')-g.wear.bonus('guard')-(g.wear.match()=='sera'?.1:0)):11,counter:()=>g.who=='ara'?1+sk('c')*.3:1,start:()=>g.who=='haram'?sk('c')*10:0,
  shard:()=>1+sk('b')*.12,shardR:()=>80*(1+sk('b')*.08),cold:()=>sk('c')*.06,bolt:()=>1+sk('b')*.12,bolts:()=>3+sk('c')};
 
 /* ========== 저장 ========== 예전 공용 강화에 쓴 금화는 모두 돌려준다 */
@@ -59,7 +63,7 @@ let refund=0;
 
 /* ========== 단계별 겉모습 ========== 2, 4단계는 1, 3단계 그림의 결을 따라 빛나는 무늬를 새긴다 */
 const TINT={f1:[255,120,50],bolt:[255,220,70],wind:[90,255,180],vio:[200,110,255],gold:[255,176,60],ice:[90,215,255],psn:[150,255,70],cyan:[90,230,255]};
-function dress(im,k,r){if(r%2)return im;const jet=CR[k].jet,iw=im.naturalWidth,ih=im.naturalHeight,w=512,h=Math.round(w*ih/iw),e=jet?0:w*(r==2?.07:.05),o=document.createElement('canvas'),q=TINT[CR[k].g]||TINT.gold,z=(r==2?1.5:1.9)*(jet?.6:1);o.width=w+e*2;o.height=h;
+function dress(im,k,r){if(r%2||CR[k].five)return im;const jet=CR[k].jet,iw=im.naturalWidth,ih=im.naturalHeight,w=512,h=Math.round(w*ih/iw),e=jet?0:w*(r==2?.07:.05),o=document.createElement('canvas'),q=TINT[CR[k].g]||TINT.gold,z=(r==2?1.5:1.9)*(jet?.6:1);o.width=w+e*2;o.height=h;
  const W=o.width,x=o.getContext('2d',{willReadFrequently:true}),m=.4;x.drawImage(im,0,0,iw*m,ih,0,0,w*m+e,h);x.drawImage(im,iw*m,0,iw*(1-2*m),ih,w*m+e,0,w*(1-2*m),h);x.drawImage(im,iw*(1-m),0,iw*m,ih,w*(1-m)+e,0,w*m+e,h);   // 용은 날개를 조금 넓힌다
  const d=x.getImageData(0,0,W,h),a=d.data,l=new Float32Array(W*h),v=document.createElement('canvas');v.width=W;v.height=h;const y=v.getContext('2d'),gd=y.createImageData(W,h),b=gd.data;
  for(let i=0;i<l.length;i++)l[i]=(a[i*4]*.3+a[i*4+1]*.59+a[i*4+2]*.11)*a[i*4+3]/255;
@@ -68,7 +72,7 @@ function dress(im,k,r){if(r%2)return im;const jet=CR[k].jet,iw=im.naturalWidth,i
  o.naturalWidth=W;o.naturalHeight=h;return o}
 
 /* 부위 자리: 기체 가운데에서의 거리(기체 너비가 1) */
-const spot=(k,r,q)=>{const a=g.art(r),i=g.I[k+a],s=kd(k).at[a==1?0:a==3?1:2][q];return[s[0]-.5,(s[1]-CR[k].cy[a][0])*i.naturalHeight/i.naturalWidth]};
+const spot=(k,r,q)=>{const a=g.art(r,k),i=g.I[k+a],s=kd(k).at[a<3?0:a<5?1:2][q];return[s[0]-.5,(s[1]-CR[k].cy[a][0])*i.naturalHeight/i.naturalWidth]};
 // 그림 위의 자리가 지금 자세에서 보이는 곳. 바로 앞에 그린 기체를 따른다. k 기울기의 cos
 const pin=(a,b,k)=>Craft3D.ok?Craft3D.at([a*2,-b*2,.03]):{x:a*k,y:b};
 // 전투 중: 10레벨부터 그 부위가 빛나고, 20레벨이면 꼬리빛이 길어진다. x,y 기체 자리, w 너비
@@ -99,10 +103,10 @@ function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capOf(
  <div class="pn"><section><b>${K.n[sel]} ${l}레벨</b><p>${l>=c?FXT[sel](l)+'<br>':''}${how}</p></section><button class="go" id="g-up" data-up="1" ${l>=c||g.gold<p?'disabled':''}>${l>=MAXL?'최대':l>=c?'승급 필요':'금화 '+num(p)}</button></div>
  <div class="pn">${o.t>4?`<section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section>`:`<section><b>${o.t+1}단계 승급</b><p><em class="${full==5?'ok':''}">부위 모두 ${need}레벨 ${full}/5</em> <em class="${o.m?'ok':''}">${K.m} ${min(1,o.m)}/1</em><br>${o.m?CR[k].ev[o.t-1]:K.m+': 5번, 10번 보스를 이기면 얻어요'}</p></section><button class="go" id="g-ev" data-ev="1" ${canUp(k)?'':'disabled'}>금화 ${upCost(o.t)}</button>`}</div>`}
 function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;const b=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
- const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r)],as=im.naturalHeight/im.naturalWidth,w=min(W*.56,H*.9/as),x=W/2,y=H*.48+(q.cy[g.art(r)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
+ const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,w=min(W*.56,H*.9/as),x=W/2,y=H*.48+(q.cy[g.art(r,k)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';glow(x,y,w*(.62+.03*sin(t*2)),.16+r*.05);
- c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{...(q.jet?{}:LF(t,{calm:1,beat:3,turn:cl(vs*9,-1,1)})),roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r)][0],w,h)}
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{...(q.jet?{}:LF(t,{calm:1,beat:3,turn:cl(vs*9,-1,1)})),roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r,k)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r,k)][0],w,h)}
  for(const p of KEY){const[a,d]=spot(k,r,p),R=PIN[p][0],side=R?1:-1,P=pin(p=='a'||p=='w'?abs(a)*side:p=='t'?a:0,d,cos(roll)),X=x+P.x*w,Y=y+P.y*w,on=p==sel,ex=R?W-W*.225:W*.225,ey=(PIN[p][1]+22)*b.width/332*z;
   c.globalCompositeOperation='source-over';c.globalAlpha=on?.95:.4;c.strokeStyle=on?'#ffd27a':'#e9e2d0';c.lineWidth=(on?1.8:1)*z;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-side*W*.04,ey);c.lineTo(X,Y);c.stroke();c.globalCompositeOperation='lighter';const n=o.p[p];glow(X,Y,w*(.04+n*.0045)*(on?1.5+.3*sin(t*6):1),on?.95:n?.55:.2)}
  pops=pops.filter(p=>t-p.t<.9);for(const p of pops){const u=(t-p.t)/.9,[a0,d0]=spot(k,r,p.k),{x:a,y:d}=pin(a0,d0,cos(roll));glow(x+a*w,y+d*w,w*(.15+u*.5),1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=5*z*(1-u);c.beginPath();c.arc(x+a*w,y+d*w,w*u*.5,0,T);c.stroke()}
@@ -116,9 +120,11 @@ function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
- return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="조종사 바꾸기"><img src="img/${w}.webp" alt=""></button><span>+</span><img src="img/${k}${g.art(g.rank)}.webp" alt=""></div><h3>${nm}</h3><p class="sb">${PILOT[w].n}·${CR[k].n} 세트 ${n}단계</p>
+ return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="조종사 바꾸기"><img src="img/${w}.webp" alt=""></button><span>+</span><img src="img/${k}${g.art(g.rank,k)}.webp" alt=""></div><h3>${nm}</h3><p class="sb">${PILOT[w].n}·${CR[k].n} 세트 ${n}단계</p>
  ${TIER.map((t,i)=>`<div class="pn one ${i<n?'on':'off'}"><section><b>${i+1}단계 · 공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}<br>`:''}${i<n?'켜졌어요':'조건: '+t.t}</p></section></div>`).join('')}
- <p class="sb">조종사 그림이나 화살표를 누르면 다른 짝을 봐요.</p>`}
+ ${suitUI(w,k)}<p class="sb">조종사 그림이나 화살표를 누르면 다른 짝을 봐요.</p>`}
+// 의상 세트: 같은 세트의 의상을 입고 탔는지
+const suitUI=(w,k)=>{const s=CR[k].set,q=CSET[s];if(!q)return'';const on=g.wear.match()==s;return`<div class="pn one ${on?'on':'off'}"><section><b>의상 세트 · ${q.n}</b><p>${w=='ara'&&q.ta||q.t}<br>${on?'켜졌어요':'조건: 옷장에서 이 의상을 입기'}</p></section></div>`}
 
 $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();
  if(d.back)return back();
@@ -162,7 +168,7 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  if(t>1.1&&j<1){const u=j,sz=lp(300,jet?46:w*.32,u);for(const o of[.1,.05,0]){const v=max(0,u-o);c.save();c.globalAlpha=o?.18:1;c.translate(lp(x0,X,v),lp(610,Y,v)-sin(v*PI)*190);c.rotate(.2*(1-u)-.35*u*u);body(c,g.who,'j',sz);c.restore()}}
  else if(j>=1&&!jet)rider(c,x,y,w,roll);
  if(t>2.05){const u=seg(t,2.05,2.6);if(u<1){c.globalCompositeOperation='lighter';g.put(G.white,X,Y,30+60*u,.9*(1-u));g.put(L,X,Y,60+160*u,1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=7*(1-u);c.beginPath();c.arc(X,Y,20+190*u,0,T);c.stroke();c.globalCompositeOperation='source-over'}
-  const n=tier(),[nm]=setOf(g.who,k),al=min(seg(t,2.1,2.25),1-seg(t,3.2,3.45)),dy=(1-ez(seg(t,2.1,2.3)))*20;c.globalAlpha=al*.7;c.fillStyle='#07090e';c.fillRect(0,92+dy,W,84);g.tx(nm,180,134+dy,34,'#ffd27a','center',al);g.tx(`탑승 세트 ${n}단계 · 공격력 +${TIER[n-1].a}%`,180,162+dy,16,'#fff4dc','center',al)}
+  const n=tier(),[nm]=setOf(g.who,k),al=min(seg(t,2.1,2.25),1-seg(t,3.2,3.45)),dy=(1-ez(seg(t,2.1,2.3)))*20;c.globalAlpha=al*.7;c.fillStyle='#07090e';c.fillRect(0,92+dy,W,84);g.tx(nm,180,134+dy,34,'#ffd27a','center',al);g.tx(`탑승 세트 ${n}단계 · 공격력 +${TIER[n-1].a}%`,180,162+dy,16,'#fff4dc','center',al);const ms=CSET[g.wear.match()];if(ms){c.globalAlpha=al*.7;c.fillStyle='#07090e';c.fillRect(0,182+dy,W,50);g.tx(ms.n+' 세트 완성',180,203+dy,19,ms.k,'center',al);g.tx(g.who=='ara'&&ms.ta||ms.t,180,223+dy,14,'#fff4dc','center',al)}}
  const ci=ez(seg(t,0,.22)),co=seg(t,1.12,1.32);if(co<1){const m=g.I[g.who],ox=side*(1-ci)*400-side*co**2*420;c.save();c.globalAlpha=1;c.translate(ox,0);c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.lineTo(420,268);c.lineTo(-60,306);c.closePath();c.save();c.clip();const f=c.createLinearGradient(0,70,0,306);f.addColorStop(0,'#2b2f3a');f.addColorStop(1,'#0c0e14');c.fillStyle=f;c.fillRect(-60,60,480,260);c.globalCompositeOperation='lighter';g.put(L,side<0?110:250,190,190,.5);c.globalCompositeOperation='source-over';c.globalAlpha=1;const h=260,iw=h*m.naturalWidth/m.naturalHeight;c.drawImage(m,(side<0?-34:360-iw+20)-side*t*9,76,iw,h);c.restore();c.strokeStyle='#ffd27a';c.lineWidth=3;c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.moveTo(-60,306);c.lineTo(420,268);c.stroke();
   const tX=side<0?344:16,al=side<0?'right':'left';g.tx(PILOT[g.who].n,tX,232,38,'#ffd27a',al);c.restore();g.tx(LINE[g.who][jet?1:0].replace('{n}',q.n),180,336,17,'#fff4dc','center',ci*(1-co))}
  if(t>.3&&t<2.6)g.tx('눌러서 건너뛰기',180,622,12.5,'#fff4dc','center',.65);
@@ -170,5 +176,5 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
 const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
-const seatAt=(k,m)=>kd(k).at[m.o.rk==1?0:m.o.rk==3?1:2].b[1];
+const seatAt=(k,m)=>kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
 return{sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
