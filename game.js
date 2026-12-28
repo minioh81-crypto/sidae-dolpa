@@ -352,7 +352,9 @@ function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next(
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||(ch==2?C2.info.boss:'이무기');$('di').src=`img/${b?(ch==2?'fort':'bh'):k}.webp`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch==2?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
 function title(){S='title';show('ti');$('tc').textContent=CHN[ch];music(bgm());flame(false);for(const k of['haram','ara'])$('p-'+k).setAttribute('aria-pressed',k==who);$('cb').innerHTML=badge()}
-$('is').onclick=()=>{audio();FX.btn();title()};
+/* 첫 화면: 켤 때마다 다른 그림으로 시작하고 7초마다 바뀐다 */
+let inT=0;function intro(){let n=store.get().intro?1:0;const set=()=>{$('ia').classList.toggle('on',!n);$('ib').classList.toggle('on',!!n)};set();store.set({intro:n?0:1});show('in');inT=setInterval(()=>{n=n?0:1;set()},7000)}
+$('is').onclick=()=>{clearInterval(inT);audio();FX.btn();title()};
 const badge=()=>`<img src="img/${cr}${art(rank)}.webp" alt=""><span>${CR[cr].n} ${rank}단계</span><b>기체 고르기</b>`;
 for(const k of['haram','ara'])$('p-'+k).onclick=()=>{who=k;audio();FX.btn();save();title()};
 /* 기체 고르기 */
@@ -412,6 +414,6 @@ $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
 let last=0;function loop(n){let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
  if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S!='load')draw();requestAnimationFrame(loop)}
 Promise.all(loads).then(()=>{const s=store.get();who=s.who=='ara'?'ara':'haram';gold=s.gold||0;up={...up,...s.up};stars=s.stars||{};stars2=s.stars2||{};seen2=!!s.seen2;
- own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);X.load(s.x);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(s.ch==2&&open2()?2:1);title();show('in');if(s.m)setMute(true);requestAnimationFrame(loop)});
+ own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);X.load(s.x);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(s.ch==2&&open2()?2:1);title();intro();if(s.m)setMute(true);requestAnimationFrame(loop)});
 if(location.hash=='#dev')window.dev={rematch,get rem(){return rem},set boss(v){boss=v},get VM(){return VM},X,opt,pause,C2,SB,bossRun,get cp(){return cp},get rest(){return[hs,slow]},setCh,goCh,get ch(){return ch},get fb(){return fb},get sel(){return sel},set seen2(v){seen2=v},set top(v){top=v},get S(){return S},set S(v){S=v},get P(){return P},get boss(){return boss},get en(){return en},get eb(){return eb},get it(){return it},get t(){return t},get wv(){return[wi,tot]},set rank(v){rank=v},set who(v){who=v},set up(v){up=v},set stars(v){stars=v},set gold(v){gold=v},set cr(v){pick(v)},get cr(){return cr},set frag(v){frag=v},get own(){return own},get score(){return P.score},crafts,win,end,start,next,step,draw,dodge,ult,map,shop,show,title,drop,wpAt,WK};
 }
