@@ -262,7 +262,8 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
   if(b.l>0&&S=='play'&&boss&&!b.hit?.has?.(boss)){const m=hitBoss(b.x,b.y,b.r*.6);if(m){if(b.fz)boss.slow=1.5;if(b.k=='mist')poison(boss,1);hurtB(b.d*m,b.x,b.y-6,b.g);if(b.p>1){b.p-=2;b.hit.add(boss)}else b.l=0}}}
  for(const b of eb){b.x+=b.vx*dt;b.y+=b.vy*dt;const d=hypot(b.x-P.x,b.y-P.y);if(P.dodge>0&&d<44&&!b.p){b.p=1;P.gr++;X.add('graze');P.score+=50;P.ult=min(100,P.ult+1.2);if(P.gr==1){fx.push({x:P.x,y:P.y-46,l:1,s:'회피!'});FX.dodge()}}else if(d<b.r+4&&P.dodge<=0&&P.big<=0){if(P.inv<=0)b.dead=1;hurtP()}else if(P.big>0&&d<50)b.dead=1}
  const say=q=>fx.push({x:P.x,y:P.y-50,l:1.25,s:q});
- for(const i of it){i.t+=dt;i.vy=min(i.k=='wp'?46:100,i.vy+190*dt);i.y+=i.vy*dt;i.x=cl(i.x+(i.vx||0)*dt,14,W-14);i.vx*=1-dt*2;const d=hypot(i.x-P.x,i.y-P.y),far=P.mag>0||P.out?700:i.k=='wp'?0:GR.val.pull();if(i.t>.4&&d<far){const k=min(1,dt*(P.out?7:9));i.x+=(P.x-i.x)*k;i.y+=(P.y-i.y)*k}
+ for(const i of it){i.t+=dt;i.vy=min(i.k=='wp'?46:100,i.vy+190*dt);i.y+=i.vy*dt;i.x=cl(i.x+(i.vx||0)*dt,14,W-14);i.vx*=1-dt*2;const d=hypot(i.x-P.x,i.y-P.y),far=i.k=='wp'?0:P.mag>0||P.out?700:GR.val.pull();   // 무기 구슬은 골라 먹도록 끌어당기지 않는다
+  if(i.t>.4&&d<far){const k=min(1,dt*(P.out?7:9));i.x+=(P.x-i.x)*k;i.y+=(P.y-i.y)*k}
   if(i.t>.3&&d<26){i.dead=1;if(i.k=='coin'){P.gold++;X.add('coin');P.score+=20;FX.coin()}
    else if(C2.eat(i.k,say)||C3.eat(i.k,say)){}
    else if(i.k=='peach'){P.hp=min(HP(),P.hp+1);FX.eat();FX.heal();say('천도복숭아: 체력 회복')}
