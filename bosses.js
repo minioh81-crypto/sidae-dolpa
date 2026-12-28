@@ -1,4 +1,4 @@
-// 스테이지 보스: 5와 10을 뺀 모든 스테이지 끝에 나온다. 그림은 있던 그림을 조각으로 엮어 코드로 만든다(새 그림 파일 없음).
+// 스테이지 보스와 중간 보스. 스테이지 보스는 5와 10을 뺀 모든 스테이지 끝에, 중간 보스(아래 M)는 모든 스테이지 한가운데에 나온다. 그림은 있던 그림을 조각으로 엮어 코드로 만든다(새 그림 파일 없음).
 // game.js가 STAGEBOSS(g)로 불러 쓴다. g는 ch2.js와 같은 도구 모음이다.
 const STAGEBOSS=g=>{
 const{sin,cos,PI,abs,min,max,hypot,atan2,floor,random:R}=Math,{T,W,H,G,I,c,put,lane,shoot,fan,ring,aim,burst,drop,snd,FX,cl,lerp}=g;
@@ -57,7 +57,42 @@ const B={
   p:[{i:'fort',c:'#60e0c0',a:.8,k:.25,w:318,sw:.02},...[-92,92].map(x=>({i:'s4',c:'#7dffd8',a:.7,w:58,x,y:4,sp:.9}))]},
  d9:{n:'그림자 샛별',hp:7800,w:230,r:56,y:152,mv:'roam',g:G.vio,pt:['snipe','spokes','dash','halt'],rg:['spiral','blink'],gp:[[-46,30],[46,30]],
   p:[{i:'star5',c:'#50208a',a:.8,k:.55,w:226,r:PI,sw:.05},{i:'gem',c:'#d060ff',a:.8,w:28,y:4}]}};
-const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:20+ +k[1]*3,ug:30,hv:1,mid:1,sb:1,sea:b.sea,n:b.n}}
+/* ========== 중간 보스 표 ==========  M[장]에 1~10 스테이지 순서로: [이름, 그림 조각, 공격 순서, 움직임, 나머지]
+ 체력은 그 스테이지 보스의 1/3쯤이고 분노하지 않는다. B에 'm장_스테이지'로 들어간다 */
+const orb=(i,o,w,n,r,v=1)=>[...Array(n)].map((_,j)=>({i,...o,w,sp:v,or:[r,v,j*T/n]})),one=(i,c,a,w,o={})=>({i,c,a,w,...o}),eye=(c,y=0,w=28)=>({i:'gem',c,a:.8,w,y});
+const M=[,[
+ ['청록 날개 뱀',[one('e2','#20a090',.6,150,{fl:.07}),eye('#60ffe0',-30)],['fans','spray'],'sway',{g:G.cyan}],
+ ['돌박쥐 대장',[one('e1','#5a7090',.6,172,{fl:.1}),eye('#8fd0ff',-2)],['bats','fans'],'roam',{g:G.cyan}],
+ ['물안개 쌍뱀',twin('e2',{c:'#40b0e0',a:.6},100,36,0,.25),['heads','curl'],'eight',{g:G.cyan,gp:[[-36,46],[36,46]]}],
+ ['쌍둥이 신전 포탑',[one('e4','#e0a040',.55,100,{x:-52,sp:.7}),one('e4','#e0a040',.55,100,{x:52,sp:-.7})],['heads','split','cross'],'hold',{g:G.gold,hw:92,hh:42,gp:[[-52,0],[52,0]]}],
+ ['황금 박쥐왕',[one('e1','#ffc020',.75,180,{fl:.1}),eye('#fff0a0',-2)],['flower','bats'],'sway',{g:G.gold}],
+ ['불꽃 돌사자',[one('e3','#ff5a10',.65,152),eye('#ffd040',-24)],['fans','split'],'sway',{g:G.f1}],
+ ['이끼 낀 제단',[one('e4','#4a9050',.65,130,{sp:.4}),...orb('gem',{c:'#7dffa0',a:.8},30,3,84,1.1)],['orbit','halt'],'hold',{g:G.wind}],
+ ['번개 날개 뱀',[one('e2','#3050d0',.7,176,{y:-12,fl:.08}),one('e2','#ffe040',.7,128,{fl:.05})],['bolts','snipe'],'roam',{g:G.bolt}],
+ ['그림자 박쥐왕',[one('e1','#50308a',.8,190,{k:.3,fl:.1}),eye('#d060ff',-2)],['dash','curl','bats'],'eight',{g:G.vio}],
+ ['둥지의 파수꾼',[one('e3','#7030b0',.7,164),...orb('gem',{},32,2,96,1.2)],['curtain','orbit','halt'],'sway',{g:G.vio}]],[
+ ['녹색 정찰기',[one('z2','#4a8a40',.6,156,{sw:.05})],['fans','spray'],'sway',{g:G.wind}],
+ ['잿빛 에이스',[one('z1','#c8d8e8',.8,140,{sw:.06})],['snipe','fans'],'roam',{g:G.white}],
+ ['무장 수송기',[one('z3','#5a7a40',.6,220,{sw:.02}),one('tur','#5a7a40',.4,24,{y:-8,tu:1})],['mines','fans'],'sway',{g:G.smoke,hw:92,hh:32}],
+ ['붉은 쌍발기',[one('z2','#d02a1a',.7,168,{sw:.05})],['curl','heads'],'eight',{g:G.red,gp:[[-32,34],[32,34]]}],
+ ['쌍둥이 에이스',[-1,1].map(m=>one('z1',m>0?'#2a60d0':'#d0402a',.65,108,{x:m*60,sw:.07*m})),['heads','snipe','bats'],'roam',{g:G.f1,gp:[[-60,34],[60,34]]}],
+ ['노을 구축함',[one('ship','#d0602a',.5,54,{r:PI}),...[-60,60].map(y=>one('tur','#d0602a',.4,30,{y,tu:1}))],['heads','torp'],'sway',{g:G.f1,sea:1,hw:27,hh:112,y:172,gp:[[0,-60],[0,60]]}],
+ ['번개 에이스',[one('z1','#2a70ff',.75,150,{sw:.07}),eye('#ffe25a',-6,22)],['bolts','snipe'],'roam',{g:G.bolt}],
+ ['안개 폭격기',[one('z3','#7ab0a0',.75,240,{sw:.02})],['blink','carpet','split'],'sway',{g:G.wind,hw:100,hh:34}],
+ ['야간 요격기',[one('z2','#30204a',.8,176,{k:.35,sw:.05}),eye('#ff4060',-8,22)],['dash','halt','snipe'],'roam',{g:G.vio}],
+ ['요새 호위 편대',[one('z3','#8a2a20',.7,210,{sw:.02}),...[-1,1].map(m=>one('z1','#8a2a20',.7,66,{x:m*104,y:34,sw:.06*m}))],['heads','spiral','carpet'],'sway',{g:G.red,hw:104,hh:36,gp:[[-104,54],[0,30],[104,54]]}]],[
+ ['푸른 요격기',[one('s2','#30a0e0',.6,150,{sw:.05})],['fans','snipe'],'roam',{g:G.cyan}],
+ ['자폭 드론 모함',[one('s1','#ff3040',.7,130,{sw:.05}),...orb('s1',{c:'#ff3040',a:.7},42,3,88,1.1)],['divers','orbit'],'sway',{g:G.red}],
+ ['운석 파수기',[one('s4','#b08050',.6,122,{sp:.5}),...orb('rk',{},34,3,90,1.2)],['rocks','cross'],'hold',{g:G.f1}],
+ ['성운 순양함',[one('s3','#d03060',.6,130)],['split','fans','curl'],'sway',{g:G.red,y:170}],
+ ['정거장 호위기',twin('s2',{c:'#ffb830',a:.65},112,56,0,.12),['heads','blink'],'eight',{g:G.gold,gp:[[-56,40],[56,40]]}],
+ ['불꽃 드론왕',[one('s1','#ff7a10',.7,164,{sw:.06}),eye('#ffd040')],['spiral','bats'],'roam',{g:G.f1}],
+ ['휘는 빛 순양함',[one('s3','#8040ff',.65,136),eye('#d0a0ff',0,30)],['curl','well'],'sway',{g:G.vio,y:172}],
+ ['되살아난 포대',[one('s4','#60e0b0',.7,140,{sp:.6}),...orb('s4',{c:'#60e0b0',a:.7},46,2,96,1)],['orbit','torp','curtain'],'hold',{g:G.wind}],
+ ['어둠 요격기',[one('s2','#40206a',.8,166,{k:.35,sw:.05}),eye('#ff50c0',-4)],['blink','snipe','halt'],'roam',{g:G.vio}],
+ ['심연의 사도',[one('s4','#a01060',.75,136,{k:.2,sp:-.5}),...orb('s1',{c:'#c02080',a:.75},50,3,96,.9),eye('#ff60c0',0,36)],['spokes','orbit','halt'],'eight',{g:G.vio}]]];
+M.forEach((l,ch)=>l.forEach(([n,p,pt,mv,o],i)=>{B[`m${ch}_${i+1}`]={n,p,pt,mv,rg:[],w:220,r:46,y:150,gp:[[0,48]],hp:[850,1050,1250,1450,1650,1850,2000,2150,2300,2500][i]*(ch>1?1.1:1),m:i+1,...o}}));
+const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:b.m?12+b.m:20+ +k[1]*3,ug:b.m?15:30,hv:1,mid:1,half:!!b.m,sb:1,sea:b.sea,n:b.n}}
 
 /* ========== 그림: 조각에 색을 입혀 두고 매번 움직여 그린다 ========== */
 const pic={};
@@ -116,7 +151,7 @@ const A={
 
 /* ========== 보스의 하루 ========== */
 function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g.BS;e.no=e.no||0;
- if(!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x,e.y+50,g.food('pearl'))}
+ if(!b.m&&!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x,e.y+50,g.food('pearl'))}
  e.rt=max(0,(e.rt||0)-dt);e.bm=max(0,(e.bm||0)-d);
  if(e.ch){e.ch+=d;if(e.ch<.8){e.x+=(e.cx-e.x)*d*5;e.y+=(70-e.y)*d*5}else if(e.ch<9&&e.y<H+130)e.y+=620*d;else{if(e.ch<9){e.ch=10;e.y=-140;e.x=180}e.y+=(b.y-e.y)*d*3;if(e.y>b.y-14)e.ch=0}return}
  if(e.bk){const q=e.bk;e.bk+=d;e.al=q<.5?1-q*1.8:.1+cl((q-.75)*2.2,0,.9);if(q<.6&&e.bk>=.6){e.x=e.xx=e.bx;ring(e.x,e.y,12+lv()*3,116,'bv',R())}if(e.bk>1.2){e.bk=0;e.al=1}return}
@@ -125,7 +160,7 @@ function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g
  else{if(!(e.wt>0)){e.wt=1.5;e.wx=cl(P.x+(R()-.5)*150,70,290);e.wy=120+R()*80}e.wt-=d*s;x=e.wx;y=e.wy}
  const lim=b.hw?max(20,180-b.hw):110;x=cl(x,180-lim,180+lim);
  if(e.bm<=0){const ox=e.x;e.x+=(x-e.x)*min(1,d*2.6);e.a=lerp(e.a,cl(-(e.x-ox)/max(d,.001)/420,-.3,.3),min(1,dt*6))}e.y+=(y-e.y)*min(1,d*2);
- if(e.cd<0&&e.y>60&&!P.out){const L=e.rg?[...b.rg,...b.pt]:b.pt;e.cd=A[L[e.no++%L.length]](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)}}}
+ if(e.cd<0&&e.y>60&&!P.out){const L=e.rg?[...b.rg,...b.pt]:b.pt;e.cd=A[L[e.no++%L.length]](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)*(b.m?g.N<4?1.4:1.15:1)}}}
 const AI={};for(const k in B)AI[k]=brain(k);
 
 /* ========== 새 대형: x 엇갈려 지나기, u 크게 돌아 나가기, c 원을 그리며 내려오기, z 뱀처럼 줄지어 ========== */
