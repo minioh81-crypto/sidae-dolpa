@@ -511,12 +511,21 @@ $('wb').onclick=()=>{audio();FX.btn();WR.open(home)};$('rb').onclick=()=>{audio(
 $('gs').onclick=()=>{audio();FX.btn();const m=S=='map',h=HO.on();settings(h?home:m?()=>map(sel):title)};$('sx').onclick=()=>{FX.btn();seBack()};
 $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
 
+/* 손가락 누르기: 휴대폰은 다른 손가락이 화면에 닿아 있으면 버튼에 click을 보내지 않는다. 그래서 기체를 움직이던 손가락을 둔 채로는 멈춤이나 능력 카드가 안 눌렸다.
+   손가락을 버튼 위에서 떼는 순간 직접 click을 보내고, 같은 자리에 뒤따라오는 브라우저의 click은 한 번 더 눌리지 않게 막는다. 목록을 밀면 pointercancel이 와서 눌리지 않는다 */
+{const dn=new Map;let sent=[];const btn=e=>e?.closest?.('button,#dl');
+ addEventListener('pointerdown',e=>{const b=e.pointerType!='mouse'&&btn(e.target);if(b)dn.set(e.pointerId,{b,x:e.clientX,y:e.clientY})},true);
+ addEventListener('pointercancel',e=>dn.delete(e.pointerId),true);
+ addEventListener('pointerup',e=>{const q=dn.get(e.pointerId);dn.delete(e.pointerId);if(!q||hypot(e.clientX-q.x,e.clientY-q.y)>40)return;const b=btn(document.elementFromPoint(e.clientX,e.clientY));if(!b||b!=q.b&&!(b.id&&b.id==q.b.id))return;sent.push({t:performance.now(),x:e.clientX,y:e.clientY});b.click()},true);
+ addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const n=performance.now();sent=sent.filter(q=>n-q.t<800);if(sent.some(q=>hypot(e.clientX-q.x,e.clientY-q.y)<30)){e.stopImmediatePropagation();e.preventDefault();audio()}},true)}
+
 // 마우스로 누르다 조금 움직이면 브라우저가 그림 끌기를 시작해 클릭이 사라진다. 끌기를 막는다
 addEventListener('dragstart',e=>e.preventDefault());
 
 // 다음 프레임을 먼저 예약해서, 한 프레임이 실패해도 화면이 멈추지 않는다
-let last=0;function loop(n){requestAnimationFrame(loop);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
- if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load')draw()}
+// 화면을 다 가리는 메뉴(COVER) 뒤에서는 전투 화면을 그리지 않아 버튼이 늦게 눌리지 않게 한다
+const COVER=['in','ti','ho'];let last=0;function loop(n){requestAnimationFrame(loop);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
+ if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on')))draw()}
 Promise.all(loads).then(()=>{const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);WR.load(s.wr);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();title();intro();if(s.m)setMute(true);requestAnimationFrame(loop)});
 if(location.hash=='#dev')window.dev={HO,HR,GX,get who(){return who},SK,UL,PL,edStart,get df(){return df},set df(v){df=v},get ed(){return ed},set ed(v){ed=v},get pr(){return pr},WR,model,C3,CX,lose,rematch,get rem(){return rem},set boss(v){boss=v},get VM(){return VM},X,opt,pause,C2,SB,bossRun,get cp(){return cp},get rest(){return[hs,slow]},setCh,goCh,get ch(){return ch},get fb(){return fb},get sel(){return sel},set seen2(v){seen2=v},set seen3(v){seen3=v},set top(v){top=v},get S(){return S},set S(v){S=v},get P(){return P},get boss(){return boss},get en(){return en},get eb(){return eb},get it(){return it},get t(){return t},get wv(){return[wi,tot]},set rank(v){rank=v},set who(v){who=v},GR,evolve,get gold(){return gold},get rank(){return rank},set stars(v){stars=v},set gold(v){gold=v},set cr(v){pick(v)},get cr(){return cr},set frag(v){frag=v},get frags(){return[frag,frag2,frag3]},set stars2(v){stars2=v},set stars3(v){stars3=v},CR,AR,SC,getSet,wide,get own(){return own},get score(){return P.score},crafts,win,end,start,next,step,draw,dodge,ult,map,shop,show,title,drop,wpAt,WK};
