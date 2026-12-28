@@ -157,6 +157,6 @@ const LINES={intro:{haram:[['haram','1945년의 바다라니! {n}, 폭풍쯤은 
  boss:{haram:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['haram','멈춘 건 네 엔진이 될걸! 날개의 엔진 네 개부터 부수자!']],ara:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['ara','장갑이 두꺼워. 날개의 엔진 네 개를 먼저 부수면 본체가 약해질 거야.']]}};
 const TPI=Object.assign(TPI0,{naturalWidth:TPI0.width,naturalHeight:TPI0.height});
 return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship',
-  xy:[0,[70,356],[172,372],[286,338],[230,272],[116,284],[48,216],[136,184],[246,196],[306,128],[176,78]]},
+  xy:[0,[70,356],[172,372],[286,338],[230,272],[116,284],[48,216],[130,176],[216,190],[306,196],[290,92]]},
  kit:{coin:'medal',cn:'훈장',food:{pearl:'ammo',peach:'tool'},sp:['fuel','raid'],part:'강철 부품을'},
  DEF,KEY,AI,IC,TPI,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,drawB,over,escort,runQ,bz:()=>bz}};
