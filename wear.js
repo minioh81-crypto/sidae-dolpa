@@ -122,7 +122,7 @@ function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.ran
 
 /* ========== 화면 ========== */
 const LF=Craft3D.ok&&Craft3D.life();
-let back,tab='d',vw='haram',vk='mir',slot={p:'suit',d:'sad'},look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='';
+let back,tab='d',vw='haram',vk='mir',slot={p:'suit',d:'sad'},look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
 let vs='sky';const missing=q=>q.i.filter(i=>!data.o[i]),cost=q=>Math.round(missing(q).reduce((a,i)=>a+IT[i].p,0)*.9),setOn=(q,t)=>{const o={};for(const i of q.i)if(SLOT[t][IT[i].s])o[IT[i].s]=i;return o};
 const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:data.d,has=(i,w)=>!IT[i].w||IT[i].w.includes(w),items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]&&has(i,vw)),
 // 한 벌은 그 옷을 입은 그림이 있는 주인공(w)에게만 보인다
@@ -131,7 +131,7 @@ suits=()=>Object.keys(IT).some(i=>IT[i].s=='suit'&&has(i,vw));
 const cover=(on,s)=>!!on.suit&&s!='suit';
 // 고른 장비를 입어 본 모습
 const tryOn=()=>{if(tab=='s')return{};const o={...worn()};if(pickd){if(tab=='p'&&slot.p!='suit')delete o.suit;o[slot[tab]]=pickd}else if(pickd==='')delete o[slot[tab]];return o};
-function open(b){back=b;if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note='';zoom=0;g.show('wr');draw()}
+function open(b){back=b;if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note='';zoom=0;face();g.show('wr');draw()}
 function itemUI(){const on=worn(),sl=slot[tab],cur=cover(on,sl)?'':on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel],st=q&&Object.values(SETS).find(z=>z.i.includes(sel)),ef=st?st.n+' 세트':q?efs(q):'';
  return`<nav>${Object.entries(SLOT[tab]).filter(([k])=>k!='suit'||suits()).map(([k,n])=>`<button data-sl="${k}" id="w-s${k}" aria-pressed="${k==sl}">${n}</button>`).join('')}</nav>
  <div class="wl${sl=='suit'?' w5':''}">${items().map(i=>`<button data-i="${i}" id="w-i${i}" aria-pressed="${i==sel}" aria-label="${IT[i].n}"><canvas data-ic="${i}" width="150" height="120"></canvas><b>${i==cur?'착용 중':data.o[i]?'가진 것':num(IT[i].p)}</b></button>`).join('')}</div>
@@ -140,15 +140,23 @@ function setUI(){const q=SETS[vs],n=inSet(q,vw),m=missing(q),c=cost(q),l=lvl(n);
  return`<div class="wl">${Object.entries(SETS).map(([k,z])=>`<button data-set="${k}" id="w-k${k}" aria-pressed="${k==vs}" aria-label="${z.n}"><canvas data-ic="${z.i[0]}" width="150" height="120"></canvas><b>${z.n}</b></button>`).join('')}</div>
  <div class="wc">${q.i.map(i=>`<button data-go2="${i}" id="w-c${i}" class="${data.o[i]?'':'no'}" aria-label="${IT[i].n}${data.o[i]?'':' 아직 없음'}"><canvas data-ic="${i}" width="150" height="120"></canvas></button>`).join('')}</div>
  <div class="pn"><section><b>${q.n} ${n}/7</b><p>${q.t} ${up(q.t)}<br>${NEED.map((a,i)=>`<em class="${i<l?'ok':'of'}">${a}개 ${q.v[i]}%</em>`).join(' ')}<br>${m.length?`없는 ${m.length}개를 10% 싸게 사요`:n==7?note||'세트를 모두 입었어요':'가진 장비로 한 번에 갈아입어요'}</p></section><button class="go" id="w-set" data-buy="1" ${m.length&&g.gold<c?'disabled':''}>${m.length?'금화 '+num(c):n==7?'벗기':'세트 입기'}</button></div>`}
+// 앞모습부터 보여 준다
+function face(){look='f';ang=spin=still=0;aim=null}
+// 원래 옷은 상반신 앞 그림을 보여 준다
+const plain=()=>tab=='p'&&slot.p=='suit'&&!pickd&&!(pickd!==''&&data.p[vw].suit)&&!['head','arm','cape'].some(k=>data.p[vw][k]);
+// 옆모습은 그림이 없어 흐리므로 빨리 지나가게 한다
+const shown=()=>ang-.35*sin(ang*2);
+function turn(){if(grab==null){if(aim!=null){ang+=(aim-ang)*.16;if(Math.abs(aim-ang)<.004){ang=aim;aim=null}}else{ang+=spin;spin*=.94;if(Math.abs(spin)<.004){spin=0;if(Math.abs(cos(ang))<.62||Math.abs(sin(ang))<.12)aim=Math.round(ang/Math.PI)*Math.PI}}}
+ const n=cos(ang)<0?'b':'f';if(n!=look){look=n;for(const b of $('wr').querySelectorAll('[data-look]'))b.setAttribute('aria-pressed',b.dataset.look==n)}}
 // 서 있는 큰 그림이 있는 한 벌을 보고 있으면 그 이름
 const stand=()=>{const i=tab=='p'&&slot.p=='suit'&&(pickd||data.p[vw].suit);return i&&IT[i]?.f?i:''};
 function draw(){if(slot.p=='suit'&&!suits())slot.p='head';
  $('wr').innerHTML=`<div class="gh"><button data-mv="-1" id="w-l" aria-label="이전">‹</button><h2>${tab!='d'?HERO[vw].n:CR[vk].n}</h2><button data-mv="1" id="w-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
  <nav>${[['p','주인공'],['d','용'],['s','세트']].map(([k,n])=>`<button data-tab="${k}" id="w-t${k}" aria-pressed="${k==tab}">${n}</button>`).join('')}</nav>
- <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 기울어져요"></canvas>${stand()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
+ <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${stand()&&look!='r'&&!turned&&TURN.ok?'<p class="wh">옆으로 끌면 돌아가요</p>':''}${stand()||plain()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].filter(([k])=>k!='b'||stand()).map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}
  <button class="s" data-back="1">돌아가기</button>`;
- cancelAnimationFrame(raf);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){roll=max(-.75,min(.75,roll+(e.clientX-grab)*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>grab=null;
+ cancelAnimationFrame(raf);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wh')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
  for(const c of $('wr').querySelectorAll('[data-ic]'))icon(c,c.dataset.ic);raf=requestAnimationFrame(paint)}
 // 장비 그림: 실제로 붙는 모양을 그대로 잘라 쓴다
 const hero=w=>w=='ara'||w=='seorin'?.045:.005;
@@ -158,20 +166,24 @@ function icon(o,id){const x=o.getContext('2d'),s=IT[id].s,W=o.width,H=o.height;i
 function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;const bb=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(bb.width*z),H=Math.round(bb.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,tl=d.tail?1:0,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*(tl?.8:.94)/as),w=base*lerp(1,2.15,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*(tl?.46:.5)+(q.cy[g.art(r,k)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,L=g.G[q.g],p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=tab!='d'?vw:g.who;
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';c.globalAlpha=.3;const gl=base*.75;c.drawImage(L,x-gl,H/2-gl,gl*2,gl*2);c.globalCompositeOperation='source-over';c.globalAlpha=1;
- const sd=stand(),si=sd&&look!='r'&&suitIm(vw,look,sd);if(sd&&look!='r'){if(si){const h=H*.97,w=h*si.naturalWidth/si.naturalHeight,a=IT[sd].a,k=1+.006*sin(t*1.8);c.save();c.translate(x,H*.5);c.save();c.translate(0,h*.462);c.scale(1,.13);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.arc(0,0,w*.36,0,T);c.fill();c.restore();if(a)aura(c,a,h*.8,0);c.transform(cos(R*1.4),0,sin(R)*.04,1,0,0);c.drawImage(si,-w/2*k,-h/2,w*k,h);if(a)aura(c,a,h*.8,1);c.restore()}raf=requestAnimationFrame(paint);return}
+ const sd=stand();if(sd&&look!='r'){turn();const f=suitIm(vw,'f',sd),k=suitIm(vw,'b',sd),h=H*.97,A=shown(),flat=Math.abs(sin(A))<.03,si=look=='b'?k:f;
+  if(si){const w=h*si.naturalWidth/si.naturalHeight,a=IT[sd].a,q=1+.006*sin(t*1.8);c.save();c.translate(x,H*.5);c.save();c.translate(0,h*.462);c.scale(1,.13);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.arc(0,0,w*.36,0,T);c.fill();c.restore();if(a)aura(c,a,h*.8,0);
+   const m=TURN.ok&&f&&k&&(!flat||++still>25)&&TURN.make(vw+sd,f,k);if(flat||!m){if(!flat)c.scale(max(.05,Math.abs(cos(A))),1);c.drawImage(si,-w/2*q,-h/2,w*q,h)}else{const u=h/.985;c.drawImage(TURN.render(m,A,Math.round(min(u,1000))),-u*.36,-u/2,u*.72,u)}
+   if(a)aura(c,a,h*.8,1);c.restore()}raf=requestAnimationFrame(paint);return}
+ if(plain()&&look!='r'){const i=I[vw];if(i?.naturalWidth){const u=min(W*.98/i.naturalWidth,H*.9/i.naturalHeight),w=i.naturalWidth*u,h=i.naturalHeight*u;c.drawImage(i,x-w/2+R*W*.03,H-h,w,h)}raf=requestAnimationFrame(paint);return}
  if(Craft3D.ok){const s=w*Craft3D.EXT,m=fit(g.model(k,r),k,d);c.drawImage(Craft3D.render(m,{...LF(t,{calm:1,beat:3}),roll:R,pitch:-.05}),x-s/2,y-s/2,s,s);fit(m,k)}
  if(d.sad)ride(c,x,y,w,R,{who,k,r,on:p});else{const i=I[who+'_r'],h=w*.32;if(i?.naturalWidth){c.save();c.translate(x+sin(R)*w*.05,y+(b-.03)*w);c.rotate(R*.35);c.scale(cos(R),1);pilot(c,i,who,'r',h*i.naturalWidth/i.naturalHeight,h,p);c.restore()}}
  raf=requestAnimationFrame(paint)}
 $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();note='';
  if(d.back){if(Craft3D.ok)Craft3D.size(720);return back()}
- if(d.tab){tab=d.tab;pickd=null}
- else if(d.sl){slot[tab]=d.sl;pickd=null}
- else if(d.look)look=d.look;
+ if(d.tab){tab=d.tab;pickd=null;face()}
+ else if(d.sl){slot[tab]=d.sl;pickd=null;face()}
+ else if(d.look){if(look=='r'||d.look=='r'){face();look=d.look;if(look=='b')ang=Math.PI}else{const n=Math.round(ang/Math.PI);aim=(Math.abs(n%2)==(d.look=='b')?n:n+1)*Math.PI;spin=0;for(const q of $('wr').querySelectorAll('[data-look]'))q.setAttribute('aria-pressed',q==b);return}}
  else if(d.set)vs=d.set;
  else if(d.go2){const s=IT[d.go2].s;tab=SLOT.p[s]?'p':'d';slot[tab]=s;pickd=d.go2}
  else if(d.buy){const q=SETS[vs],m=missing(q),c=cost(q);if(m.length){if(g.gold<c)return;g.gold-=c;for(const i of m)data.o[i]=1;g.FX.power();note='세트를 샀어요! 바로 입었어요.'}if(!m.length&&inSet(q,vw)==7){data.p[vw]={};data.d={}}else{delete data.p[vw].suit;Object.assign(data.p[vw],setOn(q,'p'));Object.assign(data.d,setOn(q,'d'));if(!m.length)g.FX.swap()}g.save()}
- else if(d.mv){if(tab!='d')vw=nextHero(vw,+d.mv);else{const a=dragons();vk=a[(a.indexOf(vk)+ +d.mv+a.length)%a.length]}pickd=null}
- else if(d.i)pickd=d.i;
+ else if(d.mv){if(tab!='d')vw=nextHero(vw,+d.mv);else{const a=dragons();vk=a[(a.indexOf(vk)+ +d.mv+a.length)%a.length]}pickd=null;face()}
+ else if(d.i){pickd=d.i;face()}
  else if(d.go){const i=d.go,s=IT[i].s,on=worn();if(!data.o[i]){if(g.gold<IT[i].p)return;g.gold-=IT[i].p;data.o[i]=1;g.bought(i);if(s!='suit')tab=='p'&&delete on.suit;on[s]=i;g.FX.power();note='샀어요! 바로 착용했어요.'}else if(on[s]==i&&!cover(on,s)){delete on[s];pickd=''}else{if(tab=='p'&&s!='suit')delete on.suit;on[s]=i;g.FX.swap()}g.save()}
  draw();$(id)?.focus({preventScroll:true})};
 

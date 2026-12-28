@@ -15,3 +15,5 @@
 /* 한 벌: 다섯 칸, 앞과 뒤와 탄 모습 단추 */
 .wl.w5{grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*5)}.wl.w5 button{height:calc(var(--u)*84);padding:calc(var(--u)*3) 0}.wl.w5 canvas{width:100%;height:calc(var(--u)*56)}
 .wk{position:absolute;right:0;top:0;display:grid;gap:calc(var(--u)*6)}#wr .wk button{background-color:rgba(8,10,15,.62);border-radius:calc(var(--u)*4);--b:var(--tab);width:calc(var(--u)*66);height:calc(var(--u)*36);padding:0;font-size:.92em}#wr .wk button[aria-pressed=true]{--b:var(--tabon);color:var(--st)!important}
+
+.wh{position:absolute;left:50%;bottom:calc(var(--u)*4);transform:translateX(-50%);width:max-content!important;text-align:center;margin:0!important;padding:calc(var(--u)*3) calc(var(--u)*10);background:rgba(8,10,15,.62);border-radius:calc(var(--u)*4);font-size:.86em;white-space:nowrap;pointer-events:none}
