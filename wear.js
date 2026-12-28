@@ -98,7 +98,7 @@ function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.ran
  L=(a,d)=>[X+a*z*cos(lean)-d*z*sin(lean),Y+a*z*sin(lean)+d*z*cos(lean)];c.save();
  if(!o.pitch){c.globalAlpha=al*.35;c.fillStyle='#000';c.beginPath();c.ellipse(X,Y+s*.03,s*.27,s*.2,0,0,T);c.fill();c.globalAlpha=al;c.lineCap='round';
   for(const m of[-1,1]){const p=L(m*38,-88),q0=Craft3D.at([m*.07,-(h+.045)*2,.18]),e=[x+q0.x*w,y+q0.y*w];for(const[q,l]of[['#2a1408',.016],['#c98a4a',.009]]){c.strokeStyle=q;c.lineWidth=max(.8,w*l);c.beginPath();c.moveTo(...p);c.quadraticCurveTo((p[0]+e[0])/2+m*w*.03,(p[1]+e[1])/2,...e);c.stroke()}}}
- c.translate(X,Y);c.rotate(lean);c.scale(max(.62,cos(roll)),cos(o.pitch||0)*(1+.012*sin(t*5)));c.translate(0,-s*.18);pilot(c,i,who,'s',s*i.naturalWidth/320,s,on);
+ c.translate(X,Y);c.rotate(lean);c.scale(max(.62,cos(roll)),cos(o.pitch||0)*(1+.012*sin(t*5)));c.translate(0,-s*.18);pilot(c,i,who,'s',s*i.naturalWidth/i.naturalHeight,s,on);
  c.restore()}
 
 /* ========== 화면 ========== */
