@@ -47,7 +47,7 @@ function draw(){const l=list(),n=t=>(t=='q'?[...l.q,l.all]:t=='a'?l.a:[]).some(o
  const L=$('xl');
  if(tab=='r'){let c=0;for(const ch of[1,2])for(let n=1;n<11;n++){if(!g.won(ch,n))continue;c++;const id=ch+'-'+n,b=D.rm[id]||0,o=document.createElement('div'),s=document.createElement('section');
    s.innerHTML=`<b>${id} ${g.name(n,ch)}</b><span>${RM.map((m,i)=>`<button data-run="${ch},${n},${i+1}" class="${i<b?'ok':''}" ${i>b?'disabled':''} aria-label="${id} ${m.n}${i<b?' 이김':i>b?' 잠김':''}">${m.n}</button>`).join('')}</span>`;o.append(thumb(g.boss(ch,n)),s);L.append(o)}
-  const p=document.createElement('p');p.className='nt';p.textContent=c?'이긴 단계는 금테로 보여요. 처음 이기면 금화를 더 많이 받아요.':'스테이지를 돌파하면 그 보스와 다시 싸울 수 있어요.';L.append(p)}
+  const p=document.createElement('p');p.className='nt';p.textContent=c?'이긴 단계는 금빛 글씨로 보여요. 처음 이기면 금화를 더 많이 받아요.':'스테이지를 돌파하면 그 보스와 다시 싸울 수 있어요.';L.append(p)}
  else
  if(tab=='b'){for(const[h,a]of BOOK){const t=document.createElement('h3');t.textContent=`${h} ${a.filter(x=>D.cdx[x[0]]).length}/${a.length}`;L.append(t);
   for(const[k,nm,d,boss]of a){const c=D.cdx[k]||0,o=document.createElement('div');o.className=(c?'':'no')+(boss?' bs':'');const v=thumb(k),s=document.createElement('section');s.innerHTML=`<b>${c?nm:'???'}</b><p>${c?d:boss?'아직 쓰러뜨리지 못한 보스예요.':'아직 만나지 못했어요.'}</p>${c?`<em>${num(c)}번 격파</em>`:''}`;o.append(v,s);L.append(o)}}}
