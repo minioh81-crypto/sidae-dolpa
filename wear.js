@@ -14,7 +14,7 @@ IT={cap:{s:'head',n:'비행 모자',p:150,d:'귀까지 덮는 따뜻한 가죽 �
  fire:{s:'suit',n:'홍염의 흑룡',p:1800,d:'불꽃을 두른 검은 용의 예복',e:{ult:.1},a:'fire',w:HK,f:1},
  sera:{s:'suit',n:'천상의 세라핌',p:2200,d:'하늘 깃털과 금빛 태양의 예복',e:{guard:.15},a:'holy',w:HK,f:1},
  abys:{s:'suit',n:'심연의 지배자',p:2600,d:'보랏빛 심연을 두른 예복',e:{dodge:.08,pull:.25},a:'void',w:HK,f:1},
- emp:{s:'suit',n:'황금 제국 예복',p:1200,d:'황금 날개 어깨와 붉은 자수의 예복',e:{gold:.06},w:HK},
+ emp:{s:'suit',n:'황금 제국 예복',p:1200,d:'황금 날개 어깨와 붉은 자수의 예복',e:{gold:.06},w:HK,f:1},
  s1:{s:'sad',n:'가죽 안장',p:120,d:'허리를 세우고 말 타듯 앉아요'},s2:{s:'sad',n:'강철 전투 안장',p:380,d:'검은 가죽에 강철을 두른 안장'},s3:{s:'sad',n:'황금 비단 안장',p:800,d:'붉은 비단을 깐 황금 안장'},
  h0:{s:'helm',n:'가죽 굴레',p:110,d:'이마와 콧등에 두른 가죽 굴레'},h1:{s:'helm',n:'강철 이마 갑옷',p:200,d:'이마와 콧등을 덮는 강철판'},h2:{s:'helm',n:'황금 뿔 투구',p:600,d:'큰 황금 뿔과 붉은 보석'},
  w0:{s:'wing',n:'가죽 날개 보호대',p:140,d:'날개 뼈를 감싼 가죽 띠'},w1:{s:'wing',n:'강철 날개 칼날',p:250,d:'날개 앞쪽에 두른 강철 칼날'},w2:{s:'wing',n:'황금 날개 깃발',p:600,d:'황금 테와 휘날리는 붉은 깃발'},
@@ -153,10 +153,10 @@ const stand=()=>{const i=tab=='p'&&slot.p=='suit'&&(pickd||data.p[vw].suit);retu
 function draw(){if(slot.p=='suit'&&!suits())slot.p='head';
  $('wr').innerHTML=`<div class="gh"><button data-mv="-1" id="w-l" aria-label="이전">‹</button><h2>${tab!='d'?HERO[vw].n:CR[vk].n}</h2><button data-mv="1" id="w-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
  <nav>${[['p','주인공'],['d','용'],['s','세트']].map(([k,n])=>`<button data-tab="${k}" id="w-t${k}" aria-pressed="${k==tab}">${n}</button>`).join('')}</nav>
- <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${stand()&&look!='r'&&!turned&&TURN.ok?'<p class="wh">옆으로 끌면 돌아가요</p>':''}${stand()||plain()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].filter(([k])=>k!='b'||stand()).map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
+ <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${stand()&&look!='r'&&!turned&&TURN.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()||plain()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].filter(([k])=>k!='b'||stand()).map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}
  <button class="s" data-back="1">돌아가기</button>`;
- cancelAnimationFrame(raf);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wh')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
+ cancelAnimationFrame(raf);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wtn')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
  for(const c of $('wr').querySelectorAll('[data-ic]'))icon(c,c.dataset.ic);raf=requestAnimationFrame(paint)}
 // 장비 그림: 실제로 붙는 모양을 그대로 잘라 쓴다
 const hero=w=>w=='ara'||w=='seorin'?.045:.005;
