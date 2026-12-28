@@ -8,8 +8,8 @@ const HERO={
  seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 얼어 작아지고 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[330,.62,.35],px:134,bg:'#173a60'},
  ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[340,.585,.27],px:222,bg:'#371c5c'}},
 HK=Object.keys(HERO),nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
-// 속성마다 무기. 모든 기체의 무기 네 가지에 네 속성이 하나씩 들어간다
-ELEM={fire:{n:'불',w:['fire','mist','rocket','plasma']},wind:{n:'바람',w:['wind','shot','sat']},ice:{n:'얼음',w:['ice','frost','ap','laser']},bolt:{n:'번개',w:['bolt','gun','photon']}};
+// 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(거북선은 얼음, 방패연은 불이 없다)
+ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak']},wind:{n:'바람',w:['wind','shot','sat','ward']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin']}};
 
 const HEROES=g=>{
 const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10&&e.y<650;
@@ -18,8 +18,8 @@ const close=(x,y,n,r,no)=>g.en.filter(e=>e!=no&&live(e)&&hypot(e.x-x,e.y-y)<r+g.
 const BURN=.1,SLOW=.15,TINY=.55,RNG=105;             // 불씨 피해(초당 공격력 비율), 언 총알이 느려지고 작아지는 비율, 어는 거리. 느려지기만 하면 총알이 곁에 오래 머물러 오히려 더 맞는다
 let hot=0;
 const reset=()=>{hot=0};
-// 내 무기가 적이나 보스를 맞혔을 때. d 피해
-function hit(e,d){if(!on())return;const k=el();
+// 내 무기가 적이나 보스를 맞혔을 때. d 피해. 필살기는 무기마다 세기를 맞춰 두었으므로 특기를 더하지 않는다
+function hit(e,d){if(!on()||g.P.ultT>0)return;const k=el();
  if(k=='fire')e.bu=2;
  else if(k=='wind')hot=.35;
  else if(k=='ice'){e.slow=max(e.slow||0,1.5);if(e!=g.boss)e.fz=1}

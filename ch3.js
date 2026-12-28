@@ -60,7 +60,7 @@ const pull=(o,x,y,f,dt,r=250)=>{const a=x-o.x,b=y-o.y,q=hypot(a,b)||1;if(q>r)ret
 function reset(){hz=[];fw=3;hole=null}
 function tick(dt){const P=g.P,s=ST[g.N],on=g.S=='play'&&!P.out;P.clone=max(0,(P.clone||0)-dt);
  if(P.wp=='sat')P.sa=(P.sa||0)+dt*3.4;
- for(const b of g.fb)if(b.k=='phot'){const q=target(b.x,b.y);if(q&&b.l<b.L-.12){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*9,dt*9),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}if(R()<.7)g.ps.push({x:b.x,y:b.y,vx:0,vy:0,l:.22,r:6,g:G.vio})}
+ for(const b of g.fb)if(b.k=='phot'){const q=g.target(b.x,b.y);if(q&&b.l<b.L-.12){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*9,dt*9),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}if(R()<.7)g.ps.push({x:b.x,y:b.y,vx:0,vy:0,l:.22,r:6,g:G.vio})}
  if(P.clone>0&&on&&P.dodge<=0&&g.t>1){P.ck=(P.ck||0)-dt;while(P.ck<=0){P.ck+=.12;for(const m of[-1,1])g.fb.push(ray(P.x+m*50*g.scale(),P.y-14,g.dps()*.12*.42))}}
  if(hole){const h=hole;h.t+=dt;h.y=max(150,h.y-dt*50);for(const b of g.eb){const q=pull(b,h.x,h.y,900,dt,230);if(q){b.x+=q[0];b.y+=q[1];if(hypot(b.x-h.x,b.y-h.y)<34)b.dead=1}}
   h.k=(h.k||0)-dt;const hit=h.k<=0;if(hit)h.k=.12;for(const e of g.en)if(!e.dead&&!DEF[e.k]?.mid){const q=pull(e,h.x,h.y,150,dt,200);if(q){e.x+=q[0];e.x0+=q[0];e.y+=q[1]}}
@@ -176,11 +176,11 @@ function over(){const P=g.P,fk=.2+.2*sin(g.t*26);
   else if(h.k=='s'){c.save();c.translate(h.e.x,h.e.y);for(let i=0;i<h.n;i++){c.save();c.rotate(h.a+i*T/h.n);if(!on){c.globalAlpha=fk+.1;c.fillStyle='#ff3355';c.fillRect(h.r0,-h.w/2,760,h.w)}else beam(max(0,w),q=>c.fillRect(h.r0,-q,760,q*2));c.restore()}c.restore();c.globalAlpha=1}
   else if(h.k=='m'){c.globalAlpha=.24+.2*k;c.fillStyle='#ff2a3a';c.beginPath();c.arc(h.x,h.y,h.r*min(1,k),0,T);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff5a5a';c.lineWidth=2.4;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.globalAlpha=1}}
  if(hole)spin(hole.x,hole.y,min(1,hole.t*4,(3.4-hole.t)*4)*1.15);
- if(P.ultT>0&&g.kit()=='star'){const w=44*min(1,(2.3-P.ultT)*8,P.ultT*5)*(1+.06*sin(g.t*50)),y=P.y-30*g.scale();c.globalCompositeOperation='lighter';c.globalAlpha=1;for(const[q,s]of[[1.9,'rgba(40,160,255,.22)'],[1.25,'rgba(80,230,255,.45)'],[.6,'#eafdff']]){c.fillStyle=s;c.beginPath();c.moveTo(P.x-8*q,y);c.lineTo(P.x-w*q,y-70);c.lineTo(P.x-w*q,-10);c.lineTo(P.x+w*q,-10);c.lineTo(P.x+w*q,y-70);c.lineTo(P.x+8*q,y);c.fill()}put(G.cyan,P.x,y,70,.9);put(G.white,P.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
+ if(P.ultT>0&&(P.uw=='laser'||!P.uw&&g.kit()=='star')){const w=44*min(1,(2.3-P.ultT)*8,P.ultT*5)*(1+.06*sin(g.t*50)),y=P.y-30*g.scale();c.globalCompositeOperation='lighter';c.globalAlpha=1;for(const[q,s]of[[1.9,'rgba(40,160,255,.22)'],[1.25,'rgba(80,230,255,.45)'],[.6,'#eafdff']]){c.fillStyle=s;c.beginPath();c.moveTo(P.x-8*q,y);c.lineTo(P.x-w*q,y-70);c.lineTo(P.x-w*q,-10);c.lineTo(P.x+w*q,-10);c.lineTo(P.x+w*q,y-70);c.lineTo(P.x+8*q,y);c.fill()}put(G.cyan,P.x,y,70,.9);put(G.white,P.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
 const spr=(i,x,y,w,a=1)=>{const h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=a;c.drawImage(i,x-w/2,y-h*.55,w,h);c.globalAlpha=1};
 // 4단계부터 함께 나는 호위선, 분신, 위성
-function escort(P,rank){if(P.out)return;const s=g.scale();if(rank>3)for(const m of[-1,1])spr(I.star1,P.x+m*(s*42+12),P.y+22+3*sin(g.t*3+m),26*s);
- if(P.clone>0&&P.dodge<=0){const i=I['star'+(rank<3?1:rank<5?3:5)],a=(P.clone<1.5?.3+.25*sin(g.t*24):.55);c.globalCompositeOperation='lighter';for(const m of[-1,1]){put(G.cyan,P.x+m*50*s,P.y,34*s,.35);spr(i,P.x+m*50*s,P.y+6,62*s,a)}c.globalCompositeOperation='source-over'}
+function escort(P,rank){if(P.out)return;const s=g.scale();if(rank>3)for(const m of[-1,1])spr(I[g.kit()+1],P.x+m*(s*42+12),P.y+22+3*sin(g.t*3+m),26*s);
+ if(P.clone>0&&P.dodge<=0){const i=I[g.kit()+(rank<3?1:rank<5?3:5)],a=(P.clone<1.5?.3+.25*sin(g.t*24):.55);c.globalCompositeOperation='lighter';for(const m of[-1,1]){put(G.cyan,P.x+m*50*s,P.y,34*s,.35);spr(i,P.x+m*50*s,P.y+6,62*s,a)}c.globalCompositeOperation='source-over'}
  if(P.wp=='sat'&&P.dodge<=0)for(const[x,y]of sats()){c.globalCompositeOperation='lighter';put(G.gold,x,y,17,.8);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#fff6d8';c.strokeStyle='#a86a1a';c.lineWidth=1.6;c.beginPath();c.arc(x,y,5.4,0,T);c.fill();c.stroke()}}
 function drawB(b){if(b.k=='ray'){c.globalAlpha=.5;c.fillStyle='#20b8ff';c.fillRect(b.x-3.4*b.w,b.y-20,6.8*b.w,44);c.globalAlpha=1;c.fillStyle='#e8fdff';c.fillRect(b.x-1.3*b.w,b.y-19,2.6*b.w,40)}
  else if(b.k=='plas'){const q=1+.12*sin(g.t*30);put(G.wind,b.x,b.y,b.r*1.6*q,.8);put(G.white,b.x,b.y,b.r*.62*q,.9)}
@@ -201,4 +201,4 @@ return{ST,WP,info:{title:'3장 별들의 바다',mid:'방어 정거장',boss:'�
  kit:{coin:'dust',cn:'별가루',food:{pearl:'cell',peach:'bot'},sp:['hole','clone'],part:'별의 조각을',grow:'강해질'},
  ATK:{well(e,h){well(g.P.x+(g.P.x<180?80:-80),g.P.y-70);later(e,h?5:4,.55,i=>ring(e.x,e.y,12,108,i%2?'bo':'bv',i*.2));return 3},lines(e,h){hline(g.P.y);later(e,h?3:2,.5,()=>hline(210+R()*350));return h?2.3:2.5},spokes(e,h){spokes(e,{n:h?4:3,a:PI/2+PI/(h?4:3),va:(R()<.5?1:-1)*.38,hold:2.3,r0:30});return 3.7},
   rocks(e,h){later(e,h?9:7,.2,()=>add('rk',24+R()*312,-50,{vv:170+R()*90}));return 2.6}},
- DEF,KEY,AI,IC,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,drawB,over,escort,hz:()=>hz,get hole(){return hole}}};
+ DEF,KEY,AI,IC,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,drawB,over,escort,hz:()=>hz,get hole(){return hole}}};
