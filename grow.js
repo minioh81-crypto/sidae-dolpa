@@ -18,14 +18,16 @@ cost=(k,l)=>k=='a'?11+floor(7.5*l):7+floor(5.5*l),upCost=r=>r*100,capOf=r=>[10,1
 const kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);if(o.p&&!o.v)for(const q of KEY)o.p[q]*=2;o.v=2;   // 예전 10레벨 기록은 20레벨 기준으로 옮긴다
  o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k]/2;
 
-/* ========== 조종사 ========== 출격하면 경험을 얻고, 레벨이 오를 때마다 기량 점수 1점. 10레벨이면 셋을 모두 끝까지 올린다 */
-const PILOT={haram:{n:'하람',t:['견습 비행사','하늘의 싸움꾼','시대의 돌격대장'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
- ara:{n:'아라',t:['견습 항법사','균열 추적자','시간의 수호자'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['방패술',l=>`방패가 ${l*6}% 빨리 다시 차요`],c:['반격술',l=>`방패 반격 피해 +${l*30}%`]}}},PMAX=10,SMAX=3;
+/* ========== 조종사 ========== 출격하면 경험을 얻고, 레벨이 오를 때마다 기량 점수 1점과 금화. 30레벨이면 기량을 모두 끝까지 올린다.
+ 공격력 상한을 지키려고 COM(두 사람 공통 기량)에는 공격력을 넣지 않는다 */
+const COM={d:['행운',l=>`금화 +${l*2}%`],e:['깨우침',l=>`출격 중 능력 경험 +${l*6}%`],f:['유대',l=>`새끼 용의 힘 +${l*8}%`],r:['구조술',l=>`조난자를 ${l*12}% 빨리 태우고 금화 ${l}개 더`]};
+const PILOT={haram:{n:'하람',t:['견습 비행사','하늘의 싸움꾼','시대의 돌격대장','불꽃의 에이스','폭풍을 부르는 자','시대를 뚫은 불꽃'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
+ ara:{n:'아라',t:['견습 항법사','균열 추적자','시간의 수호자','푸른 별의 길잡이','균열을 닫는 자','영원의 항해사'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['방패술',l=>`방패가 ${l*6}% 빨리 다시 차요`],c:['반격술',l=>`방패 반격 피해 +${l*30}%`]}}},PMAX=30,SMAX=k=>k in COM?5:3,TL=[4,8,14,20,30];
 let pl={};
 const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
- plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k],title=w=>PILOT[w].t[plv(w).l>=8?2:plv(w).l>=4?1:0];
+ plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,title=w=>PILOT[w].t[TL.filter(n=>plv(w).l>=n).length];
 // 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
-function xp(n){const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
+function xp(n){const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=TL.find(q=>q>b);g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,next:nx?`${nx}레벨이 되면 새 이름을 얻어요.`:''})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
@@ -36,7 +38,7 @@ const setOf=(w,k)=>SET[w][k]||['새로운 짝','ult'],tier=(w=g.who,k=g.cr)=>TIE
  sp=k=>{const n=tier();return n>1&&setOf(g.who,g.cr)[1]==k?SP[k][1][n-2]/100:0};
 
 /* ========== 게임에 주는 값 ========== */
-const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+sp('ult'),hearts:()=>floor(lv('b')/3),keep:()=>lv('b')*.05,dodge:()=>1-lv('w')*.02-sp('dodge'),gold:()=>1+lv('t')*.04+sp('gold'),pull:()=>74+lv('t')*4,
+const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+sp('ult'),hearts:()=>floor(lv('b')/3),keep:()=>lv('b')*.05,dodge:()=>1-lv('w')*.02-sp('dodge'),gold:()=>1+lv('t')*.04+sk('d')*.02+sp('gold'),pull:()=>74+lv('t')*4,
  blast:()=>g.who=='haram'?1+sk('b')*.06+sp('blast'):1,blastD:()=>g.who=='haram'?1+sk('b')*.1:1,shield:()=>g.who=='ara'?11*(1-sk('b')*.06-sp('shield')):11,counter:()=>g.who=='ara'?1+sk('c')*.3:1,start:()=>g.who=='haram'?sk('c')*10:0};
 
 /* ========== 저장 ========== 예전 공용 강화에 쓴 금화는 모두 돌려준다 */
@@ -73,9 +75,9 @@ const list=()=>Object.keys(CR).filter(k=>CR[k].un());
 function open(b,t){back=b;if(t)tab=t;seen=0;g.show('ug');draw()}
 const pips=(n,m)=>`<s class="pp">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</s>`;
 function draw(){const k=g.cr,q=CR[k];
- $('ug').innerHTML=`<div class="gh"><button data-mv="-1" id="g-l" aria-label="이전">‹</button><h2>${tab=='p'?PILOT[g.who].n:q.n}</h2><button data-mv="1" id="g-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
- <nav>${[['c','기체'],['p','조종사'],['s','탑승 세트']].map(([t,s])=>`<button data-tab="${t}" id="g-t${t}" aria-pressed="${t==tab}">${s}${t=='c'&&canUp(k)||t=='p'&&pts(g.who)>0?'<u></u>':''}</button>`).join('')}</nav>${tab=='c'?craftUI():tab=='p'?pilotUI():setUI()}<button class="s" data-back="1">돌아가기</button>`;
- cancelAnimationFrame(raf);if(tab=='c'){cv=$('gv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab){vs=(e.clientX-grab.x)*.012;spin+=vs;grab.x=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>grab=null;raf=requestAnimationFrame(paint)}}
+ $('ug').innerHTML=`<div class="gh"><button data-mv="-1" id="g-l" aria-label="이전">‹</button><h2>${tab=='p'?PILOT[g.who].n:tab=='b'?'새끼 용':q.n}</h2><button data-mv="1" id="g-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
+ <nav>${[['c','기체'],['p','조종사'],['s','탑승 세트'],['b','새끼 용']].map(([t,s])=>`<button data-tab="${t}" id="g-t${t}" aria-pressed="${t==tab}">${s}${t=='c'&&canUp(k)||t=='p'&&pts(g.who)>0?'<u></u>':''}</button>`).join('')}</nav>${tab=='c'?craftUI():tab=='p'?pilotUI():tab=='b'?g.plus.babyUI():setUI()}<button class="s" data-back="1">돌아가기</button>`;
+ cancelAnimationFrame(raf);if(tab=='b')g.plus.babyPaint();if(tab=='c'){cv=$('gv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab){vs=(e.clientX-grab.x)*.012;spin+=vs;grab.x=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>grab=null;raf=requestAnimationFrame(paint)}}
 
 /* 기체 탭 */
 const PIN={h:[0,8],a:[0,96],w:[1,8],b:[1,84],t:[1,160]};       // [오른쪽인지, 위에서 거리]
@@ -99,7 +101,7 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
 const who2=()=>`<div class="wh">${['haram','ara'].map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}"><img src="img/${w}.webp" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨 ${title(w)}</i></button>`).join('')}</div>`;
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
  return`${who2()}<div class="pn one"><section><b>${v.l}레벨 · 기량 점수 ${n}점</b><p>${v.l<PMAX?`다음 레벨까지 경험 ${v.x}/${v.n}. 출격하면 쌓여요.`:'가장 높은 레벨이에요.'}</p><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s></section>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</div>
- ${Object.entries(PILOT[w].s).map(([k,[nm,f]])=>`<div class="pn"><section><b>${nm}</b>${pips(s[k],SMAX)}<p>${s[k]?f(s[k])+(s[k]<SMAX?'<br>':''):''}${s[k]<SMAX?`→ ${f(s[k]+1)}`:''}</p></section><button class="go" id="g-s${k}" data-sk="${k}" ${n>0&&s[k]<SMAX?'':'disabled'}>${s[k]<SMAX?'배우기':'최대'}</button></div>`).join('')}`}
+ <div class="sc" id="g-sc">${Object.entries({...PILOT[w].s,...COM}).map(([k,[nm,f]])=>`<div class="pn"><section><b>${nm}</b>${pips(s[k]||0,SMAX(k))}<p>${s[k]?f(s[k])+((s[k]||0)<SMAX(k)?'<br>':''):''}${(s[k]||0)<SMAX(k)?`→ ${f((s[k]||0)+1)}`:''}</p></section><button class="go" id="g-s${k}" data-sk="${k}" ${n>0&&(s[k]||0)<SMAX(k)?'':'disabled'}>${(s[k]||0)<SMAX(k)?'배우기':'최대'}</button></div>`).join('')}</div>`}
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
@@ -115,10 +117,11 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.part)sel=d.part;
  else if(d.see){const r=+d.see,o=own(g.cr);seen=r;if(r<=o.t){o.r=r;g.pick(g.cr);g.save()}}
  else if(d.up){const o=own(g.cr),l=o.p[sel],p=cost(sel,l);if(l<capOf(o.t)&&g.gold>=p){g.gold-=p;o.p[sel]++;g.save();g.FX.power();pops.push({k:sel,t:performance.now()/1000})}}
- else if(d.sk){const s=pilot(g.who).s;if(pts(g.who)>0&&s[d.sk]<SMAX){s[d.sk]++;g.save();g.FX.power()}}
+ else if(d.sk){const s=pilot(g.who).s;if(pts(g.who)>0&&(s[d.sk]||0)<SMAX(d.sk)){s[d.sk]=(s[d.sk]||0)+1;g.save();g.FX.power()}}
  else if(d.rs){pilot(g.who).s={a:0,b:0,c:0};g.save()}
  else if(d.ev){const k=g.cr,o=own(k);if(!canUp(k))return;g.gold-=upCost(o.t);o.m--;return g.evolve(()=>{g.idle();open(back,'c')})}
- draw();$(id)?.focus({preventScroll:true})};
+ else g.plus.babyClick(d);
+ const y=$('g-sc')?.scrollTop||0;draw();if($('g-sc'))$('g-sc').scrollTop=y;$(id)?.focus({preventScroll:true})};
 // 승급 재료 주기. 최종 단계까지 필요한 만큼만 받는다
 const wants=k=>own(k).t+own(k).m<5,give=k=>{own(k).m++;return kd(k).m};
 
@@ -158,4 +161,4 @@ const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
 const seatAt=(k,m)=>kd(k).at[m.o.rk==1?0:m.o.rk==3?1:2].b[1];
-return{seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
+return{sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
