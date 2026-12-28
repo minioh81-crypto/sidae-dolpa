@@ -133,7 +133,7 @@ const key={};let drag=null,lastTap=null;const ptrs=new Map,steer=()=>S=='play'||
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // 게임 화면 밖의 빈 띠에서도 조종할 수 있게 화면 전체에서 받는다
 addEventListener('pointerdown',e=>{if(e.target!=cv&&e.target!=document.body&&e.target!=document.documentElement)return;e.preventDefault();audio();const[x,y]=pt(e);
- if(S=='play'){const b=btnX();if(hypot(x-b.u,y-598)<32)return ult();if(hypot(x-b.d,y-598)<32)return dodge()}
+ if(S=='play'){const b=btnX();if(hypot(x-b.u,y-594)<34)return ult();if(hypot(x-b.d,y-594)<34)return dodge()}
  const q={id:e.pointerId,x,y,x0:x,y0:y,t:e.timeStamp,far:0};ptrs.set(q.id,q);try{e.target.setPointerCapture(e.pointerId)}catch{}if(!steer())return;if(!drag)drag=q;
  if(lastTap&&e.timeStamp-lastTap.t<260&&hypot(x-lastTap.x,y-lastTap.y)<46)dodge();lastTap=null});
 addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;const[x,y]=pt(e);if(steer()){if(!drag)drag=q;if(drag==q){const k=1.15*opt.sen/100;P.tx=cl(P.tx+(x-q.x)*k,22,W-22);P.ty=cl(P.ty+(y-q.y)*k,90,H-46)}}q.x=x;q.y=y;q.far=max(q.far,hypot(x-q.x0,y-q.y0))});
