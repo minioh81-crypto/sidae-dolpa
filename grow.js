@@ -9,7 +9,7 @@ const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,abs}=Math,T=PI*2
 const KEY=['h','a','w','t','b'],MAXL=10,
 KIND={mir:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 비늘',at:[{h:[.5,.13],a:[.42,.62],w:[.86,.42],t:[.5,.93],b:[.5,.43]},{h:[.5,.14],a:[.44,.58],w:[.86,.38],t:[.5,.93],b:[.5,.36]},{h:[.5,.12],a:[.45,.57],w:[.86,.36],t:[.5,.87],b:[.5,.36]}]},
  hawk:{n:{h:'조종석',a:'기관포',w:'날개',t:'꼬리날개',b:'동체'},m:'강철 부품',at:[{h:[.5,.32],a:[.5,.05],w:[.9,.42],t:[.68,.86],b:[.5,.58]},{h:[.5,.3],a:[.5,.05],w:[.88,.4],t:[.62,.86],b:[.5,.55]},{h:[.5,.3],a:[.5,.05],w:[.9,.42],t:[.68,.86],b:[.5,.58]}]},
- star:{n:{h:'함교',a:'레이저 포',w:'날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.34],a:[.5,.08],w:[.86,.55],t:[.5,.92],b:[.5,.58]},{h:[.5,.34],a:[.5,.08],w:[.86,.55],t:[.5,.92],b:[.5,.58]},{h:[.5,.34],a:[.5,.08],w:[.86,.55],t:[.5,.92],b:[.5,.58]}]}},
+ star:{n:{h:'함교',a:'레이저 포',w:'날개',t:'추진기',b:'선체'},m:'별의 핵',at:[{h:[.5,.27],a:[.5,.05],w:[.84,.66],t:[.5,.86],b:[.5,.55]},{h:[.5,.28],a:[.635,.17],w:[.86,.62],t:[.5,.86],b:[.5,.58]},{h:[.5,.4],a:[.5,.1],w:[.88,.3],t:[.5,.88],b:[.5,.62]}]}},
 /* 부위 효과. 모두 끝까지 올려도 공격력은 예전 최대치(1.8배)를 넘지 않게 맞췄다: 1.5 x 1.075 x 1.11 */
 FXT={h:l=>`필살기가 ${l*4}% 빨리 차요`,a:l=>`공격력 +${l*5}%`,w:l=>`회피를 ${l*2}% 빨리 다시 써요`,t:l=>`금화 +${l*4}%, 멀리서도 주워요`,b:l=>`하트 ${3+floor(l/3)}개, 맞아도 화력 유지 ${l*5}%`},
 cost=(k,l)=>k=='a'?30+30*l:20+22*l,upCost=r=>r*100,capOf=r=>r*2;
@@ -80,7 +80,7 @@ function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capOf(
  <div class="pn"><section><b>${K.n[sel]} ${l}레벨</b><p>${l>=c?FXT[sel](l)+'<br>':''}${how}</p></section><button class="go" id="g-up" data-up="1" ${l>=c||g.gold<p?'disabled':''}>${l>=MAXL?'최대':l>=c?'승급 필요':'금화 '+num(p)}</button></div>
  <div class="pn">${o.t>4?`<section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section>`:`<section><b>${o.t+1}단계 승급</b><p><em class="${full==5?'ok':''}">부위 ${c}레벨 ${full}/5</em> <em class="${o.m?'ok':''}">${K.m} ${min(1,o.m)}/1</em><br>${o.m?CR[k].ev[o.t-1]:K.m+': 5번, 10번 보스를 이기면 얻어요'}</p></section><button class="go" id="g-ev" data-ev="1" ${canUp(k)?'':'disabled'}>금화 ${upCost(o.t)}</button>`}</div>`}
 function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;const b=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
- const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,w=W*.56,x=W/2,y=H*(CR[k].jet?.49:.45),c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
+ const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r)],as=im.naturalHeight/im.naturalWidth,w=min(W*.56,H*.9/as),x=W/2,y=H*.48+(q.cy[g.art(r)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';glow(x,y,w*(.62+.03*sin(t*2)),.16+r*.05);
  c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{roll,pitch:-.12+.05*sin(t*1.3),...(q.jet?{}:{flap:.16*sin(t*2.6)+.06,curl:.14*sin(t*2.6-1.1)}),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r)][0],w,h)}
