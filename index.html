@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>시대돌파 1스테이지</title>
+<meta name="claude:search" content="세로형 비행 슈팅 게임 시대돌파의 1스테이지. 하람이나 아라를 골라 용 미르를 타고 고대의 하늘에서 석상 괴물을 물리치고 이무기 보스와 싸운다. 끌어서 움직이고 두 번 쳐서 구르며 총알을 피한다. 음악과 효과음이 있는 모바일 탄막 슈팅, shmup.">
+<meta name="theme-color" content="#0b2423"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff4dc;--gold:#ffcf6b;--deep:#071f1e;--h:"Black Han Sans","Noto Sans CJK KR",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b2423;color:var(--ink);font-family:"Noto Sans KR","Noto Sans CJK KR",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#w{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#17323a;touch-action:none;font-size:calc(var(--u)*14)}
+canvas{display:block;width:100%;height:100%}
+.o{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}.o.on{display:flex}
+button{font:400 1.25em/1 var(--h);color:var(--ink);border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:linear-gradient(#ffe8ae,#f0982f);color:#43200c;border-radius:99px;width:76%;height:calc(var(--u)*54);font-size:1.6em;box-shadow:0 calc(var(--u)*4) 0 #7a3c10}
+#ti{background:linear-gradient(#071f1ecc,#071f1e33 34%,#071f1ecc 70%);padding:calc(var(--u)*56) 0 calc(var(--u)*24);justify-content:space-between}
+#ti h1{font:400 5em/1 var(--h);margin:0;color:var(--gold);text-shadow:0 .05em 0 #7a3c10,0 .12em .3em #000a}
+#ti header{text-align:center}#ti header p{margin:.5em 0 0;font-weight:700}
+#pk{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*10);width:92%}
+#pk button{position:relative;padding:0;background:#0d3533e6;border-radius:calc(var(--u)*16);overflow:hidden;border:calc(var(--u)*3) solid #0000;text-align:left}
+#pk button[aria-pressed=true]{border-color:var(--gold);background:#1b5650}
+#pk img{display:block;width:100%;height:calc(var(--u)*150);object-fit:cover;object-position:50% 0}
+#pk b{display:block;font-size:1.15em;font-weight:400;padding:.4em .6em 0}#pk i{display:block;font:500 .66em/1.45 "Noto Sans KR","Noto Sans CJK KR",sans-serif;padding:.35em .95em .9em}
+#rk{display:flex;gap:.4em;align-items:center;font-weight:700}#rk button{font-size:1.05em;width:calc(var(--u)*44);height:calc(var(--u)*44);border-radius:50%;background:#1b5650}#rk button[aria-pressed=true]{background:var(--gold);color:#43200c}#rk button:disabled{opacity:.35}
+#dl{justify-content:flex-end;cursor:pointer}#dl img{position:absolute;bottom:calc(var(--u)*118);height:calc(var(--u)*300);max-width:86%;object-fit:contain;object-position:bottom}
+#dl div{position:relative;width:100%;min-height:calc(var(--u)*128);background:#071f1ef2;padding:calc(var(--u)*14) calc(var(--u)*20)}#dl b{font:400 1.45em/1 var(--h);color:var(--gold)}#dl p{margin:.5em 0 0;font-size:1.12em;line-height:1.55;font-weight:500}#dl small{position:absolute;right:1.3em;bottom:.7em;font-size:.93em;opacity:.8}
+#en{background:#071f1ed9;justify-content:center;gap:calc(var(--u)*14);text-align:center}#en h2{font:400 3.1em/1.1 var(--h);margin:0;color:var(--gold)}#en p{margin:0;font-size:1.1em;line-height:1.7;width:84%}#en .s{background:#1b5650;border-radius:99px;width:76%;height:calc(var(--u)*46)}
+#hb{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*8);display:none;gap:calc(var(--u)*6)}#hb.on{display:flex}#hb button{width:calc(var(--u)*44);height:calc(var(--u)*44);background:none;padding:0;display:grid;place-items:center}#hb svg{width:58%;padding:14%;box-sizing:content-box;background:#071f1e99;border-radius:50%}
+#ld{background:#071f1e;justify-content:center;font-weight:700}
+</style></head><body>
+<div id="w"><canvas id="c" role="img" aria-label="용 미르를 조종하는 비행 슈팅 게임 화면"></canvas>
+<div id="hb"><button id="mu" aria-label="소리 끄기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff4dc"/><path id="mw" d="M17 9q2.5 3 0 6M20 6q5 6 0 12"/></svg></button><button id="pa" aria-label="잠시 멈춤"><svg viewBox="0 0 24 24" fill="#fff4dc"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+<section class="o" id="ti"><header><h1>시대돌파</h1><p>1장 고대의 하늘</p></header>
+<div id="pk"><button id="p-haram"><img src="img/haram.webp" alt=""><b>하람</b><i>적이 터질 때 크게 폭발해 주변까지 휩쓸어요</i></button><button id="p-ara"><img src="img/ara.webp" alt=""><b>아라</b><i>방패가 다시 차오르고, 총알을 막으면 반격해요</i></button></div>
+<div id="rk"></div><button class="go" id="st">출격하기</button></section>
+<section class="o" id="dl"><img id="di" alt=""><div><b id="dn"></b><p id="dt"></p><small>눌러서 계속</small></div></section>
+<section class="o" id="en"><h2 id="eh"></h2><p id="ep"></p><button class="go" id="e1"></button><button class="s" id="e2">처음 화면으로</button></section>
+<section class="o on" id="ld"><span id="lt">불러오는 중 0%</span></section></div>
+<script src="craft3d.js"></script><script src="game.js"></script></body></html>
