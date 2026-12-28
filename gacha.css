@@ -1,6 +1,6 @@
-/* 뽑기(#gc). 뒤 그림은 마을 그림에서 뽑기 건물 둘레를 크게 보여 준다. */
+/* 뽑기(#gc). 뒤 그림은 뽑기 건물을 가까이에서 그린 것(img/draw<장>.webp)이다. */
 #gc{background:#0a0a0e;padding:calc(var(--u)*14) calc(var(--u)*14) calc(var(--u)*12);gap:calc(var(--u)*8);isolation:isolate}#gc>*{flex:none}
-#gc::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--gb) 50% 60%/250% auto no-repeat}#gc[data-c="2"]::before{background-position:18% 77%}#gc::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 46%,#0000 18%,#000a 62%),linear-gradient(#000b,#0000 22%,#0000 62%,#000d);transition:background-color .3s}#gc:is(.res,.od)::after{background-color:#08080cb8}
+#gc::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--gb) 50% 50%/cover no-repeat}#gc::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 46%,#0000 18%,#000a 62%),linear-gradient(#000b,#0000 22%,#0000 62%,#000d);transition:background-color .3s}#gc:is(.res,.od)::after{background-color:#08080cb8}
 #gc header{width:100%;display:flex;align-items:center;justify-content:space-between}#gc h2{font:400 2em/1.1 var(--h);margin:0;color:var(--gold);text-shadow:0 0 .4em #000}
 #gc #gc-o{--b:var(--sub2);align-self:flex-start;height:calc(var(--u)*36);padding:0 .9em;font-size:1em}
 #gc section{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center}

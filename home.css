@@ -1,5 +1,5 @@
 /* 홈 화면(#ho). 버튼과 글꼴은 skin.css의 시대별 변수를 쓴다. */
-#ho{background:#0a0a0e;isolation:isolate}#ho>*{position:absolute}#hsd,#hsz,#hs,#hf{inset:0}#hsd,#hsz{background:50% 50%/cover}#hsz{opacity:0;pointer-events:none}#hsb,#hv{left:0;top:0;width:100%;height:100%;pointer-events:none}
+#ho{background:#0a0a0e;isolation:isolate}#ho>*{position:absolute}#hsd,#hsz,#hs,#hf,#hfr{inset:0}#hsd,#hsz,#hfr{background:50% 50%/cover}#hsz{opacity:0;pointer-events:none}#hfr{pointer-events:none}#hsb,#hv{left:0;top:0;width:100%;height:100%;pointer-events:none}
 /* 하늘은 화면보다 조금 넓게 두고 아주 천천히 흐른다 */
 #hi{left:-16.5%;top:0;width:133%;height:100%;background:50% 50%/cover;animation:hi 70s ease-in-out infinite alternate;will-change:transform}@keyframes hi{0%{transform:translateX(-10%)}to{transform:translateX(10%)}}
 #hs{background:linear-gradient(#000c,#0000 19%,#0000 66%,#000d 92%);pointer-events:none}
@@ -12,7 +12,7 @@
 /* 마을의 건물: 단추는 건물을 덮고 이름표만 보인다. 둥지에서는 건물을, 마을에서는 기체 이름표를 숨긴다 */
 #ho .sp{--b:none!important;position:absolute;padding:0;min-width:0}#ho .sp span{left:50%;top:100%;height:calc(var(--u)*28);line-height:calc(var(--u)*28);font-size:1em;padding:0 calc(var(--u)*10);isolation:isolate}#ho .sp span::before{content:"";position:absolute;inset:calc(var(--u)*-3);z-index:-1;background:var(--sub2) 0 0/100% 100% no-repeat}
 #ho .sp:active span{filter:brightness(1.35)}#ho.nest .sp,#ho:not(.nest) :is(#hc,#hp,#tv){display:none}#ho #tv{--b:var(--sub2);position:absolute;left:calc(var(--u)*12);top:calc(var(--u)*116);height:calc(var(--u)*40);padding:0 .9em;font-size:1.1em}
-#ho:not(.nest) #hw{left:calc(var(--u)*16);top:calc(var(--u)*536);text-align:center}#ho:not(.nest) #hgo{right:calc(var(--u)*77)}
+#ho:not(.nest) #hw{left:calc(var(--u)*16);top:calc(var(--u)*546);text-align:center}#ho:not(.nest) #hgo{right:calc(var(--u)*77)}
 #ho .sp.nw::after{display:none}#ho .sp.nw span::after{content:"";position:absolute;right:calc(var(--u)*-6);top:calc(var(--u)*-6);width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#ff4a5e;border:calc(var(--u)*2) solid #fff4dc}
 #hc span{left:50%;isolation:isolate}#hc span::before{content:"";position:absolute;inset:calc(var(--u)*-4);z-index:-1;background:var(--sub2) 0 0/100% 100% no-repeat}
 body[data-skin=gold] #ho .sp span::before,body[data-skin=gold] #hc span::before{inset:0;background-color:#0a0a0ec4;border-radius:calc(var(--u)*4)}
@@ -20,7 +20,7 @@ body[data-skin=gold] #ho .sp span::before,body[data-skin=gold] #hc span::before{
 #hw{left:calc(var(--u)*140);right:calc(var(--u)*12);top:calc(var(--u)*517);margin:0;font:500 .93em/1.35 "Noto Sans KR",sans-serif;word-break:keep-all;text-shadow:0 0 .4em #000,0 0 .2em #000,0 1px 2px #000}#hw b{font:400 1.15em/1 var(--h);color:var(--gold);margin-right:.5em}
 #ho #hgo{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);width:calc(var(--u)*206);height:calc(var(--u)*56);font-size:1.75em}
 /* 산을 누르면 다가가고, 마을로 돌아오면 물러난다 */
-#ho.in :is(#hsd,#hv){animation:hin .55s ease-out}#ho.ot :is(#hsd,#hv){animation:hot .55s ease-out}@keyframes hin{0%{opacity:0;transform:scale(.82)}}@keyframes hot{0%{opacity:0;transform:scale(1.25)}}
+#ho.in :is(#hsd,#hv,#hfr){animation:hin .55s ease-out}#ho.ot :is(#hsd,#hv,#hfr){animation:hot .55s ease-out}@keyframes hin{0%{opacity:0;transform:scale(.82)}}@keyframes hot{0%{opacity:0;transform:scale(1.25)}}
 /* 지도: 홈으로 돌아가는 단추와 두 칸짜리 아래 줄 */
 #hm{--b:var(--sub2);position:absolute;left:calc(var(--u)*12);top:calc(var(--u)*76);height:calc(var(--u)*40);padding:0 .9em;font-size:1.1em}.r2.r3{grid-template-columns:1fr 1.7fr}
-@media(prefers-reduced-motion:reduce){#hi,#hf.on,#ho :is(#hsd,#hv){animation:none!important}}
+@media(prefers-reduced-motion:reduce){#hi,#hf.on,#ho :is(#hsd,#hv,#hfr){animation:none!important}}
