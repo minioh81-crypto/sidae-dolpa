@@ -1,10 +1,10 @@
-// 시대별 화면 디자인: 1장은 돌과 금, 2장은 철판, 3장은 흰 세라믹과 푸른 빛. 버튼 그림은 tools/make_skin.py로 만들고, 메뉴 모양은 skin.css에 있다.
+// 시대별 화면 디자인: 1장은 흑룡의 비늘과 불씨, 2장은 철판, 3장은 흰 세라믹과 푸른 빛. 버튼 그림은 tools/make_skin.py로 만들고, 메뉴 모양은 skin.css에 있다.
 // 장을 더할 때는 SKIN.of에 이름을, C에 색(제목, 게이지, 테두리)을 넣고 skin/<이름>/ 그림을 만든다.
 const SKIN=c=>{
-const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'stone','steel','ceramic'],C={stone:['#ffd27a','#ff9a2e','#e8b04e'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
+const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'dragon','steel','ceramic'],C={dragon:['#ffc58a','#ff6a1e','#8a6a62'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
 const IM={},NAMES=['go','go2','sub','sub2','tab','tabon','row','board','card','cardon','emb','n','nsel','nlock','b','bsel','block','act','acton','hud','hud2'];
 const loads=of.slice(1).flatMap(k=>{IM[k]={};return NAMES.map(n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>r();i.src=`skin/${k}/${n}.webp`;IM[k][n]=i}))});
-let cur='stone';const wear=ch=>{cur=of[ch]||'stone';document.body.dataset.skin=cur};
+let cur='dragon';const wear=ch=>{cur=of[ch]||'dragon';document.body.dataset.skin=cur};
 const plate=(n,x,y,w,h)=>{const i=IM[cur][n];if(i.naturalWidth)c.drawImage(i,x-5,y-5,w+10,h+10)}; // 그림 둘레 5칸은 그림자 자리
 const ICO={roll:x=>{x.beginPath();x.arc(0,0,8.2,-2.5,1.9);x.stroke();x.beginPath();x.moveTo(-11.5,-6.5);x.lineTo(-2.2,-9.2);x.lineTo(-5,0);x.fill();x.beginPath();x.arc(0,0,2.6,0,T);x.fill()},burst:x=>{x.beginPath();for(let i=0;i<16;i++){const a=i*PI/8-PI/2,r=i%2?4.6:i%4?8.5:12.5;x.lineTo(cos(a)*r,sin(a)*r)}x.fill()}};
 function icon(n,x,y,z,a,b){c.save();c.translate(x,y);c.scale(z,z);c.lineCap='round';c.lineWidth=3.6;c.fillStyle=c.strokeStyle='#000b';c.translate(0,1.4);ICO[n](c);c.translate(0,-1.4);const g=c.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#fffdf0');g.addColorStop(.5,a);g.addColorStop(1,b);c.fillStyle=c.strokeStyle=g;ICO[n](c);c.restore()}

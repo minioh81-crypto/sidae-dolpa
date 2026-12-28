@@ -1,4 +1,4 @@
-# 시대별 버튼과 판 그림을 만든다. 저장소 맨 위에서: python3 tools/make_skin.py [stone steel ceramic]
+# 시대별 버튼과 판 그림을 만든다. 저장소 맨 위에서: python3 tools/make_skin.py [dragon steel ceramic]
 # 필요: numpy, scipy, pillow
 import numpy as np, sys, os, math
 from PIL import Image, ImageDraw, ImageFont
@@ -100,8 +100,7 @@ def fillmat(p,T,m,tone,seed,q=1):
         c=hexc(tone)*(1.3-.6*g)*(1+.07*n+.07*ray)[...,None]; p.hm+=m*.02*ray; p.paint(m,c.astype(np.float32),.1)
 def rivet(p,x,y,r,col):
     q=np.hypot(p.xx-x,p.yy-y); m=sm(r-q,-.1,.1); p.hm+=m*np.sqrt(np.clip(1-(q/r)**2,0,1))*r*.75; p.paint(m,col,1); p.col*=(1-.35*np.exp(-((q-r-.3)/.5)**2))[...,None]
-SK={'stone':dict(k='step',fr='#8b8577',met=GOLD,tone='#3b4048',pri='#cf9238',sel='#b3752b',card='#5a4a38',gem='#ff9a2e'),
-    'steel':dict(k='chamfer',fr='#7d8a90',met=STEEL,tone='#39444a',pri='#b5402a',sel='#b98a2c',card='#56636a',gem='#ffb53a'),
+SK={'steel':dict(k='chamfer',fr='#7d8a90',met=STEEL,tone='#39444a',pri='#b5402a',sel='#b98a2c',card='#56636a',gem='#ffb53a'),
     'ceramic':dict(k='chamfer',fr='#dfe6ec',met=hexc('#c9d6de'),tone='#22304e',pri='#1c8fa6',sel='#2aa0b4',card='#33507a',gem='#5ff0ff')}
 def plate(T,w,h,kind='row',seed=1,state=''):
     """kind: go, sub, tab, row, card, act"""
@@ -197,11 +196,69 @@ def medal(T,D,state='',seed=3,boss=0):
     if T in('steel','clock') and not lock: p.glow+=((di<-1)*np.exp(-(((p.xx-c)/(D*.27))**2+((p.yy-c*.58)/(D*.10))**2))*.17)[...,None]
     if state=='sel': p.glow+=(np.exp(-(np.minimum(d,0)/3)**2)*(d<0)*.9)[...,None]*hexc(q['gem'])
     return p.light(shadow=.6)
+# ---------- 1장: 흑룡의 비늘과 뿔, 불씨
+def mix(a,b,t): return a*(1-t[...,None])+b*t[...,None]
+def lum(p,c): return np.broadcast_to(np.array(c,np.float32),(p.H,p.W,3)).copy()
+def scales(p,sz,flip=1):
+    """overlapping scale height field; returns height and per-scale random"""
+    H=np.full((p.H,p.W),-1,np.float32); R=np.zeros((p.H,p.W),np.float32); g=np.random.default_rng(5); sy=sz*.62
+    for r in range(int((p.h+2*p.pad)/sy)+3,-2,-1):
+        cy=r*sy-p.pad; xo=(r%2)*sz/2; k=np.floor((p.xx-xo)/sz+.5); lx=((p.xx-xo)/sz-k)*2; ly=(p.yy-cy)/sz
+        w=np.sqrt(np.clip(1-np.clip(ly/1.15,0,1)**2.2,0,1)); ins=(ly>0)&(ly<1.15)&(np.abs(lx)<w*1.06); t=ly/1.15
+        h=.55*(1-np.abs(lx)**1.7)+.9*t-.25*np.exp(-(lx/.1)**2)*0+.22*np.exp(-(lx/.13)**2); H=np.where(ins,h,H); rnd=((k*127.1+r*311.7)%1+np.sin(k*12.9+r*78.2)*.5)%1; R=np.where(ins,rnd,R)
+    return np.maximum(H,0),R
+def taper(p,pts,r0,r1):
+    d=np.full((p.H,p.W),-99,np.float32); u=np.zeros_like(d); n=len(pts)
+    for i in range(n):
+        t=i/(n-1); rr=r0+(r1-r0)*t; q=rr-np.hypot(p.xx-pts[i][0],p.yy-pts[i][1]); u=np.where(q>d,t,u); d=np.maximum(d,q)
+    return d,u
+def horn(p,x,y,L,a0,curl,r0,col='#b9a88c'):
+    n=60; pts=[];X,Y,a=x,y,a0
+    for i in range(n): pts.append((X,Y)); X+=L/n*math.cos(a); Y+=L/n*math.sin(a); a+=curl/n
+    d,u=taper(p,pts,r0,.25); m=sm(d,-.1,.12); p.a=np.maximum(p.a,m); rad=r0+(.25-r0)*u; h=np.sqrt(np.clip(1-(1-np.clip(d/rad,0,1))**2,0,1))*rad*.9
+    p.hm=p.hm*(1-m)+m*(h+2.4-.14*(np.sin(u*46)>.55)); c=mix(lum(p,hexc('#2b211d')),hexc(col),sm(u,.05,.8)); p.paint(m,c.astype(np.float32),.12)
+EMB=hexc('#ff6a1e')
+def dplate(kind,w,h,seed=1,on=0):
+    p=P(w,h); r={'go':9,'sub':6,'tab':6,'row':6,'card':9,'board':9}[kind]; f={'go':4.6,'sub':3.6,'tab':3.4,'row':3.6,'card':6,'board':6}[kind]
+    y=np.linspace(0,1,12); # blade-like outline: pointed ends, bowed edges
+    k=h*.5 if kind=='go' else 0
+    if kind=='go': pts=[(0,h/2),(11,0),(w-11,0),(w,h/2),(w-11,h),(11,h)]
+    elif kind in('sub','row'): pts=[(5,0),(w-1,0),(w-5,h),(1,h)] if kind=='sub' else [(0,0),(w-7,0),(w,7),(w,h),(7,h),(0,h-7)]
+    else: pts=shape('chamfer',w,h,r)
+    d=p.poly(pts); p.a=sm(d,-.12,.12); inner=sm(d,f-.2,f+.2); ring=p.a*(1-inner)
+    H,R=scales(p,5.6 if kind in('board','card','go') else 4.6); u=np.clip(d/f,0,1); p.hm+=ring*(H*1.25+np.sqrt(np.clip(1-(2*u-1)**2,0,1))*1.8)
+    sc=hexc('#3c3136')*(.75+.5*R)[...,None]+hexc('#5a1c14')*((R>.8)*.35)[...,None]; p.paint(ring,sc.astype(np.float32),.35)
+    g=np.clip(p.yy/h,0,1)
+    if kind=='go' or on and kind!='card':
+        ce=np.exp(-((p.yy/h-.55)/.42)**2); fl=noise(p.H,p.W,34,seed,5,4); b=np.clip(ce*.95+.16*fl,0,1.2)[...,None]; c=hexc('#5c1006')*(1-b)+hexc('#e8641a')*b; p.paint(inner,c.astype(np.float32),0)
+    else: c=mix(lum(p,hexc('#231b20')),hexc('#0f0c10'),g); p.paint(inner,c.astype(np.float32),0)
+    e=np.exp(-((d-f-.25)/.55)**2)*p.a; p.glow+=(e*(.95 if kind=='go'or on else .42))[...,None]*EMB+(np.exp(-np.maximum(d-f,0)/3.4)*inner*(.16 if not on else .3))[...,None]*EMB
+    if kind in('board','card'):
+        for sx,x in((1,3),(-1,w-3)): horn(p,x,4,15 if kind=='board' else 13,math.pi*1.5+(-.75*sx),1.35*sx,3.1)
+    if kind=='go':
+        for sx,x in((1,9),(-1,w-9)): horn(p,x,3,11,math.pi*1.5+(-1.15*sx),1.5*sx,2.5); horn(p,x,h-3,11,math.pi*.5+(1.15*sx),-1.5*sx,2.5)
+    if on: p.glow+=(np.exp(-(np.minimum(d,0)/2.4)**2)*(d<0)*.7)[...,None]*EMB
+    return p.light(shadow=.65)
+def deye(D,state='',boss=0,seed=3,act=0):
+    p=P(D,D); c=D/2; q=np.hypot(p.xx-c,p.yy-c); th=np.arctan2(p.yy-c,p.xx-c); f=D*.15; n=16 if D<70 else 20
+    # ring of claw-like scales
+    tt=(th/(2*math.pi)*n)%1; edge=c-2.6+2.6*(1-np.abs(tt*2-1))**.8; d=edge-q; p.a=sm(d,-.15,.15); inn=c-2.6-f; ring=p.a*sm(q-inn,-.15,.15)
+    u=np.clip((q-inn)/(c-inn),0,1); k=np.floor(th/(2*math.pi)*n); R=(np.sin(k*12.99+3)*43758.5)%1; p.hm+=ring*((1-np.abs(tt*2-1)**1.6)*1.7+np.sin(u*math.pi)*1.6)
+    base=hexc('#5a2017') if boss else hexc('#3c3136'); lk=.5 if state=='lock' else 1
+    p.paint(ring,(base*lk*(.8+.45*R)[...,None]).astype(np.float32),.35); m=p.a*(1-sm(q-inn,-.15,.15)); v=np.clip(q/inn,0,1)
+    if state=='sel':
+        ir=np.random.default_rng(2).normal(size=90); fi=np.interp((th+math.pi)/(2*math.pi),np.linspace(0,1,90),gf(ir.astype(np.float32),.7,mode='wrap')); b=np.clip(np.exp(-((v-.72)/.33)**2)+.16*fi*v,0,1.2)[...,None]; col=hexc('#3a0a04')*(1-b)+hexc('#f0761c')*b
+    else: col=mix(lum(p,hexc('#2a2026')*lk),hexc('#0b090c'),v**2*.8)
+    p.paint(m,col.astype(np.float32),0); e=np.exp(-((q-inn)/.55)**2); p.glow+=(e*(0 if state=='lock' else 1. if state=='sel' else .5))[...,None]*EMB
+    if state=='sel': p.glow+=(np.exp(-(np.minimum(d,0)/3)**2)*(d<0)*.75)[...,None]*EMB
+    return p.light(shadow=.6)
 if __name__=='__main__':
-    for T in sys.argv[1:] or SK:
+    for T in sys.argv[1:] or ['dragon',*SK]:
+        if T=='dragon': plate_,medal_=(lambda T,w,h,kind='row',seed=1,state='':dplate(kind,w,h,1,state=='sel')),(lambda T,D,state='',seed=3,boss=0:deye(D,state,boss))
+        else: plate_,medal_=plate,medal
         os.makedirs(f'skin/{T}',exist_ok=True); sv=lambda n,i:i.save(f'skin/{T}/{n}.webp',quality=82)
-        sv('go',plate(T,274,54,'go')); sv('go2',plate(T,150,54,'go',7)); sv('sub',plate(T,274,48,'sub',2)); sv('sub2',plate(T,104,50,'sub',3))
-        sv('tab',plate(T,44,44,'tab',4)); sv('tabon',plate(T,44,44,'tab',5,'sel')); sv('row',plate(T,332,66,'row',6)); sv('board',plate(T,344,150,'board',8))
-        sv('card',plate(T,160,232,'card',9)); sv('cardon',plate(T,160,232,'card',9,'sel'))
-        for s in('','sel','lock'): sv('n'+s,medal(T,58,s)); sv('b'+s,medal(T,78,s,5,1))
-        sv('emb',medal(T,190,'',21)); sv('act',medal(T,66,'',11)); sv('acton',medal(T,66,'sel',11)); sv('hud',plate(T,150,56,'row',12)); sv('hud2',plate(T,92,56,'row',13))
+        sv('go',plate_(T,274,54,'go')); sv('go2',plate_(T,150,54,'go',7)); sv('sub',plate_(T,274,48,'sub',2)); sv('sub2',plate_(T,104,50,'sub',3))
+        sv('tab',plate_(T,44,44,'tab',4)); sv('tabon',plate_(T,44,44,'tab',5,'sel')); sv('row',plate_(T,332,66,'row',6)); sv('board',plate_(T,344,150,'board',8))
+        sv('card',plate_(T,160,232,'card',9)); sv('cardon',plate_(T,160,232,'card',9,'sel'))
+        for s in('','sel','lock'): sv('n'+s,medal_(T,58,s)); sv('b'+s,medal_(T,78,s,5,1))
+        sv('emb',medal_(T,190,'',21)); sv('act',medal_(T,66,'',11)); sv('acton',medal_(T,66,'sel',11)); sv('hud',plate_(T,150,56,'row',12)); sv('hud2',plate_(T,92,56,'row',13))

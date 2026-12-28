@@ -5,7 +5,7 @@ const fit=()=>{const w=min(innerWidth,innerHeight*9/16),h=w*16/9;$('w').style.cs
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},IM=['e1','e2','e3','e4','bh','body','fin','gem','bt','back','mir1','mir3','mir5','mir1b','mir3b','mir5b',...['seol','heuk'].flatMap(k=>['1','3','5','1b','3b','5b'].map(a=>k+a)),...['1','3','5','1b','3b','5b'].map(a=>'hawk'+a),...['1','3','5','1b','3b','5b'].map(a=>'star'+a),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','sea','storm','haram','ara'],SN=['bgm','bgm2','boss2','bgm3','boss3','bossbgm','fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const I={},IM=['e1','e2','e3','e4','bh','body','fin','gem','bt','back','mir1','mir3','mir5','mir1b','mir3b','mir5b',...['seol','heuk'].flatMap(k=>['1','3','5','1b','3b','5b'].map(a=>k+a)),...['1','3','5','1b','3b','5b'].map(a=>'hawk'+a),...['1','3','5','1b','3b','5b'].map(a=>'star'+a),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','sea','storm','haram','ara','haram-dark','ara-dark'],SN=['bgm','bgm2','boss2','bgm3','boss3','bossbgm','fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
 const raw={},B={};let AC,mg,sg,bus,nz,muted=false,done=0;const tick=()=>{$('lt').textContent=`불러오는 중 ${Math.round(++done/(IM.length+SN.length+U.loads.length)*100)}%`};
 const loads=[...IM.map(n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>{I[n]=i;tick();r()};i.src=`img/${n}.webp`})),...SN.map(n=>fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>{raw[n]=b}).catch(()=>{}).then(tick)),...U.loads.map(p=>p.then(tick))];
 const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('sidae1',JSON.stringify({...store.get(),...o}))}catch{}}};
@@ -362,7 +362,8 @@ let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','
 function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next()}
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:k}.webp`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
-function title(){S='title';show('ti');$('tc').textContent=CHN[ch];music(bgm());flame(false);for(const k of['haram','ara'])$('p-'+k).setAttribute('aria-pressed',k==who);$('cb').innerHTML=badge()}
+const ABIL={haram:'적이 터질 때 크게 폭발해 주변까지 휩쓸어요',ara:'방패가 다시 차오르고, 총알을 막으면 반격해요'};
+function title(){S='title';show('ti');$('tc').textContent=CHN[ch];music(bgm());flame(false);for(const k of['haram','ara'])$('p-'+k).setAttribute('aria-pressed',k==who);$('ab').textContent=ABIL[who];$('cb').innerHTML=badge()}
 /* 첫 화면: 접속할 때마다 두 그림 중 하나가 무작위로 뜬다 */
 function intro(){$(Math.random()<.5?'ia':'ib').classList.add('on');show('in')}
 $('is').onclick=()=>{audio();FX.btn();title()};
