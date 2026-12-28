@@ -56,14 +56,17 @@ function dress(im,k,r){if(r%2)return im;const jet=CR[k].jet,iw=im.naturalWidth,i
 
 /* 부위 자리: 기체 가운데에서의 거리(기체 너비가 1) */
 const spot=(k,r,q)=>{const a=g.art(r),i=g.I[k+a],s=kd(k).at[a==1?0:a==3?1:2][q];return[s[0]-.5,(s[1]-CR[k].cy[a][0])*i.naturalHeight/i.naturalWidth]};
+// 그림 위의 자리가 지금 자세에서 보이는 곳. 바로 앞에 그린 기체를 따른다. k 기울기의 cos
+const pin=(a,b,k)=>Craft3D.ok?Craft3D.at([a*2,-b*2,.03]):{x:a*k,y:b};
 // 전투 중: 10레벨부터 그 부위가 빛나고, 20레벨이면 꼬리빛이 길어진다. x,y 기체 자리, w 너비
 function aura(c,x,y,w,t,roll){const L=G[CR[g.cr].g],k=cos(roll||0);
- for(const q of['h','a','t','b']){const n=lv(q);if(n<5)continue;const[a,b]=spot(g.cr,g.rank,q),r=w*(n<10?.09:.14)*(1+.15*sin(t*6+b*9));for(const m of q=='a'&&abs(a)>.02?[-1,1]:[1])g.put(L,x+a*m*k*w,y+b*w,r*1.5,n<10?.25:.4)}
- if(lv('w')>4){const[a,b]=spot(g.cr,g.rank,'w'),n=lv('w')<10?26:46;for(const m of[-1,1]){const X=x+a*m*k*w,Y=y+b*w,f=c.createLinearGradient(0,Y,0,Y+n);f.addColorStop(0,CR[g.cr].k);f.addColorStop(1,'#0000');c.globalAlpha=.45;c.fillStyle=f;c.beginPath();c.moveTo(X-2.4,Y);c.lineTo(X+2.4,Y);c.lineTo(X,Y+n);c.fill()}}
+ for(const q of['h','a','t','b']){const n=lv(q);if(n<5)continue;const[a,b]=spot(g.cr,g.rank,q),r=w*(n<10?.09:.14)*(1+.15*sin(t*6+b*9));for(const m of q=='a'&&abs(a)>.02?[-1,1]:[1]){const p=pin(a*m,b,k);g.put(L,x+p.x*w,y+p.y*w,r*1.5,n<10?.25:.4)}}
+ if(lv('w')>4){const[a,b]=spot(g.cr,g.rank,'w'),n=lv('w')<10?26:46;for(const m of[-1,1]){const p=pin(a*m,b,k),X=x+p.x*w,Y=y+p.y*w,f=c.createLinearGradient(0,Y,0,Y+n);f.addColorStop(0,CR[g.cr].k);f.addColorStop(1,'#0000');c.globalAlpha=.45;c.fillStyle=f;c.beginPath();c.moveTo(X-2.4,Y);c.lineTo(X+2.4,Y);c.lineTo(X,Y+n);c.fill()}}
  if(tier()>2)for(let i=0;i<3;i++){const a=t*1.7+i*T/3;g.put(L,x+cos(a)*w*.5,y+sin(a)*w*.36,5,.5)}
  c.globalAlpha=1}
 
 /* ========== 화면 ========== */
+const LF=Craft3D.ok&&Craft3D.life(),LB=Craft3D.ok&&Craft3D.life();   // 큰 그림과 탑승 장면의 움직임
 let tab='c',sel='a',back=null,seen=0,raf=0,spin=0,vs=0,grab=null,pops=[],cv,cx;
 const canUp=k=>{const o=own(k);return o.t<5&&o.m>0&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},ready=()=>canUp(g.cr)||pts(g.who)>0;
 const list=()=>Object.keys(CR).filter(k=>CR[k].un());
@@ -86,10 +89,10 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
  const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r)],as=im.naturalHeight/im.naturalWidth,w=min(W*.56,H*.9/as),x=W/2,y=H*.48+(q.cy[g.art(r)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';glow(x,y,w*(.62+.03*sin(t*2)),.16+r*.05);
- c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),...(q.jet?{}:{flap:.16*sin(t*2.6)+.06,curl:.14*sin(t*2.6-1.1)}),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r)][0],w,h)}
- for(const p of KEY){const[a,d]=spot(k,r,p),R=PIN[p][0],side=R?1:-1,X=x+abs(a)*(p=='a'||p=='w'?side:0)*cos(roll)*w+(p=='t'?a*w*cos(roll):0),Y=y+d*w,on=p==sel,ex=R?W-W*.225:W*.225,ey=(PIN[p][1]+22)*b.width/332*z;
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{...(q.jet?{}:LF(t,{calm:1,beat:3,turn:cl(vs*9,-1,1)})),roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r)][0],w,h)}
+ for(const p of KEY){const[a,d]=spot(k,r,p),R=PIN[p][0],side=R?1:-1,P=pin(p=='a'||p=='w'?abs(a)*side:p=='t'?a:0,d,cos(roll)),X=x+P.x*w,Y=y+P.y*w,on=p==sel,ex=R?W-W*.225:W*.225,ey=(PIN[p][1]+22)*b.width/332*z;
   c.globalCompositeOperation='source-over';c.globalAlpha=on?.95:.4;c.strokeStyle=on?'#ffd27a':'#e9e2d0';c.lineWidth=(on?1.8:1)*z;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-side*W*.04,ey);c.lineTo(X,Y);c.stroke();c.globalCompositeOperation='lighter';const n=o.p[p];glow(X,Y,w*(.04+n*.0045)*(on?1.5+.3*sin(t*6):1),on?.95:n?.55:.2)}
- pops=pops.filter(p=>t-p.t<.9);for(const p of pops){const u=(t-p.t)/.9,[a,d]=spot(k,r,p.k);glow(x+a*w,y+d*w,w*(.15+u*.5),1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=5*z*(1-u);c.beginPath();c.arc(x+a*w,y+d*w,w*u*.5,0,T);c.stroke()}
+ pops=pops.filter(p=>t-p.t<.9);for(const p of pops){const u=(t-p.t)/.9,[a0,d0]=spot(k,r,p.k),{x:a,y:d}=pin(a0,d0,cos(roll));glow(x+a*w,y+d*w,w*(.15+u*.5),1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=5*z*(1-u);c.beginPath();c.arc(x+a*w,y+d*w,w*u*.5,0,T);c.stroke()}
  c.globalAlpha=1;raf=requestAnimationFrame(paint)}
 
 /* 조종사 탭 */
@@ -141,7 +144,7 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  c.fillStyle='rgba(6,8,14,.42)';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';g.put(L,x,y,w*(.75+.04*sin(t*5)),.3);
  if(fly>0){c.strokeStyle=q.k;for(let i=0;i<26;i++){const X=(i*83.7)%W,Y=((i*131.3+t*1900)%(H+200))-100;c.globalAlpha=.5*fly;c.lineWidth=1+i%3;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-60-fly*130);c.stroke()}for(let i=0;i<4;i++)g.put(L,x+(i%2?1:-1)*(jet?w*.2:3),y+w*.5+i*26,w*.22,.6)}
  c.globalCompositeOperation='source-over';c.globalAlpha=1;const roll=.07*sin(t*2.2)*(1-fly);
- if(Craft3D.ok){const s=w*Craft3D.EXT;c.drawImage(Craft3D.render(g.model(k,g.rank),{roll,pitch:-.1-.25*pull,...(jet?{}:{flap:t>2.35?.34*sin(t*15):.16*sin(t*3.4)+.05,curl:.18*sin(t*(t>2.35?15:3.4)-1.1)})}),x-s/2,y-s/2,s,s)}
+ if(Craft3D.ok){const s=w*Craft3D.EXT;c.drawImage(Craft3D.render(g.model(k,g.rank),{...(jet?{}:LB(t,t>2.35?{beat:13,rush:fly>0?1:-.6,tuck:.6*fly}:{calm:1,beat:3.4,turn:t<2.05?side*.8*seg(t,.9,1.4):0})),roll,pitch:-.1-.25*pull}),x-s/2,y-s/2,s,s)}
  const[sa,sb]=seat(),X=x+sa*w,Y=y+sb*w,j=seg(t,1.1,2.05),x0=-40;
  if(t>1.1&&j<1){const u=j,sz=lp(300,jet?46:w*.32,u);for(const o of[.1,.05,0]){const v=max(0,u-o);c.save();c.globalAlpha=o?.18:1;c.translate(lp(x0,X,v),lp(610,Y,v)-sin(v*PI)*190);c.rotate(.2*(1-u)-.35*u*u);body(c,g.who,'j',sz);c.restore()}}
  else if(j>=1&&!jet)rider(c,x,y,w,roll);

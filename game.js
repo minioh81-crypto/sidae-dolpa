@@ -143,21 +143,25 @@ function reset(){cp=null;hold=mw=0;RB={bh:1,bs:1};t=0;wi=0;en=[];eb=[];fb=[];fx=
  P={x:180,y:760,tx:180,ty:500,vx:0,roll:0,hp:HP(),inv:2,sh:who=='ara'?1:0,sc:0,shot:0,wp:CR[cr].wp[0],lv:N>8?3:N>5?2:1,ult:GR.val.start(),dodge:0,dk:0,cd:0,score:0,kill:0,kc:0,gr:0,ultT:0,rd:false,hitN:0,gold:0,big:0,mag:0,fuel:0,out:0,rec:0,combo:0,ct:0}}
 
 /* ========== 조작 ========== */
-const key={};let drag=null,lastTap=null;const ptrs=new Map,steer=()=>S=='play'||S=='warn';   // ptrs: 화면에 닿아 있는 손가락, drag: 그중 기체를 움직이는 손가락
+const key={};let drag=null,lastTap=null,mash=-1e9;const ptrs=new Map,steer=()=>S=='play'||S=='warn';   // ptrs: 화면에 닿아 있는 손가락, drag: 그중 기체를 움직이는 손가락
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+// 회피 방향은 친 자리로 정한다: 가운데는 공중제비(0), 왼쪽 3분의 1은 왼쪽 회전(-1), 오른쪽 3분의 1은 오른쪽 회전(1)
+// 한 손가락이면 두 번 톡톡, 다른 손가락으로 움직이는 중이면 한 번만 톡. mash: 빙결이나 공포를 풀려고 친 때(직후의 톡톡은 회피로 세지 않는다)
+const side=x=>x<W/3?-1:x>W*2/3?1:0;
 // 게임 화면 밖의 빈 띠에서도 조종할 수 있게 화면 전체에서 받는다
-addEventListener('pointerdown',e=>{if(e.target!=cv&&e.target!=document.body&&e.target!=document.documentElement)return;e.preventDefault();audio();if(S=='play')SK.shake();if(S=='board'){if(GR.bt>.25)boardEnd();return}const[x,y]=pt(e);
+addEventListener('pointerdown',e=>{if(e.target!=cv&&e.target!=document.body&&e.target!=document.documentElement)return;e.preventDefault();audio();if(S=='play'){if(P.stun>0)mash=e.timeStamp;SK.shake()}if(S=='board'){if(GR.bt>.25)boardEnd();return}const[x,y]=pt(e);
  if(S=='play'){const b=btnX();if(hypot(x-b.u,y-594)<34)return ult();if(hypot(x-b.d,y-594)<34)return dodge()}
- const q={id:e.pointerId,x,y,x0:x,y0:y,t:e.timeStamp,far:0};ptrs.set(q.id,q);try{e.target.setPointerCapture(e.pointerId)}catch{}if(!steer())return;if(!drag)drag=q;
- if(lastTap&&e.timeStamp-lastTap.t<260&&hypot(x-lastTap.x,y-lastTap.y)<46)dodge();lastTap=null});
+ const q={id:e.pointerId,x,y,x0:x,y0:y,t:e.timeStamp,far:0,two:!!drag,no:e.timeStamp-mash<400};ptrs.set(q.id,q);try{e.target.setPointerCapture(e.pointerId)}catch{}if(!steer())return;if(!drag)drag=q;
+ if(lastTap&&!q.no&&!q.two&&e.timeStamp-lastTap.t<300&&hypot(x-lastTap.x,y-lastTap.y)<70){dodge(side(x));q.no=true}lastTap=null});
 addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;const[x,y]=pt(e);if(steer()){if(!drag)drag=q;if(drag==q){const k=1.15*opt.sen/100;P.tx=cl(P.tx+(x-q.x)*k,22,W-22);P.ty=cl(P.ty+(y-q.y)*k,90,H-46)}}q.x=x;q.y=y;q.far=max(q.far,hypot(x-q.x0,y-q.y0))});
 // 짧게 친 것만 톡톡으로 센다. 움직이던 손가락을 떼면 남은 손가락이 이어받는다
-const lift=e=>{const q=ptrs.get(e.pointerId);if(!q)return;ptrs.delete(q.id);if(e.type=='pointerup'&&e.timeStamp-q.t<220&&q.far<12)lastTap={t:e.timeStamp,x:q.x,y:q.y};if(drag==q)drag=ptrs.values().next().value||null};
+const lift=e=>{const q=ptrs.get(e.pointerId);if(!q)return;ptrs.delete(q.id);if(e.type=='pointerup'&&!q.no&&e.timeStamp-q.t<220&&q.far<12){if(q.two&&drag&&drag!=q)dodge(side(q.x0));else lastTap={t:e.timeStamp,x:q.x,y:q.y}}if(drag==q)drag=ptrs.values().next().value||null};
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{key[e.code]=1;if(S=='board'&&!e.repeat&&GR.bt>.25&&['Space','Enter','Escape'].includes(e.code)){e.preventDefault();return boardEnd()}if(S=='play'){if(e.code=='Space'){e.preventDefault();dodge()}if(e.code=='KeyX')ult();if(e.code=='KeyP'||e.code=='Escape')pause()}else if(S=='say'&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();next()}});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0;drag=null;ptrs.clear()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S=='play')pause();if(S!='load')save();AC?.suspend()}else AC?.resume()});
-function dodge(){if(S!='play'||P.dodge>0||P.cd>0)return;if(P.stun>0)return SK.shake();P.dk=P.vx<-55?-1:P.vx>55?1:0;P.dodge=1;P.cd=P.cdm=DCD*GR.val.dodge();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8)}
+// k가 없으면(회피 버튼, 스페이스바) 움직이던 방향을 따른다
+function dodge(k){if(S!='play'||P.dodge>0||P.cd>0)return;if(P.stun>0)return SK.shake();P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=DCD*GR.val.dodge();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8)}
 function ult(){if(S!='play'||P.ult<100||P.ultT>0)return;P.ult=0;P.rd=false;P.ultT=2.3;X.add('ult');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[]}
 
 /* ========== 적 공격과 타격 ========== */
@@ -298,12 +302,14 @@ const MID1=()=>!!ST[N].boss&&N<10,bgm=()=>CI().bgm;
 const wpAt=i=>(i.w+floor(i.t/1.5))%4;
 
 /* ========== 그리기 ========== */
+// 용의 살아 있는 자세(craft3d.js의 life). 움직이는 방향을 넘기면 머리가 먼저 돌고 꼬리와 날개가 따라온다
+const LF=Craft3D.ok&&Craft3D.life(),alive=(o={})=>CR[cr].jet||!LF?{}:LF(t,{turn:cl(P.vx/300,-1,1),rush:cl((P.y-P.ty)/45,-1,1),beat:P.ultT>0||P.big>0?11:7.5,...o});
 function drawCraft(x,y,w,o){const k=art(rank);if(Craft3D.ok){const q=Craft3D.render(model(cr,rank),o),s=w*Craft3D.EXT*(o.z||1);c.drawImage(q,x-s/2,y-s/2,s,s)}else{const i=I[cr+k],h=w*i.naturalHeight/i.naturalWidth;c.save();c.translate(x,y);c.scale(cos(o.roll||0)||.1,cos(o.pitch||0)||.1);c.drawImage(i,-w/2,-h*CR[cr].cy[k][0],w,h);c.restore()}}
-function pose(q,dk){const e=1-q,k=e<.5?2*e*e:1-2*(1-e)*(1-e),u=sin(e*PI);const fl=CR[cr].jet?0:1;return dk?{roll:dk*k*T,pitch:.12*u,flap:-.35*u*fl,z:1+.22*u,dy:-16*u}:{roll:0,pitch:k*T,flap:.12*sin(e*T)*fl,z:1+.34*u,dy:-sin(k*T)*46-22*u}}
+function pose(q,dk){const e=1-q,k=e<.5?2*e*e:1-2*(1-e)*(1-e),u=sin(e*PI);return dk?{...alive({tuck:u,turn:dk}),roll:dk*k*T,pitch:.12*u,z:1+.22*u,dy:-16*u}:{...alive({tuck:.75*max(0,sin(e*T)),rush:1}),roll:0,pitch:k*T,z:1+.34*u,dy:-sin(k*T)*46-22*u}}   // 구를 때는 날개를 접었다가 펴며 나온다
 let bigS=1;function craft(){const GL=G[CR[cr].g];bigS=lerp(bigS,P.big>0?1.55:1,.16);const w=84*SC[rank-1]*bigS;c.globalCompositeOperation='lighter';if(rank>1)put(GL,P.x,P.y,w*(.6+.04*sin(t*6)),.12+rank*.04);if(P.big>0)put(G.gold,P.x,P.y,w*.8,.5+.2*sin(t*9));if(rank>3&&!CR[cr].jet)for(let j=0;j<4;j++){const a=t*2.4+j*T/4;c.strokeStyle=CR[cr].k;c.lineCap='round';for(let i=0;i<6;i++){c.globalAlpha=.5*(1-i/6);c.lineWidth=5-i*.7;c.beginPath();c.ellipse(P.x,P.y,w*.55,w*.32,0,a-(i+1)*.12,a-i*.12);c.stroke()}}   // 적 총알과 헷갈리지 않게 구슬 대신 꼬리 빛으로
  c.globalCompositeOperation='source-over';c.globalAlpha=1;if(CR[cr].jet)CX[CR[cr].jet].escort(P,rank);
  if(P.dodge>0){for(const g of[.2,.1])if(P.dodge+g<1){const q=pose(P.dodge+g,P.dk);c.globalAlpha=.2;drawCraft(P.x-P.dk*g*70,P.y+q.dy,w,q)}c.globalAlpha=1;const q=pose(P.dodge,P.dk);drawCraft(P.x,P.y+q.dy,w,q);if(cos(q.roll)*cos(q.pitch)>.1)GR.rider(c,P.x,P.y+q.dy,w*q.z,q.roll,q.pitch);return}
- c.globalAlpha=P.inv>0&&P.ultT<=0&&!P.out&&S=='play'&&sin(t*42)>.2?.4:1;drawCraft(P.x,P.y+P.rec*3*sin(t*70),w,{roll:P.roll,pitch:-.02,...(CR[cr].jet?{}:{flap:.2*sin(t*7.5)+.06,curl:.18*sin(t*7.5-1.1)})});GR.rider(c,P.x,P.y+P.rec*3*sin(t*70),w,P.roll);c.globalAlpha=1;
+ c.globalAlpha=P.inv>0&&P.ultT<=0&&!P.out&&S=='play'&&sin(t*42)>.2?.4:1;drawCraft(P.x,P.y+P.rec*3*sin(t*70),w,{...alive(),roll:P.roll,pitch:-.02});GR.rider(c,P.x,P.y+P.rec*3*sin(t*70),w,P.roll);c.globalAlpha=1;
  c.globalCompositeOperation='lighter';GR.aura(c,P.x,P.y,w,t,P.roll);if(P.shot>0&&S=='play'&&!P.out&&t>1)put(G[WP[P.wp].g],P.x,P.y-w*.42,12+R()*8,.8);if(P.sh){c.strokeStyle=`rgba(120,235,255,${.55+.2*sin(t*5)})`;c.lineWidth=2;c.beginPath();c.arc(P.x,P.y,w*.44+6,0,T);c.stroke();put(G.cyan,P.x,P.y,w*.6,.16)}c.globalCompositeOperation='source-over'}
 function drawBoss(b){if(b.kind)return CX[ch].drawBoss(b);const n=S=='bossdie'?b.cut??BN:BN,wd=i=>i<6?50+i*1.4:i<40?58+min(10,(i-6)*.5):68*(1-((i-40)/(BN-40))**1.5*.62),bw=I.body.naturalWidth,bh=I.body.naturalHeight,tl=(i,s)=>{const a=b.n[max(0,i-1)],q=b.n[min(BN-1,i+1)];return atan2(q[0]-a[0],-(q[1]-a[1]))};
  const im=(i,x,y,a,w,ay,al=1)=>{const h=w*i.naturalHeight/i.naturalWidth;c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=al;c.drawImage(i,-w/2,-h*ay,w,h);if(b.f>0){c.globalCompositeOperation='lighter';c.globalAlpha=.4*al;c.drawImage(i,-w/2,-h*ay,w,h)}c.restore()};
@@ -357,7 +363,7 @@ function hud(){if(S=='evo')return;const[gd,gm,mt]=U.col,{plate:pl,bar,icon}=U;c.
  if(S=='warn'){const a=.5+.5*sin(t*9);c.globalAlpha=.55;c.fillStyle='#4a0a2a';c.fillRect(0,250,W,120);c.globalAlpha=1;tx(CI().warn,180,300,30,'#ffb0c0','center',.5+a*.5);tx(MID1()?nmM:nmB,180,346,34,'#e9c7ff','center')}
  if(S!='play'&&S!='pause'||P.out)return;
  const bt=(x,q,s,on,ic)=>{const y=594;c.globalAlpha=1;pl(on?'acton':'act',x-32,y-32,64,64);if(on){c.globalCompositeOperation='lighter';put(G.gold,x,y,46+4*sin(t*7),.4);c.globalCompositeOperation='source-over'}c.globalAlpha=1;if(q<1){c.lineCap='butt';c.lineWidth=3.4;c.strokeStyle='#000a';c.beginPath();c.arc(x,y,21.5,0,T);c.stroke();c.strokeStyle=gm;c.beginPath();c.arc(x,y,21.5,-PI/2,-PI/2+T*max(0,q));c.stroke()}icon(ic,x,y-5,.92,q<1?'#b9b4a8':'#ffe6a8',q<1?'#77736a':'#e09a38');tx(s,x,y+17,12.5,'#fff4dc','center')};
- const bx=btnX();bt(bx.d,1-P.cd/(P.cdm||DCD),'회피',false,'roll');bt(bx.u,P.ult/100,'필살',P.ult>=100,'burst');if(N==1&&t<7)tx('끌어서 이동 · 두 번 톡톡 회피',180,550,16,'#fff4dc','center',min(1,7-t));const o=it.find(i=>i.k=='wp');if(o&&N<4)tx('색이 바뀔 때 골라 먹기',cl(o.x,84,276),o.y+44,14,'#fff4dc','center')}
+ const bx=btnX();bt(bx.d,1-P.cd/(P.cdm||DCD),'회피',false,'roll');bt(bx.u,P.ult/100,'필살',P.ult>=100,'burst');if(N==1&&t<8){const a=min(1,8-t);tx('끌어서 이동',180,396,16,'#fff4dc','center',a);tx('가운데 톡톡: 공중제비',180,418,16,'#fff4dc','center',a);tx('왼쪽, 오른쪽 톡톡: 그쪽으로 회전',180,440,16,'#fff4dc','center',a)}const o=it.find(i=>i.k=='wp');if(o&&N<4)tx('색이 바뀔 때 골라 먹기',cl(o.x,84,276),o.y+44,14,'#fff4dc','center')}
 
 /* ========== 2장과 3장 연결 (ch2.js, ch3.js) ========== */
 const GX={DEF,T,W,H,G,I,c,put,tx,lane,cvs,Pa,rg,ball,shoot,fan,ring,aim,burst,drop,coins,snd,tone,noise,gate,FX,cl,lerp,hurtE,hurtB,hurtP,dps,HP,win,food,lane,kit:()=>cr,scale:()=>SC[rank-1]*(P.big>0?1.5:1),
@@ -437,7 +443,7 @@ let evoT=0,evoN=1;
 function evoStep(dt){if(!(evoT>0))return;evoT-=dt;for(let i=0;i<2;i++){const a=R()*T,r=150+R()*60;ps.push({x:180+cos(a)*r,y:330+sin(a)*r,vx:-cos(a)*r*2.4,vy:-sin(a)*r*2.4,l:.45,r:5+R()*5,g:G[CR[cr].g]})}
  if(evoT<=0){rank=top=evoN;save();snd('evolve',1);flash=1;fx.push({x:180,y:330,r:260,l:1,g:G[CR[cr].g],ring:CR[cr].k},{x:180,y:330,r:150,l:1,g:G.white});for(let i=0;i<40;i++){const a=R()*T,v=90+R()*260;ps.push({x:180,y:330,vx:cos(a)*v,vy:sin(a)*v,l:.6+R()*.7,r:4+R()*6,g:G[CR[cr].g]})}}}
 function pause(){if(S!='play'||P.out)return;S='pause';flame(false);vol();pauseUI()}
-function pauseUI(){end('잠시 멈춤','끌어서 이동, 두 번 톡톡 치면 회피예요.<br>키보드는 방향키, 스페이스바, X키를 써요.','계속하기',()=>{show(null);S='play';vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();map(sel);vol()}}
+function pauseUI(){end('잠시 멈춤','끌어서 움직여요. 가운데를 톡톡 치면 공중제비,<br>왼쪽이나 오른쪽을 톡톡 치면 그쪽으로 돌아요.<br>움직이는 중에는 다른 손가락으로 한 번만 쳐요.<br>키보드는 방향키, 스페이스바, X키를 써요.','계속하기',()=>{show(null);S='play';vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();map(sel);vol()}}
 // 멈춤에서 나가도 쓰러졌을 때처럼 모은 금화를 가져온다
 function quit(){gold+=P.gold;P.gold=0;save()}
 $('e3').onclick=()=>{FX.btn();quit();rem?rematch(ch,N,rem):start(N);vol()};$('e4').onclick=()=>{FX.btn();settings(pauseUI)};

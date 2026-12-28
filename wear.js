@@ -114,11 +114,12 @@ function pilot(c,i,w,m,q,h,on=data.p[w]){c.drawImage(i,-q/2,-h/2,q,h);if(!on||!(
 function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.rank,on=o.on||data.p[who],i=I[who+'_s'];if(!i?.naturalWidth)return;const s=w*.39,z=s/320,b=g.spot(k,r,'b')[1]+.035,h=g.spot(k,r,'h')[1],t=performance.now()/1000,lean=roll*.8,al=c.globalAlpha,X=x+sin(roll)*w*.085,Y=y+b*w,
  L=(a,d)=>[X+a*z*cos(lean)-d*z*sin(lean),Y+a*z*sin(lean)+d*z*cos(lean)];c.save();
  if(!o.pitch){c.globalAlpha=al*.35;c.fillStyle='#000';c.beginPath();c.ellipse(X,Y+s*.03,s*.27,s*.2,0,0,T);c.fill();c.globalAlpha=al;c.lineCap='round';
-  for(const m of[-1,1]){const p=L(m*38,-88),e=[x+sin(roll)*w*.09+m*cos(roll)*w*.035,y+(h+.045)*w];for(const[q,l]of[['#2a1408',.016],['#c98a4a',.009]]){c.strokeStyle=q;c.lineWidth=max(.8,w*l);c.beginPath();c.moveTo(...p);c.quadraticCurveTo((p[0]+e[0])/2+m*w*.03,(p[1]+e[1])/2,...e);c.stroke()}}}
+  for(const m of[-1,1]){const p=L(m*38,-88),q0=Craft3D.at([m*.07,-(h+.045)*2,.18]),e=[x+q0.x*w,y+q0.y*w];for(const[q,l]of[['#2a1408',.016],['#c98a4a',.009]]){c.strokeStyle=q;c.lineWidth=max(.8,w*l);c.beginPath();c.moveTo(...p);c.quadraticCurveTo((p[0]+e[0])/2+m*w*.03,(p[1]+e[1])/2,...e);c.stroke()}}}
  c.translate(X,Y);c.rotate(lean);c.scale(max(.62,cos(roll)),cos(o.pitch||0)*(1+.012*sin(t*5)));c.translate(0,-s*.18);pilot(c,i,who,'s',s*i.naturalWidth/320,s,on);
  c.restore()}
 
 /* ========== 화면 ========== */
+const LF=Craft3D.ok&&Craft3D.life();
 let back,tab='d',vw='haram',vk='mir',slot={p:'head',d:'sad'},pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='';
 let vs='sky';const missing=q=>q.i.filter(i=>!data.o[i]),cost=q=>Math.round(missing(q).reduce((a,i)=>a+IT[i].p,0)*.9),setOn=(q,t)=>{const o={};for(const i of q.i)if(SLOT[t][IT[i].s])o[IT[i].s]=i;return o};
 const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:data.d,items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]);
@@ -148,7 +149,7 @@ function icon(o,id){const x=o.getContext('2d'),s=IT[id].s,W=o.width,H=o.height;i
 function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;const bb=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(bb.width*z),H=Math.round(bb.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r)],as=im.naturalHeight/im.naturalWidth,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*.94/as),w=base*lerp(1,2.15,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*.5+(q.cy[g.art(r)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,L=g.G[q.g],on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=tab!='d'?vw:g.who;
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';c.globalAlpha=.3;const gl=base*.75;c.drawImage(L,x-gl,H/2-gl,gl*2,gl*2);c.globalCompositeOperation='source-over';c.globalAlpha=1;
- if(Craft3D.ok){const s=w*Craft3D.EXT,m=fit(g.model(k,r),k,d);c.drawImage(Craft3D.render(m,{roll:R,pitch:-.05,flap:.14*sin(t*2.6)+.06,curl:.12*sin(t*2.6-1.1)}),x-s/2,y-s/2,s,s);fit(m,k)}
+ if(Craft3D.ok){const s=w*Craft3D.EXT,m=fit(g.model(k,r),k,d);c.drawImage(Craft3D.render(m,{...LF(t,{calm:1,beat:3}),roll:R,pitch:-.05}),x-s/2,y-s/2,s,s);fit(m,k)}
  if(d.sad)ride(c,x,y,w,R,{who,k,r,on:p});else{const i=I[who+'_r'],h=w*.32;if(i?.naturalWidth){c.save();c.translate(x+sin(R)*w*.05,y+(b-.03)*w);c.rotate(R*.35);c.scale(cos(R),1);pilot(c,i,who,'r',h*i.naturalWidth/i.naturalHeight,h,p);c.restore()}}
  raf=requestAnimationFrame(paint)}
 $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();note='';
