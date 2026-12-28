@@ -119,7 +119,7 @@ const wants=k=>own(k).t+own(k).m<5,give=k=>{own(k).m++;return kd(k).m};
 /* ========== 출격: 조종사가 올라타는 장면 ==========
  0~1.2초 조종사 얼굴, 1.1~2.05초 뛰어오르기, 2.05초 올라탐과 세트 이름, 2.65초부터 날아오름 */
 const LEN=3.5,ez=u=>u<.5?2*u*u:1-2*(1-u)*(1-u),seg=(t,a,b)=>cl((t-a)/(b-a),0,1),LINE={haram:{0:'가자, {n}! 하늘을 뚫자!',1:'{n}, 시동 걸어! 돌파한다!'},ara:{0:'{n}, 함께 날자. 길은 내가 볼게.',1:'{n} 점검 끝. 출격할게!'}};
-// 조종사 전신. 그림(img/<이름>_j, _r)이 있으면 그림을, 없으면 빛을 등진 검은 모습을 쓴다. m: j 뛰어오름, r 올라탐. s 키
+// 조종사 전신. 그림은 img/<이름>_j, _r이고, 불러오지 못하면 빛을 등진 검은 모습을 쓴다. m: j 뛰어오름, r 올라탐. s 키
 const RIM={haram:'#ffcf6b',ara:'#9ff0ea'};
 function body(c,w,m,s){const i=g.I[w+'_'+m];if(i?.naturalWidth){const h=s,q=h*i.naturalWidth/i.naturalHeight;c.drawImage(i,-q/2,-h/2,q,h);return}
  const z=s/100;c.save();c.scale(z,z);c.lineCap=c.lineJoin='round';
@@ -130,7 +130,7 @@ function body(c,w,m,s){const i=g.I[w+'_'+m];if(i?.naturalWidth){const h=s,q=h*i.
  c.restore()}
 // 안장 자리: 용은 등, 전투기와 우주선은 조종석
 const seat=()=>{const[a,b]=spot(g.cr,g.rank,CR[g.cr].jet?'h':'b');return[a,CR[g.cr].jet?b:b-.03]};
-function rider(c,x,y,w,roll){if(CR[g.cr].jet)return;const[a,b]=seat();c.save();c.translate(x+a*w+sin(roll)*w*.05,y+b*w);c.rotate(roll*.35);c.scale(cos(roll),1);body(c,g.who,'r',w*.3);c.restore()}
+function rider(c,x,y,w,roll){if(CR[g.cr].jet)return;const[a,b]=seat();c.save();c.translate(x+a*w+sin(roll)*w*.05,y+b*w);c.rotate(roll*.35);c.scale(cos(roll),1);body(c,g.who,'r',w*.32);c.restore()}
 let bt=0,mark=0;const boardStart=()=>{bt=0;mark=0;g.FX.swap()};
 function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.jet,cue=(n,at,f)=>{if(mark==n&&t>=at){mark++;f()}},side=g.who=='haram'?-1:1;
  cue(0,1.12,()=>g.FX.dodge());cue(1,2.05,()=>{g.FX.boom(0);g.FX.power()});cue(2,2.7,()=>jet?g.noise(.9,300,2600,.5):g.snd('roar',.7,1.25));cue(3,2.8,()=>g.FX.dive());
@@ -139,8 +139,8 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  if(fly>0){c.strokeStyle=q.k;for(let i=0;i<26;i++){const X=(i*83.7)%W,Y=((i*131.3+t*1900)%(H+200))-100;c.globalAlpha=.5*fly;c.lineWidth=1+i%3;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-60-fly*130);c.stroke()}for(let i=0;i<4;i++)g.put(L,x+(i%2?1:-1)*(jet?w*.2:3),y+w*.5+i*26,w*.22,.6)}
  c.globalCompositeOperation='source-over';c.globalAlpha=1;const roll=.07*sin(t*2.2)*(1-fly);
  if(Craft3D.ok){const s=w*Craft3D.EXT;c.drawImage(Craft3D.render(g.model(k,g.rank),{roll,pitch:-.1-.25*pull,...(jet?{}:{flap:t>2.35?.34*sin(t*15):.16*sin(t*3.4)+.05,curl:.18*sin(t*(t>2.35?15:3.4)-1.1)})}),x-s/2,y-s/2,s,s)}
- const[sa,sb]=seat(),X=x+sa*w,Y=y+sb*w,j=seg(t,1.1,2.05);
- if(t>1.1&&j<1){const u=j,px=lp(side<0?-30:390,X,u),py=lp(610,Y,u)-sin(u*PI)*190,sz=lp(250,jet?52:w*.3,u);for(const o of[.1,.05,0]){const v=max(0,u-o);c.save();c.globalAlpha=o?.18:1;c.translate(lp(side<0?-30:390,X,v),lp(610,Y,v)-sin(v*PI)*190);c.rotate(-side*(.45*(1-u))-side*sin(u*PI)*.25);body(c,g.who,'j',sz);c.restore()}}
+ const[sa,sb]=seat(),X=x+sa*w,Y=y+sb*w,j=seg(t,1.1,2.05),x0=-40;
+ if(t>1.1&&j<1){const u=j,sz=lp(300,jet?46:w*.32,u);for(const o of[.1,.05,0]){const v=max(0,u-o);c.save();c.globalAlpha=o?.18:1;c.translate(lp(x0,X,v),lp(610,Y,v)-sin(v*PI)*190);c.rotate(.2*(1-u)-.35*u*u);body(c,g.who,'j',sz);c.restore()}}
  else if(j>=1&&!jet)rider(c,x,y,w,roll);
  if(t>2.05){const u=seg(t,2.05,2.6);if(u<1){c.globalCompositeOperation='lighter';g.put(G.white,X,Y,30+60*u,.9*(1-u));g.put(L,X,Y,60+160*u,1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=7*(1-u);c.beginPath();c.arc(X,Y,20+190*u,0,T);c.stroke();c.globalCompositeOperation='source-over'}
   const n=tier(),[nm]=setOf(g.who,k),al=min(seg(t,2.1,2.25),1-seg(t,3.2,3.45)),dy=(1-ez(seg(t,2.1,2.3)))*20;c.globalAlpha=al*.7;c.fillStyle='#07090e';c.fillRect(0,92+dy,W,84);g.tx(nm,180,134+dy,34,'#ffd27a','center',al);g.tx(`탑승 세트 ${n}단계 · 공격력 +${TIER[n-1].a}%`,180,162+dy,16,'#fff4dc','center',al)}
