@@ -1,5 +1,5 @@
 """팡팡 님이 보내 준 의상 그림 네 장(남녀의 앞모습과 뒷모습)으로 한 벌 그림을 만든다. 크레딧 0.
-img/<이름>_<s 앉음|j 뛰어오름|f 서 있는 앞|b 서 있는 뒤>_<base|fire|sera|abys>.webp
+img/<이름>_<s 앉음|j 뛰어오름|f 서 있는 앞|b 서 있는 뒤>_<dark|fire|sera|abys>.webp
 뒷모습의 팔다리를 뼈대에 맞춰 옮겨 자세를 만들고, 머리는 주인공 것으로 바꾼다. 여자 옷 세 벌은 남자 옷의 뒷자락을 붙이고 허벅지를 불투명한 타이츠로 덮는다.
 쓰는 법: python3 tools/make_suits.py <1~4> [이름 ...]    numpy와 opencv가 필요하다. 원본은 S 폴더에 있다"""
 import cv2,sys,os,numpy as np
@@ -163,7 +163,7 @@ def front(k,who):
 
 B={'m':dict(s=((220,320),(110,70),.41)),'f':dict(s=((220,320),(110,66),.43))}
 J={'haram':((340,440),(226,64)),'ara':((372,440),(203,62)),'seorin':((445,440),(222,88)),'ure':((468,440),(238,72))}
-NM={1:'base',2:'fire',3:'sera',4:'abys'}
+NM={1:'dark',2:'fire',3:'sera',4:'abys'}
 def place(o,at,wh,n,z,u=.6):
     """목 자리 at을 원래 그림의 목 자리 n에 맞추고 z배로 줄여, 높이 1.5배, 너비 2배인 칸에 놓는다"""
     w,h=wh;W,H=round(w*2/u),round(h*1.5/u);q=z/u;o=cv2.GaussianBlur(o,(0,0),max(.01,.35/q-.2)) if q<.9 else o
