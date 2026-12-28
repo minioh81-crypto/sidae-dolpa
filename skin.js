@@ -1,7 +1,7 @@
-// 시대별 화면 디자인: 1장은 돌과 금, 2장은 철판. 버튼 그림은 tools/make_skin.py로 만들고, 메뉴 모양은 skin.css에 있다.
+// 시대별 화면 디자인: 1장은 돌과 금, 2장은 철판, 3장은 흰 세라믹과 푸른 빛. 버튼 그림은 tools/make_skin.py로 만들고, 메뉴 모양은 skin.css에 있다.
 // 장을 더할 때는 SKIN.of에 이름을, C에 색(제목, 게이지, 테두리)을 넣고 skin/<이름>/ 그림을 만든다.
 const SKIN=c=>{
-const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'stone','steel'],C={stone:['#ffd27a','#ff9a2e','#e8b04e'],steel:['#ffcf5e','#ffb53a','#c4d0d4']};
+const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'stone','steel','ceramic'],C={stone:['#ffd27a','#ff9a2e','#e8b04e'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
 const IM={},NAMES=['go','go2','sub','sub2','tab','tabon','row','board','card','cardon','emb','n','nsel','nlock','b','bsel','block','act','acton','hud','hud2'];
 const loads=of.slice(1).flatMap(k=>{IM[k]={};return NAMES.map(n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>r();i.src=`skin/${k}/${n}.webp`;IM[k][n]=i}))});
 let cur='stone';const wear=ch=>{cur=of[ch]||'stone';document.body.dataset.skin=cur};

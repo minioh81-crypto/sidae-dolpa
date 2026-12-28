@@ -40,7 +40,23 @@ const B={
  c8:{n:'유령 순양함',hp:6600,w:320,r:80,hw:150,hh:32,y:167,mv:'sway',sea:1,g:G.wind,pt:['torp','blink','curtain'],rg:['flower','halt'],gp:[[-96,0],[-10,0],[96,0]],
   p:[{i:'wship',c:'#7dffc8',a:.8,w:320},...[-96,-60,92].map(x=>({i:'tur',c:'#7dffc8',a:.7,w:32,x,tu:1}))]},
  c9:{n:'검은 참매',hp:7200,w:230,r:56,y:152,mv:'roam',g:G.vio,pt:['snipe','halt','dash','spiral'],rg:['beam','split'],gp:[[-46,30],[46,30]],
-  p:[{i:'hawk5',c:'#40206a',a:.75,k:.4,w:226,r:PI,sw:.05},{i:'gem',c:'#d060ff',a:.8,w:26}]}};
+  p:[{i:'hawk5',c:'#40206a',a:.75,k:.4,w:226,r:PI,sw:.05},{i:'gem',c:'#d060ff',a:.8,w:26}]},
+ d1:{n:'정찰 대장기',hp:3200,w:210,r:50,y:152,mv:'roam',g:G.vio,pt:['fans','bats','snipe'],rg:['curl'],gp:[[0,56],[-60,10],[60,10]],
+  p:[...[-1,1].map(m=>({i:'s1',c:'#8a50d0',a:.5,w:74,x:m*92,y:-26,sw:.1*m})),{i:'s1',w:166,sw:.05}]},
+ d2:{n:'위성 사냥꾼',hp:3500,w:240,r:56,y:162,mv:'hold',g:G.cyan,pt:['orbit','cross','divers'],rg:['split'],gp:[[0,0]],
+  p:[{i:'s4',c:'#2a90a8',a:.5,w:156,sp:.5},...[0,1,2].map(i=>({i:'s1',c:'#30c0d0',a:.6,w:58,sp:1,or:[106,.8,i*T/3]}))]},
+ d3:{n:'소행성 분쇄기',hp:4000,w:220,r:62,y:182,mv:'sway',g:G.f1,pt:['rocks','fans','split'],rg:['orbit'],gp:[[0,84]],
+  p:[{i:'s3',c:'#b87838',a:.45,w:148},...[0,1,2,3].map(i=>({i:'rk',w:40,sp:1.6,or:[116,1,i*T/4]}))]},
+ d4:{n:'붉은 쌍둥이 요격기',hp:4400,w:230,r:58,y:172,mv:'eight',g:G.red,pt:['heads','curl','blink'],rg:['snipe','halt'],gp:[[-62,50],[62,50]],
+  p:[...twin('s2',{c:'#e0203a',a:.65},140,62,0,.14),{i:'gem',c:'#ff4060',a:.8,w:34,y:-30}]},
+ d6:{n:'태양로 전함',hp:6000,w:260,r:66,y:182,mv:'sway',g:G.f0,pt:['lines','flower','beam'],rg:['spiral','lines'],gp:[[0,96]],
+  p:[...twin('s3',{c:'#ff7a10',a:.6},92,78,-24,.12),{i:'s3',c:'#ff9a20',a:.65,w:148},{i:'gem',c:'#ffd040',a:.85,w:36}]},
+ d7:{n:'중력 엔진',hp:6200,w:240,r:62,y:162,mv:'hold',g:G.vio,pt:['well','spiral','halt'],rg:['curl','well'],gp:[[0,0]],
+  p:[{i:'stn',c:'#6a30e0',a:.6,w:222,sp:.4},{i:'s4',c:'#a050ff',a:.6,w:104,sp:-1.1},{i:'gem',w:42}]},
+ d8:{n:'유령 기함',hp:7000,w:320,r:76,hw:128,hh:40,y:157,mv:'sway',g:G.wind,pt:['torp','curtain','blink'],rg:['carpet','halt'],gp:[[-90,20],[0,70],[90,20]],
+  p:[{i:'fort',c:'#60e0c0',a:.8,k:.25,w:318,sw:.02},...[-92,92].map(x=>({i:'s4',c:'#7dffd8',a:.7,w:58,x,y:4,sp:.9}))]},
+ d9:{n:'그림자 샛별',hp:7800,w:230,r:56,y:152,mv:'roam',g:G.vio,pt:['snipe','spokes','dash','halt'],rg:['spiral','blink'],gp:[[-46,30],[46,30]],
+  p:[{i:'star5',c:'#50208a',a:.8,k:.55,w:226,r:PI,sw:.05},{i:'gem',c:'#d060ff',a:.8,w:28,y:4}]}};
 const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:20+ +k[1]*3,ug:30,hv:1,mid:1,sb:1,sea:b.sea,n:b.n}}
 
 /* ========== 그림: 조각에 색을 입혀 두고 매번 움직여 그린다 ========== */
@@ -73,7 +89,7 @@ function over(){for(const h of hz){const k=h.t/h.T;if(h.o){c.globalAlpha=.24+.2*
 
 /* ========== 공격 ==========  (e 보스, h 분노했는지) => 다음 공격까지 쉬는 시간 */
 const later=(e,n,gap,f)=>{(e.q=e.q||[]).push({n,gap,k:0,i:0,f})};
-const add=(k,x,y,o={})=>{k=g.ch==2?g.KEY[k]||k:k;const hp=g.DEF[k].hp*g.HM;g.en.push({k,x,x0:x,y,hp,mx:hp,t:0,f:0,a:0,sh:1+R(),big:false,xt:1,...o})};
+const add=(k,x,y,o={})=>{k=g.KEY[k]||k;const hp=g.DEF[k].hp*g.HM;g.en.push({k,x,x0:x,y,hp,mx:hp,t:0,f:0,a:0,sh:1+R(),big:false,xt:1,...o})};
 const last=o=>Object.assign(g.eb[g.eb.length-1],o),lv=()=>g.N>5?1:0;
 const A={
  fans(e,h){const[x,y]=B[e.k].gp[0];later(e,h?4:3,.38,()=>fan(e.x+x,e.y+y,(h?6:4)+lv(),.17,168,'bo'));return 2.1},
@@ -120,4 +136,4 @@ function fly(e,d){const ox=e.x,m=e.m||1;
  else{e.x=180+m*sin(e.t*1.7)*132;e.y=-40+e.t*96}
  e.a=cl(-(e.x-ox)/max(d,.001)/330,-.6,.6);
  if(e.sh<0&&e.y>24&&e.y<340){e.sh=2.2*g.CM;shoot(e.x,e.y+14,aim(e.x,e.y),156,'bo',4);FX.shot()}}
-return{B,hz:()=>hz,DEF,AI,fly,tick,over,draw,shot,reset(){hz=[]}}};
+return{B,ATK:A,hz:()=>hz,DEF,AI,fly,tick,over,draw,shot,reset(){hz=[]}}};
