@@ -100,7 +100,7 @@ const A={
 
 /* ========== 보스의 하루 ========== */
 function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g.BS;e.no=e.no||0;
- if(!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x-24,e.y+50,g.food('pearl'));drop(e.x+24,e.y+50,g.food('peach'))}
+ if(!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x,e.y+50,g.food('pearl'))}
  e.rt=max(0,(e.rt||0)-dt);e.bm=max(0,(e.bm||0)-d);
  if(e.ch){e.ch+=d;if(e.ch<.8){e.x+=(e.cx-e.x)*d*5;e.y+=(70-e.y)*d*5}else if(e.ch<9&&e.y<H+130)e.y+=620*d;else{if(e.ch<9){e.ch=10;e.y=-140;e.x=180}e.y+=(b.y-e.y)*d*3;if(e.y>b.y-14)e.ch=0}return}
  if(e.bk){const q=e.bk;e.bk+=d;e.al=q<.5?1-q*1.8:.1+cl((q-.75)*2.2,0,.9);if(q<.6&&e.bk>=.6){e.x=e.xx=e.bx;ring(e.x,e.y,12+lv()*3,116,'bv',R())}if(e.bk>1.2){e.bk=0;e.al=1}return}
@@ -119,5 +119,5 @@ function fly(e,d){const ox=e.x,m=e.m||1;
  else if(e.mv=='c'){const a=e.ph0+e.t*1.5*m;e.x=180+cos(a)*82;e.y=-100+e.t*78+sin(a)*82}
  else{e.x=180+m*sin(e.t*1.7)*132;e.y=-40+e.t*96}
  e.a=cl(-(e.x-ox)/max(d,.001)/330,-.6,.6);
- if(e.sh<0&&e.y>24&&e.y<340){e.sh=g.N>1?2.2*g.CM:9;shoot(e.x,e.y+14,aim(e.x,e.y),156,'bo',4);FX.shot()}}
+ if(e.sh<0&&e.y>24&&e.y<340){e.sh=2.2*g.CM;shoot(e.x,e.y+14,aim(e.x,e.y),156,'bo',4);FX.shot()}}
 return{B,hz:()=>hz,DEF,AI,fly,tick,over,draw,shot,reset(){hz=[]}}};
