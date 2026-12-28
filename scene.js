@@ -62,8 +62,9 @@ function craft(b,f){const a=AT[ch],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k),im=g
 function frame(dt){clock+=dt;cy+=dt;const b=$('ho').getBoundingClientRect(),z=min(1.5,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);Z=W/360;for(const v of[bc,fc])if(v.width!=W||v.height!=H){v.width=W;v.height=H}
  for(const c of[bx,fx]){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.setTransform(Z,0,0,Z,0,0);c.globalAlpha=1}
  [,sky1,sky2,sky3][ch](bx,fx,dt);if(g.C3.ok)craft(bx,fx);else{const k=g.cr,q=g.CR[k],i=g.I[k+g.art(g.rank,k)],s=pr(0,0,1.4),w=180;fx.drawImage(i,s.x-w/2,s.y-w*.6,w,w*i.naturalHeight/i.naturalWidth)}}
-// 1초에 30번만 그려 휴대폰을 아낀다
-function loop(n){if(!g.on()){run=false;return}raf=requestAnimationFrame(loop);if(n-T<30)return;const dt=min(.05,(n-T)/1000);T=n;frame(dt)}
+// 1초에 30번만 그려 휴대폰을 아낀다. 한 번 그리는 데 오래 걸리는(cost) 휴대폰에서는 더 드물게 그려 버튼을 받을 틈을 남긴다
+let cost=0;
+function loop(n){if(!g.on()){run=false;return}raf=requestAnimationFrame(loop);if(n-T<Math.max(30,min(160,cost*2.5)))return;const dt=min(.16,(n-T)/1000);T=n;const q=performance.now();frame(dt);cost+=(performance.now()-q-cost)*.2}
 const img=(id,src)=>{const e=$(id);if(e.dataset.s==src)return;e.dataset.s=src;e.style.backgroundImage='none';if(!src)return;const i=new Image;i.onload=()=>{if(e.dataset.s==src)e.style.backgroundImage=`url(${src})`};i.src=src};
 return{pr,
  set(c,l){if(c!=ch){ch=c;bolt=null;cy=max(0,AT[c].rest-3);nb=clock+1.2;last={};$('hsz').style.opacity=0}img('hi',`img/sky${c}.webp`);img('hsd',`img/home${c}${l}.webp`);img('hsz',c==1?`img/bolt${l}.webp`:'')},
