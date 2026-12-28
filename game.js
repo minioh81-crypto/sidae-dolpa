@@ -352,9 +352,9 @@ function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next(
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||(ch==2?C2.info.boss:'이무기');$('di').src=`img/${b?(ch==2?'fort':'bh'):k}.webp`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch==2?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
 function title(){S='title';show('ti');$('tc').textContent=CHN[ch];music(bgm());flame(false);for(const k of['haram','ara'])$('p-'+k).setAttribute('aria-pressed',k==who);$('cb').innerHTML=badge()}
-/* 첫 화면: 켤 때마다 다른 그림으로 시작하고 7초마다 바뀐다 */
-let inT=0;function intro(){let n=store.get().intro?1:0;const set=()=>{$('ia').classList.toggle('on',!n);$('ib').classList.toggle('on',!!n)};set();store.set({intro:n?0:1});show('in');inT=setInterval(()=>{n=n?0:1;set()},7000)}
-$('is').onclick=()=>{clearInterval(inT);audio();FX.btn();title()};
+/* 첫 화면: 접속할 때마다 두 그림 중 하나가 무작위로 뜬다 */
+function intro(){$(Math.random()<.5?'ia':'ib').classList.add('on');show('in')}
+$('is').onclick=()=>{audio();FX.btn();title()};
 const badge=()=>`<img src="img/${cr}${art(rank)}.webp" alt=""><span>${CR[cr].n} ${rank}단계</span><b>기체 고르기</b>`;
 for(const k of['haram','ara'])$('p-'+k).onclick=()=>{who=k;audio();FX.btn();save();title()};
 /* 기체 고르기 */
