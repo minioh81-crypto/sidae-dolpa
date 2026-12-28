@@ -1,22 +1,22 @@
 /* 시대별 화면 디자인. 색과 그림은 맨 아래 body[data-skin=...] 두 줄에 있다. */
 button{background:none!important;box-shadow:none!important;border-color:#0000!important;position:relative;isolation:isolate}
-button::before,#cl>div::before,#ul div::before,#sl div::before,#xl>div::before,#ms::before,#mp header::before,#dl div::before{content:"";position:absolute;inset:calc(var(--u)*-5);z-index:-1;background:var(--b) 0 0/100% 100% no-repeat;pointer-events:none}
-#cl>div,#ul div,#sl div,#xl>div{background:none!important;border-color:#0000!important;position:relative;isolation:isolate;padding-left:calc(var(--u)*16)!important;padding-right:calc(var(--u)*14)!important;--b:var(--row)}
+button::before,#ul div::before,#sl div::before,#xl>div::before,#ms::before,#mp header::before,#dl div::before{content:"";position:absolute;inset:calc(var(--u)*-5);z-index:-1;background:var(--b) 0 0/100% 100% no-repeat;pointer-events:none}
+#ul div,#sl div,#xl>div{background:none!important;border-color:#0000!important;position:relative;isolation:isolate;padding-left:calc(var(--u)*16)!important;padding-right:calc(var(--u)*14)!important;--b:var(--row)}
 button{--b:var(--sub)}.go,#ul button,#xl button{--b:var(--go)!important;color:var(--pt)!important;text-shadow:var(--ps)}#ul button,#xl button{--b:var(--go2)!important}#ul button:disabled,#xl button:disabled{--b:var(--sub2)!important;color:var(--sb)!important;text-shadow:none}
 .r2 .go{--b:var(--go2)!important}.r2 .s,#er .s,#rb{--b:var(--sub2)}
-#ct button,#hb button,#sl button,#rc nav button,#cl span button{--b:var(--tab)}#ct button[aria-pressed=true],#sl button[aria-pressed=true],#rc nav button[aria-pressed=true],#cl span button[aria-pressed=true]{--b:var(--tabon);color:var(--st)!important}
+#ct button,#hb button,#sl button,#rc nav button{--b:var(--tab)}#ct button[aria-pressed=true],#sl button[aria-pressed=true],#rc nav button[aria-pressed=true]{--b:var(--tabon);color:var(--st)!important}
 #hb svg{background:none;padding:0;width:52%}#hb button::before{inset:calc(var(--u)*-3)}
 .go{height:calc(var(--u)*56)}.cb{border:0;padding:0 1.2em 0 1em}
 #mp{background:linear-gradient(#0008,#0003 26%,#0003 66%,#0009)}
 #cf,#ug,#se,#rc{background:var(--bg)}#en{background:var(--bgd)}#dl div{background:none;isolation:isolate;--b:var(--board);width:96%;margin-bottom:calc(var(--u)*8)}
-.mt,#cl .pick{background:none}#cl .pick{--b:var(--tab)}
+.mt{background:none}
 #mp header{position:relative;z-index:2;isolation:isolate;--b:var(--row);width:calc(100% - var(--u)*64);margin:calc(var(--u)*8) auto 0 calc(var(--u)*8);padding:calc(var(--u)*6) calc(var(--u)*12) calc(var(--u)*6) calc(var(--u)*9);gap:.4em}#mp header .au{font-size:1em}#mp h2{font-size:1.05em}#mp header::before{inset:calc(var(--u)*-4)}
 #hb{top:calc(var(--u)*13)}#rb{top:calc(var(--u)*78);left:calc(var(--u)*12)}
 #mv{top:calc(var(--u)*34)}#mv button{--b:var(--n);border:0;font-size:1.2em;text-shadow:0 0 .2em #000,0 .08em .1em #000}#mv button.b{--b:var(--bo)}#mv button[aria-pressed=true]{--b:var(--nsel);color:#fff}#mv button.b[aria-pressed=true]{--b:var(--bsel)}#mv button:disabled{--b:var(--nlock);color:#8d8f8e}#mv button.b:disabled{--b:var(--block)}
 #mv button.b img{width:72%;height:72%;margin:14%;display:block}#mv button u{bottom:calc(var(--u)*-13);text-shadow:none;filter:drop-shadow(0 1px 1px #000)}#mv svg:first-child path{stroke:#0b0c10}#mv svg:first-child path+path{stroke:var(--rt)}
 #ms{isolation:isolate;--b:var(--board);left:calc(var(--u)*8);width:calc(100% - var(--u)*16);bottom:calc(var(--u)*8);padding:calc(var(--u)*13) calc(var(--u)*13) calc(var(--u)*13)}#ms p{margin:.25em 0 .7em}#mc img{width:calc(var(--u)*34);height:calc(var(--u)*34)}
-#cf{padding-top:calc(var(--u)*18);gap:calc(var(--u)*8)}#cl{gap:calc(var(--u)*7);flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;align-content:start;scrollbar-width:none}#cl *{touch-action:pan-y}#cf>.s{margin-top:0}#cl>div{padding-top:calc(var(--u)*8)!important;padding-bottom:calc(var(--u)*8)!important}#xl.b>div{padding-top:calc(var(--u)*11);padding-bottom:calc(var(--u)*11)}
-#cl .no section,#xl.b .no section,#xl .nt,#sl i{color:var(--sb)!important}#xl s{background:#0b0c10;outline:1px solid #ffffff2e}#mp header{gap:.3em!important}#ct{gap:calc(var(--u)*3)}#ct button{width:calc(var(--u)*37)}#mp header h2{font-size:.96em}#mp header .au{font-size:.96em}#xl.b canvas,#xl.r canvas{background:var(--win);border-radius:calc(var(--u)*5)}
+#cf{padding-top:calc(var(--u)*18);gap:calc(var(--u)*8)}#cf>.s{margin-top:0}#xl.b>div{padding-top:calc(var(--u)*11);padding-bottom:calc(var(--u)*11)}
+#xl.b .no section,#xl .nt,#sl i{color:var(--sb)!important}#xl s{background:#0b0c10;outline:1px solid #ffffff2e}#mp header{gap:.3em!important}#ct{gap:calc(var(--u)*3)}#ct button{width:calc(var(--u)*37)}#mp header h2{font-size:.96em}#mp header .au{font-size:.96em}#xl.b canvas,#xl.r canvas{background:var(--win);border-radius:calc(var(--u)*5)}
 #xl.r button.ok{--b:var(--sub2)!important;color:var(--gold)!important;text-shadow:none;}
 /* 첫 화면: 무작위로 뜨는 그림 두 장. 이름, 슬로건, '화면을 눌러 시작'은 그림 안에 있어서 글자를 따로 얹지 않는다. ::after는 '화면을 눌러 시작' 자리만 어둡게 했다 밝게 해서 깜빡이게 한다 */
 #in{background:#0a0a0d}#in>i{position:absolute;inset:0;display:none;background:url(img/title-red.webp) 50% 50%/100% 100%}#in>i.on{display:block}#in>#ib{background-image:url(img/title-blue.webp)}#is{position:absolute;inset:0;width:100%;height:100%;--b:none!important}#is::before{inset:0}

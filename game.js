@@ -429,10 +429,18 @@ function title(){S='title';show('ti');HO.draw();$('tc').textContent=CHN[ch];musi
 function intro(){$(Math.random()<.5?'ia':'ib').classList.add('on');show('in')}
 $('is').onclick=()=>{audio();FX.btn();title()};
 const badge=()=>`<img src="img/${cr}${art(rank)}.webp" alt=""><span>${CR[cr].n} ${rank}단계</span><b>기체 고르기</b>`;
-/* 기체 고르기 */
+/* 기체 고르기(pick.css): 위에는 고른 기체, 아래에는 용, 전투기, 우주선 순서로 모든 기체. see 살펴보는 기체(잠긴 기체도 볼 수 있다) */
 let cfBack=title;
-function crafts(){show('cf');$('cl').innerHTML=Object.entries(CR).map(([k,q])=>{const ok=q.un(),o=mine(k),w=WP[q.wp[0]];return`<div class="${k==cr?'on':''}${ok?'':' no'}"><button class="pick" id="c-${k}" data-c="${k}" aria-pressed="${k==cr}" ${ok?'':'disabled'} aria-label="${q.n}${ok?' 강화하기':' 잠김'}"><img src="img/${k}${art(ok?o.r:1,k)}.webp" alt=""></button><section><b>${q.n}${k==cr?' <em>출격 중</em>':''}</b><p>${ok?`${w.n}: ${q.d}`:q.ho()}</p>${ok?`<span>${[1,2,3,4,5].map(i=>`<button id="r-${k}${i}" data-c="${k}" data-r="${i}" aria-pressed="${i==o.r}" ${i>o.t?'disabled':''} aria-label="${q.n} ${i}단계${i>o.t?' 잠김':''}">${i}</button>`).join('')} 단계</span>`:''}</section></div>`}).join('');$('cl').querySelector('.on')?.scrollIntoView({block:'nearest'})}
-$('cl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.c,r=+b.dataset.r;if(r)mine(k).r=r;pick(k);save();audio();FX.btn();if(!r)return GR.open(crafts,'c');crafts();$(b.id).focus()};
+const KINDS=[['용'],['전투기',2],['우주선',3]];let see='';
+function crafts(k=cr){see=k;show('cf');const Q=CR[k],ok=Q.un(),o=mine(k),im=(k,ok)=>`<img src="img/${k}${art(ok?mine(k).r:1,k)}.webp" alt="">`;
+ $('cn').className=ok?'':'no';$('cn').innerHTML=`${im(k,ok)}<section><b>${Q.n}${k==cr?' <em>출격 중</em>':ok?'':' <em>잠김</em>'}</b><p>${ok?`${WP[Q.wp[0]].n}<br>${Q.d}`:Q.ho()}</p></section>${ok?`<button id="cu">강화</button><span>${[1,2,3,4,5].map(i=>`<button id="r-${k}${i}" data-r="${i}" aria-pressed="${i==o.r}" ${i>o.t?'disabled':''} aria-label="${Q.n} ${i}단계${i>o.t?' 잠김':''}">${i}</button>`).join('')}단계</span>`:''}`;
+ $('cl').innerHTML=KINDS.map(([n,j])=>`<h3>${n}</h3><div>${Object.entries(CR).filter(([,q])=>q.jet==j).map(([c,q])=>{const ok=q.un();return`<button id="c-${c}" data-c="${c}" class="${c==cr?'on':''}${ok?'':' no'}" aria-pressed="${c==k}" aria-label="${q.n}${c==cr?' 출격 중':ok?'':' 잠김'}">${im(c,ok)}<b>${q.n}</b></button>`}).join('')}</div>`).join('');$('c-'+k).scrollIntoView({block:'nearest'})}
+$('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c,y=$('cl').scrollTop;if(CR[k].un()){pick(k);save()}audio();FX.btn();crafts(k);$('cl').scrollTop=y;$(b.id).focus({preventScroll:true})};
+$('cn').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();FX.btn();if(b.id=='cu')return GR.open(()=>crafts(),'c');mine(see).r=+b.dataset.r;pick(see);save();crafts(see);$(b.id).focus()};
+/* 큰 미리 보기(#wv, #gv)는 옆으로 끌 때만 돈다. 위아래로 밀다가 손가락이 옆으로 조금 흘러도 따라 움직이지 않게, 방향이 정해질 때까지와 위아래로 정해진 뒤에는 움직임을 막는다 */
+{let id=null,x=0,y=0,way=0;addEventListener('pointerdown',e=>{if(e.target.id=='wv'||e.target.id=='gv'){id=e.pointerId;x=e.clientX;y=e.clientY;way=0}},true);
+ addEventListener('pointermove',e=>{if(e.pointerId!=id)return;const a=abs(e.clientX-x),b=abs(e.clientY-y);if(!way&&hypot(a,b)>9)way=a>b*1.2?1:2;if(way!=1)e.stopPropagation()},true);
+ for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId==id)id=null},true)}
 $('cb').onclick=()=>{audio();FX.btn();cfBack=title;crafts()};$('mc').onclick=()=>{audio();FX.btn();cfBack=()=>map(sel);crafts()};$('cx').onclick=()=>{FX.btn();cfBack()};
 $('st').onclick=()=>{audio();FX.btn();home()};
 const XY=[0,[62,358],[158,378],[252,352],[300,284],[202,272],[96,262],[54,176],[146,158],[238,186],[284,84]],open=n=>n==1||stN()[n-1]>0;
