@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>시대돌파</title>
-<meta name="claude:search" content="세로형 비행 슈팅 게임 시대돌파의 1장, 2장, 3장. 3장에서는 우주선 샛별로 우주를 날며 심연의 눈과 싸운다. 2장에서는 1945년의 폭풍 치는 바다에서 전투기 참매로 군함과 하늘 요새와 싸운다. 스테이지 맵에서 1-1부터 1-10까지 돌파하며 불, 얼음, 번개, 바람 무기를 바꿔 쓴다. 하람이나 아라를 골라 용 미르를 타고 고대의 하늘에서 석상 괴물을 물리치고 이무기 보스와 싸운다. 끌어서 움직이고 두 번 쳐서 구르며 총알을 피한다. 음악과 효과음이 있는 모바일 탄막 슈팅, shmup.">
+<title>윙네시스 WINGNESIS</title>
+<meta name="claude:search" content="시공 초월 로그라이트 슈팅 게임 윙네시스(Wingnesis)의 1장, 2장, 3장. 3장에서는 우주선 샛별로 우주를 날며 심연의 눈과 싸운다. 2장에서는 1945년의 폭풍 치는 바다에서 전투기 참매로 군함과 하늘 요새와 싸운다. 스테이지 맵에서 1-1부터 1-10까지 돌파하며 불, 얼음, 번개, 바람 무기를 바꿔 쓴다. 하람이나 아라를 골라 용 미르를 타고 고대의 하늘에서 석상 괴물을 물리치고 이무기 보스와 싸운다. 끌어서 움직이고 두 번 쳐서 구르며 총알을 피한다. 음악과 효과음이 있는 모바일 탄막 슈팅, shmup.">
 <meta name="theme-color" content="#14171c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Song+Myung&family=Noto+Sans+KR:wght@500;700&display=swap">
 <style>
@@ -46,10 +46,10 @@ button{font:400 1.25em/1 var(--h);color:var(--ink);border:0;cursor:pointer;touch
 #xl.b>div,#xl.r>div{display:grid;grid-template-columns:calc(var(--u)*72) 1fr;gap:calc(var(--u)*11);align-items:center}#xl.b canvas,#xl.r canvas{width:calc(var(--u)*72);height:calc(var(--u)*72);border-radius:calc(var(--u)*11);background:radial-gradient(#5f949b,#24545a)}#xl.b em{font:700 .86em/1.5 "Noto Sans KR",sans-serif;color:var(--gold)}#xl.b .no canvas{filter:brightness(.18)}#xl.b .no section{color:#a9c4be}#xl.b .bs b{color:#ffb98a}
 #xl.r span{display:flex;gap:calc(var(--u)*6);margin-top:calc(var(--u)*5)}#xl.r button{flex:1;min-width:0;padding:0;height:calc(var(--u)*42);border-radius:calc(var(--u)*11);font-size:1em}#xl.r button.ok{background:#1b5650;color:var(--ink);box-shadow:inset 0 0 0 calc(var(--u)*2) var(--gold)}
 #ld{background:#14171c;justify-content:center;font-weight:700}
-</style><link rel="stylesheet" href="skin.css?v=7"><link rel="stylesheet" href="grow.css?v=2"><link rel="stylesheet" href="wear.css?v=2"><link rel="stylesheet" href="plus.css?v=1"><link rel="stylesheet" href="home.css?v=1"></head><body data-skin="gold">
+</style><link rel="stylesheet" href="skin.css?v=8"><link rel="stylesheet" href="grow.css?v=2"><link rel="stylesheet" href="wear.css?v=2"><link rel="stylesheet" href="plus.css?v=1"><link rel="stylesheet" href="home.css?v=1"></head><body data-skin="gold">
 <div id="w"><canvas id="c" role="img" aria-label="용, 전투기, 우주선을 조종하는 비행 슈팅 게임 화면"></canvas>
 <div id="hb"><button id="mu" aria-label="소리 끄기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff4dc"/><path id="mw" d="M17 9q2.5 3 0 6M20 6q5 6 0 12"/></svg></button><button id="gs" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3" fill="#fff4dc"/><circle cx="9" cy="17" r="3" fill="#fff4dc"/></svg></button><button id="pa" aria-label="잠시 멈춤"><svg viewBox="0 0 24 24" fill="#fff4dc"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
-<section class="o" id="in"><i id="ia"></i><i id="ib"></i><button id="is" aria-label="화면을 눌러 시작"><span class="lg">시대돌파</span><span class="tp">화면을 눌러 시작</span></button></section>
+<section class="o" id="in"><i id="ia"></i><i id="ib"></i><button id="is" aria-label="화면을 눌러 시작"><span class="lg">윙네시스<small>WINGNESIS</small></span><span class="sl">모든 진화는 날개에서 시작된다.</span><span class="tp">화면을 눌러 시작</span></button></section>
 <section class="o" id="ti"><p id="tc"></p>
 <div id="pk"></div>
 <p id="ab" aria-live="polite"></p><button class="cb" id="cb"></button><button class="go" id="st">모험 시작</button></section>
