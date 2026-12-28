@@ -1,15 +1,17 @@
-# make_home.py가 그린 배경의 색을 다듬어 img/home<장><단계>.webp로 저장한다:  python finish_home.py <png 폴더>
+# make_home.py가 그린 앞 풍경을 다듬어 img/home<장><단계>.webp로, 번개 빛(f<단계>.png)을 img/bolt<단계>.webp로 저장한다:  python finish_home.py <png 폴더>
 import sys,os
 from PIL import Image,ImageDraw,ImageFilter,ImageChops,ImageEnhance
 src=sys.argv[1];dst=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../img/')
 for c in(1,2,3):
     for l in(1,2,3,4):
-        im=Image.open(f'{src}/{c}{l}.png').convert('RGB');W,H=im.size;k=W/540
-        if c==1:
-            im=ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.22)).enhance(1.12)
-            # 불꽃이 하얗게 뜨는 곳(화로)과 비석 글씨를 주황, 금빛으로
-            for box,col,bl in(((68,212,154,290),(255,158,52),4),((450,640,500,712),(255,196,92),6)):
-                m=Image.new('L',(W,H));ImageDraw.Draw(m).ellipse([v*k for v in box],fill=255);m=m.filter(ImageFilter.GaussianBlur(bl*k));im=Image.composite(ImageChops.multiply(im,Image.new('RGB',(W,H),col)),im,m)
-            g=Image.new('RGB',(W//4,H//4));ImageDraw.Draw(g).ellipse([v*k/4 for v in(70,205,152,285)],fill=(150,62,12));im=ImageChops.screen(im,g.filter(ImageFilter.GaussianBlur(9*k)).resize((W,H)))
-        if c==2:im=ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.15)).enhance(1.15)
-        im.save(f'{dst}home{c}{l}.webp',quality=82,method=6)
+        n=f'{src}/{c}{l}.png'
+        if not os.path.exists(n):print('없음',n);continue
+        im=Image.open(n).convert('RGBA');W,H=im.size;k=W/360;a=im.getchannel('A');im=im.convert('RGB')
+        im=ImageEnhance.Color(ImageEnhance.Brightness(im).enhance((1.12,1.12,1.04)[c-1])).enhance((1.16,1.15,1.08)[c-1])
+        if c==1: # 불꽃이 하얗게 뜨는 화로를 주황으로
+            m=Image.new('L',(W,H));ImageDraw.Draw(m).ellipse([v*k for v in(36,274,78,318)],fill=255);m=m.filter(ImageFilter.GaussianBlur(4*k));im=Image.composite(ImageChops.multiply(im,Image.new('RGB',(W,H),(255,150,52))),im,m)
+        im.putalpha(a);im.save(f'{dst}home{c}{l}.webp',quality=80,method=6,alpha_quality=80)
+for l in(1,2,3,4):
+    n=f'{src}/f{l}.png'
+    if os.path.exists(n): # 밝은 만큼만 남긴 푸른빛. 화면에서는 번개가 칠 때만 겹친다
+        im=Image.open(n).convert('RGBA');b=Image.new('RGBA',im.size,(0,0,0,255));b.alpha_composite(im);g=b.convert('L').point(lambda v:min(255,int(v*1.25)));o=Image.new('RGBA',im.size,(196,208,255,255));o.putalpha(ImageChops.multiply(g,im.getchannel('A')));o.save(f'{dst}bolt{l}.webp',quality=60,method=6,alpha_quality=60)
