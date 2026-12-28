@@ -5,9 +5,14 @@ const fit=()=>{const w=min(innerWidth,innerHeight*9/16),h=w*16/9;$('w').style.cs
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},IM=['e1','e2','e3','e4','bh','body','fin','gem','bt','back','mir1','mir3','mir5','mir1b','mir3b','mir5b',...['seol','heuk'].flatMap(k=>['1','3','5','1b','3b','5b'].map(a=>k+a)),...['1','3','5','1b','3b','5b'].map(a=>'hawk'+a),...['1','3','5','1b','3b','5b'].map(a=>'star'+a),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','sea','storm','haram','ara','haram-dark','ara-dark'],SN=['bgm','bgm2','boss2','bgm3','boss3','bossbgm','fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
-const raw={},B={};let AC,mg,sg,bus,nz,muted=false,done=0;const tick=()=>{$('lt').textContent=`불러오는 중 ${Math.round(++done/(IM.length+SN.length+U.loads.length)*100)}%`};
-const loads=[...IM.map(n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>{I[n]=i;tick();r()};i.src=`img/${n}.webp`})),...SN.map(n=>fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>{raw[n]=b}).catch(()=>{}).then(tick)),...U.loads.map(p=>p.then(tick))];
+const I={},IM=['e1','e2','e3','e4','bh','body','fin','gem','bt','back','mir1','mir3','mir5','mir1b','mir3b','mir5b',...['seol','heuk'].flatMap(k=>['1','3','5','1b','3b','5b'].map(a=>k+a)),...['1','3','5','1b','3b','5b'].map(a=>'hawk'+a),...['1','3','5','1b','3b','5b'].map(a=>'star'+a),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','sea','storm','haram','ara','haram_j','haram_r','ara_j','ara_r','haram-dark','ara-dark'],SN=['bgm','bgm2','boss2','bgm3','boss3','bossbgm','fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const raw={},B={};let AC,mg,sg,bus,nz,muted=false,done=0;const tick=()=>{$('lt').textContent=`불러오는 중 ${Math.round(++done/(IM.length+U.loads.length)*100)}%`};
+// 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 빈 그림을 써서 게임이 멈추지 않게 한다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
+const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;return o};
+const pic=(n,again)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>again?r(/_[jr]$/.test(n)?i:blank()):setTimeout(()=>r(pic(n,1)),500);i.src=`img/${n}.webp${again?'?r=1':''}`});
+const loads=[...IM.map(n=>pic(n).then(i=>{I[n]=i;tick()})),...U.loads.map(p=>p.then(tick))];
+// 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
+for(const n of SN)fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n)}).catch(()=>{});
 const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('sidae1',JSON.stringify({...store.get(),...o}))}catch{}}};
 
 /* ========== 설정 ========== sen 이동 감도(%), bg 음악, fx 효과음, shk 흔들림, fl 번쩍임(0 끔, 1 약하게, 2 보통), sw 버튼 좌우 바꾸기, brd 탑승 장면(0 끔, 1 처음만, 2 항상) */
@@ -19,7 +24,8 @@ function vol(){if(!AC)return;mg.gain.setTargetAtTime(.42*opt.bg/100*(S=='pause'?
 function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)}catch{return}
  bus=AC.createDynamicsCompressor();bus.threshold.value=-16;bus.connect(AC.destination);mg=AC.createGain();mg.gain.value=.42*opt.bg/100;mg.connect(bus);sg=AC.createGain();sg.gain.value=.9*opt.fx/100;sg.connect(bus);
  nz=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;setMute(muted);
- for(const n in raw)AC.decodeAudioData(raw[n].slice(0),b=>{B[n]=b;if(n==want)music(want,wantR)},()=>{});AC.resume()}
+ for(const n in raw)dec(n);AC.resume()}
+const dec=n=>AC.decodeAudioData(raw[n].slice(0),b=>{B[n]=b;if(n==want)music(want,wantR)},()=>{}).catch(()=>{});
 let want=null,wantR=1,cur=null,lastS={},fl=null;
 function music(n,rate=1){want=n;wantR=rate;if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);o.s.stop(AC.currentTime+1.2);cur=null}
  if(!n)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.loop=true;s.playbackRate.value=rate;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+.6);s.connect(g).connect(mg);s.start();cur={n,s,g}}
@@ -40,7 +46,7 @@ const glow=(a,b)=>orb(32,[[0,`rgba(${a},1)`],[.33,`rgba(${b},.65)`],[1,`rgba(${b
 const G={f0:orb(32,[[0,'rgba(255,246,200,.95)'],[.4,'rgba(255,205,90,.6)'],[1,'rgba(255,160,40,0)']]),f1:orb(32,[[0,'rgba(255,176,50,.75)'],[.5,'rgba(255,110,20,.42)'],[1,'rgba(255,70,0,0)']]),f2:orb(32,[[0,'rgba(210,70,20,.5)'],[1,'rgba(120,20,10,0)']]),gold:glow('255,240,190','255,185,70'),white:orb(32,[[0,'#fff'],[.4,'rgba(255,255,255,.7)'],[1,'rgba(255,255,255,0)']]),ice:glow('235,250,255','90,190,255'),bolt:glow('255,255,225','255,225,70'),wind:glow('230,255,240','70,240,170'),mist:orb(32,[[0,'rgba(190,255,120,.6)'],[.45,'rgba(110,200,60,.36)'],[1,'rgba(90,40,140,0)']]),psn:glow('235,255,190','120,220,50'),cyan:glow('230,255,255','90,230,255'),vio:glow('245,220,255','170,70,255'),red:glow('255,230,220','255,60,50'),smoke:orb(32,[[0,'rgba(60,52,60,.55)'],[1,'rgba(40,36,44,0)']]),fog:orb(64,[[0,'rgba(214,226,230,.5)'],[1,'rgba(214,226,230,0)']]),
  bo:orb(20,[[0,'#fff'],[.3,'#fff'],[.42,'#ffb03a'],[.6,'rgba(255,80,10,.75)'],[1,'rgba(255,60,0,0)']]),bv:orb(20,[[0,'#fff'],[.3,'#fff'],[.42,'#e39bff'],[.6,'rgba(165,40,255,.8)'],[1,'rgba(130,0,255,0)']]),bn:orb(20,[[0,'#fff'],[.4,'#9dffe2'],[1,'rgba(40,255,190,0)']])};
 const put=(g,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(g,x-r,y-r,r*2,r*2)};
-const tx=(s,x,y,z,f='#fff4dc',al='left',a=1,o='#101216')=>{c.globalAlpha=a;c.font=`400 ${z}px "Black Han Sans","Noto Sans CJK KR",sans-serif`;c.textAlign=al;c.lineJoin='round';c.lineWidth=z*.22;c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1};
+const tx=(s,x,y,z,f='#fff4dc',al='left',a=1,o='#101216')=>{c.globalAlpha=a;c.font=`400 ${z}px ${U.font}"Black Han Sans","Noto Sans CJK KR",sans-serif`;c.textAlign=al;c.lineJoin='round';c.lineWidth=z*.22;c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1};
 const Pa=(x,d,f,s,w=1.5)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(s){x.strokeStyle=s;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke(p)}};
 const rg=(x,a,b,r,...k)=>{const g=x.createRadialGradient(a-r*.35,b-r*.4,0,a,b,r);k.forEach((q,i)=>g.addColorStop(i/(k.length-1),q));return g};
 const ball=(x,k,s)=>{x.beginPath();x.arc(20,20,16,0,T);x.fillStyle=rg(x,20,20,18,...k);x.fill();x.lineWidth=2.4;x.strokeStyle=s;x.stroke();x.beginPath();x.ellipse(14,11,5,3,-.6,0,T);x.fillStyle='#ffffffaa';x.fill()};
@@ -432,8 +438,12 @@ $('rb').onclick=()=>{audio();FX.btn();X.open(()=>map(sel))};
 $('gs').onclick=()=>{audio();FX.btn();const m=S=='map';settings(m?()=>map(sel):title)};$('sx').onclick=()=>{FX.btn();seBack()};
 $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
 
-let last=0;function loop(n){let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
- if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load')draw();requestAnimationFrame(loop)}
+// 마우스로 누르다 조금 움직이면 브라우저가 그림 끌기를 시작해 클릭이 사라진다. 끌기를 막는다
+addEventListener('dragstart',e=>e.preventDefault());
+
+// 다음 프레임을 먼저 예약해서, 한 프레임이 실패해도 화면이 멈추지 않는다
+let last=0;function loop(n){requestAnimationFrame(loop);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
+ if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load')draw()}
 Promise.all(loads).then(()=>{const s=store.get();who=s.who=='ara'?'ara':'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);X.load(s.x);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();title();intro();if(s.m)setMute(true);requestAnimationFrame(loop)});
 if(location.hash=='#dev')window.dev={model,C3,CX,lose,rematch,get rem(){return rem},set boss(v){boss=v},get VM(){return VM},X,opt,pause,C2,SB,bossRun,get cp(){return cp},get rest(){return[hs,slow]},setCh,goCh,get ch(){return ch},get fb(){return fb},get sel(){return sel},set seen2(v){seen2=v},set seen3(v){seen3=v},set top(v){top=v},get S(){return S},set S(v){S=v},get P(){return P},get boss(){return boss},get en(){return en},get eb(){return eb},get it(){return it},get t(){return t},get wv(){return[wi,tot]},set rank(v){rank=v},set who(v){who=v},GR,evolve,get gold(){return gold},get rank(){return rank},set stars(v){stars=v},set gold(v){gold=v},set cr(v){pick(v)},get cr(){return cr},set frag(v){frag=v},get own(){return own},get score(){return P.score},crafts,win,end,start,next,step,draw,dodge,ult,map,shop,show,title,drop,wpAt,WK};

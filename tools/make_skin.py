@@ -252,9 +252,40 @@ def deye(D,state='',boss=0,seed=3,act=0):
     p.paint(m,col.astype(np.float32),0); e=np.exp(-((q-inn)/.55)**2); p.glow+=(e*(0 if state=='lock' else 1. if state=='sel' else .5))[...,None]*EMB
     if state=='sel': p.glow+=(np.exp(-(np.minimum(d,0)/3)**2)*(d<0)*.75)[...,None]*EMB
     return p.light(shadow=.6)
+# ---------- 1장: 판 없는 금빛. 판과 테두리 대신 가는 금선, 옅은 어둠, 빛만 그린다
+def save(rgb,a,shadow=0,sy=1.6,glow=None):
+    A0=np.clip(a,0,1); rgb=np.clip(rgb,0,1)
+    sh=np.roll(gf(A0.astype(np.float32),S*1.3),int(S*sy),0)*shadow; A=1-(1-A0)*(1-sh); o=np.where(A[...,None]>0,rgb*A0[...,None]/np.maximum(A,1e-4)[...,None],0)
+    if glow is not None: g,c=glow; g=np.clip(g,0,1); A2=1-(1-A)*(1-g); o=(o*A[...,None]*(1-g[...,None]*.0)+c*(g*(1-A))[...,None])/np.maximum(A2,1e-4)[...,None]; A=A2
+    H,W=A.shape; return Image.fromarray((np.clip(np.dstack([o,A]),0,1)*255).astype(np.uint8),'RGBA').resize((W*OUT//S,H*OUT//S),Image.LANCZOS)
+GL=hexc('#e9c98a')
+def bare(kind,w,h,on=0):
+    p=P(w,h); a=np.zeros((p.H,p.W),np.float32); L=a.copy(); x=p.xx/w; y=p.yy; fade=lambda s:sm(x,0,s)*(1-sm(x,1-s,1)); th=.38
+    ln=lambda v,s,k=1:np.exp(-((y-v)/th)**2)*fade(s)*k
+    dia=lambda X,Y,r:sm(r-(np.abs(p.xx-X)+np.abs(y-Y)),-.2,.2)
+    if kind=='go':
+        body=fade(.22)*sm(y,2,5)*(1-sm(y,h-5,h-2)); c=mix(lum(p,hexc('#8a5a1c')),hexc('#f3d79a'),np.exp(-((x-.5)/.26)**2)*(1-.35*y/h)); L=ln(2,.3)+ln(h-2,.3)+dia(w/2,2,2.6)+dia(w/2,h-2,2.6)
+        a=np.clip(body*.93,0,1); c=mix(c,hexc('#fff3d0'),np.clip(L,0,1)); a=np.maximum(a,np.clip(L,0,1)); return save(c,a,0,glow=(gf(a,S*2.2)*.42,hexc('#ff9f3a')))
+    if kind=='tab': c=lum(p,GL); a=ln(h-3,.4,.5) if not on else np.clip(ln(h-3,.12)+dia(w/2,h-3,3),0,1); g=np.exp(-((x-.5)/.33)**2-((y-h+3)/(h*.55))**2)*(y<h)*.55 if on else np.exp(-((x-.5)/.4)**2-((y-h/2)/(h*.42))**2)*.45; return save(c,a,0,glow=(g,hexc('#e08a2e') if on else hexc('#0a0a0d')))
+    if on: L=np.clip(ln(2,.22)+ln(h-2,.22)+dia(w/2,2,3)+dia(w/2,h-2,3),0,1); m=fade(.16)*sm(y,1,5)*(1-sm(y,h-5,h-1)); c=mix(mix(lum(p,hexc('#1a130c')),hexc('#a8661e'),np.clip(np.exp(-((x-.5)/.36)**2)*(.25+.55*y/h),0,1)),hexc('#fff0c8'),L); return save(c,np.maximum(m*.9,L),0,glow=(gf(L,S*2)*.6,hexc('#ff9f3a')))
+    if kind in('sub','board','row','hud','card'):
+        dk={'sub':.62,'board':.8,'row':.66,'hud':.5,'card':.5}[kind]
+        if kind in('row','hud'): body=(1-sm(x,.45,1.0))*sm(p.xx,-.2,.2 if kind=='row' else 9)*sm(y,0,.3)*(1-sm(y,h-.3,h)); L=np.exp(-((y-h+.4)/th)**2)*(1-sm(x,.4,1))*sm(p.xx,0,.3)*.8+sm(p.xx,0,.2)*(1-sm(p.xx,1.3,1.5))*sm(y,0,.3)*(1-sm(y,h-.3,h))*(kind=='row')
+        elif kind=='board': body=sm(y,0,h*.32); L=ln(1.5,.42)+dia(w/2,1.5,3.4)
+        else: body=fade(.28)*sm(y,1,4)*(1-sm(y,h-4,h-1)); L=ln(1.5,.3)+ln(h-1.5,.3)
+        L=np.clip(L,0,1); c=mix(lum(p,hexc('#0b0a0e')),GL,L); return save(c,np.maximum(body*dk,L),0)
+def bmedal(D,state='',boss=0,act=0):
+    p=P(D,D); c=D/2; q=np.hypot(p.xx-c,p.yy-c); r=c-6 if not act else c-3; gl=lambda R,t:np.exp(-((q-R)/t)**2); th=np.arctan2(p.yy-c,p.xx-c)
+    L=gl(r,.5 if not boss else .75)+gl(r-3,.24)*.6
+    for i in range(4 if not boss else 8):
+        a=i*math.pi*2/(4 if not boss else 8)-math.pi/2; X,Y=c+r*math.cos(a),c+r*math.sin(a); R=3 if i%2==0 or not boss else 1.8; L=np.maximum(L,sm(R-(np.abs(p.xx-X)+np.abs(p.yy-Y)),-.2,.2))
+    lk=.32 if state=='lock' else 1; col=hexc('#ff9a5a') if boss and state!='lock' else GL; m=sm(r-q,-.2,.4); L=np.clip(L,0,1)*lk
+    if state=='sel': f=mix(lum(p,hexc('#fff0c4')),hexc('#b8641a'),np.clip(q/r,0,1)**1.4); k=mix(f,hexc('#fff6dd'),L); return save(k,np.maximum(m*.95,L),0,glow=(np.exp(-(np.maximum(q-r,0)/4)**2)*.8,hexc('#ff9f3a')))
+    k=mix(lum(p,hexc('#0c0b10')),col,L); return save(k,np.maximum(m*(.72 if state!='lock' else .5),L),0)
 if __name__=='__main__':
-    for T in sys.argv[1:] or ['dragon',*SK]:
+    for T in sys.argv[1:] or ['gold',*SK]:
         if T=='dragon': plate_,medal_=(lambda T,w,h,kind='row',seed=1,state='':dplate(kind,w,h,1,state=='sel')),(lambda T,D,state='',seed=3,boss=0:deye(D,state,boss))
+        elif T=='gold': plate_,medal_=(lambda T,w,h,kind='row',seed=1,state='':bare('hud' if seed in(12,13) else kind,w,h,state=='sel')),(lambda T,D,state='',seed=3,boss=0:bmedal(D,state,boss,seed==11))
         else: plate_,medal_=plate,medal
         os.makedirs(f'skin/{T}',exist_ok=True); sv=lambda n,i:i.save(f'skin/{T}/{n}.webp',quality=82)
         sv('go',plate_(T,274,54,'go')); sv('go2',plate_(T,150,54,'go',7)); sv('sub',plate_(T,274,48,'sub',2)); sv('sub2',plate_(T,104,50,'sub',3))
