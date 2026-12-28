@@ -3,24 +3,24 @@
 const CH2=g=>{
 const{sin,cos,PI,abs,min,max,hypot,atan2,floor,ceil,random:R}=Math,{T,W,H,G,I,c,put,tx,lane,cvs,Pa,rg,ball,shoot,fan,ring,aim,burst,drop,coins,snd,tone,noise,gate,FX,cl,lerp}=g;
 
-/* ========== 스테이지 (글자 뜻은 game.js의 ST와 같다. H 구축함, G 중폭격기, E 금빛 보급기) ========== */
+/* ========== 스테이지 (글자 뜻은 game.js의 ST와 같다. H 구축함, G 중폭격기, X U C Z | 도 같다, E 금빛 보급기) ========== */
 const ST=[0,
- {n:'출격의 새벽',s:'V L R V E F W V S L R E V F',c:'rgba(255,170,120,.12)',t:'먹구름 아래로 첫 출격! 금빛 보급기를 잡으면 무기를 바꿀 수 있어요.'},
- {n:'먹구름 해협',s:'V L S R E D W S F V E D L R S W D',c:'rgba(70,90,120,.20)',t:'급강하 폭격기가 사이렌을 울리며 내리꽂혀요.'},
- {n:'호위 함대',s:'F H D L R E S H V D E W F H S',c:'rgba(60,130,140,.14)',t:'바다 위 구축함이 포탑을 돌려 우리를 노려요.'},
- {n:'대공포 해역',s:'S V D E G F L R S D E H W V D S',c:'rgba(40,40,60,.26)',w:'flak',t:'붉은 원이 보이면 벗어나세요. 그 자리에서 포탄이 터져요.'},
- {n:'철갑 전함',s:'V D S E H D W T E P',boss:'wship',c:'rgba(90,70,60,.20)',t:'중간 보스 철갑 전함이 옆구리의 포를 모두 겨눠요.'},
- {n:'붉은 수평선',s:'T D F E H V D S W E G L R D T',c:'rgba(255,80,40,.24)',t:'노을 진 바다 위로 편대가 빠르게 몰려와요.'},
- {n:'폭풍의 눈',s:'V T D E F W H D S E D G T D L R',c:'rgba(16,20,60,.44)',w:'storm',t:'붉은 줄이 보이면 피하세요. 그 자리에 벼락이 쳐요.'},
- {n:'안개 속 함대',s:'D S E T H D F E H W D S G D H F',c:'rgba(150,175,180,.24)',w:'fog',t:'짙은 해무 속에 구축함이 숨어 있어요.'},
- {n:'심야 공습',s:'T D W E G F D H S E D T G W D H F D',c:'rgba(4,8,34,.56)',w:'night',flak:1,t:'탐조등과 대공포가 밤하늘을 뒤덮는 마지막 관문이에요.'},
- {n:'하늘 요새',s:'V D T E F D P',boss:'fort',c:'rgba(50,8,30,.36)',t:'바다를 뒤덮은 거대 폭격기 하늘 요새를 떨어뜨리세요.'}];
+ {n:'출격의 새벽',s:'V L R V E F Z W V | S L X R V Z E F V | C W S V U F X E V',boss:'c1',c:'rgba(255,170,120,.12)',t:'먹구름 아래로 첫 출격! 금빛 보급기를 잡으면 무기를 바꿀 수 있어요.'},
+ {n:'먹구름 해협',s:'V L S R E D Z F V S | X D L C E F D S W V | Z D S U V E D X R S D',boss:'c2',c:'rgba(70,90,120,.20)',t:'급강하 폭격기가 사이렌을 울리며 내리꽂혀요.'},
+ {n:'호위 함대',s:'F H D L U E S H V X | D Z F S E C D H V S | U D X H W E S D C H V',boss:'c3',c:'rgba(60,130,140,.14)',t:'바다 위 구축함이 포탑을 돌려 우리를 노려요.'},
+ {n:'대공포 해역',s:'S V D E G X F S U D | Z S E H D C W V D S | G X D E S U Z H D S V',boss:'c4',c:'rgba(40,40,60,.26)',w:'flak',t:'붉은 원이 보이면 벗어나세요. 그 자리에서 포탄이 터져요.'},
+ {n:'철갑 전함',s:'V D S E H D U W T Z | C D H S E X G D Z T | U S D E C D X T P',boss:'wship',c:'rgba(90,70,60,.20)',t:'중간 보스 철갑 전함이 옆구리의 포를 모두 겨눠요.'},
+ {n:'붉은 수평선',s:'T D F E H X V D S U | W E G D Z S C D H T | X D E U T G D Z S C D',boss:'c6',c:'rgba(255,80,40,.24)',t:'노을 진 바다 위로 편대가 빠르게 몰려와요.'},
+ {n:'폭풍의 눈',s:'V T D E F W H D S U | E D G X T D Z C H S | E U D T X G D Z S C D',boss:'c7',c:'rgba(16,20,60,.44)',w:'storm',t:'붉은 줄이 보이면 피하세요. 그 자리에 벼락이 쳐요.'},
+ {n:'안개 속 함대',s:'D S E T H D F U H Z | E X W D S G C D H E | Z H D U S X G D C H T',boss:'c8',c:'rgba(150,175,180,.24)',w:'fog',t:'짙은 해무 속에 구축함이 숨어 있어요.'},
+ {n:'심야 공습',s:'T D W E G F D H S Z | E D T U X G D C H T | Z D E S U G D X H C D T',boss:'c9',c:'rgba(4,8,34,.56)',w:'night',flak:1,t:'탐조등과 대공포가 밤하늘을 뒤덮는 마지막 관문이에요.'},
+ {n:'하늘 요새',s:'V D T E F D Z U H S | C D X G E D T Z S H | U D C E G T D X P',boss:'fort',c:'rgba(50,8,30,.36)',t:'바다를 뒤덮은 거대 폭격기 하늘 요새를 떨어뜨리세요.'}];
 
 /* ========== 적 ==========  hw,hh: 네모 판정, sea: 물 위(부딪히지 않음), hv: 큰 적, ug: 필살기 충전 */
 const DEF={z1:{i:'z1',hp:14,w:60,r:19,s:100,g:1,ug:2},z5:{i:'z1',hp:17,w:58,r:18,s:180,g:2,tint:'#141018',ug:3},z2:{i:'z2',hp:36,w:70,r:24,s:250,g:2,ug:4},
  ze:{i:'z2',hp:120,w:84,r:30,s:800,g:8,tint:'#ffc020',ug:10,hv:1,wp:1,gl:1},z3:{i:'z3',hp:270,w:150,r:40,hw:66,hh:32,s:1200,g:12,ug:14,hv:1,loot:1},
  z4:{i:'ship',hp:145,w:36,r:30,hw:18,hh:84,s:900,g:9,ug:12,hv:1,loot:1,sea:1,y0:-110},tp:{i:'tp',hp:12,w:13,r:13,s:60,g:0,ug:1,sea:1,hit:1},
- wship:{i:'wship',hp:2500,w:338,r:60,hw:160,hh:30,s:6000,g:60,ug:30,hv:1,mid:1,sea:1}};
+ wship:{i:'wship',hp:4600,w:338,r:60,hw:160,hh:30,s:6000,g:60,ug:30,hv:1,mid:1,sea:1,n:'철갑 전함'}};
 const KEY={e1:'z1',e5:'z5',e2:'z2',ee:'ze',e3:'z3',e4:'z4'};
 const siren=()=>{if(gate('si',.3))tone(520,1350,.55,'sawtooth',.035)},gunS=()=>{if(gate('w',.07)){noise(.05,2600,500,.15,'bandpass',.7);tone(180,70,.05,'square',.035)}},cannon=()=>{if(gate('cn',.12)){noise(.28,1100,90,.4);tone(110,34,.26,'sine',.4)}};
 const TS=[-.3,-.19,.29];                                   // 전함 포탑 자리(길이 비율)
@@ -94,7 +94,7 @@ const IC={
 
 /* ========== 하늘 요새 ========== */
 const FW=340,EP=[[-75,29,44],[75,29,44],[-113.5,22,39],[113.5,22,39]],TP=[[-49,12],[49,12],[0,-22]];
-function start(){return{kind:'fort',x:180,y:-150,hp:6000,mx:6000,big:1,t:0,mt:0,md:'in',ph:0,f:0,atk:1,sp:0,a:0,n:[],ta:[0,0,0],eng:EP.map(([x,y,w])=>({x,y,w,hp:560,mx:560,f:0}))}}
+function start(){return{kind:'fort',x:180,y:-150,hp:8000,mx:8000,big:1,t:0,mt:0,md:'in',ph:0,f:0,atk:1,sp:0,a:0,n:[],ta:[0,0,0],eng:EP.map(([x,y,w])=>({x,y,w,hp:560,mx:560,f:0}))}}
 function bossTick(b,dt){const P=g.P;b.t+=dt;b.mt+=dt;b.f=max(0,b.f-dt);for(const e of b.eng)e.f=max(0,e.f-dt);runQ(b,dt);const q=b.hp/b.mx,ph=q>.66?0:q>.33?1:2,lv=b.eng.filter(e=>e.hp>0).length;
  if(ph!=b.ph&&b.md=='fight'){b.ph=ph;b.md='rage';b.mt=0;b.q=[];b.spin=0;b.beam=null;g.eb=[];bz=[];snd('warn',.8);g.shake=16;g.flash=.3;drop(b.x-20,b.y+60,ph==1?g.food('peach'):g.food('pearl'));drop(b.x+26,b.y+50,'wp',{w:R()*4|0})}
  const lean=b.eng.reduce((s,e)=>s+(e.hp>0?0:e.x>0?1:-1),0)*.035;b.a=lerp(b.a,lean+sin(b.t*.9)*.018,min(1,dt*2));
