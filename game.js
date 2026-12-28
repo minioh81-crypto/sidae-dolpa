@@ -79,8 +79,14 @@ const mine=k=>own[k]||(own[k]={r:1,t:1,g5:0}),josa=(w,a,b)=>w+((w.charCodeAt(w.l
 const pick=k=>{cr=k;rank=mine(k).r;top=mine(k).t};
 // 단계(1~5)마다 모형 하나. 2, 4단계는 grow.js의 dress가 앞 단계 그림에 빛나는 무늬를 새긴다
 const model=(k,r)=>{const a=art(r);return WR.fit(M[k+r]=M[k+r]||Craft3D.make(GR.dress(I[k+a],k,r),GR.dress(I[k+a+'b'],k,r),{...Craft3D.KIND[CR[k].kind],rk:a,cy:CR[k].cy[a][0],cyb:CR[k].cy[a][1],ac:CR[k].k,...(CR[k].kind=='hawk'?{nac:[a==1?.47:.34,.1]}:{})}),k)};
-const SC=[1,1.15,1.35,1.6,1.8],M={},SP={},art=r=>r<3?1:r<5?3:5;
+const EV=[1,1.15,1.35,1.6,1.8],M={},SP={},art=r=>r<3?1:r<5?3:5;
 let who='haram',rank=1,top=1,gold=0,stars={},stars2={},stars3={},sel=1;
+/* 전투 화면의 기체 크기. EQ는 단계별 보이는 크기(그림이 차지하는 넓이의 제곱근, 화면 너비는 360)이고 작은 적(너비 52~62)과 비슷하게 잡았다.
+ 날개가 넓거나 몸통이 굵은 기체도 비슷한 크기로 보이게 그림의 넓이를 재서 너비를 정하므로, 새 기체는 따로 맞추지 않아도 된다.
+ 승급은 크기보다 빛으로 알린다: wakes() */
+const EQ=[30,32,35,39,43],BIG=1.75,FILL={};
+function fill(n){if(FILL[n])return FILL[n];const i=I[n],w=96,h=Math.round(w*i.naturalHeight/i.naturalWidth),x=document.createElement('canvas').getContext('2d',{willReadFrequently:true});x.canvas.width=w;x.canvas.height=h;x.drawImage(i,0,0,w,h);const a=x.getImageData(0,0,w,h).data;let k=0;for(let j=3;j<a.length;j+=4)k+=a[j]>110;return FILL[n]=Math.sqrt(k)/w}
+const wide=(k=cr,r=rank)=>EQ[r-1]/fill(k+art(r)),scale=()=>wide()/84;
 function models(){if(Craft3D.ok)model(cr,rank);
  const tint=(n,k,a)=>{const i=I[n],w=i.naturalWidth,h=i.naturalHeight,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(i,0,0);if(k){x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=k;x.fillRect(0,0,w,h)}return o};
  for(const k in DEF){const d=DEF[k];if(d.sb)continue;SP[k]=tint(d.i,d.tint,.42);SP[k+'w']=tint(d.i,'#fff',.85)}}
@@ -196,7 +202,7 @@ function hurtP(){if(P.inv>0||P.dodge>0||P.big>0||S!='play'||P.out)return;
  if(PL.block())return;P.hp--;P.inv=1.5;P.hitN++;P.combo=0;if(R()>=GR.val.keep())P.lv=max(1,P.lv-1);shake=16;flash=.4;hs=.14;snd('hurt',1);FX.boom(0);burst(P.x,P.y,40,14);vib(80);if(P.hp<=0)lose()}
 
 /* ========== 내 무기 ========== */
-function fire(dt){P.shot-=dt*(P.fuel>0?1.6:1)*PL.val.rate();const x=P.x,y=P.y-SC[rank-1]*(P.big>0?1.5:1)*34,L=P.lv,D=dps();
+function fire(dt){P.shot-=dt*(P.fuel>0?1.6:1)*PL.val.rate();const x=P.x,y=P.y-scale()*(P.big>0?BIG:1)*34,L=P.lv,D=dps();
  while(P.shot<=0){
   if(WP[P.wp].f){WP[P.wp].f(x,y,L,D);continue}
   if(P.wp=='fire'){P.shot+=.1;const n=L<3?1:L<5?2:3;for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*17,y,vx:o*46+(R()-.5)*26,vy:-560,d:D*.1/n,r:9+L*.9+rank*.6,l:1.1,L:1.1,k:'fire',g:G.f0})}FX.fire()}
@@ -305,9 +311,15 @@ const wpAt=i=>(i.w+floor(i.t/1.5))%4;
 /* ========== 그리기 ========== */
 // 용의 살아 있는 자세(craft3d.js의 life). 움직이는 방향을 넘기면 머리가 먼저 돌고 꼬리와 날개가 따라온다
 const LF=Craft3D.ok&&Craft3D.life(),alive=(o={})=>CR[cr].jet||!LF?{}:LF(t,{turn:cl(P.vx/300,-1,1),rush:cl((P.y-P.ty)/45,-1,1),beat:P.ultT>0||P.big>0?11:7.5,...o});
-function drawCraft(x,y,w,o){const k=art(rank);if(Craft3D.ok){const q=Craft3D.render(model(cr,rank),o),s=w*Craft3D.EXT*(o.z||1);c.drawImage(q,x-s/2,y-s/2,s,s)}else{const i=I[cr+k],h=w*i.naturalHeight/i.naturalWidth;c.save();c.translate(x,y);c.scale(cos(o.roll||0)||.1,cos(o.pitch||0)||.1);c.drawImage(i,-w/2,-h*CR[cr].cy[k][0],w,h);c.restore()}}
+function drawCraft(x,y,w,o){const k=art(rank);if(Craft3D.ok){const s=w*Craft3D.EXT*(o.z||1),C=Craft3D.cv.height,px=min(C,ceil(s*K*1.1)),q=Craft3D.render(model(cr,rank),{...o,px});c.drawImage(q,0,C-px,px,px,x-s/2,y-s/2,s,s)}else{const i=I[cr+k],h=w*i.naturalHeight/i.naturalWidth;c.save();c.translate(x,y);c.scale(cos(o.roll||0)||.1,cos(o.pitch||0)||.1);c.drawImage(i,-w/2,-h*CR[cr].cy[k][0],w,h);c.restore()}}
 function pose(q,dk){const e=1-q,k=e<.5?2*e*e:1-2*(1-e)*(1-e),u=sin(e*PI);return dk?{...alive({tuck:u,turn:dk}),roll:dk*k*T,pitch:.12*u,z:1+.22*u,dy:-16*u}:{...alive({tuck:.75*max(0,sin(e*T)),rush:1}),roll:0,pitch:k*T,z:1+.34*u,dy:-sin(k*T)*46-22*u}}   // 구를 때는 날개를 접었다가 펴며 나온다
-let bigS=1;function craft(){const GL=G[CR[cr].g];bigS=lerp(bigS,P.big>0?1.55:1,.16);const w=84*SC[rank-1]*bigS;c.globalCompositeOperation='lighter';if(rank>1)put(GL,P.x,P.y,w*(.6+.04*sin(t*6)),.12+rank*.04);if(P.big>0)put(G.gold,P.x,P.y,w*.8,.5+.2*sin(t*9));if(rank>3&&!CR[cr].jet)for(let j=0;j<4;j++){const a=t*2.4+j*T/4;c.strokeStyle=CR[cr].k;c.lineCap='round';for(let i=0;i<6;i++){c.globalAlpha=.5*(1-i/6);c.lineWidth=5-i*.7;c.beginPath();c.ellipse(P.x,P.y,w*.55,w*.32,0,a-(i+1)*.12,a-i*.12);c.stroke()}}   // 적 총알과 헷갈리지 않게 구슬 대신 꼬리 빛으로
+/* 승급한 티: 2단계 날개 끝 빛줄기, 3단계 더 길고 굵게, 4단계 가운데 빛줄기, 5단계 등 뒤의 빛 고리. 적 총알과 헷갈리지 않게 점이 아니라 선으로 그린다 */
+let trail=[];function wakes(w){if(rank<2){trail=[];return}const k={gold:'#ffa51f',ice:'#3fb8ff',psn:'#7ed62c',cyan:'#1fc8ff'}[CR[cr].g]||CR[cr].k,L=[0,0,.2,.3,.36,.42][rank],p=trail[0];if(p&&(t<p.t||t-p.t>.2))trail=[];if(!trail[0]||t>trail[0].t)trail.unshift({t,x:P.x,y:P.y,e:P.dodge>0?.2:.45*cos(P.roll)});while(trail.length&&t-trail[trail.length-1].t>L)trail.pop();
+ c.save();c.globalCompositeOperation='lighter';c.strokeStyle=k;c.lineCap='butt';const line=(f,b,al)=>{for(let i=1;i<trail.length;i++){const a=trail[i-1],q=trail[i],u=1-(t-q.t)/L;c.globalAlpha=al*u;c.lineWidth=max(.3,b*u);c.beginPath();c.moveTo(a.x+f(a),a.y+w*.12+(t-a.t)*230);c.lineTo(q.x+f(q),q.y+w*.12+(t-q.t)*230);c.stroke()}};
+ for(const m of[-1,1]){line(q=>m*q.e*w,rank>2?6:3.4,.38);line(q=>m*q.e*w,rank>2?2.2:1.4,.9);if(rank>4)line(q=>m*q.e*w*.62,1.4,.6)}if(rank>3){line(()=>0,10,.25);line(()=>0,3,.55)}
+ if(rank>4&&P.dodge<=0){const r=w*.64;c.translate(P.x,P.y);c.rotate(t*.5);c.globalAlpha=.75;c.lineWidth=1.4;for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,r,i*T/3+.16,(i+1)*T/3-.16);c.stroke()}c.rotate(-t*1.1);c.globalAlpha=.55;c.lineWidth=2.2;for(let i=0;i<12;i++){c.beginPath();c.arc(0,0,r-4,i*T/12,i*T/12+.14);c.stroke()}}
+ c.restore()}
+let bigS=1;function craft(){const GL=G[CR[cr].g];bigS=lerp(bigS,P.big>0?BIG:1,.16);const w=(S=='evo'?84*EV[rank-1]:wide())*bigS;if(S!='evo'&&!P.out)wakes(w);c.globalCompositeOperation='lighter';if(rank>1)put(GL,P.x,P.y,w*(.6+.04*sin(t*6)),.12+rank*.04);if(P.big>0)put(G.gold,P.x,P.y,w*.8,.5+.2*sin(t*9));if(rank==4&&!CR[cr].jet)for(let j=0;j<4;j++){const a=t*2.4+j*T/4;c.strokeStyle=CR[cr].k;c.lineCap='round';for(let i=0;i<6;i++){c.globalAlpha=.5*(1-i/6);c.lineWidth=(5-i*.7)*w/110;c.beginPath();c.ellipse(P.x,P.y,w*.55,w*.32,0,a-(i+1)*.12,a-i*.12);c.stroke()}}   // 적 총알과 헷갈리지 않게 구슬 대신 꼬리 빛으로
  c.globalCompositeOperation='source-over';c.globalAlpha=1;if(CR[cr].jet)CX[CR[cr].jet].escort(P,rank);
  if(P.dodge>0){for(const g of[.2,.1])if(P.dodge+g<1){const q=pose(P.dodge+g,P.dk);c.globalAlpha=.2;drawCraft(P.x-P.dk*g*70,P.y+q.dy,w,q)}c.globalAlpha=1;const q=pose(P.dodge,P.dk);drawCraft(P.x,P.y+q.dy,w,q);if(cos(q.roll)*cos(q.pitch)>.1)GR.rider(c,P.x,P.y+q.dy,w*q.z,q.roll,q.pitch);return}
  c.globalAlpha=P.inv>0&&P.ultT<=0&&!P.out&&S=='play'&&sin(t*42)>.2?.4:1;drawCraft(P.x,P.y+P.rec*3*sin(t*70),w,{...alive(),roll:P.roll,pitch:-.02});GR.rider(c,P.x,P.y+P.rec*3*sin(t*70),w,P.roll);c.globalAlpha=1;
@@ -349,7 +361,7 @@ function draw(){c.setTransform(K,0,0,K,0,0);c.globalAlpha=1;c.globalCompositeOpe
  C2.over();C3.over();SB.over();SK.under();PL.draw();if(P.hp>0){craft();SK.onCraft()}
  c.globalCompositeOperation='lighter';for(const f of fx)if(!f.s){const q=1-f.l;put(f.g,f.x,f.y,f.r*(.5+q),f.l);put(G.white,f.x,f.y,f.r*.6*(1-q*.6),f.l);if(f.ring||f.r>34){c.globalAlpha=f.l;c.strokeStyle=f.ring||'#ffe0a0';c.lineWidth=6*f.l;c.beginPath();c.arc(f.x,f.y,f.r*(.3+q*.9),0,T);c.stroke()}}
  c.globalCompositeOperation='source-over';weather();for(const b of eb)put(b.p?G.bn:G[b.g],b.x,b.y,12);
- if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'){c.globalAlpha=1;for(const[q,k]of[[6.5,'#071f1e'],[5.2,'#ff3b5c'],[3.2,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
+ if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#ff3b5c'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
  SK.over();for(const q of nm)tx(q.s,q.x,q.y,q.k?21:13,q.k?'#ffd23a':'#fff','center',min(1,q.l*1.6),q.k?'#7a1c08':'#071f1e');
  for(const f of fx)if(f.s)tx(f.s,cl(f.x,90,270),f.y-(1.25-f.l)*24,18,'#8effd8','center',min(1,f.l*2));
  c.restore();if(flash>0&&opt.fl){c.globalAlpha=min(.8,flash)*LV[opt.fl];c.fillStyle='#fff';c.fillRect(0,0,W,H);c.globalAlpha=1}hud()}
@@ -367,14 +379,14 @@ function hud(){if(S=='evo')return;PL.hud();const[gd,gm,mt]=U.col,{plate:pl,bar,i
  const bx=btnX();bt(bx.d,1-P.cd/(P.cdm||DCD),'회피',false,'roll');bt(bx.u,P.ult/100,'필살',P.ult>=100,'burst');if(N==1&&t<8&&!ed){const a=min(1,8-t);tx('끌어서 이동',180,396,16,'#fff4dc','center',a);tx('가운데 톡톡: 공중제비',180,418,16,'#fff4dc','center',a);tx('왼쪽, 오른쪽 톡톡: 그쪽으로 회전',180,440,16,'#fff4dc','center',a)}const o=it.find(i=>i.k=='wp');if(o&&N<4)tx('색이 바뀔 때 골라 먹기',cl(o.x,84,276),o.y+44,14,'#fff4dc','center')}
 
 /* ========== 2장과 3장 연결 (ch2.js, ch3.js) ========== */
-const GX={DEF,T,W,H,G,I,c,put,tx,lane,cvs,Pa,rg,ball,shoot,fan,ring,aim,burst,drop,coins,snd,tone,noise,gate,FX,cl,lerp,hurtE,hurtB,hurtP,dps,HP,win,food,lane,kit:()=>cr,scale:()=>SC[rank-1]*(P.big>0?1.5:1),
+const GX={DEF,T,W,H,G,I,c,put,tx,lane,cvs,Pa,rg,ball,shoot,fan,ring,aim,burst,drop,coins,snd,tone,noise,gate,FX,cl,lerp,hurtE,hurtB,hurtP,dps,HP,win,food,lane,kit:()=>cr,scale:()=>scale()*(P.big>0?BIG:1),
  get P(){return P},get en(){return en},get ps(){return ps},get fb(){return fb},get fx(){return fx},get eb(){return eb},set eb(v){eb=v},get boss(){return boss},get S(){return S},get t(){return t},get N(){return N},get ch(){return ch},get HM(){return HM},get CM(){return CM},get BS(){return BS},GEM,get KEY(){return CX[ch].KEY||{}},
  get shake(){return shake},set shake(v){shake=v},get flash(){return flash},set flash(v){flash=v},get slow(){return slow},set slow(v){slow=v},get hs(){return hs},set hs(v){hs=v}},C2=CH2(GX),C3=CH3(GX),SB=STAGEBOSS(GX),SK=SKILLS(GX);
 for(const q of[C2,C3]){Object.assign(DEF,q.DEF);Object.assign(WP,q.WP);Object.assign(IC,q.IC)}
 Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,SB.AI);Object.assign(SB.ATK,C3.ATK);I.tp=C2.TPI;
 
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */
-const PL=PLUS({W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale:()=>SC[rank-1],stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
+const PL=PLUS({W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale,stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
  get X(){return X},get P(){return P},get S(){return S},set S(v){S=v;if(v=='perk')flame(false)},get t(){return t},get ch(){return ch},get boss(){return S=='bossdie'?null:boss},get en(){return en},get fb(){return fb},get fx(){return fx},get wv(){return[wi,wv.length]},get half(){return!!half()},get ed(){return ed}});
 let EP=null;
 
