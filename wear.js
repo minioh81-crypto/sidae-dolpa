@@ -148,7 +148,7 @@ suits=()=>Object.keys(IT).some(i=>IT[i].s=='suit'&&has(i,vw));
 const cover=(on,s)=>!!on.suit&&s!='suit';
 // 고른 장비를 입어 본 모습
 const tryOn=()=>{if(tab=='s')return{};const o={...worn()};if(pickd){if(tab=='p'&&slot.p!='suit')delete o.suit;o[slot[tab]]=pickd}else if(pickd==='')delete o[slot[tab]];return o};
-function open(b){back=b;if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note='';zoom=0;face();g.show('wr');draw()}
+function open(b,t){back=b;if(t)tab=t;if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note='';zoom=0;face();g.show('wr');draw()}
 // 등급: 뽑기(gacha.js)와 같은 이름
 const RAR=i=>{const k=Object.keys(SETS).find(k=>SETS[k].i.includes(i));return k=='king'?['q3','전설']:k=='star'?['q2','고급']:k=='sky'?['q1','일반']:['q4','의상']};
 function itemUI(){const on=worn(),sl=slot[tab],cur=cover(on,sl)?'':on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel],st=q&&Object.values(SETS).find(z=>z.i.includes(sel)),cs=CSET[sel];
@@ -168,8 +168,7 @@ function turn(){if(grab==null){if(aim!=null){ang+=(aim-ang)*.16;if(Math.abs(aim-
 // 서 있는 큰 그림이 있는 한 벌을 보고 있으면 그 이름
 const stand=()=>{const i=tab=='p'&&slot.p=='suit'&&(pickd||data.p[vw].suit);return i&&IT[i]?.f?i:''};
 function draw(){if(slot.p=='suit'&&!suits())slot.p='head';
- $('wr').dataset.t=tab;$('wr').innerHTML=`${BAR(g.place,num(g.gold))}
- <nav class="tb">${[['p','주인공','p'],['d','용','c'],['s','세트','s']].map(([k,n,i])=>`<button data-tab="${k}" id="w-t${k}" aria-pressed="${k==tab}">${MI(i)}<span>${n}</span></button>`).join('')}</nav>
+ $('wr').dataset.t=tab;$('wr').innerHTML=`${HEAD({p:'any.suit',d:'any.gear',s:'any.set'}[tab],num(g.gold))}
  <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${TURNER(tab!='d'?HERO[vw].n:CR[vk].n,'w-l','w-r')}${stand()&&look!='r'&&!turned&&Craft3D.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()||plain()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].filter(([k])=>k!='b'||stand()).map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}`;
  cancelAnimationFrame(raf);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wtn')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
@@ -198,8 +197,7 @@ function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;c
  raf=requestAnimationFrame(tick)}
 $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();note='';
  if(d.back){if(Craft3D.ok)Craft3D.size(720);return back()}
- if(d.tab){tab=d.tab;pickd=null;face()}
- else if(d.sl){slot[tab]=d.sl;pickd=null;face()}
+ if(d.sl){slot[tab]=d.sl;pickd=null;face()}
  else if(d.look){if(look=='r'||d.look=='r'){face();look=d.look;if(look=='b')ang=Math.PI}else{const n=Math.round(ang/Math.PI);aim=(Math.abs(n%2)==(d.look=='b')?n:n+1)*Math.PI;spin=0;for(const q of $('wr').querySelectorAll('[data-look]'))q.setAttribute('aria-pressed',q==b);return}}
  else if(d.set)vs=d.set;
  else if(d.go2){const s=IT[d.go2].s;tab=SLOT.p[s]?'p':'d';slot[tab]=s;pickd=d.go2}
