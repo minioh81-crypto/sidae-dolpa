@@ -53,7 +53,7 @@ const JROW=(w,b)=>{const q=JOB[w].a;return[q,q[b][4],q[b][5],JOB[w].z]};
 const JOBS=g=>{
 const{sin,cos,PI,min,max,hypot,atan2,random:R}=Math,T=PI*2,{G,FX,cl}=g;
 let K=new Set,PW=1,st={};                                     // K 이번 판에 켜진 기술, PW 전설 등급이면 1.25
-const has=k=>K.has(k),D=()=>g.dps()*PW,live=e=>!e.dead&&!e.ally&&e.y>-10-g.up*.6&&e.y<650,B=()=>g.S=='play'&&g.boss&&g.boss.md!='in'&&g.boss.hp>0?g.boss:null,
+const has=k=>K.has(k),D=()=>g.dps()*PW*.85,live=e=>!e.dead&&!e.ally&&e.y>-10-g.up*.6&&e.y<650,B=()=>g.S=='play'&&g.boss&&g.boss.md!='in'&&g.boss.hp>0?g.boss:null,
  // 지금 싸우는 보스(작은 적과 같은 목록에 있는 중간 보스와 스테이지 보스까지)
  BB=()=>B()||g.en.find(e=>e.big&&live(e)),mob=()=>g.en.filter(live),half=()=>g.P.hp==1&&has('last')?.5:1,ring=(x,y,r,k,gl)=>g.fx.push({x,y,r,l:1,g:gl,ring:k});
 // 보스에게는 보이는 자리에서 맞는다
