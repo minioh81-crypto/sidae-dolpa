@@ -1,4 +1,4 @@
-# 시대별 버튼과 판 그림을 만든다. 저장소 맨 위에서: python3 tools/make_skin.py [dragon steel ceramic]
+# 시대별 버튼과 판 그림을 만든다. 저장소 맨 위에서: python3 tools/make_skin.py [dragon steel ceramic]. 맨 끝에 늘 2장, 3장 메뉴 단추를 금선 그림에서 물들인다(tint)
 # 필요: numpy, scipy, pillow
 import numpy as np, sys, os, math
 from PIL import Image, ImageDraw, ImageFont
@@ -282,6 +282,14 @@ def bmedal(D,state='',boss=0,act=0):
     lk=.32 if state=='lock' else 1; col=hexc('#ff9a5a') if boss and state!='lock' else GL; m=sm(r-q,-.2,.4); L=np.clip(L,0,1)*lk
     if state=='sel': f=mix(lum(p,hexc('#fff0c4')),hexc('#b8641a'),np.clip(q/r,0,1)**1.4); k=mix(f,hexc('#fff6dd'),L); return save(k,np.maximum(m*.95,L),0,glow=(np.exp(-(np.maximum(q-r,0)/4)**2)*.8,hexc('#ff9f3a')))
     k=mix(lum(p,hexc('#0c0b10')),col,L); return save(k,np.maximum(m*(.72 if state!='lock' else .5),L),0)
+# 2장과 3장의 메뉴 단추: 1장의 금선 그림에서 색만 구릿빛, 얼음빛으로 바꾼다. 전투 중 단추와 계기(act, hud)도 같다
+TINT={'steel':(24,.35,1.12),'ceramic':(211,.45,.8)}  # 색상(도), 색상 차이를 남기는 정도, 짙기
+def tint(T):
+    h0,k,q=TINT[T]
+    for n in'go go2 sub sub2 tab tabon row board card cardon emb n nsel nlock b bsel block act acton hud hud2'.split():
+        a=np.asarray(Image.open(f'skin/gold/{n}.webp').convert('RGBA'),np.float32)/255; h=np.asarray(Image.fromarray((a[...,:3]*255).round().astype(np.uint8)).convert('HSV'),np.float32)/255; d=(h[...,0]*360-38+180)%360-180
+        w=np.clip((h[...,2]-.12)/.2,0,1); h[...,0]=((h0+np.clip(d,-40,40)*k)%360)/360; h[...,1]=np.clip(h[...,1]*q*(w+(1-w)*1.2),0,1)
+        i=Image.fromarray((h*255).round().astype(np.uint8),'HSV').convert('RGB'); i.putalpha(Image.fromarray((a[...,3]*255).round().astype(np.uint8))); i.save(f'skin/{T}/{n}.webp',quality=86)
 if __name__=='__main__':
     for T in sys.argv[1:] or ['gold',*SK]:
         if T=='dragon': plate_,medal_=(lambda T,w,h,kind='row',seed=1,state='':dplate(kind,w,h,1,state=='sel')),(lambda T,D,state='',seed=3,boss=0:deye(D,state,boss))
@@ -293,3 +301,4 @@ if __name__=='__main__':
         sv('card',plate_(T,160,232,'card',9)); sv('cardon',plate_(T,160,232,'card',9,'sel'))
         for s in('','sel','lock'): sv('n'+s,medal_(T,58,s)); sv('b'+s,medal_(T,78,s,5,1))
         sv('emb',medal_(T,190,'',21)); sv('act',medal_(T,66,'',11)); sv('acton',medal_(T,66,'sel',11)); sv('hud',plate_(T,150,56,'row',12)); sv('hud2',plate_(T,92,56,'row',13))
+    for T in TINT: tint(T)

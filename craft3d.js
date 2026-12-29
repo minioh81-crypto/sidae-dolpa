@@ -1,14 +1,30 @@
 // 위에서 본 그림의 몸 너비를 재서 둥근 몸통과 얇은 날개를 세우고, 뿔과 다리 같은 입체를 더해 기체를 그린다. 외부 라이브러리 없음.
 // Craft3D.make(등, 배, 설정) → 모형,  Craft3D.render(모형, 자세) → 그려진 캔버스
 const Craft3D=(()=>{
-let S=720;const EXT=1.72,cv=document.createElement('canvas');cv.width=cv.height=S;
-const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
-if(!gl)return{ok:false,cv,EXT};
-// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림)
+// CAP: 그림판의 가장 큰 크기. 휴대폰 화면(가장 큰 곳이 옷장의 약 830점)에 맞추고, 더 키우면 휴대폰 그래픽 메모리만 먹는다
+let S=720,CAP=840,cv,G,GEN=0,up=false,wait=0;const EXT=1.72;
+/* 휴대폰은 메모리가 모자라거나 다른 앱에 다녀오면 WebGL이 들고 있던 것을 통째로 버린다. 그래서 진짜 WebGL(G) 앞에 gl을 두고,
+ 모양(bufferData)과 겉그림(texture)의 원본을 기억했다가 되살아난 뒤 처음 쓸 때 다시 올린다. 되살아날 때까지 ok는 false이고 화면마다 그림으로 대신한다 */
+const open=()=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!g)return false;cv=c;G=g;
+ c.addEventListener('webglcontextlost',e=>{if(c!=cv)return;e.preventDefault();up=false;CAP=720;clearTimeout(wait);wait=setTimeout(again,1200)});
+ c.addEventListener('webglcontextrestored',()=>{if(c==cv)start()});return true},
+// 브라우저가 스스로 되살리지 않으면 새 그림판을 만든다. 그래도 안 되면 조금 뒤에 다시 해 본다
+again=()=>{if(up&&!G.isContextLost())return;if(document.hidden||!open()||!start()){clearTimeout(wait);wait=setTimeout(again,4000)}},
+start=()=>{try{S=Math.min(S,CAP);cv.width=cv.height=S;boot();GEN++;clearTimeout(wait);return up=true}catch{return false}};
+if(!open())return{ok:false,cv:document.createElement('canvas'),EXT};
+const gl={},held={};for(const n in G)gl[n]=typeof G[n]=='function'?(...a)=>G[n](...a):G[n];
+const live=(o,mk)=>{if(o.gen!=GEN){o.gen=GEN;o.o=G[mk]();return true}};
+gl.createBuffer=()=>({});gl.createTexture=()=>({});
+gl.bindBuffer=(t,o)=>{held[t]=o;const n=live(o,'createBuffer');G.bindBuffer(t,o.o);if(n&&o.d)G.bufferData(t,o.d,o.u)};
+gl.bufferData=(t,d,u)=>{const o=held[t];o.d=d;o.u=u;G.bufferData(t,d,u)};
+gl.bindTexture=(t,o)=>{const n=live(o,'createTexture');G.bindTexture(t,o.o);if(n&&o.im)paint(o)};
+gl.deleteBuffer=o=>{if(o?.gen==GEN)G.deleteBuffer(o.o);if(o)o.o=o.d=o.gen=null};
+gl.deleteTexture=o=>{if(o?.gen==GEN)G.deleteTexture(o.o);if(o)o.o=o.im=o.gen=null};
+// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림, 5 탄 사람, 5.3 탄 사람의 갑옷, 6 고삐. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸)
 const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;uniform vec4 rot;uniform vec4 w;uniform vec4 fd;uniform vec4 nk;uniform vec4 tl;uniform vec4 bd;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;
-void main(){vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);
+void main(){vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
  // 살아 있는 용의 움직임. 아래 bend()가 같은 식을 자바스크립트로 쓴다. 고칠 때는 함께 고친다
- float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-bd.w*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
+ float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-max(bd.w,0.)*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));W*=1.+min(k.a,0.);   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
  if(bd.w>0.){q.xz*=1.+bd.x*m;float lg=max(0.,-p.z-.1)*m;q.y+=lg*bd.y;}                    // 숨쉬기, 다리 흔들기
  if(d>0.){float f=(p.x>0.?fd.y:fd.x)*smoothstep(0.,.2,d)*W,y=q.y-fd.z,c=cos(f),z=sin(f);      // 날개 접기: 어깨에서 뒤로 젖히고, 손목에서 한 번 더 접는다
   float o=max(0.,d-.38),g=f*.55,i=d-o,X=i+o*cos(g),Y=y-o*sin(g);d=max(-w.z*.4,X*c+min(Y,0.)*z*.55+max(Y,0.)*z);q.y=fd.z+Y*c-X*z;q.z+=f*.05;
@@ -16,32 +32,37 @@ void main(){vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);
  if(bd.w>0.){float u=max(0.,p.y-nk.z),v=max(0.,nk.w-p.y),r=nk.x*u*2.*m,e=nk.y*u*2.*m;          // 목(u)과 꼬리(v)
   float A=tl.x*v*v+tl.y*v*sin(tl.z-v*5.),dA=2.*tl.x*v+tl.y*(sin(tl.z-v*5.)-5.*v*cos(tl.z-v*5.)),B=tl.w*v*v+bd.z*v*sin(tl.z*.5-v*4.);
   float cx=(nk.x*u*u+A)*m,cz=(nk.y*u*u+B)*m,an=r-dA*m;q.y-=(1.-cos(an))*u*.5;
-  float lx=q.x;q.x=cx+lx*cos(an);q.y-=lx*sin(an);q.z+=cz;n.xy=vec2(n.x*cos(an)+n.y*sin(an),n.y*cos(an)-n.x*sin(an));n.z-=0.*e;}
+  float lx=q.x;q.x=cx+lx*cos(an);q.y-=lx*sin(an);q.z+=cz;n.xy=vec2(n.x*cos(an)+n.y*sin(an),n.y*cos(an)-n.x*sin(an));n.z-=0.*e;}}
+ if(bd.w<0.){float v=max(0.,nk.w-p.y),e=v*v*.16;q.x+=sin(tl.z-v*4.+p.x*3.)*e;q.z+=sin(tl.z*.8-v*3.+abs(p.x)*7.)*e*.6;}   // 촉수(어비스): 끝으로 갈수록 크게 물결친다
  float a=rot.x,c=cos(a),k=sin(a);q=vec3(q.x*c+q.z*k,q.y,q.z*c-q.x*k);n=vec3(n.x*c+n.z*k,n.y,n.z*c-n.x*k);  // 좌우로 돌기
  if(rot.w!=0.){a=rot.w;c=cos(a);k=sin(a);q=vec3(q.x,q.y*c-q.z*k,q.z*c+q.y*k);n=vec3(n.x,n.y*c-n.z*k,n.z*c+n.y*k);}                  // 머리 들기, 숙이기(홈 화면)
  if(rot.z!=0.){a=rot.z;c=cos(a);k=sin(a);q.xy=vec2(q.x*c-q.y*k,q.y*c+q.x*k);n.xy=vec2(n.x*c-n.y*k,n.y*c+n.x*k);}   // 바닥에서 보는 쪽으로 돌기(홈 화면)
  a=rot.y;c=cos(a);k=sin(a);q=vec3(q.x,q.y*c-q.z*k,q.z*c+q.y*k);n=vec3(n.x,n.y*c-n.z*k,n.z*c+n.y*k);          // 앞뒤로 돌기
  float D=4.2,f=D/(D-q.z);gl_Position=vec4(q.xy*f/${EXT.toFixed(2)},-q.z*.3,1.);}`;
-const FS=`precision mediump float;uniform sampler2D t;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;uniform vec4 tint;uniform vec4 belly;
-void main(){vec4 c=texture2D(t,uv);if(kc.a>1.5&&kc.a<3.5)c=vec4(kc.rgb,1.);if(c.a<.25)discard;vec3 N=normalize(n);
+const FS=`precision mediump float;uniform sampler2D t;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;uniform vec4 tint;uniform vec4 belly;uniform vec4 tone;uniform vec3 ac;
+void main(){vec4 c=texture2D(t,uv);if(kc.a>5.5)c=vec4(kc.rgb,1.);else if(kc.a>4.5){vec4 e=texture2D(t,vec2(kc.r,uv.y))*kc.b;c=c*(1.-e.a)+e;};if(kc.a>1.5&&kc.a<3.5)c=vec4(kc.rgb,1.);if(c.a<(kc.a>4.5?.45:.25))discard;if(kc.a>4.5)c=vec4(c.rgb/c.a,1.);vec3 N=normalize(n);
+ if(tone.w>0.&&kc.a<.5)c.rgb=max(vec3(0.),mix(vec3(dot(c.rgb,vec3(.3,.59,.11))),c.rgb,tone.x))*tone.y;   // 통째 모형의 단계 빛깔: 짙기, 밝기
  if(kc.a>.5&&kc.a<1.5&&belly.a>0.){float e=smoothstep(.25,.6,-b.x),y=fract(b.y*17.),r=smoothstep(0.,.16,y)*(1.-.35*y);c.rgb=mix(c.rgb,(belly.rgb*(.45+.55*r)+c.rgb*.25)*c.a,e*belly.a);}   // 용의 배 비늘판
  float l=max(dot(N,normalize(vec3(-.5,.45,.75))),0.),f=max(dot(N,normalize(vec3(.75,.1,.45))),0.),r=pow(max(dot(N,normalize(vec3(-.27,.3,1.))),0.),26.);
  float gt=step(3.5,kc.a),mt=step(2.5,kc.a)-gt;vec3 k=c.rgb*(.46+.74*l+.26*f)+c.a*vec3(.9,1.,.95)*r*.14;
  if(mt>.5){vec3 R=reflect(vec3(0.,0.,-1.),N);float h=R.y*.8-R.x*.35,e=.12+.8*smoothstep(-.1,.4,h)*(1.-.5*smoothstep(.45,.95,h))+.42*smoothstep(-.3,-.8,h);k=c.rgb*(e+.28*l)+(c.rgb*.6+.4)*r*.75;}   // 쇠붙이: 하늘과 땅이 비친 것처럼
- if(gt>.5){float g=dot(c.rgb,vec3(.4));k=c.rgb*(.52+.48*l+.18*f)+c.rgb*r*(.05+.5*g);}gl_FragColor=vec4(mix(k,tint.rgb*c.a,tint.a),c.a);}`;
+ if(kc.a>5.2){float g=dot(c.rgb,vec3(.4));k=c.rgb*(.62+.5*l+.24*f)+(c.rgb*.7+.3)*r*.75*smoothstep(.22,.75,g);}else if(kc.a>4.5)k=c.rgb*(.7+.42*l+.2*f)+c.rgb*r*.18;else if(gt>.5){float g=dot(c.rgb,vec3(.4));k=c.rgb*(.52+.48*l+.18*f)+c.rgb*r*(.05+.5*g);}if(tone.w>0.&&kc.a<.5){float a=min(c.r,min(c.g,c.b)),b=max(c.r,max(c.g,c.b)),m=min(ac.r,min(ac.g,ac.b));k+=ac*.27*smoothstep(.5,.95,b)*smoothstep(.25,.6,b-a)*smoothstep(.86,.97,dot(normalize(c.rgb-a+.001),normalize(ac-m+.001)))*tone.z+ac*pow(1.-abs(N.z),4.)*tone.z*.18;}   // 무늬와 테두리와 보석이 빛난다
+ gl_FragColor=vec4(mix(k,tint.rgb*c.a,tint.a),c.a);}`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
-const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
-const U=n=>gl.getUniformLocation(P,n),u={rot:U('rot'),w:U('w'),tint:U('tint'),belly:U('belly'),fd:U('fd'),nk:U('nk'),tl:U('tl'),bd:U('bd')},AT=[['p',3],['g',3],['h',2],['k',4]].map(([n,z])=>[gl.getAttribLocation(P,n),z]);
-for(const[a]of AT)gl.enableVertexAttribArray(a);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+let u,AT;const boot=()=>{const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
+ u={};for(const n of['rot','w','tint','belly','tone','ac','fd','nk','tl','bd'])u[n]=gl.getUniformLocation(P,n);AT=[['p',3],['g',3],['h',2],['k',4]].map(([n,z])=>[gl.getAttribLocation(P,n),z]);
+ for(const[a]of AT)gl.enableVertexAttribArray(a);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)};
+start();
 const NX=90,{min,max,abs,sin,cos,sqrt,PI}=Math,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>max(a,min(b,v)),hump=(v,m,w)=>Math.exp(-(((v-m)/w)**2));
 // 꼭짓점 넣기(put), 곧추선 판(plate: 등 가시, 꼬리날개), 원뿔(cone: 뿔, 다리)
 const tools=(v,e)=>{const put=(p,n,t,k)=>{v.push(...p,...n,...t,...k);return v.length/12-1};
  const plate=(ps,n,t,k)=>{const b=ps.map(p=>put(p,n,t(p),k));for(let i=1;i<b.length-1;i++)e.push(b[0],b[i],b[i+1])};
  const cone=(ps,rs,col,kd=2,N=8)=>{const b=v.length/12;ps.forEach((p,i)=>{const A=ps[max(0,i-1)],B=ps[min(ps.length-1,i+1)],f=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(...f)||1,F=f.map(z=>z/l),s=abs(F[2])<.9?[F[1],-F[0],0]:[1,0,0],L=Math.hypot(...s)||1,S1=s.map(z=>z/L),S2=[F[1]*S1[2]-F[2]*S1[1],F[2]*S1[0]-F[0]*S1[2],F[0]*S1[1]-F[1]*S1[0]];for(let a=0;a<=N;a++){const t=a/N*PI*2,nn=[0,1,2].map(z=>S1[z]*cos(t)+S2[z]*sin(t));put([0,1,2].map(z=>p[z]+nn[z]*rs[i]),nn,[0,0],[...(col[i]||col[0]),kd])}});for(let i=0;i<ps.length-1;i++)for(let a=0;a<N;a++){const k=b+i*(N+1)+a;e.push(k,k+1,k+N+1,k+1,k+N+2,k+N+1)}};
  return{put,plate,cone}};
-const texture=(im,w)=>{const t=gl.createTexture(),tc=document.createElement('canvas');tc.width=tc.height=w;tc.getContext('2d').drawImage(im,0,0,w,w);
- gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.generateMipmap(gl.TEXTURE_2D);
- for(const[k,z]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,z);return t};
+const paint=({im,w,h})=>{const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(im,0,0,w,h);
+ G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,tc);G.generateMipmap(G.TEXTURE_2D);tc.width=tc.height=0;   // 아이폰은 캔버스 메모리를 늦게 돌려주므로 바로 비운다
+ for(const[k,z]of[[G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE],[G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE],[G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR]])G.texParameteri(G.TEXTURE_2D,k,z)},
+texture=(im,w,h=w)=>{const t=gl.createTexture();Object.assign(t,{im,w,h});gl.bindTexture(gl.TEXTURE_2D,t);return t};
 const upload=(v,e,im,t=texture(im,512))=>{
  const vb=gl.createBuffer(),eb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(e),gl.STATIC_DRAW);
  return{vb,eb,t,n:e.length}};
@@ -57,6 +78,7 @@ function half(im,cy,o,side){const as=im.naturalHeight/im.naturalWidth,ny=Math.ro
  const ok=raw.map(r=>r<=o.lim),hw=raw.map((r,j)=>{if(ok[j])return r;let p=j,n=j;while(p>=0&&!ok[p])p--;while(n<H&&!ok[n])n++;const A=p<0?o.lim*.8:raw[p],B=n>=H?o.lim*.8:raw[n];return min(r,o.lim,lerp(A,B,(j-p)/(n-p))+.2*o.lim*sin(PI*(j-p)/(n-p)))});
  for(let r=0;r<3;r++){const b=hw.slice();for(let j=1;j<H-1;j++)hw[j]=min(raw[j]+q*.5,(b[j-1]+2*b[j]+b[j+1])/4)}
  if(o.one)for(let j=0;j<H;j++)hw[j]=min(hw[j],lerp(o.lim,.035,cl((j/ny-.55)/.38,0,1)));   // 꼬리는 가늘어진다. 남는 불꽃은 판이 그린다
+ if(o.sway)for(let j=0;j<H;j++){const u=cl((j/ny-o.sway+.26)/.24,0,1);hw[j]*=sqrt(1-u*u)}   // 촉수가 시작되는 곳에서 몸통을 둥글게 닫는다
  const v=[],e=[],Y=j=>(cy*ny-j)*q,zc=j=>o.zc(j/ny),dep=j=>hw[j]*(side>0?o.up(j/ny):o.dn(j/ny)),{put,plate,cone}=tools(v,e);
  // 날개 판
  const h=new Float32Array(W*H),R=o.cap;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=abs(i/NX*2-1),D=min(R,max(0,d[j*W+i]-1)*q);h[j*W+i]=sqrt(D*(2*R-D))*(o.thin+(o.nac?hump(X,o.nac[0],o.nac[1]):0)*o.nh)}
@@ -71,30 +93,64 @@ function half(im,cy,o,side){const as=im.naturalHeight/im.naturalWidth,ny=Math.ro
  if(side>0)o.more?.({J,Y,q,hw,top,zc,plate,cone,cy,ny,put,avg:avg(a)});
  // 장비(wear.js)를 붙일 때 쓰는 자리: 몸 너비 hw, 등 높이 dep, 날개 앞뒤 가장자리 edge, 날개 두께 wing
  const edge=(X,b)=>{const i=Math.round((X+1)/2*NX);for(let n=0;n<H;n++){const j=b?H-1-n:n;if(In(i,j))return j/ny}return .5};
- return{...upload(v,e,im),avg:avg(a),k:side>0&&{hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
+ let far=0;while(far<m-1&&!Array.from({length:H},(_,j)=>j).some(j=>In(far,j)))far++;
+ return{...upload(v,e,im),avg:avg(a),k:side>0&&{far:1-far*q,hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
 const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+=a[i];r[1]+=a[i+1];r[2]+=a[i+2];n++}return r.map(z=>z/n/255)};
 // 용은 등 그림 한 장으로 등과 배를 모두 만들어 위에서 본 머리와 아래에서 본 머리가 이어진다. 배는 비늘판을 입힌다
 const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
+// 통째로 만든 3D 모형(img/d3_<용>.m3d, tools/make_dragon.py). 움직임은 그림으로 세운 용과 같은 식을 쓴다
+const raw=(buf,im)=>{const l=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,l)));let a=4+l;const p=new Int16Array(buf,a,h.n*4);a+=h.n*8;const n=new Int8Array(buf,a,h.n*4);a+=h.n*4;const t=new Uint16Array(buf,a,h.n*2);a+=h.n*4;return{h,p,n,t,e:new Uint16Array(buf,a,h.m*3),im,tex:null}};
+/* 다 자란 모형 하나를 단계에 맞게 빚는다. G: ys 어깨, yn 목 끝(머리 시작), yh 엉덩이의 앞뒤 자리와
+ hd 머리 크기, wg 날개 크기, nk 목 길이, tl 꼬리 길이, sp 뿔과 등 가시 길이, bd 몸 굵기. 마지막에 날개 끝을 ±1로 맞춘다(rs 그만큼 커진 배율) */
+const solid=(R,G,o)=>{const{h,p,n,t,e}=R,v=new Float32Array(h.n*12),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},pf=(L,y)=>{const f=cl((y-h.y0)/(h.y1-h.y0)*h.ny,0,h.ny-.001),i=f|0;return lerp(L[i],L[i+1],f-i)},sg=L=>L.map((_,i)=>{let a=0,c=0;for(let j=max(0,i-3);j<=min(h.ny,i+3);j++){a+=L[j];c++}return a/c}),HW=sg(h.hw),TP=sg(h.top);
+ const Y1=y=>y>G.ys?(y>G.yn?G.ys+(G.yn-G.ys)*G.nk+(y-G.yn)*G.hd:G.ys+(y-G.ys)*G.nk):y<G.yh?G.yh+(y-G.yh)*G.tl:y,fat=y=>lerp(G.bd,G.hd,ss(G.yn-.12,G.yn+.04,y)),X0=.13;let mx=0;
+ for(let i=0;i<h.n;i++){const k=i*12;let x=p[i*4]/32767*h.s,y=p[i*4+1]/32767*h.s,z=p[i*4+2]/32767*h.s;const X=abs(x),q=cl((z+.1)/.07,0,1);
+  v[k+11]=X<.21?q*q*(3-2*q)-1:0;                                                      // 날갯짓을 따라가지 않는 몸과 다리
+  const w=X>.22?1:ss(X0-.03,X0+.09,X)*(y<G.yn+.03?1:0)*(y>G.yh-.25?1:0),yb=Y1(y),r=pf(HW,y),zc=pf(TP,y)-r*.6;
+  // 몸: 머리에서 목으로 이어지며 굵기가 바뀌고, 몸에서 튀어나온 뿔과 가시만 따로 길어진다
+  const b=fat(y);let bx=x*b,bz=zc+(z-zc)*b;if(z>zc&&w<1){const d=Math.hypot(x,z-zc),r0=r*1.02+.006;if(d>r0){const f=1+(G.sp-1)*(1-r0/d);bx=x*b*f;bz=zc+(z-zc)*b*f}}
+  // 날개: 뿌리에서 바깥으로 커진다
+  const s=x<0?-1:1,wx=s*(X0*G.bd+(X-X0)*G.wg),wy=G.ys+(y-G.ys)*lerp(1,G.wg,ss(X0,X0+.15,X)),wz=z*G.wg;
+  x=lerp(bx,wx,w);y=lerp(yb,wy,w);z=lerp(bz,wz,w);v[k]=x;v[k+1]=y;v[k+2]=z;mx=max(mx,abs(x));for(let c=0;c<3;c++)v[k+3+c]=n[i*4+c]/127;v[k+6]=t[i*2]/65535;v[k+7]=t[i*2+1]/65535}
+ // 날개 끝을 ±1로. 장비와 탄 사람이 앉을 자리(몸 너비와 등 높이, 날개 앞 가장자리와 높이)를 잰다
+ const rs=1/mx,ny=h.ny,NG=48;let y0=-9,y1=9,end=[0,0,0];for(let k=0;k<v.length;k+=12){v[k]*=rs;v[k+1]*=rs;v[k+2]*=rs;if(v[k]>end[0])end=[v[k],v[k+1],v[k+2]];y0=max(y0,v[k+1]);y1=min(y1,v[k+1])}
+ const ya=G.ys+(G.yn-G.ys)*G.nk,inv=y=>{y/=rs;return y>G.ys?(y>ya?G.yn+(y-ya)/G.hd:G.ys+(y-G.ys)/G.nk):y<G.yh?G.yh+(y-G.yh)/G.tl:y},Y=j=>y0+(y1-y0)*j/ny,hw=[],top=[];for(let j=0;j<=ny;j++){const y=inv(Y(j)),b=fat(y)*rs,r=pf(HW,y),T=pf(TP,y);hw.push(r*b);top.push((T-r*.6)*rs+r*.6*b)}
+ const E0=new Float32Array(NG+1).fill(-9),E1=new Float32Array(NG+1).fill(9),Z=new Float32Array((NG+1)*(ny+1)).fill(-9);for(let k=0;k<v.length;k+=12){const i=Math.round(abs(v[k])*NG),y=v[k+1],j=cl(Math.round((y-y0)/(y1-y0)*ny),0,ny);E0[i]=max(E0[i],y);E1[i]=min(E1[i],y);const c=i*(ny+1)+j;Z[c]=max(Z[c],v[k+2])}
+ const Vf=y=>cl((y-y0)/(y1-y0),0,1),wz=(X,f)=>{const i=Math.round(abs(X)*NG),j=Math.round(f*ny);for(let r=0;r<9;r++)for(const[a,b]of[[0,r],[0,-r],[-1,r],[1,r],[-1,-r],[1,-r]]){const z=Z[cl(i+a,0,NG)*(ny+1)+cl(j+b,0,ny)];if(z>-8)return z}return 0};
+ R.tex=R.tex||texture(R.im,1024);
+ // 부위 자리(grow.js의 at과 같은 비율): h 머리, a 뒷발톱, w 날개, t 꼬리, b 등에 앉는 자리
+ const E=(X,b)=>(b?E1:E0)[Math.round(X*NG)],hd=Vf(lerp(ya*rs,y0,.45)),at={h:[.5,hd],a:[.5-.05*rs*G.bd,Vf(-.2*rs)],w:[.84,Vf((E(.68)+E(.68,1))/2)],t:[.5,.93],b:[.5,Vf(.05*rs)]};
+ return{top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs,far:1,end}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
+const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}},dropJet=m=>{for(const k of[m.top,m.bot]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb);gl.deleteTexture(k.t)}},dropTex=R=>{if(R.tex){gl.deleteTexture(R.tex);R.tex=null}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
-/* px: 그릴 크기(점). 작게 보일 때 줄여 그리면 또렷하고 빠르다. 결과는 캔버스 왼쪽 아래 px x px에 있다 */
+// 탄 사람(body3d.js): 자세가 바뀔 때마다 꼭짓점을 다시 올린다. put(p) 사람 자리를 기체 자리로, pn(n) 방향
+const man=(b,o,put,pn)=>{const w=b;b=b.src||b;b.gl??={t:texture(b.tex,b.tw||2048,b.th||1024)};w.vb??=gl.createBuffer();w.eb??=gl.createBuffer();const v=new Float32Array(o.v);for(let i=0;i<v.length;i+=12){v.set(put(v[i],v[i+1],v[i+2]),i);v.set(pn(v[i+3],v[i+4],v[i+5]),i+3)}
+ gl.bindBuffer(gl.ARRAY_BUFFER,w.vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,w.eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(o.e),gl.DYNAMIC_DRAW);return{t:b.gl.t,vb:w.vb,eb:w.eb,n:o.e.length}};
+/* o.man: 탄 사람을 만드는 함수(wear.js). 기체와 한 화면에 그려 앞뒤로 가려진다. rode()는 마지막 그림에 사람이 있었는지
+ px: 그릴 크기(점). 작게 보일 때 줄여 그리면 또렷하고 빠르다. 결과는 캔버스 왼쪽 아래 px x px에 있다 */
 /* 자세: roll, pitch 몸의 회전, yaw 땅에 선 채로 도는 방향과 tilt 머리 들기(pitch로 비스듬히 볼 때), flap 날갯짓, curl 날개 휨. 용만 쓰는 것: fold [왼, 오른] 날개 접기(0 펼침~1 접음), neck [좌우, 위아래],
  tail [치우침, 물결 크기, 물결 위상, 위아래], br 숨, leg 다리. life()가 이 값을 만든다 */
-let last=null;
-const lay=(m,o)=>{const k=m.top.k,f=o.fold||[0,0],n=o.neck||[0,0],t=o.tail||[0,0,0,0],L=m.o.one?1:0,Y=v=>k.Y(v*k.ny);return{w:[(o.flap||0)+(m.o.dih||0),o.curl||0,m.o.sh,0],fd:[f[0]*1.15*L,f[1]*1.15*L,Y(.33),0],nk:[n[0],n[1],Y(.3),Y(.56)],tl:t,bd:[o.br||0,o.leg||0,t[1]*.45,L]}};
-function render(m,o={}){const{roll=0,pitch=0,yaw=0,tilt=0,tint=null,px=S}=o,z=lay(m,o);last={z,roll,pitch,yaw,tilt};gl.viewport(0,0,px,px);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniform4f(u.rot,roll,pitch,yaw,tilt);for(const i of['w','fd','nk','tl','bd'])gl.uniform4f(u[i],...z[i]);gl.uniform4f(u.tint,...(tint||[0,0,0,0]));gl.uniform4f(u.belly,...m.belly);
- const up=cos(roll)*cos(pitch)>0;for(const k of[...up?[m.bot,m.top]:[m.top,m.bot],m.gear]){if(!k)continue;gl.bindTexture(gl.TEXTURE_2D,k.t);gl.bindBuffer(gl.ARRAY_BUFFER,k.vb);let f=0;for(const[a,z]of AT){gl.vertexAttribPointer(a,z,gl.FLOAT,false,48,f);f+=z*4}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,k.eb);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_SHORT,0)}
+let last=null,rode=false;
+const lay=(m,o)=>{if(!m.top)return{w:[0,0,9,0],fd:[0,0,0,0],nk:[0,0,9,-9],tl:[0,0,0,0],bd:[0,0,0,0]};const k=m.top.k,f=o.fold||[0,0],n=o.neck||[0,0],t=o.tail||[0,0,0,0],L=m.o.one?1:0,Y=v=>k.Y(v*k.ny);if(m.o.sway)return{w:[0,0,9,0],fd:[0,0,0,0],nk:[0,0,9,Y(m.o.sway)],tl:[0,0,performance.now()/420%(PI*20),0],bd:[0,0,0,-1]};return{w:[(o.flap||0)+(m.o.dih||0),o.curl||0,m.o.sh,0],fd:[f[0]*1.15*L,f[1]*1.15*L,Y(.33),0],nk:[n[0],n[1],Y(.3),Y(.56)],tl:t,bd:[o.br||0,o.leg||0,t[1]*.45,L]}};
+function render(m,o={}){const{roll=0,pitch=0,yaw=0,tilt=0,tint=null,px=S}=o,z=lay(m,o),mn=o.man?o.man(m,z,o):m.man;rode=!!mn;last={z,roll,pitch,yaw,tilt};gl.viewport(0,0,px,px);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform4f(u.rot,roll,pitch,yaw,tilt);for(const i of['w','fd','nk','tl','bd'])gl.uniform4f(u[i],...z[i]);gl.uniform4f(u.tint,...(tint||[0,0,0,0]));gl.uniform4f(u.belly,...(m.belly||[0,0,0,0]));
+ const up=cos(roll)*cos(pitch)>0;for(const k of[...up?[m.bot,m.top]:[m.top,m.bot],m.gear,mn,...mn?.more||[]]){if(!k)continue;const q=m.tone&&k==m.top;gl.uniform4f(u.tone,...(q?m.tone:[1,1,0]),q?1:0);if(q)gl.uniform3f(u.ac,...m.ac);gl.bindTexture(gl.TEXTURE_2D,k.t);gl.bindBuffer(gl.ARRAY_BUFFER,k.vb);let f=0;for(const[a,z]of AT){gl.vertexAttribPointer(a,z,gl.FLOAT,false,48,f);f+=z*4}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,k.eb);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_SHORT,0)}
  return cv}
 // 셰이더와 같은 식으로 쉬는 자세의 한 점 p가 어디로 가는지 계산한다
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-function bend(p,{w,fd,nk,tl,bd}){let[x,y,z]=p,s=Math.sign(p[0]),d=abs(p[0])-w[2],an=0;const m=1-sm(.3,.4,abs(p[0])),W=1-bd[3]*(1-sm(.28,.33,abs(p[0])))*max(sm(nk[2]+.17,nk[2]+.27,p[1]),sm(.2,.35,nk[3]-p[1]));
- if(bd[3]){x*=1+bd[0]*m;z*=1+bd[0]*m;y+=max(0,-p[2]-.1)*m*bd[1]}
+function bend(p,{w,fd,nk,tl,bd}){let[x,y,z]=p,s=Math.sign(p[0]),d=abs(p[0])-w[2],an=0;const m=1-sm(.3,.4,abs(p[0])),W=1-max(bd[3],0)*(1-sm(.28,.33,abs(p[0])))*max(sm(nk[2]+.17,nk[2]+.27,p[1]),sm(.2,.35,nk[3]-p[1]));
+ if(bd[3]>0){x*=1+bd[0]*m;z*=1+bd[0]*m;y+=max(0,-p[2]-.1)*m*bd[1]}
  if(d>0){const f=(p[0]>0?fd[1]:fd[0])*sm(0,.2,d)*W,c=cos(f),k=sin(f),o=max(0,d-.38),g=f*.55,X=d-o+o*cos(g),Y=y-fd[2]-o*sin(g);d=max(-w[2]*.4,X*c+min(Y,0)*k*.55+max(Y,0)*k);y=fd[2]+Y*c-X*k;z+=f*.05;const a=(w[0]+w[1]*max(d,0))*W,C=cos(a),K=sin(a);x=s*(w[2]+d*C-z*K);z=z*C+d*K}
- if(bd[3]){const u=max(0,p[1]-nk[2]),v=max(0,nk[3]-p[1]),h=tl[2]-v*5,A=tl[0]*v*v+tl[1]*v*sin(h),dA=2*tl[0]*v+tl[1]*(sin(h)-5*v*cos(h));an=(nk[0]*u*2-dA)*m;y-=(1-cos(an))*u*.5;const l=x;x=(nk[0]*u*u+A)*m+l*cos(an);y-=l*sin(an);z+=(nk[1]*u*u+tl[3]*v*v+bd[2]*v*sin(tl[2]*.5-v*4))*m}
+ if(bd[3]>0){const u=max(0,p[1]-nk[2]),v=max(0,nk[3]-p[1]),h=tl[2]-v*5,A=tl[0]*v*v+tl[1]*v*sin(h),dA=2*tl[0]*v+tl[1]*(sin(h)-5*v*cos(h));an=(nk[0]*u*2-dA)*m;y-=(1-cos(an))*u*.5;const l=x;x=(nk[0]*u*u+A)*m+l*cos(an);y-=l*sin(an);z+=(nk[1]*u*u+tl[3]*v*v+bd[2]*v*sin(tl[2]*.5-v*4))*m}
+ if(bd[3]<0){const v=max(0,nk[3]-p[1]),e=v*v*.16;x+=sin(tl[2]-v*4+p[0]*3)*e;z+=sin(tl[2]*.8-v*3+abs(p[0])*7)*e*.6}   // 촉수
  return[x,y,z,an]}
 // 마지막에 그린 기체에서 쉬는 자세의 점 p가 보이는 자리. x, y 기체 가운데에서의 거리(기체 너비가 1, 아래가 +), s 원근 배율, a 기운 각도
-function at(p){const{z,roll,pitch,yaw,tilt}=last;let[x,y,q,an]=bend(p,z);let c=cos(roll),k=sin(roll);[x,q]=[x*c+q*k,q*c-x*k];if(tilt){c=cos(tilt);k=sin(tilt);[y,q]=[y*c-q*k,q*c+y*k]}if(yaw){c=cos(yaw);k=sin(yaw);[x,y]=[x*c-y*k,y*c+x*k];an-=yaw}c=cos(pitch);k=sin(pitch);[y,q]=[y*c-q*k,q*c+y*k];const f=4.2/(4.2-q);return{x:x*f/2,y:-y*f/2,s:f,a:an}}
+function at(p,L=last){const{z,roll,pitch,yaw,tilt}=L;let[x,y,q,an]=bend(p,z);let c=cos(roll),k=sin(roll);[x,q]=[x*c+q*k,q*c-x*k];if(tilt){c=cos(tilt);k=sin(tilt);[y,q]=[y*c-q*k,q*c+y*k]}if(yaw){c=cos(yaw);k=sin(yaw);[x,y]=[x*c-y*k,y*c+x*k];an-=yaw}c=cos(pitch);k=sin(pitch);[y,q]=[y*c-q*k,q*c+y*k];const f=4.2/(4.2-q);return{x:x*f/2,y:-y*f/2,s:f,a:an}}
+// 그리기 전에 자세 o만으로 같은 자리를 얻는다
+const where=(m,o,p)=>{const{roll=0,pitch=0,yaw=0,tilt=0}=o;return at(p,{z:lay(m,o),roll,pitch,yaw,tilt})};
+// 뒤쪽 가장자리의 점(쉬는 자세). X 가운데에서의 거리(날개 끝이 1), 비우면 날개 끝. 연기와 빛줄기가 나오는 자리로 쓴다
+const rim=(m,X)=>{const k=m.top.k;if(X==null){if(k.end)return k.end;X=k.far}X=min(X,k.far);let f=k.edge(X,1);for(let i=0;i<9&&!k.wz&&f==.5&&X>.05;i++)f=k.edge(X-=k.q,1);return[X,k.Y(f*k.ny),k.wz?k.wz(X,f):0]};
 /* 살아 있는 움직임. life()는 기체 하나의 상태를 기억하고, 부를 때마다 지금 자세를 돌려준다.
  t 시각(초), turn 가는 방향(-1~1), rush 앞으로 치고 나감(-1 물러남~1), tuck 날개를 접는 정도, calm 1이면 쉬는 모습(둘러보기, 기지개), beat 날갯짓 빠르기 */
 const life=()=>{let T0=null,ph=0,wv=0,head=0,tail=0,nod=0,fl=0,fr=0,vt=0,look=0,next=0,str=9,pt=0;
@@ -119,20 +175,31 @@ function dragon({J,Y,hw,top,zc,plate,cone,ny,avg}){const ac=hex(this.ac||'#ffd27
   for(const[f,l]of[[.4,.8],[.62,1]]){const j=J(f),Y0=Y(j),w=max(.06,min(hw[j],.1)),z=zc(j)-w*.55;cone([[m*w*.6,Y0+.02,z],[m*w*.95,Y0-.05*l,z-.07*l],[m*w*.8,Y0+.0,z-.15*l],[m*w*.82,Y0+.05*l,z-.17*l]],[.045*l,.042*l,.022,.018],[dk,lt,dk,dk]);
    for(const k of[-1,0,1])cone([[m*w*.82+k*.013,Y0+.05*l,z-.17*l],[m*w*.82+k*.02,Y0+.085*l,z-.185*l]],[.008,.001],[ac])}}}
 // 전투기와 우주선에 더하는 입체: 곧추선 꼬리날개
-function fin({J,Y,top,plate}){for(const m of[-1,1]){const[a,b,h]=this.fin,x=m*.006;plate([[x,Y(J(a)),top(J(a))-.02],[x,Y(J(b)),top(J(b))-.02],[x*.5,Y(J(b))-.015,top(J(b))+h],[x*.5,Y(J(b))+.075,top(J(b))+h]],[m*.6,.3,.7],p=>[.5+m*.02,p[2]>top(J(b))+h/2?b-.02:b-.05],[0,0,0,0])}}
-// 거북선 등딱지 가운데에 한 줄로 솟은 쇠못
-function spikes({J,Y,top,cone}){for(let i=0;i<8;i++){const j=J(.3+i*.065),z=top(j);cone([[0,Y(j),z-.02],[0,Y(j)-.01,z+.1]],[.026,.002],[[.95,.72,.3]],3,6)}}
+function fin({J,Y,top,plate}){const f=this.rk==5&&this.fin5||this.fin;if(!f)return;for(const m of[-1,1]){const[a,b,h]=f,x=m*.006;plate([[x,Y(J(a)),top(J(a))-.02],[x,Y(J(b)),top(J(b))-.02],[x*.5,Y(J(b))-.015,top(J(b))+h],[x*.5,Y(J(b))+.075,top(J(b))+h]],[m*.6,.3,.7],p=>[.5+m*.02,p[2]>top(J(b))+h/2?b-.02:b-.05],[0,0,0,0])}}
+// 쌍동체 전투기: 꼬리날개가 두 동체 끝(at)에 하나씩 선다
+function fins({J,Y,plate}){if(!this.fin)return;const[a,b,h,x]=this.fin;for(const m of[-1,1])for(const e of[-1,1]){const X=m*x+e*.006;plate([[X,Y(J(a)),.02],[X,Y(J(b)),.02],[m*x+e*.003,Y(J(b))-.01,h],[m*x+e*.003,Y(J((a+b)/2)),h]],[e*.6,.3,.7],p=>[.5+m*x/2,p[2]>h/2?b-.03:b-.06],[0,0,0,0])}}
+// 전함: 층층이 솟은 함교(tow 단계별 세로 자리)와 3연장 주포의 포신(gun [가로, 세로])
+function decks({J,Y,top,cone}){const[t,k,r,gn]=this.deck[this.rk<3?0:this.rk<5?1:2],[c1,c2]=this.dk,j=J(t),z=top(j),y=Y(j);for(let i=0;i<k;i++)cone([[0,y-i*.012,z-.03+i*.045],[0,y-i*.012,z+.03+i*.045]],[r*(1-i*.24),r*(.86-i*.24)],[i%2?c2:c1],3,8);cone([[0,y,z+k*.045-.02],[0,y-.02,z+k*.045+.07]],[.008,.002],[c2],3,5);
+ for(const[u,v]of gn)for(const m of u?[-1,1]:[1]){const q=J(v),Z=(u?.62:1)*top(q);cone([[m*u,Y(q)-.05,Z-.02],[m*u,Y(q)-.05,Z+.035]],[.05,.036],[c1],3,8);for(const e of[-1,0,1])cone([[m*u+e*.02,Y(q)-.03,Z+.018],[m*u+e*.02,Y(q)+.075,Z+.03]],[.008,.007],[[.2,.21,.24]],3,5)}}
 const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
- hawk:{lim:.17,cap:.11,thin:.16,nh:.85,nac:[.47,.1],sh:.16,dih:.07,zc:flat,up:v=>1+.35*hump(v,.31,.1),dn:()=>1,more:fin,fin:[.74,.95,.17]},
+ hawk:{lim:.17,cap:.11,thin:.16,nh:.5,sh:.16,dih:.07,zc:flat,up:v=>1+.3*hump(v,.44,.09),dn:()=>1,more:fin,fin:[.79,.97,.16]},
  star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]},
- tri:{lim:.19,cap:.08,thin:.2,nh:0,sh:.19,dih:.03,zc:flat,up:v=>1+.2*hump(v,.2,.12),dn:()=>1,more:fin,fin:[.72,.93,.2]},
- swal:{lim:.17,cap:.1,thin:.17,nh:0,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.31,.1),dn:()=>1,more:fin,fin:[.6,.76,.12]},
+ tri:{lim:.2,cap:.12,thin:.2,nh:0,sh:.2,dih:.05,zc:flat,up:v=>1+.3*hump(v,.4,.1),dn:()=>1,more:fin,fin:[.76,.94,.17],st:[{},{lim:.17,fin:[.56,.74,.17]},{lim:.15,nac:[.16,.09],nh:.45,fin:[.6,.76,.16]},{lim:.14,nac:[.21,.1],nh:.5,fin:[.62,.78,.15]},{lim:.16,nac:[.25,.14],nh:.5,fin:[.62,.78,.15]}]},
+ swal:{lim:.17,cap:.1,thin:.17,nh:.75,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.36,.1),dn:()=>1,more:fin,fin:[.8,.98,.15],fin5:[.6,.78,.13]},
  byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
- turt:{lim:.48,cap:.1,thin:.16,nh:0,sh:.48,dih:.06,zc:flat,up:()=>.62,dn:()=>.4,more:spikes},
- kite:{lim:.36,cap:.1,thin:.18,nh:0,sh:.36,dih:.08,zc:flat,up:()=>.6,dn:()=>.5},
+ turt:{lim:.3,cap:.12,thin:.4,nh:0,sh:.3,dih:.03,zc:flat,up:()=>.55,dn:()=>.5,more:decks,dk:[[.36,.38,.42],[.52,.58,.64]],deck:[[.61,3,.085,[[0,.35],[0,.51]]],[.565,3,.1,[[0,.29],[0,.43],[0,.71]]],[.5,3,.09,[[0,.28],[0,.4],[0,.59],[0,.72]]]]},
+ kite:{lim:.24,cap:.1,thin:.24,nh:0,sh:.24,dih:.1,zc:flat,up:v=>.7+.2*hump(v,.36,.1),dn:()=>.6},
+ rag:{lim:.4,cap:.12,thin:.34,nh:0,sh:.42,dih:.07,zc:flat,up:()=>.5,dn:()=>.45,more:decks,dk:[[.9,.68,.3],[.95,.85,.6]],deck:[[.62,3,.1,[[0,.34],[0,.46]]],[.47,3,.11,[[.44,.44],[0,.67]]],[.52,4,.11,[[.34,.385],[.34,.52],[.57,.485],[.49,.66],[0,.7]]]],st:[{},{lim:.34,deck:[[.41,2,.08,[]]]},{},{deck:[0,[.5,4,.09,[]]]},{dk:[[.2,.17,.26],[.6,.46,.24]],deck:[0,0,[.7,2,.055,[]]]}]},
  come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]},
  // 의상과 세트인 기체: 용, 전투기, 함선(sets.js)
  sdrg:{one:1,lim:.13,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
- sfig:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16]},
- ssip:{lim:.24,cap:.1,thin:.2,nh:0,sh:.24,dih:.07,zc:flat,up:v=>.75+.25*hump(v,.4,.16),dn:()=>.65}};
-return{ok:true,cv,EXT,size:n=>{if(n!=S)S=cv.width=cv.height=n},make,render,gear,at,life,KIND}})();
+ // 전투기와 함선은 단계마다 모양이 달라 st에 단계별로 바뀌는 값만 적는다(lim 몸 반너비, nac [가로 자리, 폭]과 nh 도톰한 곳, fin 꼬리날개)
+ blaz:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16],st:[{nh:0},{nh:0},{},{nac:[.34,.12],nh:.6,fin:[.8,.97,.15]},{lim:.17,nac:[.34,.14],nh:.5,up:v=>1+.2*hump(v,.35,.12),fin:null}]},
+ valk:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16],st:[{nh:0},{nh:0},{},{nac:[.34,.12],nh:.6,fin:[.8,.97,.15]},{lim:.13,nac:[.2,.12],nh:.5,up:v=>1+.35*hump(v,.28,.08),fin:null}]},
+ ecli:{lim:.15,cap:.1,thin:.2,nh:0,sh:.9,dih:0,zc:flat,up:v=>1+.25*hump(v,.45,.12),dn:()=>1,more:fin,fin:[.78,.96,.15],st:[{sh:.15,dih:.06},{sh:.15,dih:.05},{thin:.28},{thin:.34},{thin:.4}]},
+ infe:{lim:.6,cap:.14,thin:.5,nh:0,sh:.9,dih:0,zc:flat,up:()=>.5,dn:()=>.45,st:[{},{lim:.45,nac:[.3,.16],nh:.55},{lim:.42,nac:[.38,.18],nh:.6},{lim:.4,nac:[.38,.18],nh:.6},{lim:.42,nac:[.44,.2],nh:.65}]},
+ sera:{lim:.24,cap:.1,thin:.5,nh:0,sh:.9,dih:0,zc:flat,up:v=>.42+.45*hump(v,.58,.08),dn:()=>.4,st:[]},
+ abys:{lim:.5,cap:.12,thin:.6,nh:0,sh:.9,dih:0,sway:.5,zc:flat,up:()=>.6,dn:()=>.5,st:[{},{lim:.55},{lim:.6},{lim:.62},{lim:.62}]}};
+// 사람의 꼭짓점만 비운다(겉그림은 남긴다)
+const unbuf=b=>{for(const k of['vb','eb'])if(b[k]){gl.deleteBuffer(b[k]);b[k]=null}};
+return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,where,rim,life,KIND}})();

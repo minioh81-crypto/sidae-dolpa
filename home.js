@@ -1,32 +1,38 @@
-// 홈 화면(#ho): 장마다 성 마을, 비밀 기지, 별의 도시. 건물을 눌러 강화, 상점, 업적으로 가고 출격을 누르면 지도가 열린다.
-// 돌파한 스테이지가 STEP만큼 쌓일 때마다 다음 단계 그림으로 바뀐다. 움직이는 풍경과 기체는 scene.js, 그림은 tools/make_town.py와 make_home.py가 만든다.
+// 홈 화면(#ho): 고른 기체의 집이 열린다. 용은 성 마을, 전투기는 비밀 기지, 우주선은 별의 도시(g.era 1, 2, 3). 플레이할 장은 지도에서 고른다.
+// 건물을 눌러 강화, 상점, 업적으로 가고 출격을 누르면 지도가 열린다.
+// 건물은 하나씩 조건과 금화로 승급하고(village.js), 그림은 건물마다 그 단계의 것을 겹쳐 그린다. 움직이는 풍경과 기체는 scene.js, 그림은 tools/make_town.py와 make_home.py가 만든다.
 const HOME=g=>{
-const $=i=>document.getElementById(i),{sin}=Math,STEP=[0,3,6,10];
+const $=i=>document.getElementById(i),{sin}=Math;
 // 첫 화면은 마을 전체(town)이고, 뒤쪽 끝의 둥지, 격납고, 정박장을 누르면 고른 기체가 있는 장면(nest)이 열린다.
-// at: 건물 일곱 곳 [이름, 가운데 x, y, 너비, 높이](360x640), BD와 같은 순서. n 마을, t 마을 이름, b 기체가 있는 곳의 이름, up: 단계가 오를 때 알림
-const BD=[['mu2','강화'],['wb','상점과 옷장'],['rb','임무와 업적'],['tw','조종사 성장'],['tp','뽑기'],['tg','보스 다시 도전과 끝없는 비행'],['tn','기체가 있는 곳']];
+// at: 건물 일곱 곳 [이름, 가운데 x, y, 너비, 높이](360x640), BD와 같은 순서. n 마을, t 마을 이름, b 기체가 있는 곳의 이름
+const ERA=[,'용','전투기','우주선'];
+const BD=[['mu2','강화'],['wb','상점과 옷장'],['rb','임무와 업적'],['tw','주인공 능력'],['tp','뽑기'],['tg','보스 다시 도전과 끝없는 비행'],['tn','기체가 있는 곳']];
+// 이름표에 작게 붙이는, 그 건물에서 하는 일. 이름으로 알 수 있으면 비운다
+const WHAT=['강화','','','','','','기체'];
 const HM=[,
-{n:'마을',t:'용의 성 마을',b:'용의 큰 둥지',at:[['대장간',70,392,106,112],['상점',298,384,112,116],['업적',106,232,144,172],['마탑',322,244,70,128],['뽑기',188,360,92,82],['게임장',184,468,150,100],['용의 둥지',250,178,130,72]],up:['성과 경기장이 높아지고 용의 알이 생겼어요','성에 큰 탑이 올라갔어요','성이 금빛 지붕까지 다 지어졌어요']},
-{n:'기지',t:'산속 비밀 기지',b:'군부대 격납고',at:[['정비창',74,392,120,96],['보급소',294,388,116,96],['훈장관',106,250,146,150],['관제탑',318,254,70,132],['뽑기',188,346,92,106],['게임장',184,474,150,98],['격납고',224,214,130,92]],up:['사령부가 넓어지고 전투기가 늘었어요','사령부가 높아지고 창고가 커졌어요','사령부에 시계탑이 올라갔어요']},
-{n:'도시',t:'별의 도시',b:'우주 터미널',at:[['개조 공장',72,388,120,114],['교역소',300,386,114,112],['기록관',102,226,146,184],['에너지 탑',318,258,70,130],['뽑기',188,356,92,90],['게임장',184,468,146,100],['정박장',250,176,140,80]],up:['기록관에 탑이 늘고 함선이 들어왔어요','더 큰 함선이 들어왔어요','별의 도시가 끝까지 자랐어요']}];
+{n:'마을',t:'용의 성 마을',b:'용의 큰 둥지',at:[['대장간',66,348,112,92],['상점',310,402,88,82],['업적',128,186,180,170],['주인공',322,274,70,120],['뽑기',196,406,90,70],['게임장',74,464,122,90],['용의 둥지',281,138,100,60]]},
+{n:'기지',t:'산속 비밀 기지',b:'군부대 격납고',at:[['정비창',62,344,116,76],['보급소',306,350,100,70],['훈장관',60,236,116,104],['주인공',322,218,60,140],['뽑기',310,450,92,86],['게임장',62,462,116,66],['격납고',186,192,140,138]]},
+{n:'도시',t:'별의 도시',b:'우주 터미널',at:[['개조 공장',60,405,112,90],['교역소',304,414,108,80],['기록관',58,268,110,120],['주인공',314,250,72,160],['뽑기',181,352,84,80],['게임장',180,468,110,74],['정박장',180,176,200,112]]}];
 const ro=w=>g.josa(w,(w.charCodeAt(w.length-1)-44032)%28==8?'로':'으로','로'); // ㄹ 받침 뒤에는 '로'
-const count=c=>Object.values(g.stars(c)).filter(v=>v>0).length,level=c=>STEP.filter(n=>count(c)>=n).length;
-let nest=0;
-const SC=SCENE({on:()=>on(),level:c=>level(c),C3:g.C3,CR:g.CR,I:g.I,LF:g.LF,art:g.art,model:g.model,get cr(){return g.cr},get rank(){return g.rank}});
-function open(){g.enter();g.show('ho');draw();const l=level(g.ch),v=g.seen(),o=v[g.ch]||1;
- $('hf').classList.remove('on');if(l>o)g.pop({h:`${HM[g.ch].n} ${l}단계`,p:HM[g.ch].up[l-2]+'.',b:'둘러보기',f(){void $('hf').offsetWidth;$('hf').classList.add('on')}});if(l!=v[g.ch])g.seen({...v,[g.ch]:l});
+let nest=0,hold=null; // hold: 승급 장면에서 아직 바뀌기 전의 단계
+const lvs=c=>c==g.era&&hold||g.vil.lv(c);
+const SC=SCENE({on:()=>on(),level:(c,i)=>lvs(c)[i],C3:g.C3,CR:g.CR,I:g.I,LF:g.LF,art:g.art,model:g.model,solid:g.solid,whoosh:g.whoosh,get cr(){return g.cr},get rank(){return g.rank}});
+function open(){g.enter();g.show('ho');draw();const c=g.era,v=g.seen();if(v.c?.[c]!=g.cr)g.seen({...v,c:{...v.c,[c]:g.cr}}); // c: 시대마다 마지막에 고른 기체
  SC.start()}
+// 승급 장면: 마을로 돌아와 예전 모습을 잠깐 보여 준 뒤 새 건물로 바꾼다
+function raise(i,old,h,p){nest=0;hold=old;open();setTimeout(()=>{hold=null;if(!on()||nest)return;draw();const[,x,y,w,q]=HM[g.era].at[i];SC.cheer(x,y,Math.max(w,q));g.won(h,p)},650)}
 const on=()=>$('ho').classList.contains('on');
-function say(){const q=g.CR[g.cr].n,m=HM[g.ch],n=g.next();return g.up()?`${g.josa(q,'을','를')} 더 강하게 할 수 있어. ${ro(m.at[0][0])} 가자!`:n?`다음은 ${g.ch}-${n} ${g.josa(g.name(n),'이야','야')}. 준비됐지?`:'이 하늘은 우리가 다 지켜 냈어!'}
-function draw(){const c=g.ch,m=HM[c],l=level(c),k=count(c),u=v=>`calc(var(--u)*${v})`;SC.set(c,l,nest?0:1);$('ho').classList.toggle('nest',!!nest);
- $('hc3').innerHTML=[1,2,3].map(i=>`<button id="hh${i}" data-h="${i}" aria-pressed="${i==c}" ${g.openC(i)?'':'disabled'} aria-label="${i}장 ${HM[i].t}${g.openC(i)?'':' 잠김'}">${i}장</button>`).join('');
- $('hg').textContent='금화 '+g.gold.toLocaleString('en-US');$('hn').textContent=nest?m.b:m.t;$('hl').textContent=l<4?`${l}단계 · 스테이지 ${STEP[l]-k}개를 더 돌파하면 커져요`:'4단계 · 끝까지 다 자랐어요';
- BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span${top?' style="top:0"':''}>${t}</span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.setAttribute('aria-label',t+(t==d?'':', '+d))});$('tv').textContent=ro(m.n);
- const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(256);
- $('hp').src=`img/${g.who}.webp`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
-$('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.ch&&!e.target.disabled){g.btn();g.go(n);$('hh'+n)?.focus()}};
+function say(){const q=g.CR[g.cr].n,m=HM[g.era],n=g.next();return g.up()?`${g.josa(q,'을','를')} 더 강하게 할 수 있어. ${ro(m.at[0][0])} 가자!`:n?`다음은 ${g.ch}-${n} ${g.josa(g.name(n),'이야','야')}. 준비됐지?`:'이 하늘은 우리가 다 지켜 냈어!'}
+function draw(){const c=g.era,m=HM[c],L=lvs(c),l=L[6],u=v=>`calc(var(--u)*${v})`;SC.set(c,l,nest?0:1,L);$('ho').classList.toggle('nest',!!nest);
+ $('hc3').innerHTML=[1,2,3].map(i=>`<button id="hh${i}" data-h="${i}" aria-pressed="${i==c}" ${g.openC(i)?'':'disabled'} aria-label="${ERA[i]}, ${HM[i].t}${g.openC(i)?'':' 잠김'}">${ERA[i]}</button>`).join('');
+ $('hg').textContent='금화 '+g.gold.toLocaleString('en-US');$('hn').textContent=nest?m.b:m.t;$('hl').textContent=nest?`${m.at[6][0]} ${l}단계`:`마을 ${Math.min(...L)}단계 · 건물 합 ${L.reduce((a,b)=>a+b,0)}/28`;$('vu').innerHTML=MI('up')+'건물 승급';$('vu').classList.toggle('nw',g.vil.ready(c));
+ BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span>${t}<em>${L[i]}</em>${WHAT[i]&&`<small>${WHAT[i]}</small>`}</span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.classList.toggle('vr',g.vil.can(c,i));o.setAttribute('aria-label',`${t} ${L[i]}단계`+(t==d?'':', '+d))});$('tv').textContent=ro(m.n);
+ const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(252);
+ {const n=g.next();$('hgo').innerHTML=`${g.ch}장 출격<small>${n?`다음 ${g.ch}-${n} · 10곳 중 ${g.done(g.ch)}곳 돌파`:'10곳 모두 돌파!'}</small>`}$('hp').src=`img/${g.face(g.who)}.webp${FV}`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
+$('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.era&&!e.target.disabled){g.btn();g.need(()=>{const k=g.last(n,g.seen().c?.[n]);k?(g.take(k),open()):g.go(n);$('hh'+n)?.focus()})}};
 const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
 $('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
+$('vu').onclick=()=>{g.btn();g.vil.open()};
 $('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,level,scene:SC,get n(){return HM[g.ch].n},get arena(){return HM[g.ch].at[5][0]}}};
+return{open,draw,on,raise,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};

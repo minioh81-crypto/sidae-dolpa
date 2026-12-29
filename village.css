@@ -1,0 +1,11 @@
+/* 건물 승급(village.js). 화면은 #sy, 색은 menu.css와 night.css의 변수를 쓴다 */
+#hsd canvas{position:absolute;inset:0;object-fit:cover}#hsd canvas.nw{animation:hvu 1.3s ease-out}@keyframes hvu{0%{opacity:0}}
+#ho #vu{--b:none!important;position:absolute;z-index:2;left:calc(var(--u)*12);top:calc(var(--u)*112);height:calc(var(--u)*40);padding:0 calc(var(--u)*12);display:flex;align-items:center;gap:.35em;font:700 1.08em/1 var(--f);color:var(--lt);background:color-mix(in srgb,var(--bg) 84%,#0000)!important;box-shadow:inset 0 0 0 1px var(--ln)}#ho.nest #vu{display:none}
+#ho #vu.nw{color:var(--ci)!important;background:var(--cta)!important;text-shadow:0 1px 0 #fff8}
+#ho .sp span em{font-style:normal;color:var(--lt);margin-left:.3em;font-size:.86em}
+#ho .sp.vr span{box-shadow:0 0 0 1px #a9e87c}#ho .sp.vr span::after{content:"▲";position:absolute;left:calc(var(--u)*-7);right:auto;top:calc(var(--u)*-8);width:calc(var(--u)*17);height:calc(var(--u)*17);border:0;border-radius:50%;background:#a9e87c;color:#12300a;font:700 calc(var(--u)*9)/calc(var(--u)*16) sans-serif;text-align:center;text-shadow:none}
+.vl .vc{grid-template-columns:auto 1fr auto}.vc .vt{display:flex;align-items:center;gap:calc(var(--u)*3)}.vs1{display:block;width:calc(var(--u)*54);height:calc(var(--u)*54);background-repeat:no-repeat;box-shadow:0 0 0 1px var(--ce)}.vt u{border:calc(var(--u)*4) solid #0000;border-left:calc(var(--u)*6) solid var(--ct);border-right:0}
+.vc b em{color:var(--ct)!important;margin-left:.2em}.vc section{grid-column:2/-1}.vc .nx{color:var(--up)}.vc .vn{grid-column:1/3;display:grid;gap:calc(var(--u)*3)}.vn span{display:flex;justify-content:space-between;gap:.6em;font:500 .84em/1.35 "Noto Sans KR",sans-serif;color:var(--tx)}.vn span b{font:700 1em/1.35 "Noto Sans KR",sans-serif!important;color:#ffb08a;white-space:nowrap}.vn .f,.vn .f b{color:var(--up)}
+#sy .vc .go{width:calc(var(--u)*88);height:calc(var(--u)*46)}.vz{margin:.3em 0 .6em;text-align:center;font-size:.86em;line-height:1.4;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){#hsd canvas.nw{animation:none}}
+#sy:has(.vl) .sw{font-size:1.02em;color:var(--lt);text-shadow:0 1px 2px #000,0 0 6px #000}

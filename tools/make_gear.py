@@ -1,4 +1,4 @@
-"""상점의 주인공 장비 그림(img/g_<이름>.webp)을 만든다. 모양을 수식(거리장)으로 세우고 빛을 계산해 입체로 그린다. 크레딧 0.
+"""용 장비의 겉그림(img/g_<이름>.webp)을 만든다. 망토는 tools/paint_capes.py가 만든다. 모양을 수식(거리장)으로 세우고 빛을 계산해 입체로 그린다. 크레딧 0.
 쓰는 법: python3 tools/make_gear.py [이름 ...]     필요한 것: numpy, Pillow
 좌표: x 오른쪽, y 위, z 보는 쪽(뒤에서 본 모습). 머리는 머리 가운데가 0이고 반지름 30, 갑옷은 목 아래가 0이고 어깨가 ±50."""
 import sys, os
@@ -82,119 +82,6 @@ def render(f, w, h, ox, oy, S=6, pitch=.16, zmax=70, hold=None):
 def save(n, a, S=6, to=3):
     k = S // to; H, W = a.shape[0] // k * k, a.shape[1] // k * k; a = a[:H, :W].reshape(H // k, k, W // k, k, 4); al = a[..., 3:].sum((1, 3)); c = (a[..., :3] * a[..., 3:]).sum((1, 3)) / mx(al, 1e-6); al /= k * k
     Image.fromarray((np.concatenate([c, al], -1) * 255 + .5).astype('uint8')).save(f'{D}/g_{n}.webp', quality=92, method=6)
-
-# ---------- 머리 ---------- 그림 128 x 136, 머리 가운데 (64, 84)
-HB = dict(w=128, h=136, ox=64, oy=84)
-def head(f, **k): return render(f, **HB, **k)
-def rivets(p, y, rx, rz, n, r=1.5, a0=0.):
-    a = np.arctan2(p[..., 0] / rx, p[..., 2] / rz); s = 2 * np.pi / n; b = np.round((a - a0) / s) * s + a0; return np.sqrt((p[..., 0] - sin(b) * rx) ** 2 + (p[..., 1] - y) ** 2 + (p[..., 2] - cos(b) * rz) ** 2) - r
-def swirl(k=.42, amp=.7):                      # 덩굴무늬 새김
-    def f(p):
-        x, y = ab(p[..., 0]) * k, p[..., 1] * k; q = sin(x * 1.7 + 1.5 * sin(y * 1.1)) + cos(y * 1.6 + 1.3 * sin(x * 1.3)); return -amp * ex(-(q / .22) ** 2)
-    return f
-def cap():
-    def f(p):
-        x, y = p[..., 0], p[..., 1]; ye = -19 - 9 * ss(14, 25, ab(x)); d0 = ell(p, (0, 0, 0), (32.5, 35.5, 35)); z = p[..., 2]; k = np.stack([x, mx(y, -8), z], -1); dome = mx(shell(ell(k, (0, 0, 0), (32.5, 35.5, 35)), 1.2), ye - y); rf = np.sqrt((x / 31) ** 2 + (z / 32) ** 2); fur = mx(ab((rf - 1) * 31) - 3.4, ab(y - ye) - 4.0) * .7 - 1.4 + 1.3 * fbm(x * .5, y * .5, p[..., 2] * .5) + .8 * noise(x * 1.5, y * 1.5, p[..., 2] * 1.5)
-        st = mx(shell(ell(p, (0, 0, 0), (33.6, 36.6, 36)), 1.5), ab(y + 2 + .004 * x * x) - 3.6); bk = mx(box(p, (0, -2, 36.5), (6, 5.2, 2), 1), -box(p, (0, -2, 38), (3.6, 2.8, 5), .5)); pin = tube(p, [(-5, -2, 38.6), (4, -2, 38.6)], [.9, .9])
-        seam = mx(shell(ell(p, (0, 0, 0), (33.4, 36.4, 36)), .8), mx(ab(x) - 1.9, -14 - y)); btn = ball(p, (0, 35.6, 3), 3)
-        return [(dome, merge(LEA, lambda p: -1.1 * ex(-((ab(ab(p[..., 0]) - 17 - .1 * p[..., 1])) / .5) ** 2) + .5 * ex(-((ab(ab(p[..., 0]) - 19.2 - .1 * p[..., 1])) / .45) ** 2) * (sin(p[..., 1] * 2.2) > 0))), (fur, FUR), (st, LEA2), (mn(bk, pin), BRASS), (mn(seam, btn), LEA2)]
-    return head(f)
-def iron():
-    def f(p):
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]; d0 = ell(p, (0, 0, 0), (33.5, 37, 36)); dome = mx(shell(d0, 1.4), -11 - y); u = (-8 - y) / 8; r = 34 + .34 * (-8 - y) + 3.4 * (u - np.floor(u)); rad = np.sqrt(x * x + (z * .95) ** 2); neck = mx(mx(shell(rad - r, 1.2), y + 8), -32 - y - .004 * x * x) * .7
-        rim = mx(shell(rad - 34.6, 2.0), ab(y + 9) - 2.6); rim2 = mx(shell(rad - 43.8, 1.6), ab(y + 32 + .004 * x * x) - 1.5) * .8; comb = mx(mx(ell(p, (0, 0, 0), (40, 41.5, 40.5)), ab(x) - 2.4), -9 - y); rv = mn(rivets(p, -9, 36.4, 38.2, 22, 1.25), rivets(p, -20, 38.8, 41, 14, 1.2))
-        # 깃: 투구 위를 넘어 등 뒤로 늘어진다
-        yy, zz = y - 6, z + 2; R = np.sqrt(yy * yy + zz * zz); a = np.arctan2(zz, yy); w = 5.2 + 3.2 * ss(.4, 2.2, a); s = noise(x * 1.1, a * 2.2, 0) * 1.5 + noise(x * 2.6, a * 5, 3) * .8; pl = mx(mx(ab(x + 1.2 * sin(a * 3)) - w + s * .8, R - 53 - 6 * ss(.6, 2, a) + 2.4 * s), 37 - R); pl = mx(pl, mx(-a - .75, a - 2.15 - .1 * s)) * .5
-        return [(mn(dome, neck), merge(STEEL, lambda p: -.6 * ex(-((ab(p[..., 0]) - 15) / .5) ** 2) * (p[..., 1] > -7))), (mn(mn(rim, rim2), comb), merge(GOLD, lambda p: .5 * sin(ab(p[..., 0]) * 1.3) * ex(-((p[..., 1] + 9) / 1.6) ** 2))), (rv, GOLD), (pl, dict(RED, bump=lambda p: .9 * noise(p[..., 0] * 2.4, np.arctan2(p[..., 2] + 2, p[..., 1] - 6) * 4, 1) + .5 * noise(p[..., 0] * 5, np.arctan2(p[..., 2] + 2, p[..., 1] - 6) * 7, 4), var=.35))]
-    return head(f)
-def crown():
-    hp = [curve((29, 3, 2), (54, -4, 6), (52, 26, 4)), curve((52, 26, 4), (51, 40, 2), (40, 50, 0))]; hp = np.vstack([hp[0], hp[1][1:]]); hr = np.linspace(7.4, .7, len(hp))
-    def f(p):
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]; rad = np.sqrt(x * x + (z * .97) ** 2); a = np.arctan2(x, z); q = ab(((a / .62 + .5) % 1) - .5) * 2; big = ss(.9, 0, ab(a)); top = 7 + (11 + 9 * big) * (1 - q) ** 1.35; band = mx(mx(shell(rad - 33 - .06 * mx(y, 0), 1.3), y - top), -6 - y) * .75
-        rim = mx(shell(rad - 34, 2), mn(ab(y + 5) - 1.6, ab(y - 5.5) - 1.1)); P = np.stack([ab(x), y, z], -1); horn = tube(P, hp, hr) + .5 * sin(np.sqrt((ab(x) - 28) ** 2 + y * y) * 1.15) * ss(1, .2, (y - 10) / 40)
-        cuff = mx(tube(P, hp[:3], hr[:3] + 1.6), 33 - ab(x)); cuff = mx(cuff, ab(x) - 38); b = np.round(a / .62) * .62; tb = 7 + 11 + 9 * ss(.9, 0, ab(b)); tips = np.sqrt((x - sin(b) * 34.6) ** 2 + (y - tb) ** 2 + (z - cos(b) * 35.4) ** 2) - 2.2
-        b2 = np.round(a / .62 - .5) * .62 + .31; g2 = np.sqrt((x - sin(b2) * 34.6) ** 2 + (y - .3) ** 2 + (z - cos(b2) * 35.6) ** 2) - 2.5; g1 = ell(p, (0, 1.5, 35.5), (4.6, 5.6, 3)); bz = mx(ell(p, (0, 1.5, 34.5), (6.4, 7.4, 3)), 0 * x - 1)
-        return [(mn(mn(band, rim), bz), merge(GOLD, swirl(.55, .8))), (horn, M([.93, .72, .42], .0, .55, scr, .2, lambda p, c: mix(c, np.array([.22, .10, .05], F), ss(34, 50, p[..., 1])[:, None]))), (mn(cuff, tips), GOLD), (g1, GEM), (g2, TEAL), (ell(p, (0, 0, 0), (28, 30, 29)), None)]
-    return head(f, hold=5)
-
-# ---------- 갑옷 ---------- 그림 200 x 140, 목 아래 (100, 36)
-AB = dict(w=200, h=140, ox=100, oy=36)
-def torso(y): return mix(43, 35.5, ss(-20, -88, y)) - 5 * ss(-6, 6, y)
-def back(p, t, top=2., bot=-88, cut=39.5, arch=.006):
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]; r = torso(y); d = (np.sqrt((x / r) ** 2 + (z / (r * .62)) ** 2) - 1) * r * .62; e = mx(mx(y - top - arch * x * x * .6, bot + .004 * x * x - y), mx(-z, ab(x) - cut + 7 * ss(-28, -4, y))); return mx(shell(d, t), e) * .85, d, e
-def pads(p, rows, cx=47, rot=.30, z0=.88):
-    """어깨를 덮는 겹판. rows: (가운데 x, y, 반지름 x, y, z, 아래 끝)"""
-    q = np.stack([ab(p[..., 0]), p[..., 1], p[..., 2]], -1); c, s = np.cos(rot), np.sin(rot); X, Y = q[..., 0] - cx, q[..., 1]; q = np.stack([X * c - Y * s, X * s + Y * c, q[..., 2]], -1) / z0; pl, rm = 1e9, 1e9
-    for x, y, rx, ry, rz, lo in rows:
-        d = ell(q, (x, y, 0), (rx, ry, rz)); pl = mn(pl, mx(shell(d, 1.1), lo - q[..., 1])); rm = mn(rm, mx(shell(d - .5, 1.7), ab(q[..., 1] - lo - 1.2) - 1.5))
-    return pl * .85 * z0, rm * .85 * z0, q
-def pad(only=False):
-    def f(p):
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]; bk, d, e = back(p, 1.3, 0, -80); tr = mx(shell(d - .5, 1.7), ab(e + 1.8) - 1.8) * .8
-        st = mx(shell(d - 1.7, 1.2), mn(ab(ab(x) + .72 * (y + 34)) , ab(ab(x) - .72 * (y + 34))) - 3.6) * .8; st = mx(st, mx(y - 1, -74 - y)); st = mx(st, ab(x) - 37); ring = mx(ab(np.sqrt(x * x + (y + 34) ** 2) - 7.5) - 2.2, shell(d - 3.6, 1.7)) * .8
-        pl, rm, q = pads(p, [(3, -15, 23, 17, 19, -17), (2, -6, 25, 18, 21, -7), (0, 3, 26, 17, 22, 2)]); a = np.arctan2(q[..., 0], q[..., 2] + 1); sd = 1e9
-        for cy, lo, rr, rz in ((-6, -7, 25, 21), (3, 2, 26, 22), (-15, -17, 23, 19)):
-            b = np.round(a / .36) * .36; yy = lo + 5.5; k = np.sqrt(mx(0, 1 - ((yy - cy) / 17.5) ** 2)); sd = mn(sd, np.sqrt((q[..., 0] - sin(b) * rr * k * 1.02) ** 2 + (q[..., 1] - yy) ** 2 + (q[..., 2] - cos(b) * rz * k * 1.04) ** 2) - 1.7)
-        def quilt(p): u, v = p[..., 0] * .085, p[..., 1] * .085; return -1.3 * ex(-(sin((u + v) * np.pi) / .13) ** 2) - 1.3 * ex(-(sin((u - v) * np.pi) / .13) ** 2)
-        if only: return [(pl, LEA), (rm, LEA2), (sd, BRASS)]
-        return [(bk, merge(LEA, quilt)), (mn(tr, st), LEA2), (mn(ring, sd), BRASS), (pl, merge(LEA, lambda p: 0 * p[..., 0])), (rm, LEA2)]
-    return render(f, **AB, pitch=.12)
-def plate(only=False):
-    def f(p):
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]; bk, d, e = back(p, 1.4, 1, -62); sp = 2.6 * ex(-(x / 7) ** 2) + 3.2 * ex(-(((ab(x) - 17) / 12) ** 2 + ((y + 20) / 16) ** 2)) + 1.2 * ss(24, 30, ab(x)) ; bk = mx(shell(d - sp, 1.4), e) * .75; tr = mx(shell(d - sp - .5, 1.9), ab(e + 1.8) - 1.8) * .75
-        u = (-54 - y - .003 * x * x) / 9; k = np.floor(u); fl = mx(mx(shell(d - 1 - 2.6 * (u - k) - .3 * k + 2.4, 1.2), mx(y + 54 - .004 * x * x, -90 - y - .003 * x * x)), -z) * .7
-        pl, rm, q = pads(p, [(5, -20, 23, 17, 19, -23), (3, -9, 26, 18, 22, -11), (0, 3, 28, 19, 24, 1)]); X, Y = q[..., 0], q[..., 1]; sk = mx(tube(q, curve((6, 18, 0), (16, 26, 0), (20, 42, 0)), np.linspace(5.5, .5, 9)), -100 - X); rv = np.sqrt((ab(X) - 17) ** 2 + (Y - 6) ** 2 + (q[..., 2] - 18) ** 2) - 1.8
-        em = mx(np.abs(ab(x) * 1.5 + ab(y + 26)) - 13, shell(d - 3.6, 1.6)) * .55; em2 = ell(p, (0, -26, 26 + 3), (4.2, 6.4, 3)); bar = mx(mx(ab(x) - 1.5, ab(y + 26) - 27), shell(d - 3, 1.5)) * .8
-        if only: return [(pl, STEEL), (mn(rm, rv), GOLD), (sk, DARK)]
-        return [(mn(bk, fl), merge(STEEL, lambda p: -.8 * ex(-((ab(p[..., 0]) - 25 - .12 * (p[..., 1] + 30)) / .55) ** 2))), (mn(tr, mn(em, bar)), merge(GOLD, lambda p: .0 * p[..., 0])), (em2, M([.03, .12, .75], 0, 2.2, None, 0)), (pl, STEEL), (mn(rm, rv), GOLD), (sk, DARK)]
-    return render(f, **AB, pitch=.12)
-def scale(only=False):
-    def sc_(x, y):                             # 비늘: 아래로 겹치는 둥근 판의 높이와 번호
-        s, best, idn = 11., np.full(x.shape, -9., F), 0
-        for r in (0, 1):
-            j = np.floor(y / (s * .62)) + r; i = np.round(x / s - .5 * (j % 2)); cx = (i + .5 * (j % 2)) * s; cy = j * s * .62; dx, dy = x - cx, y - cy; m = (np.sqrt(dx * dx * 1.05 + (dy * .82) ** 2) < s * .60) & (dy < s * .62); h = np.where(m, 2.0 - dy * .22 - dx * dx * .045 + .5 * ex(-(dx / .7) ** 2), -9)
-            best = mx(best, h)
-        return mx(best, 0)
-    def f(p):
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]; bk, d, e = back(p, 1.6, 1, -84); tr = mx(shell(d - 1.2, 2.2), ab(e + 1.8) - 2) * .75; ridge = mn(1e9, ell(np.stack([x, (y + 40 + 6) % 12 - 6, z], -1), (0, 0, 27), (3.2, 7, 6))); ridge = mx(ridge, mx(y + 12, -78 - y))
-        pl, rm, q = pads(p, [(6, -22, 24, 18, 20, -26), (4, -11, 28, 19, 23, -13), (0, 3, 30, 20, 25, 1)]); sk = 1e9
-        for a, b, c, r in (((8, 18, 2), (22, 22, 2), (33, 40, 0), 6), ((17, 10, 2), (30, 10, 2), (42, 22, 0), 5), ((20, -4, 2), (32, -8, 2), (42, -2, 0), 4)): sk = mn(sk, tube(q, curve(a, b, c), np.linspace(r, .4, 9)))
-        gm = ell(q, (-2, 9, 23), (6, 6, 4)); st = ab(np.sqrt((q[..., 0] + 2) ** 2 + (q[..., 1] - 9) ** 2) - 6.8) - 1.5; st = mx(st, ab(q[..., 2] - 22.5) - 3.5)
-        G2 = merge(GOLD, lambda p: 1.15 * sc_(p[..., 0], p[..., 1]))
-        if only: return [(pl, merge(GOLD, lambda p: .7 * sc_(p[..., 0] * 1.25, p[..., 1] * 1.25 + 3))), (mn(rm, st), GOLD), (gm, GEM), (sk, M([.95, .78, .5], 0, .6, scr, .2, lambda p, c: mix(c, np.array([.5, .1, .04], F), ss(74, 90, ab(p[..., 0]))[:, None])))]
-        return [(bk, G2), (mn(tr, mn(rm, st)), merge(GOLD, swirl(.5, .4))), (ridge, M([.62, .05, .04], 0, .9, scr)), (pl, merge(GOLD, lambda p: .7 * sc_(p[..., 0] * 1.25, p[..., 1] * 1.25 + 3))), (gm, GEM), (sk, M([.95, .78, .5], 0, .6, scr, .2, lambda p, c: mix(c, np.array([.5, .1, .04], F), ss(74, 90, ab(p[..., 0]))[:, None])))]
-    return render(f, **AB, pitch=.12)
-
-# ---------- 망토 ---------- 그림 140 x 176, 목 아래 (70, 14). 주름의 높이를 만들고 빛을 계산한다
-def cape(kind, S=6):
-    W, H = 140 * S, 176 * S; X, Y = np.meshgrid((np.arange(W, dtype=F) + .5) / S - 70, (np.arange(H, dtype=F) + .5) / S - 14); v = np.clip(Y / 150, 0, 1); hw = 37 + 25 * v ** .8 - 2.5 * sin(v * np.pi); u = X / hw
-    fold = lambda u, v: (sin(u * 9.2 + .6 * sin(v * 3)) * 2.9 + sin(u * 17 + 1.7 + v * 1.4) * 1.3 + sin(u * 5 - 1) * 1.6) * (.38 + 1.25 * v ** .7) + 2.2 * noise(u * 3 + 9, v * 1.6, 2) * v + 3 * ex(-((v - .03) / .05) ** 2)
-    fd = fold(u, v); hem = 150 + 2.4 * sin(u * 9.2 + .5) + 1.6 * noise(u * 5, 1, 1); topy = -4 + 12 * (1 - u * u); d = mn(mn((1 - ab(u)) * hw, hem - Y), (Y - topy)); Z = fd + mx(0, 26 * np.sqrt(mx(0, 1 - (u * .92) ** 2)) - 10); em = np.zeros_like(X); base = None; metal = np.zeros_like(X); ink = np.zeros_like(X)
-    side = mn((1 - ab(u)) * hw, hem - Y); weave = .05 * sin(X * 7) * sin(Y * 7)
-    if kind == 'red':
-        base = np.array([.56, .018, .028], F) * (1 + .25 * fbm(X * .05, Y * .05)[..., None]); metal = ss(2, 2.5, side) * ss(9.2, 8.7, side); metal = mx(metal * (1 - .85 * (ab(np.where(hem - Y < (1 - ab(u)) * hw, ((X / 8) % 1) - .5, ((Y / 8) % 1) - .5)) * 2 + ab((side - 5.6) / 3) < .72)), ss(10.4, 10.7, side) * ss(12, 11.7, side))
-        r = np.sqrt((X * 1.0) ** 2 + (Y - 72) ** 2); a = np.arctan2(X, -(Y - 72)); sun = (ab(r - 20) < 1.1) | (ab(r - 23) < .5) | ((r < 15 + 0) & (r > 6.5) & (ab(((a / (np.pi / 6) + .5) % 1) - .5) < .30 * (15.5 - r) / 9)) | (r < 5); metal = mx(metal, sun * 1.)
-    if kind == 'night':
-        base = mix(np.array([.030, .055, .24], F), np.array([.10, .03, .26], F), v[..., None]); neb = np.clip(fbm(X * .03 + 4, Y * .03) + .15, 0, 1)[..., None]; base = base + neb * np.array([.05, .12, .32], F); rs = np.random.RandomState(8)
-        for i in range(150): x, y, r = rs.rand() * 130 - 65, rs.rand() * 140 + 4, .28 + rs.rand() ** 4 * 1.2; em = em + ex(-((X - x) ** 2 + (Y - y) ** 2) / (r * r))
-        for i in range(11): x, y = rs.rand() * 80 - 40, 14 + i * 12; q, w = ab(X - x), ab(Y - y); em = em + ex(-(q * w * 3 + (q + w) * .55)) * 1.1
-        moon = (np.sqrt(X ** 2 + (Y - 58) ** 2) < 17) & (np.sqrt((X - 7) ** 2 + (Y - 54) ** 2) > 14.5); metal = mx(ss(2, 2.5, side) * ss(7.6, 7.1, side) * (.35 + .65 * (ab(side - 4.8) > 1.0)), moon * 1.)
-    if kind == 'phoenix':
-        base = np.zeros((H, W, 3), F); fh = np.zeros_like(X); C = np.array([[1, .70, .20], [1, .50, .08], [.95, .28, .04], [.74, .10, .03], [.48, .035, .03], [.30, .015, .03]], F); alpha = np.zeros(X.shape, bool)
-        for r in range(7, -1, -1):
-            n = 7 + r % 2; y0 = -10 + r * 18
-            for i in range(n):
-                cx = (i - (n - 1) / 2) * 2.05 / n; ln = 44 if r < 7 else 40; vv = (Y - y0) / ln; xc = cx * hw * (1 + .0 * vv); wd = hw * 1.25 / n * (sin(np.clip(vv, 0, 1) ** .62 * np.pi * .93 + .12)) ; dx = X - xc - 1.5 * sin(vv * 3 + i); m = (vv > 0) & (vv < 1) & (ab(dx) < wd)
-                q = ab(dx) / (wd + 1e-3); bar = noise((Y * .9 - ab(dx) * 1.3) * 1.0, i * 3 + r, r) ; hh = 3.2 * (1 - q * q) + 1.7 * ex(-(dx / .55) ** 2) + .55 * bar + vv * 2.6; c = mix(C[min(5, max(0, r - 1))], C[min(5, r)] * .85, np.clip(vv, 0, 1)[..., None]) ; c = c * (1 + .28 * bar[..., None]) ; eye = ((dx / 3.2) ** 2 + ((vv - .78) * ln / 5) ** 2); eye = eye + (r < 6) * 9; c = np.where((eye < 1)[..., None], np.array([1, .78, .22], F), c); c = np.where((eye < .35)[..., None], np.array([.02, .16, .22], F), c)
-                base[m] = c[m]; fh[m] = hh[m]; alpha |= m
-        base *= .8; Z = Z * .75 + fh * .8; d = np.where(alpha & (Y > topy), np.where(Y > 120, 3, mn(3, (Y - topy))), -1)
-    Z = Z + weave * (kind != 'phoenix') + metal * .9; gy, gx = np.gradient(Z, 1 / S); N = norm(np.stack([-gx, gy, np.full_like(gx, 1.35)], -1)); al = np.clip(d * S + .5, 0, 1)
-    if kind != 'phoenix': rl = ex(-((d - .9) / .8) ** 2); N = norm(N + rl[..., None] * np.array([0, .25, -.2], F))
-    df = mx(0, N @ L1)[..., None]; k = 40 // 1; zb = np.asarray(Image.fromarray(Z).resize((W // 12, H // 12), Image.BOX).resize((W, H), Image.BICUBIC)); occ = np.clip(1 + (Z - zb) * .17, .22, 1.15)[..., None]; rm = mx(0, N @ norm(np.array([.95, .15, .1], F)))[..., None] ** 2; hv = norm(L1 + np.array([0, 0, 1], F)); sp_ = mx(0, N @ hv)[..., None]; fr = (1 - N[..., 2:]) ** 2
-    cl = base * (df * 1.65 + .30 * occ + rm * .55 * np.array([1, .75, .5], F)) * occ + base * fr * .9 + sp_ ** 14 * (.05 if kind != 'night' else .07); R = np.array([0, 0, -1], F) + 2 * N[..., 2:] * N; gc = np.array([1, .66, .25], F) if kind == 'red' else np.array([.78, .86, 1.0], F); th = .10 * noise(X * 3, Y * 3)[..., None]; g = gc * (env(R) * .8 + df * .5 + .08 + th) * occ; v3 = cl * (1 - metal[..., None]) + g * metal[..., None]
-    v3 = v3 * (1 + .0) + np.clip(em, 0, 1.4)[..., None] * np.array([.9, .95, 1.1], F) * (1 - metal[..., None]); v3 = np.clip(v3, 0, None); v3 = v3 * (1 + v3 * .12) / (1 + v3 * .62) * 1.28; o = np.concatenate([np.clip(v3, 0, 1) ** (1 / 1.42), al[..., None]], -1)
-    # 어깨에 거는 고리
-    c = render(lambda p: [(mn(ab(ball(np.stack([ab(p[..., 0]) - 32, p[..., 1] + 1, p[..., 2]], -1), (0, 0, 0), 6.5)) * 0 + ell(np.stack([ab(p[..., 0]) - 32, p[..., 1] + 1, p[..., 2]], -1), (0, 0, 0), (7.5, 7.5, 3)), 1e9), GOLD), (ell(np.stack([ab(p[..., 0]) - 32, p[..., 1] + 1, p[..., 2]], -1), (0, 0, 2.6), (4, 4, 2.2)), GEM if kind != 'night' else TEAL)], 140, 176, 70, 14, S); a = c[..., 3:]; o[..., :3] = o[..., :3] * (1 - a) + c[..., :3] * a; o[..., 3:] = o[..., 3:] * (1 - a) + a; return o
 
 # ---------- 용 장비의 겉그림 ---------- craft3d.js의 입체에 입힌다. 위가 용 머리 쪽
 def grid(w, h): X, Y = np.meshgrid(np.arange(w, dtype=F) + .5, np.arange(h, dtype=F) + .5); return X, Y
@@ -282,8 +169,8 @@ def tail(k):                                   # 세로: 위가 꼬리에 붙는
     kn = np.sqrt((x * 192 / 46) ** 2 + ((y - .15) * n / 40) ** 2); m = kn < 1; Z = np.where(m, 14 + 16 * np.sqrt(mx(0, 1 - kn ** 2)) + 4 * sin(X * .22 + Y * .42), Z); base = np.where(m[..., None], LTH * 1.3, base); al = mx(al, np.clip((1 - kn) * 40, 0, 1)); r_ = np.sqrt((x * 192) ** 2 + ((y - .15) * n) ** 2); m = r_ < 17; Z = np.where(m, 34 + 9 * np.sqrt(mx(0, 1 - (r_ / 17) ** 2)), Z); base = np.where(m[..., None], GLD, base); me = m * 1.; return relief(Z, base, me, al)
 def ribbon():
     W, H = 128, 384; X, Y = grid(W, H); x = (X - 64) / 64; f = mn((.93 - ab(x)) * 64, H - 4 - Y - 70 * (1 - ab(x))); d = dist(f); Z = 7 * sin(Y * .045 + x * 1.2) + 5 * sin(X * .13 + Y * .02) + .4 * sin(X * 1.6) * sin(Y * 1.6); base = np.zeros((H, W, 3), F) + SILK; tr = ss(5, 6, d) * ss(13, 12, d); base = paint(base, tr, GLD); q = np.sqrt((x * 64) ** 2 + (Y - 120) ** 2); s_ = ((ab(q - 24) < 2.5) | (q < 14) & (q > 7) | (q < 3)) * 1.; base = paint(base, s_, GLD); me = mx(tr, s_); return relief(Z + 3 * me, base, me, np.clip(d + .5, 0, 1))
-ALL = dict(cap=cap, iron=iron, crown=crown, pad=pad, plate=plate, scale=scale, red=lambda: cape('red'), night=lambda: cape('night'), phoenix=lambda: cape('phoenix'),
-    pad_s=lambda: pad(True), plate_s=lambda: plate(True), scale_s=lambda: scale(True), **{k: (lambda k=k: saddle(k)) for k in ('s1', 's2', 's3')}, **{k: (lambda k=k: dhelm(k)) for k in ('h0', 'h1', 'h2')}, **{k: (lambda k=k: wing(k)) for k in ('w0', 'w1', 'w2')}, t0=lambda: tail('t0'), t2=lambda: tail('t2'), rib=ribbon)
+ALL = dict(
+    **{k: (lambda k=k: saddle(k)) for k in ('s1', 's2', 's3')}, **{k: (lambda k=k: dhelm(k)) for k in ('h0', 'h1', 'h2')}, **{k: (lambda k=k: wing(k)) for k in ('w0', 'w1', 'w2')}, t0=lambda: tail('t0'), t2=lambda: tail('t2'), rib=ribbon)
 TEX = {'s1', 's2', 's3', 'h0', 'h1', 'h2', 'w0', 'w1', 'w2', 't0', 't2', 'rib'}      # 겉그림은 줄이지 않고 저장한다
 if __name__ == '__main__':
     for n in sys.argv[1:] or ALL: save(n, ALL[n](), *((1, 1) if n in TEX else ()))
