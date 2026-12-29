@@ -18,7 +18,8 @@ body[data-skin=steel] #nb{background:linear-gradient(#2b321f,#14180d);box-shadow
 #gc nav.nv{width:100%}
 /* 마을 */
 #ho #hgo{bottom:calc(var(--nb,0px) + var(--u)*10);height:calc(var(--u)*46)}#ho:not(.nest) #hw{display:none}#ho.nest #hp{bottom:var(--nb,0)}#ho.nest #hw{top:auto;bottom:calc(var(--nb,0px) + var(--u)*70)}
-#ho .sp span{width:max-content;height:auto!important;line-height:1.15!important;padding:calc(var(--u)*4) calc(var(--u)*8)!important;text-align:center}#ho .sp span small{display:block;font:700 .68em/1.25 "Noto Sans KR",sans-serif;color:#ffe3a6}
+/* 건물 이름표: 그림을 가리지 않게 얇은 한 줄로 둔다. 이름만으로 모를 건물에만 하는 일을 작게 붙인다 */
+#ho .sp span{width:max-content;height:auto!important;font-size:.8em!important;line-height:1.2!important;padding:calc(var(--u)*1.5) calc(var(--u)*6)!important;text-align:center;text-shadow:0 0 .25em #000,0 0 .5em #000,0 1px 2px #000}#ho .sp span small{font:700 .8em/1 "Noto Sans KR",sans-serif;color:#ffe3a6;margin-left:.4em}
 /* 내 능력치 */
 #sy{--sy:calc(var(--u)*62)}.sw{margin:calc(var(--u)*12) 0 0;font:400 1.2em/1 var(--f);color:var(--dim)}#sy .sc{width:100%;flex:1 1 0;min-height:0;overflow:hidden auto;touch-action:pan-y;display:grid;gap:calc(var(--u)*7);align-content:start;padding:calc(var(--u)*2) 0}
 .sr{gap:calc(var(--u)*5) calc(var(--u)*9);padding:calc(var(--u)*7) calc(var(--u)*10)}.sr .ib{width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:1.05em}.sr strong{font:400 1.5em/1 var(--f);color:var(--up)}.sr p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:calc(var(--u)*5)}
