@@ -119,8 +119,9 @@ if 'arm' in o: # 팔을 의상 모형들과 같은 각도로 내린다(자세를
 if 'hem' in o: # 윗옷에 가려 안 보이는 속 바지는 뺀다(앉으면 옷 위로 비어져 나온다)
     m=(y>o['hem']+8)&(y<48)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&(abs(x)<125);dz=zz-np.interp(y,[-150,50],[J['hips'][2]]*2);dx_=x-o['dx'];ga=((np.arctan2(dx_,dz)/np.pi+1)*36).astype(int)%72;gy=((y+160)/9).astype(int).clip(0,40);rr=np.hypot(dx_,dz);gm=np.zeros((41,72));np.maximum.at(gm,(gy[m],ga[m]),rr[m])
     gm=np.maximum(gm,np.minimum(np.roll(gm,1,1),np.roll(gm,-1,1)));inn=m&(rr<gm[gy,ga]-11);E=E[~inn[F].all(1)];F=W[E];print('속 바지',int(inn.sum()))
-SLIM={'haram':.87,'ure':.86}
-if who in SLIM and not base and not hero: # 갸름한 얼굴에 맞게 어깨와 팔, 몸통의 너비를 줄인다. 머리는 그대로
+SLIM={'haram':.87,'ure':.86,'haram_base':.9,'ure_base':.95}
+if base:who=name
+if who in SLIM and not hero: # 갸름한 얼굴에 맞게 어깨와 팔, 몸통의 너비를 줄인다. 머리는 그대로
     kx=1-(1-SLIM[who])*(~hdm);X=X*np.stack([kx,kx*0+1,kx*0+1],1);V=V*np.stack([kx[W],kx[W]*0+1,kx[W]*0+1],1)
     for d in(J,END):
         for k in d:d[k]=d[k]*[SLIM[who] if k!='head' else 1,1,1]
