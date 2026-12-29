@@ -116,8 +116,8 @@ function pilot(c,i,w,m,q,h,on=data.p[w]){const u=suitIm(w,m=='j'?'j':'s',on?.sui
 const BD=new Map,BS={haram:[130,1.5,59,1.45],ara:[153,1.32,92,1.35],seorin:[147,1.32,91,1.35],ure:[116,1.5,56,1.45]};   // 원래 옷에 장비를 얹는 자리: 목 y, 크기, 머리 y, 크기
 // Tripo로 만든 3D 모형(tools/make_model.py)이 있는 의상. 받는 동안과 못 받았을 때는 그림으로 세운 몸을 쓴다
 const M3={},MD={};for(const w of['haram','ara','seorin','ure'])for(const s of['dark','fire','sera','abys','emp'])M3[w+'_'+s]=1;
-// 처음 옷은 비행복 모형에 색만 다시 물들인 그림(tools/make_base.py)을 입힌다
-for(const w of['haram','ara','seorin','ure'])M3[w+'_base']=w+'_dark';
+// 처음 옷도 저마다의 모형이 있다
+for(const w of['haram','ara','seorin','ure'])M3[w+'_base']=1;
 // 휴대폰 메모리를 아끼려고 마지막에 쓴 세 벌만 들고 있는다
 function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(2)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
 function bodyOf(w,on={}){if(!Craft3D.ok)return null;const mo=(on.suit||!(on.arm||on.head||on.cape))&&modelOf(w+'_'+(on.suit||'base'));if(mo)return mo;const id=on.suit||'base',f=suitIm(w,'f',id),b=suitIm(w,'b',id);if(!f||!b)return null;const fc=(w=='seorin'||w=='ure')&&IT[id]&&id!='emp'?suitIm(w,'f','emp'):0;if(fc===undefined)return null;const ge=on.suit?[]:[on.arm,on.head,on.cape],key=[w,id,...ge].join();let q=BD.get(key);if(q){BD.delete(key);BD.set(key,q);return q}

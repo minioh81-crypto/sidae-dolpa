@@ -1,6 +1,6 @@
 """Tripo에서 받은 모형(glb를 tools/unpack_glb.mjs로 푼 것)에 뼈 무게를 매겨 게임 파일(img/<이름>.m3d, .webp)로 만든다. 크레딧 0.
 쓰는 법: node tools/unpack_glb.mjs 모형.glb /tmp/h/haram_fire && python3 tools/make_model.py /tmp/h haram_fire
-서린과 우레의 네 의상은 그 사이에 tools/stitch_head.py를 돌린다. 새 의상은 관절 자리(JO)와 옷자락 규칙(cloth)을 더한다.
+그 사이에 tools/stitch_head.py로 주인공의 머리를 붙인다(처음 옷 <이름>_base도 돌려서 머리 자리 .own을 만든다). 새 의상은 관절 자리(JO)와 옷자락 규칙(cloth)을 더한다.
 좌표는 body3d.js와 같다: y 위, 0은 엉덩이, 사람 키 약 755, z 앞. 필요한 것: numpy scipy pillow meshoptimizer"""
 import os,sys,json,struct,numpy as np
 from PIL import Image
@@ -15,9 +15,9 @@ _,W=np.unique(np.round(V*4).astype(int),axis=0,return_inverse=True);W=W.ravel();
 X=np.stack([np.bincount(W,V[:,k],n)/cnt for k in range(3)],1);F=W[E]
 im=Image.open(src+'.jpg').convert('RGB');T=np.asarray(im)/255.;c=T[(UV[:,1]%1*2047).astype(int),(UV[:,0]%1*2047).astype(int)];C=np.stack([np.bincount(W,c[:,k],n)/cnt for k in range(3)],1)
 # 관절 (x, y): 그림에서 잰 자리. z는 그 둘레 점의 가운데
-own=np.zeros(len(V),bool)
-if os.path.exists(src+'.hd') and suit!='emp':a,b2=np.fromfile(src+'.hd','<i4');own[a:b2]=1
-tail=(np.bincount(W[own],minlength=n)>0)|((C[:,2]>C[:,0]+.02)&(C.mean(1)>.4)&(X[:,2]<-22) if name=='seorin_emp' else False) # 깊이를 잴 때 묶은 머리는 뺀다
+own=np.fromfile(src+'.own','u1') # 0 몸, 1 머리, 2 땋은 머리
+base=suit=='base';hdm=np.bincount(W[own==1],minlength=n)>0;hair=(np.bincount(W[own==2],minlength=n)>0)&~hdm;hdm&=~(np.bincount(W[own==0],minlength=n)>0)|base
+tail=hair|(hdm&(X[:,2]<-50)) # 깊이를 잴 때 묶은 머리는 뺀다
 def z(x,y,r=26):
     m=(abs(X[:,1]-y)<12)&(abs(X[:,0]-x)<r)&~(tail&(y>90));q=X[m,2];return (q.min()+q.max())/2 if m.any() else 0
 def fix(X,F): # 떨어져 나온 조각: 심연(남)의 어깨 갑옷은 어깨로 옮기고 앞에 뜬 조각은 버린다
@@ -33,11 +33,14 @@ if suit=='abys' and not fem:
 M=dict(sh=(84,232),el=(103,125),wr=(126,-30),th=(41,-4),kn=(64,-180),an=(72,-338),head=268)
 A=dict(sh=(62,224),el=(86,118),wr=(108,-22),th=(32,8),kn=(30,-135),an=(40,-335),head=262)
 JO={'haram_dark':{**M,'kn':(62,-150),'an':(74,-335)},'haram_emp':{**M,'wr':(128,-20),'an':(78,-338)},'ure_emp':dict(sh=(94,226),el=(122,96),wr=(130,-40),th=(46,-4),kn=(72,-170),an=(98,-345),head=262),
- 'ara_dark':{**A,'th':(36,2),'kn':(48,-150),'an':(64,-335),'wr':(114,-20)},'ara_emp':dict(sh=(68,216),el=(98,110),wr=(124,-10),th=(38,6),kn=(56,-165),an=(70,-335),head=256),'seorin_emp':dict(sh=(62,214),el=(88,108),wr=(116,-10),th=(36,6),kn=(60,-160),an=(72,-335),head=250)}
+ 'ara_dark':{**A,'th':(36,2),'kn':(48,-150),'an':(64,-335),'wr':(114,-20)},'ara_emp':dict(sh=(68,216),el=(98,110),wr=(124,-10),th=(38,6),kn=(56,-165),an=(70,-335),head=256),'seorin_emp':dict(sh=(62,214),el=(88,108),wr=(116,-10),th=(36,6),kn=(60,-160),an=(72,-335),head=250),
+ # 처음 옷: dx는 두 다리의 가운데, hem은 윗옷 끝, arm은 팔을 몸 쪽으로 내리는 각도
+ 'haram_base':dict(sh=(88,205),el=(130,92),wr=(166,-8),th=(44,-6),kn=(56,-190),an=(58,-335),head=248,dx=15,hem=-98,arm=.2),'ara_base':dict(sh=(72,200),el=(112,85),wr=(152,-8),th=(37,2),kn=(42,-172),an=(47,-332),head=232,dx=3,arm=.2),
+ 'seorin_base':dict(sh=(80,198),el=(126,88),wr=(170,-6),th=(36,2),kn=(40,-182),an=(44,-335),head=242,dx=10,hem=-146,arm=.2),'ure_base':dict(sh=(75,195),el=(126,75),wr=(162,-4),th=(40,2),kn=(50,-190),an=(52,-335),head=218,dx=6,hem=-120,arm=.18)}
 o=JO.get(name) or JO.get({'seorin':'ara','ure':'haram'}.get(who,who)+'_'+suit) or(A if fem else M)
 J={'hips':(0,0),'chest':(0,85),'head':(0,o['head'])}
 for s,g in(('L',-1),('R',1)):
-    for k,q in(('up','sh'),('fo','el'),('th','th'),('ca','kn'),('ft','an')):J[k+s]=(g*o[q][0],o[q][1])
+    for k,q in(('up','sh'),('fo','el'),('th','th'),('ca','kn'),('ft','an')):J[k+s]=(g*o[q][0]+(o.get('dx',0) if q in('th','kn','an') else 0),o[q][1])
 J={k:np.array([x,y,z(x,y)]) for k,(x,y) in J.items()}
 lr=dict(th=32 if fem else 36,ca=25 if fem else 29)
 for k in('thL','thR','caL','caR'): # 다리의 깊이는 옷자락이 없는 앞면에서 잰다
@@ -48,6 +51,7 @@ END={'hips':(0,70),'chest':(0,235),'head':(0,345),'foL':(-o['wr'][0],o['wr'][1])
 for s in'LR':END['up'+s]=J['fo'+s];END['th'+s]=J['ca'+s];END['ca'+s]=J['ft'+s];END['ft'+s]=J['ft'+s]+[-6 if s=='L' else 6,-34,42]
 B=list(J);RAD=dict(hips=60,chest=64,head=44,up=34,fo=26,th=38,ca=31,ft=26)
 if fem:RAD.update(hips=54,chest=54,up=27,fo=22)
+if base:RAD.update({'up':34,'fo':27,'th':40,'ca':36} if name=='ara_base' else {'hips':72,'chest':70,'up':42,'fo':36,'th':46,'ca':40})
 def seg(a,b,sx=1):
     d=b-a;t=np.clip(((X-a)@d)/(d@d),0,1);q=X-(a+t[:,None]*d);q=q*[sx,1,1];return np.sqrt((q**2).sum(1))
 D=np.stack([seg(J[k],END[k],.72 if k in('chest','hips') else 1)/RAD[k[:2] if k[:2] in RAD else k] for k in B],1)
@@ -60,7 +64,10 @@ r,g,b=C.T;red=(r>.28)&(r>2.1*g)&(r>1.7*b)
 hand=np.isin(hard,[B.index('foL'),B.index('foR')])&(y>-75)&(abs(x)>o['wr'][0]-31)
 far=leg/np.interp(y,[-330,-200,-100,0],[24,27,33,40] if not fem else [22,25,29,37]) # 다리 살보다 얼마나 먼지
 rim=np.interp(y,[-60,10,75],[90,84,79] if fem else [102,92,82] if name!='seorin_emp' else [96,90,80])
-if suit!='dark' and name not in('ure_emp','ara_emp'): # 손 옆의 옷자락은 팔이 아니다
+if base: # 소매와 윗옷 가르기
+    m=np.isin(hard,[B.index(k) for k in('foL','foR','upL','upR')])&(y<140)&(abs(x)<np.interp(y,[0,60,100,140],[122,104,84,74] if not fem else [120,98,76,66]));D2=D.copy();D2[:,[B.index(k) for k in('foL','foR','upL','upR')]]=99;hard[m]=D2[m].argmin(1);hand&=~m
+    m=(y<60)&(y>-90)&(abs(x)>128);hard[m]=np.where(x[m]<0,B.index('foL'),B.index('foR'))
+elif suit!='dark' and name not in('ure_emp','ara_emp'): # 손 옆의 옷자락은 팔이 아니다
     m=np.isin(hard,[B.index('foL'),B.index('foR')])&(y<75)&((abs(x)<rim)|(red&(y<0)));D2=D.copy();D2[:,[B.index(k) for k in('foL','foR','upL','upR')]]=99;hard[m]=D2[m].argmin(1);hand&=~m
 if suit=='dark':
     m=(y<10)&(y>-90)&(abs(x)>(90 if fem else 97));hard[m]=np.where(x[m]<0,B.index('foL'),B.index('foR'))
@@ -83,15 +90,8 @@ for v in(1,0):
     m=np.flatnonzero(coat==v);k,l=connected_components(G[m][:,m]);s=np.bincount(l);coat[m[s[l]<120]]=1-v
 w0=coat.copy()
 for _ in range(2):coat=.5*coat+.5*(Ad@coat)
-hair=np.zeros(n,bool)
-if who=='seorin': # 묶은 머리
-    hair=(b>r+.02)&(C.mean(1)>.4)&(zz<-22)&(y>95)|(zz<-56)&(y>95)|(y>232)&(b>r+.02)&(C.mean(1)>.4)&(abs(x)<45)
-cape=np.zeros(n,bool);hd=np.zeros(n,bool)
-if own.any():hd[W[own]]=1;hd&=y>200;hair&=np.bincount(W[own],minlength=n)>0
-if name=='ure_emp':hd=(y>262-.32*zz)&(abs(x+9)<52)
-if name=='ara_emp':hd=(y>251)&(C.mean(1)<.35)&(abs(x)<50)
+cape=np.zeros(n,bool);hd=hdm|hair
 hard[hd]=B.index('head')
-hard[hair]=B.index('head')
 if name=='ure_emp':cape=(x>20)&(y>-70)&(y<215)&(zz<20)&(red|((zz<-38)&(x>40)));hard[cape]=B.index('chest');coat[cape]=0
 R=np.zeros((n,len(B)));R[np.arange(n),hard]=1
 for _ in range(10):R=.4*R+.6*(Ad@R)
@@ -100,10 +100,16 @@ for _ in range(2):R[m]=(.5*R+.5*(Ad@R))[m]
 f=np.clip((24-y)/42,0,1);coat*=f*f*(3-2*f) # 허리 쪽은 천천히 옷자락으로 넘어간다
 if hair.any():
     f=np.clip((y-170)/110,0,1);f=f*f*(3-2*f);R[hair]=0;R[hair,B.index('head')]=f[hair];R[hair,B.index('chest')]=1-f[hair]
-if name in('ara_emp','seorin_emp'): # 치마는 두 허벅지를 따라 벌어진다
-    top=78;sk=(y<top)&(y>(-24 if name=='ara_emp' else -64))&(coat<.5)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&((D[:,B.index('hips')]>.72)|(y<20))
-    f=np.clip((top-y)/75,0,1);f=f*f*(3-2*f);q=np.clip(.5+x/70,0,1);q=q*q*(3-2*q);R[sk]=0;R[sk,B.index('hips')]=1-f[sk];R[sk,B.index('thL')]=(f*(1-q))[sk];R[sk,B.index('thR')]=(f*q)[sk]
+if name in('ara_emp','seorin_emp') or 'hem' in o: # 치마는 두 허벅지를 따라 벌어진다
+    top=60 if base else 78;sk=(y<top)&(y>(o['hem'] if base else -24 if name=='ara_emp' else -64))&(coat<.5)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&((D[:,B.index('hips')]>.72)|(y<20))
+    f=np.clip((top-y)/75,0,1);f=f*f*(3-2*f);q=np.clip(.5+(x-o.get('dx',0))/(110 if base else 70),0,1);q=q*q*(3-2*q);R[sk]=0;R[sk,B.index('hips')]=1-f[sk];R[sk,B.index('thL')]=(f*(1-q))[sk];R[sk,B.index('thR')]=(f*q)[sk]
     for _ in range(3):R=.5*R+.5*(Ad@R)
+if base: # 팔을 의상 모형들과 같은 각도로 내린다(자세를 함께 쓰려고)
+    X0=X.copy()
+    for s_,g_ in(('L',1),('R',-1)):
+        t=g_*o['arm'];c_,d_=np.cos(t),np.sin(t);Q=np.array([[c_,-d_,0],[d_,c_,0],[0,0,1]]);j=J['up'+s_];w=(R[:,B.index('up'+s_)]+R[:,B.index('fo'+s_)])[:,None];X=X+w*((X0-j)@Q.T+j-X0)
+        for d in(J,END):d['fo'+s_]=(d['fo'+s_]-j)@Q.T+j
+    V=X[W];X=np.asarray(X)
 # 점마다 뼈 네 개
 top=np.argsort(-R,1)[:,:4];wt=np.take_along_axis(R,top,1);wt/=wt.sum(1,keepdims=True)
 # 법선

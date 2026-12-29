@@ -1,8 +1,10 @@
-"""한 모형의 머리를 떼고 다른 모형의 머리를 붙인다. 크레딧 0. 결과는 unpack_glb.mjs가 푼 것과 같은 꼴이라 make_model.py에 바로 넣는다.
-쓰는 법: python3 tools/stitch_head.py <푼 모형 폴더> seorin_fire   (서린은 ara_*, 우레는 haram_*의 몸을 쓰고 머리는 <이름>_emp에서 온다)
-좌표는 make_model.py와 같다. 필요한 것: numpy scipy pillow"""
-import sys,numpy as np
-from PIL import Image
+"""처음 옷을 입은 새 모형(<이름>_base)의 머리를 떼어 의상 모형의 몸에 붙인다. 크레딧 0. 결과는 unpack_glb.mjs가 푼 것과 같은 꼴이라 make_model.py에 바로 넣는다.
+쓰는 법: python3 tools/stitch_head.py <푼 모형 폴더> <이름_의상 | 이름_base>...   결과: <폴더>/out/<이름_의상>.*
+서린은 ara_*, 우레는 haram_*의 몸을 쓴다(예복은 저마다의 몸). <이름>_base는 붙이지 않고 머리와 땋은 머리의 자리(.own)만 적는다.
+.own은 점마다 0 몸, 1 머리, 2 등으로 늘어진 땋은 머리. 좌표는 make_model.py와 같다. 필요한 것: numpy scipy pillow"""
+import sys,os,shutil,numpy as np
+from PIL import Image,ImageDraw
+from scipy.ndimage import gaussian_filter
 from scipy.signal import fftconvolve
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -13,32 +15,62 @@ def load(s):
     return V,U%1,np.fromfile(s+'.idx','<u2').reshape(-1,3).astype(int),T,T[(U[:,1]%1*2047).astype(int),(U[:,0]%1*2047).astype(int)]/255.
 def comps(n,E):return connected_components(coo_matrix((np.ones(2*len(E)),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,2]])),(n,n)))[1]
 def weld(V):_,W=np.unique(np.round(V*4).astype(int),axis=0,return_inverse=True);return W.ravel()
-# 머리: cut(뒤가 높은 자르는 면) y>a-b*z, s 크기, d 옮김. 몸: 같은 면 위의 것을 떼되 옷깃(keep)은 남긴다
-HEAD={'seorin':dict(a=254,b=.25,s=1.03,c=(0,250,18),d=(0,18.5,-3)),'ure':dict(a=262,b=.32,s=1,c=(-9,257,10),d=(11.5,9.5,3))}
-NECK={'seorin':((0,248,2,286,14),15,14),'ure':((2,246,2,290,12),22,21.5)} # (x, 아래 y, z, 위 y, z), 굵기
-ADJ={'ure_dark':(0,-1,-2),'ure_sera':(1,1,0),'ure_abys':(0,0,0),'seorin_dark':(0,0,-6),'seorin_sera':(0,0,-3)}
-def head(who,V,C,E):
-    h=HEAD[who];x,y,z=V.T;up=y>h['a']-h['b']*z
-    if who=='seorin': # 묶은 머리와 옆머리: 푸른빛이 도는 밝은 색이고 위에서 이어진 것
-        W=weld(V);n=W.max()+1;hair=(C[:,2]>C[:,0]+.02)&(C.mean(1)>.4)&(y>95)|(z<-52)&(y>95);ok=up|hair;F=E[ok[E].all(1)];l=comps(n,W[F]);t=np.unique(l[W[up&(y>300)]],return_counts=True);up=ok&(l[W]==t[0][t[1].argmax()])
-    return E[up[E].all(1)]
-def body(name,V,C,E):
-    who,suit=name.split('_');x,y,z=V.T;r,g,b=C.T
-    if who=='seorin':
+def big(V,E,least=500):                                     # 작은 조각을 버린다
+    W=weld(V);l=comps(W.max()+1,W[E])[W];c=np.bincount(l[E[:,0]]);return E[c[l[E[:,0]]]>=least]
+# 새 머리의 자리: 얼굴 가운데 x, 턱 끝 y, 코끝 z, 의상에 붙일 때의 크기
+AT={'haram':(12,251,47,.95),'ara':(1,245,45,.96),'seorin':(2,251,39,.96),'ure':(5,225,51,1.0)}
+# 의상의 원래 얼굴 자리: 얼굴 가운데 x, 턱 끝 y, 코끝 z
+TO={'haram_dark':(1,262,45),'haram_fire':(-3,266,52),'haram_sera':(3,264,49),'haram_abys':(-2,261,48),'haram_emp':(-2,260,51),'ure_emp':(-13,258,45),
+ 'ara_dark':(0,265,45),'ara_fire':(1,266,50),'ara_sera':(-1,267,45),'ara_abys':(1,267,50),'ara_emp':(4,259,46),'seorin_emp':(0,252,48)}
+SKIN={'seorin':np.array([.73,.565,.49])} # 볼이 붉어서 얼굴에서 재면 너무 분홍빛이다
+BODY={'seorin':'ara','ure':'haram'}
+def head(who,V,C):
+    """점마다 0 몸, 1 머리, 2 땋은 머리"""
+    x,y,z=V.T;r,g,b=C.T;m=np.zeros(len(V),int)
+    if who=='haram':
+        red=(r>1.75*g)&(r>.22);m[(y>262-.28*z)&~(red&(y<274)&~((z>22)&(abs(x-12)<34)))]=1;m[(z>12)&(abs(x-12)<30)&(y>247)&(r>.4)]=1
+    elif who=='ara':m[y>236-.28*z]=1
+    elif who=='ure':m[(y>230-.26*z)&~((y<275)&(b>r-.01)&(C.mean(1)>.28))]=1
+    else:
+        m[(y>262)&((abs(x)<48)|(y>280))]=1;m[(y>241)&(z>4)&(abs(x-2)<33)&((r>.45)|(C.mean(1)<.2))]=1
+        br=(abs(x)<23)&(y>90)&(y<=270)&(z<np.interp(y,[90,150,200,235,262,270],[-74,-76,-78,-72,-50,-40]));m[br&~((y>150)&(C.mean(1)>.17)&(x<-12))]=2
+    return m
+def body(who,suit,V,C,E):
+    fem=who in('ara','seorin');x,y,z=V.T;r,g,b=C.T;skin=(r>.45)&(r-b>.12)&(r-b<.5)
+    if suit=='emp':
+        if who=='haram':off=(y>272-.23*z)|(skin&(y>255-.23*z)&(abs(x+2)<30)&(r<1.55*b+.12))
+        elif who=='ure':off=(y>264-.25*z)|(skin&(y>250-.25*z)&(abs(x+13)<27)&(r<1.55*b+.12))
+        elif who=='ara':off=(y>258-.17*z)|((y>253)&(abs(x)<56)&(C.mean(1)<.34))|((y>262)&(abs(x)<60))
+        else:
+            up=y>254-.25*z;W=weld(V);n=W.max()+1;hair=(b>r+.02)&(C.mean(1)>.4)&(y>95)|(z<-52)&(y>95);bits=((y>232)&(abs(x)>17)&(b>r-.02)&(C.mean(1)>.33))|((z<-62)&(y>95));ok=up|hair;F=E[ok[E].all(1)];l=comps(n,W[F]);t=np.unique(l[W[up&(y>300)]],return_counts=True);off=ok&(l[W]==t[0][t[1].argmax()])|bits
+    elif fem:
         off=y>270.5-.25*z
         if suit!='dark':off|=(y>258)&(abs(x)>23.5)&(z>-12)
         else:off|=(y>262)&(abs(x)>27)
-        off|=(y>264)&(r<.36)&(r-g<.13)&(b<r*1.08) # 단발 끝
+        off|=(y>264)&(r<.36)&(r-g<.13)&(b<r*1.08)          # 단발 끝
     else:
-        off=(y>269-.32*z);cx=x-3
-        # 옷깃: 머리 둘레 밖이거나 천 색
-        ring=(y<296)&((abs(cx)>31+np.maximum(0,y-285)*.4)|(z<(-19 if suit in('fire','sera') else -26))&(y<289))
+        off=(y>269-.32*z);cx=x-3;ring=(y<296)&((abs(cx)>31+np.maximum(0,y-285)*.4)|(z<(-19 if suit in('fire','sera') else -26))&(y<289))   # 옷깃은 남긴다
         cloth={'fire':(r>1.9*g)&(r>.2)&(g<.25),'sera':(r>.5)&(r-b<.16),'abys':(b>r*1.02),'dark':(r>1.9*g)&(r>.2)&(g<.25)}[suit]&(y<290)
-        skin=(r>.45)&(r-b>.12)&(r-b<.5)&(abs(cx)<36)&(y>279)&(z>-14)
-        if suit!='dark':off&=~((ring|cloth)&~skin)
+        sk=skin&(abs(cx)<36)&(y>279)&(z>-14)
+        if suit!='dark':off&=~((ring|cloth)&~sk)
         off|=(y>261-.32*z)&(r>.4)&(r-b>.12)&(r-b<.5)&(abs(cx)<30)&(z>-14)&(g>.25)&((suit!='sera')|(r-b>.2))
     F=E[~off[E].any(1)];W=weld(V);l=comps(W.max()+1,W[F])[W];c=np.bincount(l[np.unique(F)],minlength=l.max()+1);lo=np.full(l.max()+1,1e9);np.minimum.at(lo,l[np.unique(F)],y[np.unique(F)])
-    return F[~((c[l]<400)&(lo[l]>255))[F[:,0]]] # 떨어져 남은 머리카락 조각을 버린다
+    return F[~((c[l]<400)&(lo[l]>(250 if suit=='emp' else 255)))[F[:,0]]]   # 떨어져 남은 머리카락 조각을 버린다
+def tone(T,a,b,sure=None):
+    """몸의 살빛 a를 머리의 살빛 b에 맞춘다. 금빛 장식과 천은 건드리지 않는다"""
+    q=T/255.;r,g,bl=q[...,0],q[...,1],q[...,2];mx=q.max(2);sat=(mx-q.min(2))/np.maximum(mx,.02);ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+    h=(g-bl)/np.maximum(mx-q.min(2),.02);m=ss(.38,.5,mx)*ss(.12,.19,sat)*(1-ss(.44,.54,sat))*(r>=g)*(g>=bl*.97)*(1-ss(.52,.66,h));w=(np.asarray(b)/np.asarray(a))
+    if sure is not None:
+        # 어깨의 번들거리는 흰빛과 분홍빛도 살로 본다
+        k=sure*ss(.4,.5,mx)*(1-ss(.5,.6,sat));q=q*(1-k[...,None])+(np.asarray(a)*np.clip(mx/a[0],.6,1.12)[...,None]**1.1*.7+q*.3)*k[...,None];m=np.maximum(m,k)
+    return (np.clip(q*(1-m[...,None])+q*w*m[...,None],0,1)*255).astype(np.uint8)
+def shoulder(V,U,E,C):
+    """맨어깨의 자리(질감 위). 목걸이와 옷은 뺀다"""
+    x,y,z=V.T;m=(y>214)&(y<256)&(abs(x)>27)&(abs(x)<90)&(C.mean(1)>.42);im=Image.new('L',(2048,2048));d=ImageDraw.Draw(im)
+    for t in E[m[E].all(1)]:d.polygon([tuple(q) for q in U[t]*2047],fill=255,outline=255)
+    return gaussian_filter(np.asarray(im)/255.,1.)
+def skinof(C,m,hi=55):
+    q=C[m];r,g,b=q.T;k=(r>.5)&(r-g>.08)&(r-g<.3)&(g-b>.02)&(g-b<.2);return np.percentile(q[k],hi,axis=0) if k.sum()>40 else None
 def pack(U0,E0,T0,U1,E1,T1):
     G=8;N=256;rng=np.random.default_rng(0)
     def mark(U,E,o,sh=(0,0),k=1.):
@@ -63,19 +95,25 @@ def pack(U0,E0,T0,U1,E1,T1):
         d=(np.array([x,y])-lo)*G;U[np.unique(F)]=(U1[np.unique(F)]*2048*k+d)/2048;M=np.repeat(np.repeat(m,G,0),G,1);yy,xx=np.nonzero(M);sy=yy+int(lo[1])*G;sx=xx+int(lo[0])*G;q=(sy>=0)&(sx>=0)&(sy<len(S))&(sx<len(S));T[(yy+y*G)[q],(xx+x*G)[q]]=S[sy[q],sx[q]]
     return U0*kb,U,T,(kb,k)
 if __name__=='__main__':
-    src,name=sys.argv[1:3];who,suit=name.split('_');BV,BU,BE,BT,BC=load(f"{src}/{dict(seorin='ara',ure='haram')[who]}_{suit}");HV,HU,HE,HT,HC=load(f'{src}/{who}_emp')
-    HE=head(who,HV,HC,HE);BE=body(name,BV,BC,BE);h=HEAD[who];HV=(HV-h['c'])*h['s']+h['c']+h['d']+ADJ.get(name,(0,0,0))
-    if who=='seorin' and suit!='emp': # 왕관은 예복의 것이라 은빛 머리 장식으로
-        T=HT/255.;gold=(T[...,0]-T[...,2]>.10);l=T.mean(2)
-        m=np.zeros(gold.shape,bool);top=HE[(HV[HE][:,:,1]>334).all(1)];a=np.random.default_rng(1).random((len(top),900,2));q=a.sum(2)>1;a[q]=1-a[q];t=HU[top]*2047;p=(t[:,None,0]+a[...,:1]*(t[:,None,1]-t[:,None,0])+a[...,1:]*(t[:,None,2]-t[:,None,0])).astype(int);m[p[...,1],p[...,0]]=1
-        T=np.where((gold&m)[...,None],np.clip(l[...,None]*[1.12,1.17,1.3],0,1),T);HT=(T*255).astype(np.uint8)
-    BU,HU,T,k=pack(BU,BE,BT,HU,HE,HT)
-    # 두 목 사이를 잇는 살색 기둥
-    c,r0,r1=NECK[who];c=np.array(c,float);c[[0,2,4]]+=np.array(ADJ.get(name,(0,0,0)))[[0,2,2]];sk=(HV[:,1]<(284 if who=='seorin' else 286))&(HC[:,0]-HC[:,2]>.1)&(HC[:,0]>.5);i=np.flatnonzero(sk&np.isin(np.arange(len(HV)),HE));i=i[np.argsort(abs(HC[i]-np.median(HC[i],0)).sum(1))[0]];NV=[];NE=[]
-    for j in range(7):
-        t=j/6
-        for q in range(20):a=q/20*2*np.pi;r=r0+(r1-r0)*t;NV.append([c[0]+np.sin(a)*r,c[1]+(c[3]-c[1])*t,c[2]+(c[4]-c[2])*t+np.cos(a)*r])
-    for j in range(6):
-        for q in range(20):k0=j*20+q;k1=j*20+(q+1)%20;NE+=[[k0,k1,k0+20],[k1,k1+20,k0+20]]
-    V=np.r_[BV,HV,NV];U=np.r_[BU,HU,np.repeat(HU[i][None],140,0)];E=np.r_[BE,HE+len(BV),np.array(NE)+len(BV)+len(HV)];u,i=np.unique(E,return_inverse=True);V=V[u];E=i.reshape(-1,3);U=U[u]
-    V=V+[0,17.5,0];P=np.stack([V[:,2],V[:,1],-V[:,0]],1)/K;o=f'{src}/{name}';P.astype('<f4').tofile(o+'.pos');U.astype('<f4').tofile(o+'.uv');E.astype('<u2').tofile(o+'.idx');Image.fromarray(T).save(o+'.jpg',quality=95);np.array([(u<len(BV)).sum(),(u<len(BV)+len(HV)).sum()],'<i4').tofile(o+'.hd');print(name,len(V),len(E),'머리 삼각형',len(HE),'질감 배율',k)
+    src=sys.argv[1];os.makedirs(src+'/out',exist_ok=True)
+    for name in sys.argv[2:]:
+        who,suit=name.split('_');HV,HU,HE,HT,HC=load(f'{src}/{who}_base');M=head(who,HV,HC);o=f'{src}/out/{name}'
+        if suit=='base':
+            for e in('pos','uv','idx','jpg'):shutil.copy(f'{src}/{name}.{e}',f'{o}.{e}')
+            M.astype('u1').tofile(o+'.own');print(name,np.bincount(M));continue
+        bn=name if suit=='emp' else BODY.get(who,who)+'_'+suit;BV,BU,BE,BT,BC=load(f'{src}/{bn}');BE=body(who,suit,BV,BC,BE);F=HE[(M[HE]>0).all(1)];F=big(HV,F)
+        # 살빛은 새 얼굴에 맞춘다
+        hs=skinof(HC,(M==1)&(HV[:,2]>10),72 if who in('ara','seorin') else 55);bs=skinof(BC,(BV[:,1]>150)&(BV[:,1]<275)) if suit in('fire','sera','abys') else None
+        hs=SKIN.get(who,hs)
+        if bs is not None and hs is not None:BT=tone(BT,bs,hs,shoulder(BV,BU,BE,BC) if who in('ara','seorin') else None);print(name,'살빛',bs.round(2),'->',hs.round(2))
+        hx,hy,hz,s=AT[who];t=np.array(TO[bn],float);V1=(HV-[hx,hy,hz])*s+t;V1[:,2]+=(M==2)*np.interp(V1[:,1],[215,265],[15,0])
+        BU,U1,T,k=pack(BU,BE,BT,HU,F,HT)
+        # 두 목 사이를 잇는 살색 기둥
+        fem=who in('ara','seorin');r0,r1=(15,15) if fem else (20,21);cz=t[2]-44;i=np.flatnonzero((M==1)&(HV[:,2]>10)&(HV[:,1]<hy+16)&np.isin(np.arange(len(HV)),F));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-30,t[1]+(48 if who=='haram' else 14)
+        for j in range(7):
+            q=j/6
+            for a in np.arange(20)/20*2*np.pi:r=r0+(r1-r0)*q;NV.append([t[0]+np.sin(a)*r,y0+(y1-y0)*q,cz-4+6*q+np.cos(a)*r])
+        for j in range(6):
+            for q in range(20):k0=j*20+q;k1=j*20+(q+1)%20;NE+=[[k0,k1,k0+20],[k1,k1+20,k0+20]]
+        V=np.r_[BV,V1,NV];U=np.r_[BU,U1,np.repeat(U1[i][None],140,0)];own=np.r_[np.zeros(len(BV),int),M,np.ones(140,int)];E=np.r_[BE,F+len(BV),np.array(NE)+len(BV)+len(HV)];u,i=np.unique(E,return_inverse=True);V=V[u];E=i.reshape(-1,3);U=U[u]
+        V=V+[0,17.5,0];P=np.stack([V[:,2],V[:,1],-V[:,0]],1)/K;P.astype('<f4').tofile(o+'.pos');U.astype('<f4').tofile(o+'.uv');E.astype('<u2').tofile(o+'.idx');Image.fromarray(T).save(o+'.jpg',quality=95);own[u].astype('u1').tofile(o+'.own');print(name,len(V),len(E),'머리',len(F),'질감 배율',k)
