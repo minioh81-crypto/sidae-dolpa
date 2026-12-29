@@ -15,6 +15,6 @@ Object.assign(MP,{q:'M5 2H19V22H5ZM8 6V8.4H16V6ZM8 11V13.4H16V11ZM8 16V18.4H13V1
 
 // MI(이름) 그림 글자, CO 금화, HEX 부위 색, BAR(제목, 금화) 뒤로 버튼이 있는 맨 윗줄
 const MI=(k,c='')=>`<svg class="mi ${c}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${MP[k]}"/></svg>`,CO='<i class="co"></i>',
- HEX={a:'#ff6a3d',h:'#a45cff',w:'#28b4f0',t:'#f5b321',b:'#ff4d7d'},
+ HEX={a:'#d98a4a',h:'#c9a45e',w:'#8fa9c4',t:'#d8b458',b:'#c2604e'},
  BAR=(t,gold,id='')=>`<div class="gh"><button class="bk" data-back="1" ${id?`id="${id}"`:''} aria-label="돌아가기">${MI('back')}</button><h2>${t}</h2><span class="au" aria-label="금화 ${gold}">${CO}${gold}</span></div>`,
  TURNER=(n,l,r)=>`<div class="nm"><button data-mv="-1" id="${l}" aria-label="이전">${MI('back')}</button><b>${n}</b><button data-mv="1" id="${r}" class="rv" aria-label="다음">${MI('back')}</button></div>`;
