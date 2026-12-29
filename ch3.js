@@ -182,7 +182,7 @@ const spr=(i,x,y,w,a=1)=>{const h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha
 // 4단계부터 함께 나는 호위선, 분신, 위성
 function escort(P,rank){if(P.out)return;const s=g.scale();if(rank>3)for(const m of[-1,1])spr(g.mate(g.kit()),P.x+m*(s*42+12),P.y+22+3*sin(g.t*3+m),26*s);
  if(P.clone>0&&P.dodge<=0){const i=I[g.kit()+(rank<3?1:rank<5?3:5)],a=(P.clone<1.5?.3+.25*sin(g.t*24):.55);c.globalCompositeOperation='lighter';for(const m of[-1,1]){put(G.cyan,P.x+m*50*s,P.y,34*s,.35);spr(i,P.x+m*50*s,P.y+6,62*s,a)}c.globalCompositeOperation='source-over'}
- if(P.wp=='sat'&&P.dodge<=0)for(const[x,y]of sats()){c.globalCompositeOperation='lighter';put(G.gold,x,y,17,.8);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#fff6d8';c.strokeStyle='#a86a1a';c.lineWidth=1.6;c.beginPath();c.arc(x,y,5.4,0,T);c.fill();c.stroke()}}
+ if(P.wp=='sat'&&P.dodge<=0)sats().forEach(([x,y],i)=>g.SA.sat(x,y,i));c.globalCompositeOperation='source-over';c.globalAlpha=1}
 function drawB(b){if(b.k=='ray'){c.globalAlpha=.5;c.fillStyle='#20b8ff';c.fillRect(b.x-3.4*b.w,b.y-20,6.8*b.w,44);c.globalAlpha=1;c.fillStyle='#e8fdff';c.fillRect(b.x-1.3*b.w,b.y-19,2.6*b.w,40)}
  else if(b.k=='plas'){const q=1+.12*sin(g.t*30);put(G.wind,b.x,b.y,b.r*1.6*q,.8);put(G.white,b.x,b.y,b.r*.62*q,.9)}
  else if(b.k=='phot'){put(G.vio,b.x,b.y,14);put(G.white,b.x,b.y,6)}
