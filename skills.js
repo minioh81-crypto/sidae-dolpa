@@ -39,7 +39,7 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;P.stun=max(0,(P.stun||0)-dt
    if(s.hole){const[x,y,v]=s.hole,q=hypot(x-P.x,y-P.y)||1,k=min(1,q/40)*v*dt*(q<260?1:.4);P.tx=cl(P.tx+(x-P.x)/q*k,22,W-22);P.ty=cl(P.ty+(y-P.y)/q*k,90,H-46)}}
   if(s.t>s.d&&!BK.hz().some(h=>h.t<h.T))cur=null;return}
  const mid=!!(b.k&&g.DEF[b.k].half);b.sl=b.sl||BK.skills(b);b.sw=(b.sw??(mid?3:4))-dt*g.BS;
- if(b.sw<0&&ready(b)){begin(b,b.sl[(b.si=(b.si??-1)+1)%b.sl.length]);b.sw=(mid?8:b.hp/b.mx<.5?6.5:8.5)+cur.d*g.BS}}
+ if(b.sw<0&&ready(b)){begin(b,b.sl[(b.si=(b.si??-1)+1)%b.sl.length]);b.sw=(mid?8/(g.DEF[b.k].q||1):b.hp/b.mx<.5?6.5:8.5)+cur.d*g.BS}}
 
 /* ========== 강해진 하급 적 ==========  붉은 기운이 돌고, 단단하고, 따로 한 번 더 쏜다 */
 function elite(e,d){if(e.y<40||e.y>370)return;e.es=(e.es??.8+R()*.6)-d;if(e.es>0)return;e.es=2.4*g.CM/.6;
