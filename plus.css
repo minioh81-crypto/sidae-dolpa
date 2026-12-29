@@ -16,3 +16,5 @@
 .md{display:inline-flex;gap:.25em;margin-left:.5em;vertical-align:middle}.md u{width:.72em;height:.72em;border-radius:50%;background:#0b0c10;border:1px solid var(--sb)}.md .m0{background:#c07a45}.md .m1{background:#cfd6de}.md .m2{background:#ffcf4a}#rc nav{gap:calc(var(--u)*4)}#rc nav button{padding:0;font-size:1em}#en .ck{color:var(--gold);font-weight:400}#en p{word-break:keep-all}
 
 .hl{display:grid;width:100%;grid-template-columns:4em 1fr;gap:.1em .7em;align-items:baseline;text-align:left;padding:.55em .2em;border-top:1px solid #ffffff1f;opacity:.55}.hl.on{opacity:1}.hl i{font-style:normal;font-size:.92em}.hl b{font:400 1.1em/1.2 var(--h)}.hl.on b,.hl.on i{color:var(--gold)}.hl p{grid-column:2;margin:0!important;font-size:.88em}
+
+#rc #xl.r>.mg{grid-template-columns:calc(var(--u)*64) 1fr auto}#rc #xl.r .mg canvas{width:calc(var(--u)*64);height:calc(var(--u)*64)}#rc #xl.r .mg button{grid-row:1;grid-column:3;min-width:calc(var(--u)*72);height:calc(var(--u)*46)}
