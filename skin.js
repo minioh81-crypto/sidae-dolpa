@@ -1,9 +1,9 @@
-// 시대별 화면 디자인: 1장은 판 없이 가는 금선과 빛, 2장은 철판, 3장은 흰 세라믹과 푸른 빛. 버튼 그림은 tools/make_skin.py로 만들고, 메뉴 모양은 skin.css에 있다.
+// 시대별 화면 디자인: 1장은 판 없이 가는 금선과 빛, 2장과 3장은 같은 그림을 구릿빛, 얼음빛으로 물들인 것(전투 중 단추와 계기만 철판, 세라믹). 버튼 그림은 tools/make_skin.py로 만들고, 메뉴 모양은 skin.css에 있다.
 // 장을 더할 때는 SKIN.of에 이름을, C에 색(제목, 게이지, 테두리)을, 글꼴이 다르면 FN에 글꼴을 넣고 skin/<이름>/ 그림을 만든다.
 const SKIN=c=>{
 const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'gold','steel','ceramic'],FN={gold:'"Song Myung",'},C={gold:['#f0d59c','#ffb45a','#d9b878'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
 const IM={},NAMES=['go','go2','sub','sub2','tab','tabon','row','board','card','cardon','emb','n','nsel','nlock','b','bsel','block','act','acton','hud','hud2'];
-const loads=of.slice(1).flatMap(k=>{IM[k]={};return NAMES.map(n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>r();i.src=`skin/${k}/${n}.webp`;IM[k][n]=i}))});
+const loads=of.slice(1).flatMap(k=>{IM[k]={};return NAMES.map(n=>new Promise(r=>{const i=new Image;i.onload=i.onerror=()=>r();i.src=`skin/${k}/${n}.webp${k=='gold'?'':'?v=2'}`;IM[k][n]=i}))});
 let cur='gold';const wear=ch=>{cur=of[ch]||'gold';document.body.dataset.skin=cur};
 const plate=(n,x,y,w,h)=>{const i=IM[cur][n];if(i.naturalWidth)c.drawImage(i,x-5,y-5,w+10,h+10)}; // 그림 둘레 5칸은 그림자 자리
 const ICO={roll:x=>{x.beginPath();x.arc(0,0,8.2,-2.5,1.9);x.stroke();x.beginPath();x.moveTo(-11.5,-6.5);x.lineTo(-2.2,-9.2);x.lineTo(-5,0);x.fill();x.beginPath();x.arc(0,0,2.6,0,T);x.fill()},burst:x=>{x.beginPath();for(let i=0;i<16;i++){const a=i*PI/8-PI/2,r=i%2?4.6:i%4?8.5:12.5;x.lineTo(cos(a)*r,sin(a)*r)}x.fill()}};
