@@ -1,4 +1,4 @@
-"""망토와 용 장비의 겉그림(img/g_<이름>.webp)을 만든다. 머리와 갑옷은 tools/make_armor.py가 만든다. 모양을 수식(거리장)으로 세우고 빛을 계산해 입체로 그린다. 크레딧 0.
+"""용 장비의 겉그림(img/g_<이름>.webp)을 만든다. 망토는 tools/paint_capes.py가 만든다. 모양을 수식(거리장)으로 세우고 빛을 계산해 입체로 그린다. 크레딧 0.
 쓰는 법: python3 tools/make_gear.py [이름 ...]     필요한 것: numpy, Pillow
 좌표: x 오른쪽, y 위, z 보는 쪽(뒤에서 본 모습). 머리는 머리 가운데가 0이고 반지름 30, 갑옷은 목 아래가 0이고 어깨가 ±50."""
 import sys, os
@@ -82,37 +82,6 @@ def render(f, w, h, ox, oy, S=6, pitch=.16, zmax=70, hold=None):
 def save(n, a, S=6, to=3):
     k = S // to; H, W = a.shape[0] // k * k, a.shape[1] // k * k; a = a[:H, :W].reshape(H // k, k, W // k, k, 4); al = a[..., 3:].sum((1, 3)); c = (a[..., :3] * a[..., 3:]).sum((1, 3)) / mx(al, 1e-6); al /= k * k
     Image.fromarray((np.concatenate([c, al], -1) * 255 + .5).astype('uint8')).save(f'{D}/g_{n}.webp', quality=92, method=6)
-
-# ---------- 망토 ---------- 그림 140 x 176, 목 아래 (70, 14). 주름의 높이를 만들고 빛을 계산한다
-def cape(kind, S=6):
-    W, H = 140 * S, 176 * S; X, Y = np.meshgrid((np.arange(W, dtype=F) + .5) / S - 70, (np.arange(H, dtype=F) + .5) / S - 14); v = np.clip(Y / 150, 0, 1); hw = 37 + 25 * v ** .8 - 2.5 * sin(v * np.pi); u = X / hw
-    fold = lambda u, v: (sin(u * 9.2 + .6 * sin(v * 3)) * 2.9 + sin(u * 17 + 1.7 + v * 1.4) * 1.3 + sin(u * 5 - 1) * 1.6) * (.38 + 1.25 * v ** .7) + 2.2 * noise(u * 3 + 9, v * 1.6, 2) * v + 3 * ex(-((v - .03) / .05) ** 2)
-    fd = fold(u, v); hem = 150 + 2.4 * sin(u * 9.2 + .5) + 1.6 * noise(u * 5, 1, 1); topy = -4 + 12 * (1 - u * u); d = mn(mn((1 - ab(u)) * hw, hem - Y), (Y - topy)); Z = fd + mx(0, 26 * np.sqrt(mx(0, 1 - (u * .92) ** 2)) - 10); em = np.zeros_like(X); base = None; metal = np.zeros_like(X); ink = np.zeros_like(X)
-    side = mn((1 - ab(u)) * hw, hem - Y); weave = .05 * sin(X * 7) * sin(Y * 7)
-    if kind == 'red':
-        base = np.array([.56, .018, .028], F) * (1 + .25 * fbm(X * .05, Y * .05)[..., None]); metal = ss(2, 2.5, side) * ss(9.2, 8.7, side); metal = mx(metal * (1 - .85 * (ab(np.where(hem - Y < (1 - ab(u)) * hw, ((X / 8) % 1) - .5, ((Y / 8) % 1) - .5)) * 2 + ab((side - 5.6) / 3) < .72)), ss(10.4, 10.7, side) * ss(12, 11.7, side))
-        r = np.sqrt((X * 1.0) ** 2 + (Y - 72) ** 2); a = np.arctan2(X, -(Y - 72)); sun = (ab(r - 20) < 1.1) | (ab(r - 23) < .5) | ((r < 15 + 0) & (r > 6.5) & (ab(((a / (np.pi / 6) + .5) % 1) - .5) < .30 * (15.5 - r) / 9)) | (r < 5); metal = mx(metal, sun * 1.)
-    if kind == 'night':
-        base = mix(np.array([.030, .055, .24], F), np.array([.10, .03, .26], F), v[..., None]); neb = np.clip(fbm(X * .03 + 4, Y * .03) + .15, 0, 1)[..., None]; base = base + neb * np.array([.05, .12, .32], F); rs = np.random.RandomState(8)
-        for i in range(150): x, y, r = rs.rand() * 130 - 65, rs.rand() * 140 + 4, .28 + rs.rand() ** 4 * 1.2; em = em + ex(-((X - x) ** 2 + (Y - y) ** 2) / (r * r))
-        for i in range(11): x, y = rs.rand() * 80 - 40, 14 + i * 12; q, w = ab(X - x), ab(Y - y); em = em + ex(-(q * w * 3 + (q + w) * .55)) * 1.1
-        moon = (np.sqrt(X ** 2 + (Y - 58) ** 2) < 17) & (np.sqrt((X - 7) ** 2 + (Y - 54) ** 2) > 14.5); metal = mx(ss(2, 2.5, side) * ss(7.6, 7.1, side) * (.35 + .65 * (ab(side - 4.8) > 1.0)), moon * 1.)
-    if kind == 'phoenix':
-        base = np.zeros((H, W, 3), F); fh = np.zeros_like(X); C = np.array([[1, .70, .20], [1, .50, .08], [.95, .28, .04], [.74, .10, .03], [.48, .035, .03], [.30, .015, .03]], F); alpha = np.zeros(X.shape, bool)
-        for r in range(7, -1, -1):
-            n = 7 + r % 2; y0 = -10 + r * 18
-            for i in range(n):
-                cx = (i - (n - 1) / 2) * 2.05 / n; ln = 44 if r < 7 else 40; vv = (Y - y0) / ln; xc = cx * hw * (1 + .0 * vv); wd = hw * 1.25 / n * (sin(np.clip(vv, 0, 1) ** .62 * np.pi * .93 + .12)) ; dx = X - xc - 1.5 * sin(vv * 3 + i); m = (vv > 0) & (vv < 1) & (ab(dx) < wd)
-                q = ab(dx) / (wd + 1e-3); bar = noise((Y * .9 - ab(dx) * 1.3) * 1.0, i * 3 + r, r) ; hh = 3.2 * (1 - q * q) + 1.7 * ex(-(dx / .55) ** 2) + .55 * bar + vv * 2.6; c = mix(C[min(5, max(0, r - 1))], C[min(5, r)] * .85, np.clip(vv, 0, 1)[..., None]) ; c = c * (1 + .28 * bar[..., None]) ; eye = ((dx / 3.2) ** 2 + ((vv - .78) * ln / 5) ** 2); eye = eye + (r < 6) * 9; c = np.where((eye < 1)[..., None], np.array([1, .78, .22], F), c); c = np.where((eye < .35)[..., None], np.array([.02, .16, .22], F), c)
-                base[m] = c[m]; fh[m] = hh[m]; alpha |= m
-        base *= .8; Z = Z * .75 + fh * .8; d = np.where(alpha & (Y > topy), np.where(Y > 120, 3, mn(3, (Y - topy))), -1)
-    Z = Z + weave * (kind != 'phoenix') + metal * .9; gy, gx = np.gradient(Z, 1 / S); N = norm(np.stack([-gx, gy, np.full_like(gx, 1.35)], -1)); al = np.clip(d * S + .5, 0, 1)
-    if kind != 'phoenix': rl = ex(-((d - .9) / .8) ** 2); N = norm(N + rl[..., None] * np.array([0, .25, -.2], F))
-    df = mx(0, N @ L1)[..., None]; k = 40 // 1; zb = np.asarray(Image.fromarray(Z).resize((W // 12, H // 12), Image.BOX).resize((W, H), Image.BICUBIC)); occ = np.clip(1 + (Z - zb) * .17, .22, 1.15)[..., None]; rm = mx(0, N @ norm(np.array([.95, .15, .1], F)))[..., None] ** 2; hv = norm(L1 + np.array([0, 0, 1], F)); sp_ = mx(0, N @ hv)[..., None]; fr = (1 - N[..., 2:]) ** 2
-    cl = base * (df * 1.65 + .30 * occ + rm * .55 * np.array([1, .75, .5], F)) * occ + base * fr * .9 + sp_ ** 14 * (.05 if kind != 'night' else .07); R = np.array([0, 0, -1], F) + 2 * N[..., 2:] * N; gc = np.array([1, .66, .25], F) if kind == 'red' else np.array([.78, .86, 1.0], F); th = .10 * noise(X * 3, Y * 3)[..., None]; g = gc * (env(R) * .8 + df * .5 + .08 + th) * occ; v3 = cl * (1 - metal[..., None]) + g * metal[..., None]
-    v3 = v3 * (1 + .0) + np.clip(em, 0, 1.4)[..., None] * np.array([.9, .95, 1.1], F) * (1 - metal[..., None]); v3 = np.clip(v3, 0, None); v3 = v3 * (1 + v3 * .12) / (1 + v3 * .62) * 1.28; o = np.concatenate([np.clip(v3, 0, 1) ** (1 / 1.42), al[..., None]], -1)
-    # 어깨에 거는 고리
-    c = render(lambda p: [(mn(ab(ball(np.stack([ab(p[..., 0]) - 32, p[..., 1] + 1, p[..., 2]], -1), (0, 0, 0), 6.5)) * 0 + ell(np.stack([ab(p[..., 0]) - 32, p[..., 1] + 1, p[..., 2]], -1), (0, 0, 0), (7.5, 7.5, 3)), 1e9), GOLD), (ell(np.stack([ab(p[..., 0]) - 32, p[..., 1] + 1, p[..., 2]], -1), (0, 0, 2.6), (4, 4, 2.2)), GEM if kind != 'night' else TEAL)], 140, 176, 70, 14, S); a = c[..., 3:]; o[..., :3] = o[..., :3] * (1 - a) + c[..., :3] * a; o[..., 3:] = o[..., 3:] * (1 - a) + a; return o
 
 # ---------- 용 장비의 겉그림 ---------- craft3d.js의 입체에 입힌다. 위가 용 머리 쪽
 def grid(w, h): X, Y = np.meshgrid(np.arange(w, dtype=F) + .5, np.arange(h, dtype=F) + .5); return X, Y
@@ -200,7 +169,7 @@ def tail(k):                                   # 세로: 위가 꼬리에 붙는
     kn = np.sqrt((x * 192 / 46) ** 2 + ((y - .15) * n / 40) ** 2); m = kn < 1; Z = np.where(m, 14 + 16 * np.sqrt(mx(0, 1 - kn ** 2)) + 4 * sin(X * .22 + Y * .42), Z); base = np.where(m[..., None], LTH * 1.3, base); al = mx(al, np.clip((1 - kn) * 40, 0, 1)); r_ = np.sqrt((x * 192) ** 2 + ((y - .15) * n) ** 2); m = r_ < 17; Z = np.where(m, 34 + 9 * np.sqrt(mx(0, 1 - (r_ / 17) ** 2)), Z); base = np.where(m[..., None], GLD, base); me = m * 1.; return relief(Z, base, me, al)
 def ribbon():
     W, H = 128, 384; X, Y = grid(W, H); x = (X - 64) / 64; f = mn((.93 - ab(x)) * 64, H - 4 - Y - 70 * (1 - ab(x))); d = dist(f); Z = 7 * sin(Y * .045 + x * 1.2) + 5 * sin(X * .13 + Y * .02) + .4 * sin(X * 1.6) * sin(Y * 1.6); base = np.zeros((H, W, 3), F) + SILK; tr = ss(5, 6, d) * ss(13, 12, d); base = paint(base, tr, GLD); q = np.sqrt((x * 64) ** 2 + (Y - 120) ** 2); s_ = ((ab(q - 24) < 2.5) | (q < 14) & (q > 7) | (q < 3)) * 1.; base = paint(base, s_, GLD); me = mx(tr, s_); return relief(Z + 3 * me, base, me, np.clip(d + .5, 0, 1))
-ALL = dict(red=lambda: cape('red'), night=lambda: cape('night'), phoenix=lambda: cape('phoenix'),
+ALL = dict(
     **{k: (lambda k=k: saddle(k)) for k in ('s1', 's2', 's3')}, **{k: (lambda k=k: dhelm(k)) for k in ('h0', 'h1', 'h2')}, **{k: (lambda k=k: wing(k)) for k in ('w0', 'w1', 'w2')}, t0=lambda: tail('t0'), t2=lambda: tail('t2'), rib=ribbon)
 TEX = {'s1', 's2', 's3', 'h0', 'h1', 'h2', 'w0', 'w1', 'w2', 't0', 't2', 'rib'}      # 겉그림은 줄이지 않고 저장한다
 if __name__ == '__main__':

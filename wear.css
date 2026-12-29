@@ -9,7 +9,7 @@
 /* 지도 아래 줄: 기체, 강화, 상점, 출격 */
 .r2.r3{grid-template-columns:1.32fr .86fr .86fr 1.7fr;gap:calc(var(--u)*7)}.r3 #mu2,.r3 #wb{padding:0}.r3 #mgo{font-size:1.38em;padding:0;white-space:nowrap}.r3 #mc{gap:0;padding:0 .2em;font-size:1.12em}.r3 #mc img{width:calc(var(--u)*34)}
 /* 세트: 일곱 장비 */
-.wc{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*5);width:100%}.wc button{--b:var(--tab);height:calc(var(--u)*42);padding:calc(var(--u)*3)}.wc canvas{height:100%;object-fit:contain}.wc .no canvas{filter:brightness(.3) saturate(.4)}
+.wc{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*5);width:100%}.wc button{--b:var(--tab);height:calc(var(--u)*42);padding:calc(var(--u)*3)}.wc canvas{height:100%;object-fit:contain}.wc .no canvas{filter:brightness(.3) saturate(.4)}
 #wr .pn em.of{color:var(--sb);font-weight:500}#wr .pn em{white-space:nowrap}
 
 /* 한 벌: 다섯 칸, 앞과 뒤와 탄 모습 단추 */

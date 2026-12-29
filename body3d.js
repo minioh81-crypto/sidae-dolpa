@@ -136,7 +136,7 @@ function skin(B,P){const{m}=B,{h,P0,nn,b,w,c,v,UV}=m,n=P.lod?h.nl:m.n,J=h.joints
   const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=h.kd||5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
  const hand={};for(const s of['L','R'])hand[s]=add(C['fo'+s],rot(Q['fo'+s],h.hand[s].map((a,i)=>a-J['fo'+s][i])));
  const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.s;return{chest:{c:C.chest,q:Q.chest,j:J.chest},V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
-/* 장비를 입은 사람: 처음 옷 모형(b)에 장비 모형(tools/make_armor.py)을 겹치고, 장비에 가린 몸은 그리지 않는다. cape는 망토 그림({tex}), up은 등에서 띄우는 높이 */
+/* 장비를 입은 사람: 처음 옷 모형(b)에 장비 모형(parts, 지금은 안 씀)을 겹치고, 장비에 가린 몸은 그리지 않는다. cape는 망토 그림({tex}), up은 등에서 띄우는 높이 */
 function dress(b,parts,cape,up){const{m}=b,off=new Uint8Array(m.n);for(const q of parts){const a=q.m.h.at.h;if(a)for(const i of q.m.hid)off[i]=1}
  const cut=E=>{const o=[],n=E.n??E.length;for(let i=0;i+2<n;i+=3)if(!(off[E[i]]&&off[E[i+1]]&&off[E[i+2]]))o.push(E[i],E[i+1],E[i+2]);const r=new Uint16Array(o.length+1500);r.set(o);r.n=o.length;return r},e=cut(m.e),l=cut(m.l);
  return{...b,gl:null,src:b,m:{...m,e,l,s:e,re:cut(m.re),rl:cut(m.rl)},parts,cape,back:cape&&backOf([m,...parts.map(q=>q.m)],up)}}
