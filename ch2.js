@@ -67,8 +67,8 @@ function target(x,y){let m=1e9,o=null;for(const e of g.en)if(!e.dead&&e.y>-10-g.
 /* ========== 실버 머스탱 무기 ========== */
 const miss=(x,y,vx,d)=>g.fb.push({x,y,vx,vy:-260,d,r:8,l:1.9,L:1.9,k:'miss',g:G.f0,a:0});
 const WP={
- gun:{n:'기관포',d:'아주 빠르게 쏴요',g:'gold',k:'#ffd27a',f(x,y,L,D){const P=g.P,n=L<3?1:2,s=g.scale();P.shot+=.06;P.br=!P.br;for(let i=0;i<n;i++)for(const m of[-1,1])g.fb.push({x:x+m*(5+i*15)*s,y:y+i*16+(P.br?0:8),vx:0,vy:-880,d:D*.06*.98/(n*2),r:6,l:.95,L:.95,k:'gun',g:G.gold});gunS()}},
- ap:{n:'철갑탄',d:'적을 꿰뚫어요',g:'cyan',k:'#8fe6ff',f(x,y,L,D){const P=g.P,n=1+floor(L/2);P.shot+=.2;for(let i=0;i<n;i++){const o=i-(n-1)/2;g.fb.push({x:x+o*17,y:y+abs(o)*9,vx:o*8,vy:-820,d:D*.2*.92/n,r:9,l:1,L:1,k:'ap',g:G.cyan,p:4,hit:new Set})}if(gate('w',.1)){noise(.12,1500,200,.2);tone(140,50,.12,'triangle',.14)}}},
+ gun:{n:'기관포',d:'아주 빠르게 쏴요',g:'gold',k:'#ffd27a',f(x,y,L,D){const P=g.P,n=L<2?2:min(5,L+1),s=g.scale();P.shot+=.06;P.br=!P.br;for(let i=0;i<n;i++){const o=i-(n-1)/2;g.fb.push({x:x+o*10*s,y:y+abs(o)*8+(P.br==!(i%2)?0:9),vx:0,vy:-880,d:D*.06*.98/n,r:6,l:.95,L:.95,kb:(L<3?2:4)/n,k:'gun',g:G.gold})}gunS()}},
+ ap:{n:'철갑탄',d:'적을 꿰뚫어요',g:'cyan',k:'#8fe6ff',f(x,y,L,D){const P=g.P,n=L;P.shot+=.2;for(let i=0;i<n;i++){const o=i-(n-1)/2;g.fb.push({x:x+o*(n>3?13:17),y:y+abs(o)*9,vx:o*(n>3?4:8),vy:-820,d:D*.2*.92/n,r:9,l:1,L:1,kb:(1+floor(L/2))/n,k:'ap',g:G.cyan,p:4,hit:new Set})}if(gate('w',.1)){noise(.12,1500,200,.2);tone(140,50,.12,'triangle',.14)}}},
  rocket:{n:'유도 로켓',d:'적을 쫓아가요',g:'f1',k:'#ff9a5a',f(x,y,L,D){const P=g.P,n=2+floor(L/2);P.shot+=.3;for(let i=0;i<n;i++){const o=i-(n-1)/2;miss(P.x+o*22,P.y-6,o*90,D*.3*.84/n)}if(gate('w',.12))noise(.22,900,2400,.14,'bandpass',1)}},
  shot:{n:'산탄포',d:'가까이에서 아주 강해요',g:'wind',k:'#9dffb8',f(x,y,L,D){const P=g.P,n=6+L;P.shot+=.21;for(let i=0;i<n;i++){const o=(i-(n-1)/2)/(n-1)*1.05+(R()-.5)*.05,v=640+R()*80;g.fb.push({x,y,vx:sin(o)*v,vy:-cos(o)*v,d:D*.21*1.65/n,r:7,l:.62,L:.62,k:'pel',g:G.wind,a:o})}if(gate('w',.1)){noise(.13,1900,260,.26);tone(120,48,.1,'square',.05)}}}};
 // 필살기: 유도 로켓 일제 사격
