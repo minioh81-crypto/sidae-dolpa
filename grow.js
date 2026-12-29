@@ -40,7 +40,7 @@ let pl={};
 const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
  plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,title=w=>PILOT[w].t[TL.filter(n=>plv(w).l>=n).length];
 // 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
-function xp(n){const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=TL.find(q=>q>b);g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,next:nx?`${nx}레벨이 되면 새 이름을 얻어요.`:''})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
+function xp(n){const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=TL.find(q=>q>b);g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,next:[g.honor.gained(a,b),nx?`${nx}레벨이 되면 새 이름을 얻어요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
