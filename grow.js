@@ -82,7 +82,7 @@ function dress(im,k,r){if(r%2||CR[k].five)return im;const jet=CR[k].jet,iw=im.na
  o.naturalWidth=W;o.naturalHeight=h;return o}
 
 /* 부위 자리: 기체 가운데에서의 거리(기체 너비가 1) */
-const spot=(k,r,q)=>{const a=g.art(r,k),i=g.I[k+a],s=kd(k).at[a<3?0:a<5?1:2][q];return[s[0]-.5,(s[1]-CR[k].cy[a][0])*i.naturalHeight/i.naturalWidth]};
+const spot=(k,r,q)=>{const a=g.art(r,k),i=g.I[k+a],s=(g.sol.has(k)?g.sol.at(k,r):kd(k).at[a<3?0:a<5?1:2])[q];return[s[0]-.5,(s[1]-CR[k].cy[a][0])*i.naturalHeight/i.naturalWidth]};
 // 그림 위의 자리가 지금 자세에서 보이는 곳. 바로 앞에 그린 기체를 따른다. k 기울기의 cos
 const pin=(a,b,k)=>Craft3D.ok?Craft3D.at([a*2,-b*2,.03]):{x:a*k,y:b};
 // 전투 중: 10레벨부터 그 부위가 빛나고, 20레벨이면 꼬리빛이 길어진다. x,y 기체 자리, w 너비
@@ -116,7 +116,7 @@ function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capOf(
  <div class="cd up" style="--q:${HEX[sel]}"><i class="ib im" style="${crop(k,r,sel,44)}"></i><section><b>${K.n[sel]} <em>${l}레벨</em></b><s class="sg">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'f':i>=c?'z':i==l?'x':''}"></i>`).join('')}</s></section><button class="go" id="g-up" data-up="1" ${l>=MAXL?'disabled':l>=c?WHY('이 단계에서는 다 올렸어요','먼저 승급해 주세요'):SHORT(g.gold,p)}>${l>=MAXL?'최대':l>=c?'승급 먼저':`강화<i>${CO}${num(p)}</i>`}</button><p class="vs"><span>${FXN[sel]}</span><b>${FXV[sel](l)}</b>${l<MAXL?`<u></u><b class="nx">${FXV[sel](l+1)}</b>`:''}</p></div>
  ${o.t>4?`<div class="cd ev"><section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section></div>`:`<div class="cd ev"><section><b>${o.t+1}단계 승급</b><small>${full<5?`다섯 부위를 모두 ${need}레벨까지`:o.m?CR[k].ev[o.t-1]:`${K.m}: 5번, 10번 보스를 이기면 얻어요`}</small></section><button class="go g2" id="g-ev" data-ev="1" ${canUp(k)?'':full<5?WHY(`${need}레벨이 된 부위 ${full}/5`,`부위를 모두 ${need}레벨로 올려 주세요`):!o.m?WHY('5번, 10번 보스를 이기면 얻어요',`승급 재료 ${K.m} 1개가 필요해요`):SHORT(g.gold,upCost(o.t))}>승급<i>${CO}${num(upCost(o.t))}</i></button><p class="cs">${KEY.map(q=>`<span style="--q:${HEX[q]};--n:${min(100,o.p[q]/need*100)}">${MI(q)}<i>${min(need,o.p[q])}/${need}</i></span>`).join('')}<span style="--q:#1fa87a;--n:${o.m?100:0}">${MI('m')}<i>${min(1,o.m)}/1</i></span></p></div>`}`}
 function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;const b=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
- const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,w=min(W*.68,H*.98/as),x=W/2,y=H*.48+(q.cy[g.art(r,k)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
+ const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,w=min(W*.68,H*.98/as)*(g.sol.has(k)?[.78,.85,.91,.96,1][r-1]:1),x=W/2,y=H*.48+(q.cy[g.art(r,k)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';glow(x,y,w*(.62+.03*sin(t*2)),.16+r*.05);
  c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok){const i=Craft3D.render(g.model(k,r),{...(q.jet?{}:LF(t,{calm:1,beat:3,turn:cl(vs*9,-1,1)})),roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),tint:lock?[.02,.03,.05,.55]:null});CAST(c,i,x,y,s);c.drawImage(i,x-s/2,y-s/2,s,s)}else{const i=g.I[k+g.art(r,k)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r,k)][0],w,h)}
@@ -189,5 +189,5 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
 const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
-const seatAt=(k,m)=>kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
+const seatAt=(k,m)=>g.sol.has(k)?(m.solid?m.o.at:g.sol.at(k,m.o.rk)).b[1]:kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
 return{stats,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};

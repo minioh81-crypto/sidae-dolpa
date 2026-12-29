@@ -24,7 +24,8 @@ n8 = np.zeros((len(Q), 4), 'i1'); n8[:, :3] = np.round(N * 127)
 p16 = np.zeros((len(Q), 4), '<i2'); p16[:, :3] = np.round(Q / s * 32767)
 f = os.path.join(img, f'd3_{k}')
 open(f + '.m3d', 'wb').write(struct.pack('<I', len(head)) + head + p16.tobytes() + n8.tobytes() + np.round(np.clip(UV, 0, 1) * 65535).astype('<u2').tobytes() + E.astype('<u2').tobytes())
-# 받은 그림은 앉은 그림보다 빛깔이 옅다. 앉은 그림의 짙기와 붉은 기에 맞춘다
-T = np.asarray(Image.open(b + '.jpg').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); g = T @ [.3, .59, .11]; T = g[..., None] + (T - g[..., None]) * 1.45; T = np.clip(T, 0, None) * [1.2, 1, .72]; T = 255 * (1 - np.exp(-T / 150)) / (1 - np.exp(-255 / 150)); T = 255 * (T / 255) ** 1.3 * .84
+# 받은 그림의 빛깔을 앉은 그림에 맞춘다. 용마다 [짙기, 붉은 기, 초록 기, 푸른 기, 감마(크면 어두운 곳이 더 어둡다), 밝기]
+TONE = dict(mir=(1.45, 1.2, 1, .72, 1.3, .84), seol=(1.9, .9, .99, 1.1, 1.5, .92), heuk=(1.4, .97, 1.05, .9, 1.4, 1.05), hong=(1.3, 1.1, .9, .8, 1.5, .95), baek=(1.15, 1.03, 1, .95, 1.2, .95), simy=(1.3, .95, .9, 1.08, 1.5, .95))[k]
+T = np.asarray(Image.open(b + '.jpg').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); g = T @ [.3, .59, .11]; T = g[..., None] + (T - g[..., None]) * TONE[0]; T = np.clip(T, 0, None) * TONE[1:4]; T = 255 * (1 - np.exp(-T / 150)) / (1 - np.exp(-255 / 150)); T = 255 * (T / 255) ** TONE[4] * TONE[5]
 Image.fromarray(np.clip(T, 0, 255).astype('uint8')).save(f + '.webp', quality=88, method=6)
 print(k, len(Q), len(E), 'root', root, Q.min(0), Q.max(0), os.path.getsize(f + '.m3d') // 1024, os.path.getsize(f + '.webp') // 1024, 'KB')

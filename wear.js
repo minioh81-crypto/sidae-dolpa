@@ -47,19 +47,19 @@ function kit(k){const at=f=>{const x=max(0,min(k.ny-.001,f*k.ny)),i=x|0,t=x-i,L=
  // 몸을 두르는 띠
  band=(f,A,l,r,c,kd=3)=>k.cone(Array.from({length:15},(_,i)=>{const a=lerp(-A,A,i/14);return pos(f,a,l+RIDGE(a))}),Array(15).fill(r),[c],kd),
  ball=(p,r,c,kd=3)=>k.cone(Array.from({length:9},(_,i)=>[p[0],p[1]-cos(i/8*PI)*r,p[2]]),Array.from({length:9},(_,i)=>max(.001,sin(i/8*PI)*r)),[c],kd,12),
- wz=(X,f)=>{const a=at(f);return a.z*max(0,1-abs(X)*2)+k.wing(X,f)},Yf=f=>at(f).y;
+ wz=k.wz||((X,f)=>{const a=at(f);return a.z*max(0,1-abs(X)*2)+k.wing(X,f)}),Yf=f=>at(f).y;
  return{...k,at,pos,wrap,band,ball,wz,Yf}}
 // 장비 겉그림(tools/make_gear.py)을 한 장에 모은다. 이름: [x, y, 너비, 높이]. 모든 용과 장비가 이 한 장을 함께 쓴다
 const PG={s1:[0,0,256,256],s2:[256,0,256,256],s3:[512,0,256,256],h0:[768,0,256,256],h1:[0,256,256,256],h2:[256,256,256,256],w0:[512,256,512,128],w1:[512,384,512,128],w2:[0,512,512,128],t0:[512,512,256,256],t2:[768,512,256,256],rib:[0,640,128,256]};
 let atlas;const tex=()=>atlas||(atlas=g.cvs(1024,1024,x=>{x.imageSmoothingQuality='high';for(const k in PG){const i=gim(k);if(i?.naturalWidth)x.drawImage(i,...PG[k])}},1)),
 UV=(k,u,v)=>{const q=PG[k];return[(q[0]+1.5+u*(q[2]-3))/1024,(q[1]+1.5+v*(q[3]-3))/1024]},UB=(k,v0=0,v1=1)=>[...UV(k,0,v0),...UV(k,1,v1)];
 const DRAW={
- sad(b,id,sf){const m=id=='s2'?ST:GD,hi=id=='s1'?0:.015,W=.19,ball=(p,r,c)=>b.ball(p,r,c);
-  b.wrap(sf-.085,sf+.165,-1.42,1.42,A=>.012+RIDGE(A),UB(id,0,.75),4,14,18);                              // 깔개
-  const f0=sf-.055,f1=sf+.085,wd=u=>.62+.42*sm(.25,.85,u),top=u=>.026+(.05+hi)*exp(-(((u-1.02)/.17)**2))+(.045+hi*.6)*exp(-(((u+.02)/.13)**2));
-  b.wrap(f0,f1,0,wd,(A,u,s)=>.012+RIDGE(A)+top(u)*(1-Math.pow(abs(2*s-1),7))*(1-.25*(2*s-1)**2),UB(id,.76,.995),4,18,18);   // 앉는 자리
-  const rim=(f,u,r)=>b.cone(Array.from({length:17},(_,i)=>{const s=lerp(-1,1,i/16),A=s*wd(u);return b.pos(f,A,.014+RIDGE(A)+top(u)*(1-Math.pow(abs(s),7))*(1-.25*s*s))}),Array.from({length:17},(_,i)=>r*(.55+.45*sin(i/16*PI))),[m],3);
-  rim(f1,1,.014);rim(f0,0,.011);const p=b.pos(f0,0,.10+hi);b.cone([[p[0],p[1],p[2]-.03],[p[0],p[1]+.012,p[2]],[p[0],p[1]+.016,p[2]+.022],[p[0],p[1]+.018,p[2]+.034]],[.014,.011,.021,.004],[m],3,10);
+ sad(b,id,sf){const m=id=='s2'?ST:GD,E=b.rs?.7:1,q=b.rs?.55:1,RG=A=>RIDGE(A)*(b.rs?.3:1),hi=id=='s1'?0:.015,W=.19,ball=(p,r,c)=>b.ball(p,r,c);
+  b.wrap(sf-.085*E,sf+.165*E,-1.42,1.42,A=>.012+RG(A),UB(id,0,.75),4,14,18);                              // 깔개
+  const f0=sf-.055*E,f1=sf+.085*E,wd=u=>.62+.42*sm(.25,.85,u),top=u=>q*(.026+(.05+hi)*exp(-(((u-1.02)/.17)**2))+(.045+hi*.6)*exp(-(((u+.02)/.13)**2)));
+  b.wrap(f0,f1,0,wd,(A,u,s)=>.012+RG(A)+top(u)*(1-Math.pow(abs(2*s-1),7))*(1-.25*(2*s-1)**2),UB(id,.76,.995),4,18,18);   // 앉는 자리
+  const rim=(f,u,r)=>b.cone(Array.from({length:17},(_,i)=>{const s=lerp(-1,1,i/16),A=s*wd(u);return b.pos(f,A,.014+RG(A)+top(u)*(1-Math.pow(abs(s),7))*(1-.25*s*s))}),Array.from({length:17},(_,i)=>r*(.55+.45*sin(i/16*PI))),[m],3);
+  rim(f1,1,.014);rim(f0,0,.011);const p=b.pos(f0,0,(.10+hi)*q);b.cone([[p[0],p[1],p[2]-.03],[p[0],p[1]+.012,p[2]],[p[0],p[1]+.016,p[2]+.022],[p[0],p[1]+.018,p[2]+.034]],[.014,.011,.021,.004],[m],3,10);
   for(const s of[-1,1]){const a=b.pos(sf+.01,s*1.0,.03),c=b.pos(sf+.03,s*1.5,.035),y=c[1]-.03;b.cone([a,b.pos(sf+.02,s*1.28,.034),c],[.011,.011,.009],[LE],2);ball(b.pos(sf+.008,s*.98,.036),.014,m);
    b.cone(Array.from({length:11},(_,i)=>{const t=i/10*T;return[c[0]+s*.012,y+cos(t)*.036,c[2]-.012+sin(t)*.03]}),Array(11).fill(.0075),[m],3)}},
  helm(b,id,sf,hd){const gold=id=='h2',r=b.at(hd).r,y=b.Yf(hd),zt=b.at(hd).z,f1=hd*1.34;
@@ -125,7 +125,7 @@ function bodyOf(w,on={}){if(!Craft3D.ok)return null;const mo=(on.suit||!(on.arm|
  q=BODY.make(F,B,w,id,cp?.naturalWidth?cp:null,!on.suit&&on.head,fc);BD.set(key,q);if(BD.size>4){const[k,o]=BD.entries().next().value;Craft3D.free(o);BD.delete(k)}return q}
 // 용에 탄 사람: Craft3D.render의 man에 넣는다. 용이 바로 있을 때는 등이 보이게 숙이고, 기울면 허리를 세운다. 꼭짓점은 1초에 서른 번까지만 다시 계산한다
 function man(k=g.cr,r=g.rank,who=g.who,on=data.p[who]){if(CR[k].jet)return null;const b=bodyOf(who,on);if(!b)return null;return(m,z,o)=>{const now=performance.now(),lod=o.px&&o.px<400,key=k+r+!!data.d.sad+lod;if(b.key==key&&now-b.at<30)return b.mesh;b.key=key;b.at=now;
- const K=m.top.k,S=.0015,sad=data.d.sad,y0=-(g.spot(k,r,'b')[1]+(sad?.004:-.01))*2,up=sad?.055:.012;let j=0;while(j<K.ny&&K.Y(j)>y0)j++;const z0=K.zc(j)+K.dep(j)+up+38*S,rl=o.roll||0,p=BODY.build(b,{lod,...BODY.ridePose({lean:(sad?.8:.95)-.5*min(1,abs(sin(rl))),t:now/1000,sway:-.12*sin(rl)})}),hy=-(g.spot(k,r,'h')[1]+.045)*2;
+ const K=m.top.k,S=K.rs?.00122:.0015,sad=data.d.sad,y0=-(g.spot(k,r,'b')[1]+(sad?.004:-.01))*2,up=sad?(K.rs?.03:.055):.012;let j=0;while(j<K.ny&&K.Y(j)>y0)j++;const z0=K.zc(j)+K.dep(j)+up+38*S,rl=o.roll||0,p=BODY.build(b,{lod,...BODY.ridePose({lean:(sad?.8:.95)-.5*min(1,abs(sin(rl))),t:now/1000,sway:-.12*sin(rl)})}),hy=-(g.spot(k,r,'h')[1]+.045)*2;
  for(const[s,q]of[['L',1],['R',-1]]){const e=Craft3D.bend([q*.07,hy,.06],z);BODY.rein(p,s,[-e[0]/S,(e[2]-z0)/S,(e[1]-y0)/S])}
  return b.mesh=Craft3D.man(b,p,(a,h,c)=>[-a*S,y0+c*S,z0+h*S],(a,h,c)=>[-a,c,h])}}
 // 서 있는 사람을 ang만큼 돌려 h 높이로 그린다(가운데가 0). 그림이 없으면 false
