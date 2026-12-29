@@ -133,7 +133,7 @@ function drawBoss(b){if(b.gone)return;WF=WF||white(I.fort);EF=EF||white(I.feng);
 
 /* ========== 그리기 ========== */
 const tile=(i,y,v,x=0,w=W)=>{const h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h-(g.up?h:0);k<H;k+=h)c.drawImage(i,x,k-1,w,h+2)};
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1];tile(I.ocean,now,g.boss?86:52,-8,W+16);g.base();c.fillStyle=s.c;c.fillRect(-20,-20-g.up,W+40,H+40+g.up);c.fillStyle='rgba(6,18,30,.24)';c.fillRect(-20,-20-g.up,W+40,H+40+g.up)}
+function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1];g.sky(I.ocean,g.boss?86:52,-8,W+16);g.base();c.fillStyle=s.c;c.fillRect(-20,-20-g.up,W+40,H+40+g.up);c.fillStyle='rgba(6,18,30,.24)';c.fillRect(-20,-20-g.up,W+40,H+40+g.up)}
 function clouds(){const now=performance.now()/1000,s=ST[g.N]||ST[1];c.globalAlpha=s.w=='night'?.25:.5;tile(I.storm,now,g.boss?170:112,-8,W+16);c.globalAlpha=1;
  if(s.w=='night'){c.globalCompositeOperation='lighter';for(const[x,p]of[[20,0],[340,2]]){const a=sin(now*.6+p)*.5+(x<180?.35:-.35);c.save();c.translate(x,H+20);c.rotate(a);const q=c.createLinearGradient(0,0,0,-(H+g.up)*1.15);q.addColorStop(0,'rgba(200,225,255,.30)');q.addColorStop(1,'rgba(200,225,255,0)');c.fillStyle=q;c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.lineTo(70,-(H+g.up)*1.15);c.lineTo(-70,-(H+g.up)*1.15);c.fill();c.restore()}c.globalCompositeOperation='source-over'}
  const f=(now*.37)%1;if(f<.02&&s.w!='night'&&floor(now*.37)%3==0){c.fillStyle='rgba(210,228,255,.14)';c.fillRect(-20,-20-g.up,W+40,H+40+g.up)}

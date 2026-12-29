@@ -164,7 +164,7 @@ const EY=.487;                                               // abyss.webp에서
 /* ========== 그리기 ========== */
 const tile=(i,y,v)=>{const w=W+16,h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h-(g.up?h:0);k<H;k+=h)c.drawImage(i,-8,k-1,w,h+2)};
 const SR=Array.from({length:70},(_,i)=>[(i*97.31)%W,(i*61.73*1.4)%(H+230),.5+(i*37%100)/70]);
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;tile(I.space,now,26*v);c.fillStyle=s.c;c.fillRect(-20,-20-g.up,W+40,H+40+g.up);g.base();
+function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;g.sky(I.space,26*v);c.fillStyle=s.c;c.fillRect(-20,-20-g.up,W+40,H+40+g.up);g.base();
  c.globalAlpha=1;for(const[x,y,z]of SR){const Y=(y+now*46*z*v)%(H+20+g.up)-10-g.up,l=z>1.6?7*v:z;c.fillStyle=z>1.6?'rgba(190,230,255,.55)':`rgba(230,240,255,${.35+.3*sin(now*2+x)})`;c.fillRect(x,Y,z*.8,l)}}
 function clouds(){for(const h of hz)if(h.k=='w'){const u=min(1,h.t/h.T,(h.T+h.hold-h.t)*3);spin(h.x,h.y,max(0,u))}}
 function spin(x,y,u){if(u<=0)return;c.globalCompositeOperation='lighter';put(G.vio,x,y,100*u,.55);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.scale(u,u);for(let i=0;i<5;i++){c.globalAlpha=.75-i*.12;c.strokeStyle=i%2?'#d88aff':'#7a4aff';c.lineWidth=3.4-i*.5;const r=22+i*15;c.beginPath();c.arc(0,0,r,g.t*(5-i*.7)+i,g.t*(5-i*.7)+i+4.1);c.stroke()}c.globalAlpha=1;c.fillStyle='#030108';c.beginPath();c.arc(0,0,17,0,T);c.fill();c.strokeStyle='#ffd9a0';c.lineWidth=1.8;c.stroke();c.restore();c.globalAlpha=1}
