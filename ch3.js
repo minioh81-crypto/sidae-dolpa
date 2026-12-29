@@ -133,7 +133,7 @@ const ATK=[
 const say=(b,s)=>g.fx.push({x:180,y:b.y+150,l:1.25,s});
 function bossTick(b,dt){const P=g.P;b.t+=dt;b.mt+=dt;b.f=max(0,b.f-dt);for(const s of b.sh)s.f=max(0,s.f-dt);runQ(b,dt);const q=b.hp/b.mx,ph=q>.68?0:q>.34?1:2;
  b.op=lerp(b.op,b.md=='in'?(b.mt>3?1:0):shut(b)?0:1,min(1,dt*7));const a=atan2(P.y-b.y,P.x-b.x);b.lx=lerp(b.lx,cos(a),min(1,dt*6));b.ly=lerp(b.ly,sin(a),min(1,dt*6));
- if(ph!=b.ph&&b.md=='fight'){b.ph=ph;b.md='rage';b.mt=0;b.q=[];b.beam=null;b.sp=0;g.eb=[];hz=[];snd('roar',1,ph==2?.7:.85);snd('warn',.6);g.shake=18;g.flash=.4;g.hs=.12;say(b,ph==1?'삼킨 시대가 깨어난다':'타락한 미르가 울부짖는다');drop(b.x-24,b.y+60,ph==1?g.food('peach'):g.food('pearl'));drop(b.x+26,b.y+50,'wp',{w:R()*4|0});if(ph==2)drop(b.x,b.y+70,g.food('peach'))}
+ if(ph!=b.ph&&b.md=='fight'){b.ph=ph;b.md='rage';b.mt=0;b.q=[];b.beam=null;b.sp=0;g.eb=[];hz=[];snd('roar',1,ph==2?.7:.85);snd('warn',.6);g.shake=18;g.flash=.4;g.hs=.12;say(b,ph==1?'삼킨 시대가 깨어난다':'타락한 미르가 울부짖는다');drop(b.x-24,b.y+60,ph==1?g.food('peach'):g.food('pearl'));drop(b.x+26,b.y+50,'wp');if(ph==2)drop(b.x,b.y+70,g.food('peach'))}
  if(b.md=='in'){const u=min(1,b.mt/3.6);b.y=-190+(1-(1-u)**3)*350;if(u>=1){b.md='fight';b.mt=0;b.w0=b.t;b.atk=.8;snd('roar',.9,.75);g.shake=14}}
  else if(b.md=='rage'){b.x+=(180-b.x)*dt*2;if(b.mt>1.4){b.md='fight';b.mt=0;b.w0=b.t;b.atk=.3}}
  else{const w=b.t-b.w0;b.x+=(180+sin(w*.7)*(b.ph==2?52:38)-b.x)*min(1,dt*2);b.y+=(162+sin(w*1.2)*14-b.y)*min(1,dt*2);b.atk-=dt*g.BS;if(b.atk<=0&&!b.beam&&!P.out){const L=ATK[b.ph];b.atk=L[b.sp++%L.length](b)}

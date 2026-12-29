@@ -123,17 +123,21 @@ function dragon({J,Y,hw,top,zc,plate,cone,ny,avg}){const ac=hex(this.ac||'#ffd27
   for(const[f,l]of[[.4,.8],[.62,1]]){const j=J(f),Y0=Y(j),w=max(.06,min(hw[j],.1)),z=zc(j)-w*.55;cone([[m*w*.6,Y0+.02,z],[m*w*.95,Y0-.05*l,z-.07*l],[m*w*.8,Y0+.0,z-.15*l],[m*w*.82,Y0+.05*l,z-.17*l]],[.045*l,.042*l,.022,.018],[dk,lt,dk,dk]);
    for(const k of[-1,0,1])cone([[m*w*.82+k*.013,Y0+.05*l,z-.17*l],[m*w*.82+k*.02,Y0+.085*l,z-.185*l]],[.008,.001],[ac])}}}
 // 전투기와 우주선에 더하는 입체: 곧추선 꼬리날개
-function fin({J,Y,top,plate}){for(const m of[-1,1]){const[a,b,h]=this.fin,x=m*.006;plate([[x,Y(J(a)),top(J(a))-.02],[x,Y(J(b)),top(J(b))-.02],[x*.5,Y(J(b))-.015,top(J(b))+h],[x*.5,Y(J(b))+.075,top(J(b))+h]],[m*.6,.3,.7],p=>[.5+m*.02,p[2]>top(J(b))+h/2?b-.02:b-.05],[0,0,0,0])}}
-// 거북선 등딱지 가운데에 한 줄로 솟은 쇠못
-function spikes({J,Y,top,cone}){for(let i=0;i<8;i++){const j=J(.3+i*.065),z=top(j);cone([[0,Y(j),z-.02],[0,Y(j)-.01,z+.1]],[.026,.002],[[.95,.72,.3]],3,6)}}
+function fin({J,Y,top,plate}){const f=this.rk==5&&this.fin5||this.fin;for(const m of[-1,1]){const[a,b,h]=f,x=m*.006;plate([[x,Y(J(a)),top(J(a))-.02],[x,Y(J(b)),top(J(b))-.02],[x*.5,Y(J(b))-.015,top(J(b))+h],[x*.5,Y(J(b))+.075,top(J(b))+h]],[m*.6,.3,.7],p=>[.5+m*.02,p[2]>top(J(b))+h/2?b-.02:b-.05],[0,0,0,0])}}
+// 쌍동체 전투기: 꼬리날개가 두 동체 끝(at)에 하나씩 선다
+function fins({J,Y,plate}){const[a,b,h,x]=this.rk==5&&this.fin5||this.fin;for(const m of[-1,1])for(const e of[-1,1]){const X=m*x+e*.006;plate([[X,Y(J(a)),.02],[X,Y(J(b)),.02],[m*x+e*.003,Y(J(b))-.01,h],[m*x+e*.003,Y(J((a+b)/2)),h]],[e*.6,.3,.7],p=>[.5+m*x/2,p[2]>h/2?b-.03:b-.06],[0,0,0,0])}}
+// 전함: 층층이 솟은 함교(tow 단계별 세로 자리)와 3연장 주포의 포신(gun [가로, 세로])
+function decks({J,Y,top,cone}){const[t,k,r,gn]=this.deck[this.rk<3?0:this.rk<5?1:2],[c1,c2]=this.dk,j=J(t),z=top(j),y=Y(j);for(let i=0;i<k;i++)cone([[0,y-i*.012,z-.03+i*.045],[0,y-i*.012,z+.03+i*.045]],[r*(1-i*.24),r*(.86-i*.24)],[i%2?c2:c1],3,8);cone([[0,y,z+k*.045-.02],[0,y-.02,z+k*.045+.07]],[.008,.002],[c2],3,5);
+ for(const[u,v]of gn)for(const m of u?[-1,1]:[1]){const q=J(v),Z=(u?.62:1)*top(q);cone([[m*u,Y(q)-.05,Z-.02],[m*u,Y(q)-.05,Z+.035]],[.05,.036],[c1],3,8);for(const e of[-1,0,1])cone([[m*u+e*.02,Y(q)-.03,Z+.018],[m*u+e*.02,Y(q)+.075,Z+.03]],[.008,.007],[[.2,.21,.24]],3,5)}}
 const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
- hawk:{lim:.17,cap:.11,thin:.16,nh:.85,nac:[.47,.1],sh:.16,dih:.07,zc:flat,up:v=>1+.35*hump(v,.31,.1),dn:()=>1,more:fin,fin:[.74,.95,.17]},
+ hawk:{lim:.17,cap:.11,thin:.16,nh:.5,sh:.16,dih:.07,zc:flat,up:v=>1+.3*hump(v,.44,.09),dn:()=>1,more:fin,fin:[.79,.97,.16]},
  star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]},
- tri:{lim:.19,cap:.08,thin:.2,nh:0,sh:.19,dih:.03,zc:flat,up:v=>1+.2*hump(v,.2,.12),dn:()=>1,more:fin,fin:[.72,.93,.2]},
- swal:{lim:.17,cap:.1,thin:.17,nh:0,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.31,.1),dn:()=>1,more:fin,fin:[.6,.76,.12]},
+ tri:{lim:.12,cap:.09,thin:.2,nh:.85,sh:.45,dih:.06,zc:flat,up:v=>1+.35*hump(v,.3,.08),dn:()=>1,more:fins,fin:[.8,.98,.13,.39],fin5:[.68,.84,.15,.39]},
+ swal:{lim:.17,cap:.1,thin:.17,nh:.75,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.36,.1),dn:()=>1,more:fin,fin:[.8,.98,.15],fin5:[.6,.78,.13]},
  byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
- turt:{lim:.48,cap:.1,thin:.16,nh:0,sh:.48,dih:.06,zc:flat,up:()=>.62,dn:()=>.4,more:spikes},
- kite:{lim:.36,cap:.1,thin:.18,nh:0,sh:.36,dih:.08,zc:flat,up:()=>.6,dn:()=>.5},
+ turt:{lim:.3,cap:.12,thin:.4,nh:0,sh:.3,dih:.03,zc:flat,up:()=>.55,dn:()=>.5,more:decks,dk:[[.36,.38,.42],[.52,.58,.64]],deck:[[.61,3,.085,[[0,.35],[0,.51]]],[.565,3,.1,[[0,.29],[0,.43],[0,.71]]],[.5,3,.09,[[0,.28],[0,.4],[0,.59],[0,.72]]]]},
+ kite:{lim:.24,cap:.1,thin:.24,nh:0,sh:.24,dih:.1,zc:flat,up:v=>.7+.2*hump(v,.36,.1),dn:()=>.6},
+ rag:{lim:.4,cap:.12,thin:.34,nh:0,sh:.42,dih:.07,zc:flat,up:()=>.5,dn:()=>.45,more:decks,dk:[[.9,.68,.3],[.95,.85,.6]],deck:[[.62,3,.1,[[0,.34],[0,.46]]],[.47,3,.11,[[.44,.44],[0,.67]]],[.36,3,.09,[[.34,.43],[.34,.58],[0,.66]]]]},
  come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]},
  // 의상과 세트인 기체: 용, 전투기, 함선(sets.js)
  sdrg:{one:1,lim:.13,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},

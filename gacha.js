@@ -20,7 +20,7 @@ function one(up){D.n++;D.p++;let k;if(D.p>=PITY)k='l';else{const T=up?RT.slice(0
 function roll(n){const c=n>1?TEN:ONE;if(busy||g.gold<c||full())return;g.gold-=c;const a=[];for(let i=0;i<n;i++)a.push(one(n>1&&i==n-1&&!a.some(q=>q.k=='l'||q.k=='r')));got=a;odds=0;g.save();busy=1;clearTimeout(tm);
  const o=$('gc');o.classList.remove('hit');draw();void o.offsetWidth;o.classList.add('hit');g.FX.swap();tm=setTimeout(()=>{busy=0;const top=a.some(q=>q.k=='l');top?g.FX.win():g.FX.power();btns()},matchMedia('(prefers-reduced-motion:reduce)').matches?60:700+a.length*70)}
 function open(b){back=b;got=null;odds=0;busy=0;g.show('gc');draw()}
-const btns=()=>{const f=full();for(const[i,c]of[['gc-1',ONE],['gc-10',TEN]])$(i).disabled=busy||f||g.gold<c;$('gc-b').disabled=!!busy};
+const btns=()=>{const f=full();for(const[i,c]of[['gc-1',ONE],['gc-10',TEN]]){const b=$(i);b.disabled=!!(busy||f);if(!b.disabled&&g.gold<c){b.dataset.why=SHORT(g.gold,c).match(/data-why="(.*)"/)[1];b.setAttribute('aria-disabled',true)}else{delete b.dataset.why;b.removeAttribute('aria-disabled')}}$('gc-b').disabled=!!busy};
 function body(){if(odds)return`<div class="gt" tabindex="0"><table>${RT.map(q=>`<tr class="k-${q.k}"><th>${q.n}</th><td>${q.p}%</td><td>${q.s?`${pool(q.k).length-left(q.k).length}/${pool(q.k).length}개 모음`:q.k=='f'?g.shards().filter(z=>z.open).map(z=>`${z.n} ${z.v}/${z.max}`).join('<br>'):PURSE+'개'}</td></tr>`).join('')}</table>
   <p>아직 없는 장비가 먼저 나와요. 한 등급을 다 모은 뒤에는 상점 값의 ${BACK*100}%를 금화로 돌려받아요.</p><p>열 번 뽑으면 고급이나 전설 장비가 하나는 꼭 나와요. ${PITY}번 안에 전설 장비가 꼭 한 번 나와요.</p><p>장비는 겉모습을 바꾸고, 상점에서도 살 수 있어요. 조각을 다 모으면 새 기체를 만나요.</p></div>`;
  if(!got)return`<p class="gi">${full()?'모든 장비와 조각을 다 모았어요!':NAME[g.ch][1]+'.'}</p>`;

@@ -8,8 +8,8 @@ const HERO={
  seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 얼어 작아지고 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[330,.62,.35],px:134,bg:'#173a60'},
  ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[340,.585,.27],px:222,bg:'#371c5c'}},
 HK=Object.keys(HERO),nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
-// 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(거북선은 얼음, 방패연은 불이 없다)
-ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','hbom','clas','dneb']}};
+// 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(드레드노트는 얼음, 이지스는 불이 없다)
+ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
 const HEROES=g=>{
 const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10&&e.y<650;
@@ -46,8 +46,8 @@ function bead(c,b){g.put(G.ice,b.x,b.y,13,.8);c.globalAlpha=1;c.beginPath();c.ar
 function draw(c){const P=g.P;if(el()!='ice'||P.out||g.S!='play')return;const t=g.t;c.save();c.translate(P.x,P.y);c.rotate(t*.25);c.strokeStyle='#bfe6ff';c.lineWidth=1.2;c.globalAlpha=.4+.08*sin(t*3);c.setLineDash([3,9]);c.beginPath();c.arc(0,0,RNG,0,T);c.stroke();c.restore()}
 
 /* ========== 대사 ========== 서린과 우레가 주인공일 때. 장마다 [시작, 보스, 끝] */
-const SAY=[,{seorin:{intro:[['seorin','조용한 하늘이네. {n}, 숨소리까지 낮춰.'],['ara','금빛 뱀을 잡아. 여러 힘이 담긴 구슬을 떨어뜨릴 거야.']],boss:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['seorin','목소리만 크구나. 보랏빛 구슬, 조준 끝났어.']]},
- ure:{intro:[['ure','관객은 구름뿐인가? 좋아, {n}, 멋지게 돌아 보자!'],['ara','금빛 뱀을 잡아. 여러 힘이 담긴 구슬을 떨어뜨릴 거야.']],boss:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['ure','어이쿠, 등장이 화려한데? 보랏빛 구슬부터 터뜨려 줄게!']]}},
+const SAY=[,{seorin:{intro:[['seorin','조용한 하늘이네. {n}, 숨소리까지 낮춰.'],['ara','금빛 뱀을 잡아. 새 무기를 떨어뜨릴 거야.']],boss:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['seorin','목소리만 크구나. 보랏빛 구슬, 조준 끝났어.']]},
+ ure:{intro:[['ure','관객은 구름뿐인가? 좋아, {n}, 멋지게 돌아 보자!'],['ara','금빛 뱀을 잡아. 새 무기를 떨어뜨릴 거야.']],boss:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['ure','어이쿠, 등장이 화려한데? 보랏빛 구슬부터 터뜨려 줄게!']]}},
  {seorin:{intro:[['seorin','폭풍 속이라도 과녁은 보여. 가자, {n}.'],['haram','금빛 보급기가 보이면 놓치지 마. 새 무기를 얻을 수 있어!']],boss:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['seorin','엔진 네 개. 네 발이면 충분해.']]},
  ure:{intro:[['ure','번개 치는 바다라니, 나를 위한 무대잖아!'],['ara','금빛 보급기를 잡으면 무기를 바꿀 수 있어. 너무 흥분하지 마.']],boss:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['ure','멈췄으면 내가 깨워 줄게. 날개의 엔진 네 개부터!']]}},
  {seorin:{intro:[['seorin','별빛이 얼음 같아. 마음에 들어.'],['ara','금빛 수송선을 잡으면 무기를 바꿀 수 있어. 심연의 눈이 가까워.']],boss:[['boss','또 왔구나, 어린 날의 나여. 모든 시대는 결국 내 안에서 잠든다.'],['ara','저 뿔과 날개… 미르야. 아주 먼 미래의 미르가 심연에 삼켜진 거야.'],['seorin','그럼 깨우는 게 먼저네. 도는 파편부터 부술게.']],end:[['boss','따뜻하구나… 잊고 있던 하늘의 빛이다. 고맙다, 어린 나여.'],['seorin','…얼음도 녹을 때가 있는 거야.'],['ara','시간이 다시 흐르기 시작했어. 고대도, 1945년도, 이 별들도.']]},
