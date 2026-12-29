@@ -1,8 +1,8 @@
 {
 const $=i=>document.getElementById(i),{sin,cos,PI,abs,min,max,hypot,atan2,floor,ceil,random:R}=Math,T=PI*2,W=360,H=640,cl=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
-const cv=$('c'),c=cv.getContext('2d');const U=SKIN(c);let K=1;
+const cv=$('c'),c=cv.getContext('2d');const U=SKIN(c);let K=1,KM=2.5;                       // KM 화면을 얼마나 촘촘히 그릴지. 느린 휴대폰에서는 pace()가 낮춘다
 const fit=()=>{if(document.activeElement?.tagName=='INPUT')return; // 이름을 적을 때 휴대폰 자판이 화면을 줄여도 게임은 그대로 둔다
- const w=min(innerWidth,innerHeight*9/16),h=w*16/9;$('w').style.cssText=`width:${w}px;height:${h}px;--u:${w/360}px`;K=min(2.5,(devicePixelRatio||1))*w/W;cv.width=W*K;cv.height=H*K};addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(fit,350));fit();
+ const w=min(innerWidth,innerHeight*9/16),h=w*16/9;$('w').style.cssText=`width:${w}px;height:${h}px;--u:${w/360}px`;K=min(KM,(devicePixelRatio||1))*w/W;cv.width=W*K;cv.height=H*K};addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{fit();scrollTo(0,0)},350));fit();
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
@@ -168,24 +168,26 @@ function reset(){cp=null;hold=mw=0;RB={bh:1,bs:1};t=0;wi=0;en=[];eb=[];fb=[];fx=
 /* ========== 조작 ========== */
 const key={};let drag=null,lastTap=null,mash=-1e9;const ptrs=new Map,steer=()=>S=='play'||S=='warn';   // ptrs: 화면에 닿아 있는 손가락, drag: 그중 기체를 움직이는 손가락
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+// 전투 버튼(회피, 필살)은 그림보다 조금 넓게 받는다. 아직 못 쓰면 까닭을 버튼 위에 띄운다. press: 방금 누른 버튼(작아졌다 돌아온다)
+let press=null,denied=0;const deny=(k,x)=>{const n=performance.now();if(n-denied<500)return;denied=n;const s=P.stun>0?0:k=='u'?(P.ultT>0?'':`필살 ${floor(P.ult)}%`):P.cd>0?`${P.cd.toFixed(1)}초 뒤`:'';if(s){nm.push({x:cl(x,46,W-46),y:548,s,l:.8});FX.btn();vib(12)}};
 // 회피 방향은 친 자리로 정한다: 가운데는 공중제비(0), 왼쪽 3분의 1은 왼쪽 회전(-1), 오른쪽 3분의 1은 오른쪽 회전(1)
 // 한 손가락이면 두 번 톡톡, 다른 손가락으로 움직이는 중이면 한 번만 톡. mash: 빙결이나 공포를 풀려고 친 때(직후의 톡톡은 회피로 세지 않는다)
 const side=x=>x<W/3?-1:x>W*2/3?1:0;
 // 게임 화면 밖의 빈 띠에서도 조종할 수 있게 화면 전체에서 받는다
 addEventListener('pointerdown',e=>{if(e.target!=cv&&e.target!=document.body&&e.target!=document.documentElement)return;e.preventDefault();audio();if(S=='play'){if(P.stun>0)mash=e.timeStamp;SK.shake()}if(S=='board'){if(GR.bt>.25)boardEnd();return}const[x,y]=pt(e);
- if(S=='play'){const b=btnX();if(hypot(x-b.u,y-594)<34)return ult();if(hypot(x-b.d,y-594)<34)return dodge()}
+ if(S=='play'){const b=btnX();for(const k of['u','d'])if(abs(x-b[k])<47&&abs(y-594)<48){press={k,t:performance.now()};const ok=k=='u'?ult():dodge();if(!ok)deny(k,b[k]);return}}
  const q={id:e.pointerId,x,y,x0:x,y0:y,t:e.timeStamp,far:0,two:!!drag,no:e.timeStamp-mash<400};ptrs.set(q.id,q);try{e.target.setPointerCapture(e.pointerId)}catch{}if(!steer())return;if(!drag)drag=q;
- if(lastTap&&!q.no&&!q.two&&e.timeStamp-lastTap.t<300&&hypot(x-lastTap.x,y-lastTap.y)<70){dodge(side(x));q.no=true}lastTap=null});
+ if(lastTap&&!q.no&&!q.two&&e.timeStamp-lastTap.t<360&&hypot(x-lastTap.x,y-lastTap.y)<70){dodge(side(x));q.no=true}lastTap=null});
 addEventListener('pointermove',e=>{const q=ptrs.get(e.pointerId);if(!q)return;const[x,y]=pt(e);if(steer()){if(!drag)drag=q;if(drag==q){const k=1.15*opt.sen/100;P.tx=cl(P.tx+(x-q.x)*k,22,W-22);P.ty=cl(P.ty+(y-q.y)*k,90,H-46)}}q.x=x;q.y=y;q.far=max(q.far,hypot(x-q.x0,y-q.y0))});
 // 짧게 친 것만 톡톡으로 센다. 움직이던 손가락을 떼면 남은 손가락이 이어받는다
-const lift=e=>{const q=ptrs.get(e.pointerId);if(!q)return;ptrs.delete(q.id);if(e.type=='pointerup'&&!q.no&&e.timeStamp-q.t<220&&q.far<12){if(q.two&&drag&&drag!=q)dodge(side(q.x0));else lastTap={t:e.timeStamp,x:q.x,y:q.y}}if(drag==q)drag=ptrs.values().next().value||null};
+const lift=e=>{const q=ptrs.get(e.pointerId);if(!q)return;ptrs.delete(q.id);if(e.type=='pointerup'&&!q.no&&e.timeStamp-q.t<260&&q.far<18){if(q.two&&drag&&drag!=q)dodge(side(q.x0));else lastTap={t:e.timeStamp,x:q.x,y:q.y}}if(drag==q)drag=ptrs.values().next().value||null};
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{key[e.code]=1;if(S=='board'&&!e.repeat&&GR.bt>.25&&['Space','Enter','Escape'].includes(e.code)){e.preventDefault();return boardEnd()}if(S=='play'){if(e.code=='Space'){e.preventDefault();dodge()}if(e.code=='KeyX')ult();if(e.code=='KeyP'||e.code=='Escape')pause()}else if(S=='say'&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();next()}});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0;drag=null;ptrs.clear()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S=='play')pause();if(S!='load')save();AC?.suspend()}else AC?.resume()});
 // k가 없으면(회피 버튼, 스페이스바) 움직이던 방향을 따른다
-function dodge(k){if(S!='play'||P.dodge>0||P.cd>0)return;if(P.stun>0)return SK.shake();P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=DCD*GR.val.dodge()*PL.val.cd();PL.dodged();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8);HR.dodge()}
-function ult(){if(S!='play'||P.ult<100||P.ultT>0)return;P.ult=0;P.rd=false;P.ultT=UL.TIME;UL.start();X.add('ult');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[]}
+function dodge(k){if(S!='play'||P.dodge>0||P.cd>0)return P.dodge>0;if(P.stun>0)return SK.shake();P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=DCD*GR.val.dodge()*PL.val.cd();PL.dodged();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8);HR.dodge();return true}
+function ult(){if(S!='play'||P.ult<100||P.ultT>0)return;P.ult=0;P.rd=false;P.ultT=UL.TIME;UL.start();X.add('ult');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[];return true}
 
 /* ========== 적 공격과 타격 ========== */
 const shoot=(x,y,a,v,g='bo',r=5)=>{v*=VM;eb.push({x,y,vx:cos(a)*v,vy:sin(a)*v,g,r})},aim=(x,y)=>atan2(P.y-y,P.x-x);
@@ -321,7 +323,7 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
  if(P.out&&S=='play'){P.out+=dt;P.inv=1;if(P.out>1.7){P.ty=-120;P.y-=dt*520}if(P.out>2.7)win()}
  if(S=='warn'&&t>2.4){const go=()=>{S='play';t=100;if(MID1()){const m=s.boss;en.push({k:m,x:180,x0:180,y:-130,hp:DEF[m].hp*BH*PL.val.foe(),mx:DEF[m].hp*BH*PL.val.foe(),t:0,f:0,a:0,big:1,sh:1.4});ch==1&&snd('roar',.8,DEF[m].sb?1.15:.8)}else if(ch>1)boss=CX[ch].start();else{startBoss();snd('roar',1)}if(boss)boss.hp=boss.mx*=BH*PL.val.foe();music(CI().bb,MID1()?.96:1)};S='play';MID1()||ed?go():talk(CI().LINES.boss,go)}
  if(S=='bossdie'&&boss.kind)CX[ch].die(boss,dt);else if(S=='bossdie'){const b=boss;b.t0+=dt;b.y+=14*dt;for(const q of b.n)q[1]+=14*dt;const n=ceil(BN-b.t0*BN/3.6);if(b.cut==null)b.cut=BN;while(b.cut>max(0,n)){b.cut--;if(b.cut%5==0){const q=b.n[b.cut];burst(q[0],q[1],56,12,G.vio);FX.boom(0);shake=max(shake,8)}}if(b.t0>4&&!b.gone){b.gone=1;burst(b.x,b.y,160,60);coins(b.x,b.y,50);FX.boom(1);flash=1;shake=26;P.mag=9}if(b.t0>6.4)win()}}
-const MID1=()=>!!ST[N].boss&&N<10,bgm=()=>CI().bgm;
+const MID1=()=>!!ST[N].boss&&N<10,bgm=()=>(at?CX[at].info:CI()).bgm;
 
 /* ========== 그리기 ========== */
 // 용의 살아 있는 자세(craft3d.js의 life). 움직이는 방향을 넘기면 머리가 먼저 돌고 꼬리와 날개가 따라온다
@@ -390,7 +392,7 @@ function hud(){if(S=='evo')return;PL.hud();const[gd,gm,mt]=U.col,{plate:pl,bar,i
  if(l&&DEF[l.k].half&&l.t<2&&S=='play'){const a=min(1,l.t*5,(2-l.t)*3);c.globalAlpha=.5*a;c.fillStyle='#4a1a0a';c.fillRect(0,262,W,84);tx('중간 보스',180,296,20,'#ffb98a','center',a);tx(nmM,180,330,28,'#ffe6cc','center',a)}
  if(S=='warn'){const a=.5+.5*sin(t*9);c.globalAlpha=.55;c.fillStyle='#4a0a2a';c.fillRect(0,250,W,120);c.globalAlpha=1;tx(CI().warn,180,300,30,'#ffb0c0','center',.5+a*.5);tx(MID1()?nmM:nmB,180,346,34,'#e9c7ff','center')}
  if(S!='play'&&S!='pause'||P.out)return;
- const bt=(x,q,s,on,ic)=>{const y=594;c.globalAlpha=1;pl(on?'acton':'act',x-32,y-32,64,64);if(on){c.globalCompositeOperation='lighter';put(G.gold,x,y,46+4*sin(t*7),.4);c.globalCompositeOperation='source-over'}c.globalAlpha=1;if(q<1){c.lineCap='butt';c.lineWidth=3.4;c.strokeStyle='#000a';c.beginPath();c.arc(x,y,21.5,0,T);c.stroke();c.strokeStyle=gm;c.beginPath();c.arc(x,y,21.5,-PI/2,-PI/2+T*max(0,q));c.stroke()}icon(ic,x,y-5,.92,q<1?'#b9b4a8':'#ffe6a8',q<1?'#77736a':'#e09a38');tx(s,x,y+17,12.5,'#fff4dc','center')};
+ const bt=(x,q,s,on,ic)=>{const y=594,pk=press&&abs(x-btnX()[press.k])<1?max(0,1-(performance.now()-press.t)/220):0;if(pk){c.save();c.translate(x,y);c.scale(1-.14*pk,1-.14*pk);c.translate(-x,-y)}c.globalAlpha=1;pl(on?'acton':'act',x-32,y-32,64,64);if(on){c.globalCompositeOperation='lighter';put(G.gold,x,y,46+4*sin(t*7),.4);c.globalCompositeOperation='source-over'}c.globalAlpha=1;if(q<1){c.lineCap='butt';c.lineWidth=3.4;c.strokeStyle='#000a';c.beginPath();c.arc(x,y,21.5,0,T);c.stroke();c.strokeStyle=gm;c.beginPath();c.arc(x,y,21.5,-PI/2,-PI/2+T*max(0,q));c.stroke()}icon(ic,x,y-5,.92,q<1?'#b9b4a8':'#ffe6a8',q<1?'#77736a':'#e09a38');tx(s,x,y+17,12.5,'#fff4dc','center');if(pk)c.restore()};
  const bx=btnX();bt(bx.d,1-P.cd/(P.cdm||DCD),'회피',false,'roll');bt(bx.u,P.ult/100,'필살',P.ult>=100,'burst');c.globalAlpha=1;c.drawImage(IC[P.wp],bx.u+10,560,24,24);if(N==1&&t<8&&!ed){const a=min(1,8-t);tx('끌어서 이동',180,396,16,'#fff4dc','center',a);tx('가운데 톡톡: 공중제비',180,418,16,'#fff4dc','center',a);tx('왼쪽, 오른쪽 톡톡: 그쪽으로 회전',180,440,16,'#fff4dc','center',a)}const o=it.find(i=>i.k=='wp');if(o&&N<4)tx('같은 무기를 먹으면 강해져요',cl(o.x,100,260),o.y+58,14,'#fff4dc','center')}
 
 /* ========== 2장과 3장 연결 (ch2.js, ch3.js) ========== */
@@ -447,11 +449,13 @@ $('cb').onclick=()=>{audio();FX.btn();cfBack=title;crafts()};$('mc').onclick=()=
 $('st').onclick=()=>{audio();FX.btn();home()};
 const XY=[0,[62,358],[158,378],[252,352],[300,284],[202,272],[96,262],[54,176],[146,158],[238,186],[284,84]],open=n=>n==1||stN()[n-1]>0;
 const CHN=CX.map(q=>q.info.title),stN=()=>stOf(ch),xy=()=>CI().xy||XY,openC=n=>n==1||(n==2?CH2_OPEN||seen2||stars[10]>0:CH3_OPEN||seen3||stars2[10]>0);
-const setCh=n=>{ch=n;U.wear(n);ST=stgs(n);N=1};
+// 홈에서는 고른 기체의 시대(era)에 맞는 화면 옷과 음악을, 지도와 비행에서는 장(ch)에 맞는 것을 쓴다. at은 홈에 있을 때만 그 시대, 아니면 0
+let at=0;const era=()=>CR[cr].jet||1,place=v=>{at=v;U.wear(v||ch)};
+const setCh=n=>{ch=n;place(0);ST=stgs(n);N=1};
 // 2장에 처음 들어가면 참매를, 3장에 처음 들어가면 샛별을 만난다
 function goCh(n,to=()=>map()){setCh(n);const k=n==2&&!seen2?'hawk':n==3&&!seen3?'star':0;if(k){n==2?seen2=true:seen3=true;S='map';music(bgm());meet(k,to);save()}else{save();to()}}
 $('ct').onclick=e=>{const n=+e.target.dataset.h;if(n==4&&!e.target.disabled){audio();FX.btn();return edMenu()}if(n&&n!=ch&&!e.target.disabled){audio();FX.btn();goCh(n);$('h'+n).focus()}};
-function map(n){if(ed)edEnd();S='map';show('mp');music(bgm());flame(false);boss=null;if(n)sel=n;else{sel=1;while(sel<10&&stN()[sel])sel++}drawMap();PL.onMap()}
+function map(n){if(ed)edEnd();place(0);S='map';show('mp');music(bgm());flame(false);boss=null;if(n)sel=n;else{sel=1;while(sel<10&&stN()[sel])sel++}drawMap();PL.onMap()}
 function drawMap(){N=sel;if(!PL.can(ch,sel,df))df=0;$('h4').disabled=!edOpen();$('dfr').innerHTML=PL.DF.map((q,i)=>`<button id="d${i}" data-d="${i}" aria-pressed="${i==df}" ${PL.can(ch,sel,i)?'':'disabled'} aria-label="${q.n}${PL.can(ch,sel,i)?'':' 잠김, 앞 단계에서 별 3개를 모으면 열려요'}">${q.n}</button>`).join('');const XY=xy(),stars=stN();for(const n of[1,2,3]){$('h'+n).setAttribute('aria-pressed',n==ch);$('h'+n).disabled=!openC(n)}$('mt').textContent=CHN[ch].slice(3);let d='M'+XY[1];for(let i=2;i<11;i++){const a=XY[i-1],b=XY[i];d+=` Q${(a[0]+b[0])/2+(b[1]-a[1])*.25},${(a[1]+b[1])/2-(b[0]-a[0])*.18} ${b}`}
  $('mv').innerHTML=`<svg viewBox="0 0 360 400"><path d="${d}" fill="none" stroke="#0b0c10" stroke-width="13" stroke-linecap="round" opacity=".6"/><path d="${d}" fill="none" stroke="#ffcf6b" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/></svg>`+XY.map((p,n)=>n?`<button id="s${n}" data-n="${n}" class="${n%5?'':'b'}" aria-pressed="${n==sel}" ${open(n)?'':'disabled'} aria-label="${ch}-${n} ${ST[n].n}${open(n)?'':' 잠김'}" style="left:${p[0]/3.6}%;top:${p[1]/4}%">${n%5==0?`<img src="img/${n==5?CI().midPic:CI().pic}.webp" alt=""><s>${ch}-${n}</s>`:ch+'-'+n}${(()=>{let d=2;while(d&&!PL.starsAt(ch,n,d))d--;const z=PL.starsAt(ch,n,d);return z?`<u>${[1,2,3].map(i=>starS(i<=z,PL.DF[d].k)).join('')}</u>`:''})()}</button>`:'').join('');
  $('mg').textContent='금화 '+gold.toLocaleString('en-US');$('mn').textContent=`${ch}-${sel} ${ST[sel].n}`;$('md').textContent=ST[sel].t;$('hm').textContent=josa(HO.n,'으로','로');$('mb').textContent='보스 '+(DEF[ST[sel].boss]?.n||CI().boss);$('mgo').textContent=`${ch}-${sel} 출격`;$('mc').innerHTML=`<img src="img/${cr}${art(rank)}.webp" alt="">${CR[cr].n}`;$('mc').setAttribute('aria-label',`기체 고르기, 지금 ${CR[cr].n} ${rank}단계`)}
@@ -460,16 +464,16 @@ $('dfr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){df=+b
 $('mgo').onclick=()=>{audio();FX.btn();start(sel,0,1)};$('mu2').onclick=()=>{audio();FX.btn();shop()};$('hm').onclick=()=>{audio();FX.btn();home()};
 function shop(){S='map';GR.open(home,'c')}
 /* ========== 뽑기 (gacha.js) ========== */
-const GC=GACHA({I,wear:WR,FX,save,show:id=>show(id),btn(){audio();FX.btn()},get ch(){return ch},get gold(){return gold},set gold(v){gold=v},
+const GC=GACHA({I,wear:WR,FX,save,show:id=>show(id),btn(){audio();FX.btn()},get ch(){return at||ch},get gold(){return gold},set gold(v){gold=v},
  shards:()=>[['heuk',1,frag],['byeo',2,frag2],['come',3,frag3]].map(([id,c,v])=>({id,n:CR[id].n,open:openC(c),v:min(NEED,v),max:NEED,add(){c==1?frag++:c==2?frag2++:frag3++}}))});
 /* ========== 홈 화면: 둥지, 격납고, 정거장 (home.js) ========== */
-const HO=HOME({CR,I,C3:Craft3D,LF,art,model,josa,show:id=>show(id),pop:o=>PL.pop(o),stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()},enter(){if(ed)edEnd();S='map';music(bgm());flame(false);boss=null},go:n=>goCh(n,home),map:()=>map(),crafts(){cfBack=home;crafts()},pilot(){GR.open(home,'p')},boss(){X.open(home,'r')},luck(){GC.open(home)},
+const HO=HOME({CR,I,C3:Craft3D,LF,art,model,josa,show:id=>show(id),pop:o=>PL.pop(o),stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()},enter(){if(ed)edEnd();place(era());S='map';music(bgm());flame(false);boss=null},go:n=>goCh(n,home),get era(){return era()},last(n,k){const ok=k=>CR[k]?.un()&&(CR[k].jet||1)==n;return ok(k)?k:Object.keys(CR).find(ok)},take(k){pick(k);save()},map:()=>map(),crafts(){cfBack=home;crafts()},pilot(){GR.open(home,'p')},boss(){X.open(home,'r')},luck(){GC.open(home)},
  seen:v=>v?store.set({hv:v}):store.get().hv||{},next(){for(let n=1;n<11;n++)if(!stN()[n])return n;return 0},name:n=>ST[n].n,nm:w=>NM[w],up:()=>GR.ready(),news:()=>X.ready()>0,chip(){const v=GR.plv(who);$('lc').innerHTML=`<img src="img/${who}.webp" alt=""><em></em><b>${NM[who]} ${v.l}레벨</b><i>${X.ttl||GR.title(who)}</i><s><i style="width:${v.l<30?v.x/v.n*100:100}%"></i></s>`;$('lc').querySelector('em').textContent=ME.name();$('lc').setAttribute('aria-label',`${NM[who]} ${v.l}레벨, 조종사 성장 보기`)},get ch(){return ch},get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold}});
 function home(){HO.open();PL.onMap()}
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;
 function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show(null);f()}
-function start(n,o,bd){N=n;if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.xl=o.xl||0;P.xp=o.xp||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{S='play';music(bgm(),1+N*.004)};const run=()=>n==1&&!stN()[1]&&!o?talk(CI().LINES.intro,go):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
+function start(n,o,bd){place(0);N=n;if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.xl=o.xl||0;P.xp=o.xp||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{S='play';music(bgm(),1+N*.004)};const run=()=>n==1&&!stN()[1]&&!o?talk(CI().LINES.intro,go):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
 // 보스전부터 바로 시작: bh 보스 체력 배수, bs 보스 공격 속도 배수
 let rem=0;                                              // 보스 재도전 단계(0이면 보통 출격)
 function rematch(c,n,l){df=0;if(c!=ch)setCh(c);sel=n;rem=l;const m=X.RM[l-1];bossRun(n,m.bh,m.bs)}
@@ -493,7 +497,7 @@ function win(){if(rem)return remWin();if(ed)return edNext();S='clear';X.add('cle
  const p=`<u>${[1,2,3].map(i=>starS(i<=st)).join('')}</u>${coinN()} ${g}개 획득<br>격파 ${floor(kr*100)}% · 피격 ${P.hitN}번 · 구출 ${P.sv}/${PL.total()}${all?' (금화 +20)':''}${st<3?'<br>별 3개: 피격 3번 이하, 85% 이상 격파':''}${[frag,frag2,frag3].map((n,i)=>n>f0[i]?`<br>${['이무기','하늘 요새','심연의 눈'][i]} 조각 ${n-f0[i]}개 획득 (${n}/${NEED})`:'').join('')}${xg}${op}`;for(let i=0;i<st;i++)setTimeout(()=>FX.star(i),350+i*230);
  const nx=()=>{const k=got.shift();k?meet(k,nx):N<10?map(N+1):ch<3&&first&&!df&&openC(ch+1)?goCh(ch+1,home):ch==3&&first&&!df?talk(CI().LINES.end,()=>map(10)):map(10)};
  if(ev)end(N==10?bN+' 격파!':CI().mid+' 격파!',p+`<br>${josa(mt,'을','를')} 얻었어요. 강화 화면에서 ${top+1}단계로 승급할 때 써요.`,'승급하러 가기',()=>{S='map';GR.open(nx,'c')});else end(N==10?bN+' 격파!':`${ch}-${N}${df?' '+q.n:''} 돌파!`,p,N<10?'다음 스테이지':'지도로',nx);if(got.length)$('e2').onclick=()=>{FX.btn();nx()}}
-function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>지도에서 기체를 바꿀 수 있어요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
+function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>고르면 이 기체의 마을로 가요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
 const G5=()=>[,'g5','h5','i5'][ch];
 // 승급: 예전 모습이 빛을 모으다가 새 모습으로 바뀐다
 function evolve(nx){if(!P)reset();const nr=min(5,top+1);rank=top;save();S='evo';show(null);boss=null;en=[];eb=[];fb=[];it=[];ps=[];P.out=0;P.x=P.tx=180;P.y=P.ty=330;P.hp=3;P.inv=0;P.dodge=0;P.roll=0;P.vx=0;P.big=0;P.ultT=0;t=0;evoT=1.3;evoN=nr;fx=[];FX.ready();music(null);
@@ -501,8 +505,9 @@ function evolve(nx){if(!P)reset();const nr=min(5,top+1);rank=top;save();S='evo';
 let evoT=0,evoN=1;
 function evoStep(dt){if(!(evoT>0))return;evoT-=dt;for(let i=0;i<2;i++){const a=R()*T,r=150+R()*60;ps.push({x:180+cos(a)*r,y:330+sin(a)*r,vx:-cos(a)*r*2.4,vy:-sin(a)*r*2.4,l:.45,r:5+R()*5,g:G[CR[cr].g]})}
  if(evoT<=0){rank=top=evoN;save();snd('evolve',1);flash=1;fx.push({x:180,y:330,r:260,l:1,g:G[CR[cr].g],ring:CR[cr].k},{x:180,y:330,r:150,l:1,g:G.white});for(let i=0;i<40;i++){const a=R()*T,v=90+R()*260;ps.push({x:180,y:330,vx:cos(a)*v,vy:sin(a)*v,l:.6+R()*.7,r:4+R()*6,g:G[CR[cr].g]})}}}
-function pause(){if(S!='play'||P.out)return;S='pause';flame(false);vol();pauseUI()}
-function pauseUI(){end('잠시 멈춤','끌어서 움직여요. 가운데를 톡톡 치면 공중제비,<br>왼쪽이나 오른쪽을 톡톡 치면 그쪽으로 돌아요.<br>움직이는 중에는 다른 손가락으로 한 번만 쳐요.<br>키보드는 방향키, 스페이스바, X키를 써요.<br><br>'+`${WP[P.wp].n} 필살기 <b>${UL.of(P.wp).n}</b><br>${UL.of(P.wp).d}`+PL.chosen(),'계속하기',()=>{show(null);S='play';vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();home();vol()}}
+let pz='play';
+function pause(){if(!steer()||P.out)return;pz=S;S='pause';flame(false);vol();pauseUI()}
+function pauseUI(){end('잠시 멈춤','끌어서 움직여요. 가운데를 톡톡 치면 공중제비,<br>왼쪽이나 오른쪽을 톡톡 치면 그쪽으로 돌아요.<br>움직이는 중에는 다른 손가락으로 한 번만 쳐요.<br>키보드는 방향키, 스페이스바, X키를 써요.<br><br>'+`${WP[P.wp].n} 필살기 <b>${UL.of(P.wp).n}</b><br>${UL.of(P.wp).d}`+PL.chosen(),'계속하기',()=>{show(null);S=pz;vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();home();vol()}}
 // 멈춤에서 나가도 쓰러졌을 때처럼 모은 금화를 가져온다
 function quit(){gold+=P.gold;P.gold=0;save()}
 $('e3').onclick=()=>{FX.btn();quit();rem?rematch(ch,N,rem):ed?(edEnd(),edStart()):start(N);vol()};$('e4').onclick=()=>{FX.btn();settings(pauseUI)};
@@ -518,14 +523,24 @@ $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
 
 /* 손가락 누르기: 휴대폰은 다른 손가락이 화면에 닿아 있으면 버튼에 click을 보내지 않는다. 그래서 기체를 움직이던 손가락을 둔 채로는 멈춤이나 능력 카드가 안 눌렸다.
    손가락을 버튼 위에서 떼는 순간 직접 click을 보내고, 같은 자리에 뒤따라오는 브라우저의 click은 한 번 더 눌리지 않게 막는다. 목록을 밀면 pointercancel이 와서 눌리지 않는다 */
-{const dn=new Map;let sent=[];const btn=e=>e?.closest?.('button,#dl');
- addEventListener('pointerdown',e=>{const b=e.pointerType!='mouse'&&btn(e.target);if(b)dn.set(e.pointerId,{b,x:e.clientX,y:e.clientY})},true);
- addEventListener('pointercancel',e=>dn.delete(e.pointerId),true);
- addEventListener('pointerup',e=>{const q=dn.get(e.pointerId);dn.delete(e.pointerId);if(!q||hypot(e.clientX-q.x,e.clientY-q.y)>40)return;const b=btn(document.elementFromPoint(e.clientX,e.clientY));if(!b||b!=q.b&&!(b.id&&b.id==q.b.id))return;sent.push({t:performance.now(),x:e.clientX,y:e.clientY});b.click()},true);
+{const dn=new Map;let sent=[];const btn=e=>e?.closest?.('button,#dl'),far=(b,x,y)=>{const r=b.getBoundingClientRect();return r.width?hypot(max(r.left-x,0,x-r.right),max(r.top-y,0,y-r.bottom)):1e9};
+ // 버튼을 살짝 빗나가 눌러도(16까지) 맨 위 화면에서 가장 가까운 버튼으로 본다. 조종하는 화면과 끌어서 돌리는 미리 보기에서는 하지 않는다
+ const near=e=>{const t=e.target;if(t==cv||!t.closest||t.closest('canvas,input,a')||!t.closest('.o'))return null;let b=null,d=16;for(const q of t.closest('.o').querySelectorAll('button')){if(q.disabled)continue;const v=far(q,e.clientX,e.clientY);if(v<d&&getComputedStyle(q).visibility!='hidden'){d=v;b=q}}return b};
+ const up=b=>b.classList.remove('dn');
+ addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;const b=btn(e.target)||near(e);if(b&&!b.disabled){b.classList.add('dn');dn.set(e.pointerId,{b,x:e.clientX,y:e.clientY})}},true);
+ addEventListener('pointercancel',e=>{const q=dn.get(e.pointerId);if(q)up(q.b);dn.delete(e.pointerId)},true);
+ // 손가락이 조금 미끄러져도 버튼 둘레 24 안에서 떼면 누른 것으로 본다. 그사이 버튼이 새로 그려졌으면 같은 이름의 버튼을 찾는다
+ addEventListener('pointerup',e=>{const q=dn.get(e.pointerId);if(!q)return;dn.delete(e.pointerId);up(q.b);const b=q.b.isConnected?q.b:q.b.id&&$(q.b.id);if(!b||b.disabled||hypot(e.clientX-q.x,e.clientY-q.y)>60||far(b,e.clientX,e.clientY)>24)return;const h=document.elementFromPoint(e.clientX,e.clientY);if(h&&!b.contains(h)&&h.closest('.o')!=b.closest('.o'))return;sent.push({t:performance.now(),x:e.clientX,y:e.clientY});b.click()},true);
  addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const n=performance.now();sent=sent.filter(q=>n-q.t<800);if(sent.some(q=>hypot(e.clientX-q.x,e.clientY-q.y)<30)){e.stopImmediatePropagation();e.preventDefault();audio()}},true)}
 
 // 흰 테두리(지금 고른 버튼 표시)는 키보드를 쓸 때만 보인다
 addEventListener('pointerdown',()=>document.body.classList.add('tap'),true);addEventListener('keydown',()=>document.body.classList.remove('tap'),true);
+
+// 주소 끝에 #tap을 붙이면 누른 기록이 화면에 보인다. 휴대폰에서 버튼이 안 눌릴 때 이 화면을 찍어 보내면 까닭을 찾을 수 있다. 어디로도 보내지 않는다
+if(location.hash=='#tap'){const o=document.createElement('pre'),L=[];let fn=0,ft=performance.now(),fps=0;o.style.cssText='position:absolute;z-index:99;left:0;top:22%;margin:0;padding:4px 6px;background:#000b;color:#7dffb0;font:10px/1.35 monospace;pointer-events:none;white-space:pre-wrap;max-width:72%';$('w').append(o);
+ const nm=e=>{const b=e.closest?.('button');return b?'['+(b.id||b.textContent.slice(0,8))+']':e.id||e.tagName},add=s=>{L.push(s);if(L.length>12)L.shift();o.textContent=`${innerWidth}x${innerHeight} x${devicePixelRatio} zoom ${(visualViewport?.scale||1).toFixed(2)} off ${Math.round(visualViewport?.offsetTop||0)},${Math.round(scrollY)} fps ${fps} ${S}\n${(navigator.userAgent.match(/(iPhone|Android)[^;)]*|CriOS|SamsungBrowser|Chrome\/\d+|Version\/[\d.]+|; wv/g)||[]).join(' ')}\n`+L.join('\n')};
+ const T0={};for(const t of['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>{const n=performance.now();if(t=='pointerdown')T0[e.pointerId]=[n,e.clientX,e.clientY];const q=T0[e.pointerId]||[n,e.clientX,e.clientY];add(`${t.replace('pointer','')}${t=='click'&&!e.isTrusted?'*':''} ${nm(e.target)} ${Math.round(e.clientX)},${Math.round(e.clientY)} ${t=='click'?'':Math.round(n-q[0])+'ms '+Math.round(hypot(e.clientX-q[1],e.clientY-q[2]))+'px '}lag${Math.round(max(0,n-e.timeStamp))}`)},true);
+ const f=n=>{fn++;if(n-ft>1000){fps=Math.round(fn*1000/(n-ft));fn=0;ft=n}requestAnimationFrame(f)};requestAnimationFrame(f);add('ready')}
 
 // 못 쓰는 버튼(data-why)을 누르면 가만히 있지 않고 까닭을 알려 준다
 addEventListener('click',e=>{const b=e.target.closest?.('button[data-why]');if(!b)return;e.stopImmediatePropagation();audio();FX.btn();PL.why(...b.dataset.why.split('|'))},true);
@@ -535,7 +550,9 @@ addEventListener('dragstart',e=>e.preventDefault());
 
 // 다음 프레임을 먼저 예약해서, 한 프레임이 실패해도 화면이 멈추지 않는다
 // 화면을 다 가리는 메뉴(COVER) 뒤에서는 전투 화면을 그리지 않아 버튼이 늦게 눌리지 않게 한다
-const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){requestAnimationFrame(loop);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
+// 전투가 1초에 40번보다 느리게 그려지면 조금 덜 촘촘하게 그려서, 손가락을 늦게 알아채지 않게 한다
+let pn=0,pt0=0;function pace(n){if(!steer()||n-last>250){pn=0;return}if(!pn++)pt0=n;if(pn>90){const f=(n-pt0)/90;pn=0;if(f>25&&KM>1.3){KM=max(1.3,min(KM,devicePixelRatio||1)*.8);fit()}}}
+const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){requestAnimationFrame(loop);pace(n);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
  if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on')))draw()}
 Promise.all(loads).then(()=>{const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);WR.load(s.wr);GC.load(s.gc);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();title();intro();if(s.m)setMute(true);requestAnimationFrame(loop)});
