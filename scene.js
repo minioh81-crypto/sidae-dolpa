@@ -66,7 +66,7 @@ function sky3(b,f){const l=LV();f.save();f.beginPath();f.rect(0,0,360,l>3?138:23
  f.globalCompositeOperation='lighter';f.strokeStyle='#6ff0ff';for(let i=0;i<2;i++){const u=(clock*.4+i/2)%1,r=4.2-u*2.6;f.globalAlpha=.5*sin(u*PI);f.lineWidth=2;f.beginPath();for(let k=0;k<=40;k++){const a=k*PI/20,q=pr(cos(a)*r,sin(a)*r,0);k?f.lineTo(q.x,q.y):f.moveTo(q.x,q.y)}f.stroke()}f.globalAlpha=1;
  for(let i=0;i<4;i++){const a=clock*.7+i*PI/2;glow(f,180+cos(a)*150,331+sin(a)*28,5+2*sin(a),'#6ff0ff',.75)}
  if(l>2)glow(f,16,313,18+2*sin(clock*2),'#a884ff',.4);f.globalCompositeOperation='source-over'}
-function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k),im=g.I[k+art],jet=!!q.jet;if(!im)return;const li=jet?null:lie(k),SP=jet?1.6:li?tw?.1:-1.1:3.4,cyc=a.rest+SP+a.T+.8;if(!still.matches)cy=cy%cyc;const u=still.matches?0:cy-a.rest,t=u-SP,fly=t>0&&t<a.T,wake=sm(0,1.1,u)*(1-sm(a.T-.2,a.T+.8,t)),open=jet?0:sm(.5,1.6,u);
+function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k),im=g.I[k+art],jet=!!q.jet;if(!im)return;if(!jet)g.solid(k);const li=jet?null:lie(k),SP=jet?1.6:li?tw?.1:-1.1:3.4,cyc=a.rest+SP+a.T+.8;if(!still.matches)cy=cy%cyc;const u=still.matches?0:cy-a.rest,t=u-SP,fly=t>0&&t<a.T,wake=sm(0,1.1,u)*(1-sm(a.T-.2,a.T+.8,t)),open=jet?0:sm(.5,1.6,u);
  if(u>.9&&u<1.2&&!ev&&ch==1&&!jet){ev=1;strike();nb=clock+4}if(u<0)ev=0;                          // 날개를 펴는 순간 번개가 친다
  // 엎드린 그림(la 진하기, up 떠오른 높이): 번개와 함께 솟아오르며 모형으로 바뀌고, 모형이 둥지 위에 오면 그림이 내려앉는다
  const Te=a.T-(tw?.8:1.75),dn=t>a.T/2,la=li?dn?sm(Te-.25,Te+.15,t):1-sm(1.02,1.3,u):0,LQ=LS[tw];if(la>0){const up=dn?.16*(1-sm(Te-.25,Te+1,t)):.3*sm(.9,1.35,u)**2;if(li.naturalWidth)lying(f,li,k,LQ[0],LQ[1],LQ[2]*(.84+.04*r),la,up);if(la>=1)return}
