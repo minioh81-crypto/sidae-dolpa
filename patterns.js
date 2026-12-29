@@ -35,7 +35,7 @@ function wmove(dt){const P=g.P,n=P.hitN+(P.sh?0:.5);if(n>hn&&wet.some(q=>hypot(q
  for(const q of spl)q.t+=dt/.5;spl=spl.filter(q=>q.t<1)}
 const pool=(c,x,y,r,al,w=1)=>{if(!wim.width)return;c.save();c.translate(x,y);c.globalAlpha=al;c.save();c.rotate(g.t*3.2*w);c.drawImage(wim,0,480,264,264,-r*1.1,-r*1.1,r*2.2,r*2.2);c.restore();c.rotate(g.t*5.4*w+1);c.globalAlpha=al*.55;c.drawImage(wim,0,480,264,264,-r*.66,-r*.66,r*1.32,r*1.32);c.restore()};
 function water(c){if(!wim.width)return;const J=new Map;for(const b of g.eb){if(b.jt)(J.get(b.jt)||J.set(b.jt,[]).get(b.jt)).push(b);}
- for(const l of J.values()){l.sort((a,b)=>a.si-b.si);for(let i=l.length-1;i>0;i--){const a=l[i-1],b=l[i],d=hypot(a.x-b.x,a.y-b.y);if(b.si-a.si>1||d>44||d<.5)continue;const w=(27+min(15,b.tt*13))*min(1,.12+a.si*.2)*min(1,.4+(b.jt.n-b.si)*.12);c.save();c.translate(b.x,b.y);c.rotate(atan2(a.y-b.y,a.x-b.x));c.globalAlpha=b.p?.35:1;c.drawImage(wim,264+(7-b.si%8)*32,480,32,80,-2,-w*.75,d+4,w*1.5);c.restore()}}
+ for(const l of J.values()){l.sort((a,b)=>a.si-b.si);const z=l[l.length-1];for(let i=l.length-1;i>0;i--){const a=l[i-1],b=l[i],d=hypot(a.x-b.x,a.y-b.y);if(b.si-a.si>1||d>44||d<.5)continue;const w=(27+min(15,b.tt*13))*min(1,.12+a.si*.2)*(z.tt>.09?min(1,.15+(z.si-b.si)*.18):1);c.save();c.translate(b.x,b.y);c.rotate(atan2(a.y-b.y,a.x-b.x));c.globalAlpha=b.p?.35:1;c.drawImage(wim,264+(7-b.si%8)*32,480,32,80,-2,-w*.75,d+4,w*1.5);c.restore()}}
  for(const b of g.eb)if(b.wt=='orb'&&!(b.dl>0)){const f=floor((g.t*18+(b.wf??=R()*16))%16),s=b.ws*min(1,.4+b.tt*3);c.save();c.translate(b.x,b.y);c.rotate(atan2(b.y-(b.qy??b.y-1),b.x-(b.qx??b.x)));c.globalAlpha=b.p?.35:1;c.scale(s,s);c.drawImage(wim,f%12*224,floor(f/12)*120,224,120,-80,-30,112,60);c.restore()}
  for(const q of spl){const f=min(10,2+floor(q.t*9));c.save();c.translate(q.x,q.y);c.rotate(q.a);c.globalAlpha=min(.8,(1-q.t)*2);const z=60*q.s;c.drawImage(wim,f*240,240,240,240,-z,-z,z*2,z*2);c.restore()}c.globalAlpha=1}
 // 소용돌이 덫: 붉은 테두리로 자리를 알리고, 물이 돌며 차오르다가 솟구친다
@@ -89,7 +89,7 @@ const SIG={
  m1_2(e,h){const{p,ln}=kit(e);ln(h?8:6,.24,i=>p(e.x,e.y+40,D+(i%2?1:-1)*(.65+R()*.5),165,{bn:3,r:9,c:i%2}));return 2.3},
  m1_3(e,h){const{p}=kit(e),mo=m=>[e.x+m*36,e.y+46];
   // 두 머리가 물줄기를 바깥에서 안으로 휘두른다. 가운데와 양 끝에 피할 자리가 남는다
-  const a0=aim(e.x,e.y+46),n=h?24:19;for(const m of[-1,1]){const jt={n};splash(...mo(m),.6);later(e,n,.045,i=>{const[x,y]=mo(m),u=i/n;p(x,y,a0+m*(.78-.38*u)+.08*sin(i*.3),205,{wt:'jet',jt,si:i,r:7});if(i%5==0)mist(x,y+8,26)})}return 3.5},
+  const a0=aim(e.x,e.y+46),n=h?27:22;for(const m of[-1,1]){const jt={};splash(...mo(m),.6);later(e,n,.045,i=>{const[x,y]=mo(m),u=i/n;p(x,y,a0+m*(.78-.38*u)+.08*sin(i*.3),205,{wt:'jet',jt,si:i,r:7});if(i%5==0)mist(x,y+8,26)})}return 3.5},
  m1_4(e,h){const{p,ln}=kit(e);ln(h?24:18,.14,i=>{for(const m of[-1,1])for(let j=0;j<3;j++)p(e.x+m*52,e.y,m*i*.16+j*T/3,128,{c:m>0?1:0})});return 3},
  m1_5(e,h){const{p,ln}=kit(e);ln(h?24:18,.12,i=>{const x=((i*137)%340)+10;p(x,-8,D+(180-x)/900,130+R()*50,{c:i%2});if(h&&i%3==0)p(e.x,e.y+40,aim(e.x,e.y),190,{c:1})});return 2.6},
  m1_6(e,h){const{p,ln}=kit(e),o=[-2,-1,0,1,2].sort(()=>R()-.5);ln(h?20:15,.085,i=>{const x=e.x+o[floor(i/3)%5]*58;for(const v of[185,215])p(cl(x,16,344),e.y+30,D,v,{r:7,c:v>200?1:0})});return 2.4},
