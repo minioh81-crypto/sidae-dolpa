@@ -15,7 +15,7 @@
 #ho:not(.nest) #hw{left:calc(var(--u)*16);top:calc(var(--u)*546);text-align:center}#ho:not(.nest) #hgo{right:calc(var(--u)*77)}
 #ho .sp.nw::after{display:none}#ho .sp.nw span::after{content:"";position:absolute;right:calc(var(--u)*-6);top:calc(var(--u)*-6);width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#ff4a5e;border:calc(var(--u)*2) solid #fff4dc}
 #hc span{left:50%;isolation:isolate}#hc span::before{content:"";position:absolute;inset:calc(var(--u)*-4);z-index:-1;background:var(--sub2) 0 0/100% 100% no-repeat}
-body[data-skin=gold] #ho .sp span::before,body[data-skin=gold] #hc span::before{inset:0;background-color:#0a0a0ec4;border-radius:calc(var(--u)*4)}
+body[data-skin] #ho .sp span::before,body[data-skin] #hc span::before{inset:0;background-color:#0a0a0ec4;border-radius:calc(var(--u)*4)}
 #hp{left:calc(var(--u)*-26);bottom:0;height:calc(var(--u)*192);-webkit-mask:linear-gradient(#000 78%,#0008);mask:linear-gradient(#000 78%,#0008);pointer-events:none}
 #hw{left:calc(var(--u)*140);right:calc(var(--u)*12);top:calc(var(--u)*517);margin:0;font:500 .93em/1.35 "Noto Sans KR",sans-serif;word-break:keep-all;text-shadow:0 0 .4em #000,0 0 .2em #000,0 1px 2px #000}#hw b{font:400 1.15em/1 var(--h);color:var(--gold);margin-right:.5em}
 #ho #hgo{position:absolute;right:calc(var(--u)*16);bottom:calc(var(--u)*16);width:calc(var(--u)*206);height:calc(var(--u)*56);font-size:1.75em}
