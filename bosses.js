@@ -98,17 +98,20 @@ M.forEach((l,ch)=>l.forEach(([n,p,mv,o],i)=>{B[`m${ch}_${i+1}`]={n,p,mv,pt:i<3?[
 const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:b.m?12+b.m:20+ +k[1]*3,ug:b.m?15:30,hv:1,mid:1,half:!!b.m,q:b.q,sb:1,sea:b.sea,n:b.n}}
 
 /* ========== 그림: 조각에 색을 입혀 두고 매번 움직여 그린다 ========== */
-const pic={};
+const pic={},AV=()=>g.AV;
 const paint=q=>{const key=q.i+(q.c||'')+(q.a||0)+(q.k||0)+q.w;if(pic[key])return pic[key];const i=I[q.i],w=max(8,min(i.naturalWidth,q.w*2.4))|0,h=w*i.naturalHeight/i.naturalWidth|0,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(i,0,0,w,h);
  if(q.c){x.globalCompositeOperation='color';x.globalAlpha=q.a??.6;x.fillStyle=q.c;x.fillRect(0,0,w,h)}if(q.k){x.globalCompositeOperation='multiply';x.globalAlpha=q.k;x.fillStyle='#100818';x.fillRect(0,0,w,h)}
  x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(i,0,0,w,h);return pic[key]=o};
 const at=(q,t)=>q.or?[cos(q.or[2]+t*q.or[1])*q.or[0],sin(q.or[2]+t*q.or[1])*q.or[0]*.8]:[q.x||0,q.y||0];
-function parts(x,b,t,look){for(const q of b.p){const o=paint(q),h=q.w*o.height/o.width,[a,d]=at(q,t);x.save();x.translate(a,d);x.rotate(q.tu?look(a,d)+PI:(q.r||0)+(q.sp||0)*t+(q.sw||0)*sin(t*2.6));if(q.fl)x.scale(1+q.fl*sin(t*6),1-q.fl*.4*sin(t*6));x.drawImage(o,-q.w/2,-h*(q.tu?.63:.5),q.w,h);x.restore()}}
+// e를 주면 살아 움직이는 그림(alive.js)으로 그린다. pass 2는 맞았을 때 번쩍이는 덧칠이라 이미 번쩍인 조각은 건너뛴다
+function parts(x,b,t,look,e,pass){let n=-1;for(const q of b.p){n++;if(pass==2&&AV().RIG[q.i]&&AV().ok)continue;const o=paint(q),h=q.w*o.height/o.width,[a,d]=at(q,t);x.save();x.translate(a,d);x.rotate(q.tu?look(a,d)+PI:(q.r||0)+(q.sp||0)*t+(q.sw||0)*sin(t*2.6));if(e&&AV().RIG[q.i]&&AV().body(e,n)){x.restore();continue}if(e&&q.i=='gem'){const z=1+.07*sin(t*5+n)+.3*(e.av?.ch||0)+.2*AV().back(e,n);x.scale(z,z)}if(e&&q.tu)x.translate(0,AV().back(e,n)*q.w*.16);if(q.fl)x.scale(1+q.fl*sin(t*6),1-q.fl*.4*sin(t*6));x.drawImage(o,-q.w/2,-h*(q.tu?.63:.5),q.w,h);x.restore()}}
+// alive.js가 쓰는 조각 목록: 지금 자리와 기울기
+const pieces=e=>{const b=B[e.k],sc=1+.05*(e.sq||0);return b.p.map((q,i)=>{const o=paint(q),[a,d]=at(q,e.t);return{i,rig:AV().RIG[q.i]?q.i:'',gem:q.i=='gem',tu:q.tu,w:q.w*sc,h:q.w*sc*o.height/o.width,x:a*sc,y:d*sc,r:q.tu?atan2(-(g.P.x-e.x-a),g.P.y-e.y-d)+PI:(q.r||0)+(q.sp||0)*e.t+(q.sw||0)*sin(e.t*2.6),key:o._k??=q.i+(q.c||'')+(q.a||0)+(q.k||0)+q.w,im:o}})};
 // 쓰러질 때 조각나는 그림
 const shot=k=>{const b=B[k],o=document.createElement('canvas'),z=1.5;o.width=b.w*z;o.height=220*z;const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.scale(z,z);parts(x,b,0,()=>0);return o};
 function draw(e){const b=B[e.k],al=e.al??1,sc=1+.05*(e.sq||0);const look=(a,d)=>atan2(-(g.P.x-e.x-a),g.P.y-e.y-d);
  c.globalCompositeOperation='lighter';put(b.g,e.x,e.y,b.w*(.5+.03*sin(g.t*5)),(e.rg?.5:.24)*al);c.globalCompositeOperation='source-over';
- c.save();c.translate(e.x+(e.rt>0?sin(g.t*60)*3:0),e.y);c.rotate(b.sea?0:e.a);c.scale(sc,sc);c.globalAlpha=al;parts(c,b,e.t,look);if(e.f>0){c.globalCompositeOperation='lighter';c.globalAlpha=.3*al;parts(c,b,e.t,look)}c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+ c.save();c.translate(e.x+(e.rt>0?sin(g.t*60)*3:0),e.y);c.rotate(b.sea?0:e.a);c.scale(sc,sc);c.globalAlpha=al;parts(c,b,e.t,look,e);if(e.f>0){c.globalCompositeOperation='lighter';c.globalAlpha=.3*al;parts(c,b,e.t,look,e,2)}c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 
 /* ========== 예고하고 터지는 자리: 세로줄(벼락, 광선)과 원(폭탄) ========== */
 let hz=[];
@@ -123,7 +126,7 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;
   if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:abs(P.x-h.x)<h.w*.42&&P.y>(h.e?h.e.y+30:0))g.hurtP();if(h.o||h.t>h.T+h.hold||h.e?.dead)h.dead=1}
  hz=hz.filter(h=>!h.dead)}
 function over(){for(const h of hz){const k=h.t/h.T;if(h.o){c.globalAlpha=.24+.2*k;c.fillStyle='#ff2a3a';c.beginPath();c.arc(h.x,h.y,h.r*min(1,k),0,T);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff5a5a';c.lineWidth=2.4;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.globalAlpha=1}
-  else if(k<1)lane(h.x,h.w);else{const y=h.e?h.e.y+50:-10-g.up,w=h.w*.5*(1+.1*sin(g.t*60));c.globalCompositeOperation='lighter';for(const[q,s]of h.gold?[[1.7,'rgba(255,200,60,.3)'],[1,'rgba(255,230,120,.6)'],[.45,'#fff']]:[[1.7,'rgba(255,70,40,.3)'],[1,'rgba(255,140,90,.6)'],[.45,'#fff']]){c.globalAlpha=1;c.fillStyle=s;c.fillRect(h.x-w*q,y,w*2*q,H-y+10)}c.globalCompositeOperation='source-over'}}}
+  else if(k<1)lane(h.x,h.w);else{const y=h.e?(AV().ports(h.e).find(q=>q.k=='m')?.y??h.e.y+50):-10-g.up,w=h.w*.5*(1+.1*sin(g.t*60));c.globalCompositeOperation='lighter';for(const[q,s]of h.gold?[[1.7,'rgba(255,200,60,.3)'],[1,'rgba(255,230,120,.6)'],[.45,'#fff']]:[[1.7,'rgba(255,70,40,.3)'],[1,'rgba(255,140,90,.6)'],[.45,'#fff']]){c.globalAlpha=1;c.fillStyle=s;c.fillRect(h.x-w*q,y,w*2*q,H-y+10)}c.globalCompositeOperation='source-over'}}}
 
 /* ========== 공격 ==========  (e 보스, h 분노했는지) => 다음 공격까지 쉬는 시간 */
 const later=(e,n,gap,f)=>{(e.q=e.q||[]).push({n,gap,k:0,i:0,f})};
@@ -185,4 +188,4 @@ function fly(e,d){const ox=e.x,m=e.m||1;
  else{e.x=180+m*sin(e.t*1.7)*132;e.y=-40+e.t*96}
  e.a=cl(-(e.x-ox)/max(d,.001)/330,-.6,.6);
  if(e.sh<0&&e.y>24&&e.y<340){e.sh=2.2*g.CM;shoot(e.x,e.y+14,aim(e.x,e.y),156,'bo',4);FX.shot()}}
-return{B,ATK:A,hz:()=>hz,DEF,AI,fly,tick,over,draw,shot,reset(){hz=[]}}};
+return{B,pieces,ATK:A,hz:()=>hz,DEF,AI,fly,tick,over,draw,shot,reset(){hz=[]}}};
