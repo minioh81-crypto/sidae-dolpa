@@ -8,8 +8,8 @@ const HERO={
  seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 얼어 작아지고 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[330,.62,.35],px:134,bg:'#173a60'},
  ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[340,.585,.27],px:222,bg:'#371c5c'}},
 HK=Object.keys(HERO),nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
-// 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(거북선은 얼음, 방패연은 불이 없다)
-ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','hbom','clas','dneb']}};
+// 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(드레드노트는 얼음, 이지스는 불이 없다)
+ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
 const HEROES=g=>{
 const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10&&e.y<650;
