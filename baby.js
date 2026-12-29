@@ -26,14 +26,15 @@ const BMAX=10,bneed=l=>40*l,blv=k=>{let x=bb().x[k]||0,l=1;while(l<BMAX&&x>=bnee
 function load(){const d=bb();d.x=d.x||{};if(!d.s){d.s={};d.q={};for(const k in d.x)d.q[k]=1}d.q=d.q||{};d.r=d.r||{};if(baby())pics(baby())}
 
 /* ========== 그림 ========== 알 그림과 세트 용의 그림은 볼 때 받는다 */
-const IMG={},egg=k=>{const n='egg_'+k;if(!IMG[n]){IMG[n]=1;g.pic(n).then(i=>IMG[n]=i)}return IMG[n]==1?null:IMG[n]},key=k=>BB[k].b+(BB[k].a||1);
+const IMG={},egg=k=>{const n='egg_'+k;if(!IMG[n]){IMG[n]=1;g.pic(n).then(i=>IMG[n]=i)}return IMG[n]==1?null:IMG[n]},key=k=>'baby_'+BB[k].b+(BB[k].a||1);   // 새끼 용의 바탕 그림(img/baby_*.webp)은 어른 용의 3D 모형과 따로 둔다
+const CY={mir1:[.36,.35],mir5:[.365,.36],seol1:[.399,.364],heuk1:[.324,.334],hong1:[.4,.4],baek1:[.4,.4],simy1:[.4,.4]};
 const pics=k=>{const n=key(k);if(I[n])return true;if(!IMG[n]){IMG[n]=1;g.pic(n).then(i=>{I[n]=I[n]||i})}return false};
 const MD={},FR={};
 // w 날개 끝 쪽 폭을 줄이고 머리를 키워 어린 용으로 만든다(그림은 있던 용 그림을 코드로 바꾼 것)
 function young(i,f,e=.2){const w=320,h=round(w*i.naturalHeight/i.naturalWidth),o=document.createElement('canvas');o.width=o.naturalWidth=w;o.height=o.naturalHeight=h;const x=o.getContext('2d');
  for(let y=0;y<h;y++){const v=y/h,z=v<e?1.6:v<e+.1?1.6-(v-e)*7.6:.84,q=w*z;x.drawImage(i,0,v*i.naturalHeight,i.naturalWidth,i.naturalHeight/h,(w-q)/2,y,q,1.4)}
  if(f){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(o,0,0);x.globalCompositeOperation='color';x.globalAlpha=f[1];x.fillStyle=f[0];x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.globalAlpha=1;x.drawImage(m,0,0);x.globalCompositeOperation='source-over'}return o}
-const model=k=>{if(MD[k])return MD[k];const q=BB[k],C=g.CR[q.b],a=q.a||1,cy=C.cy[a],n=key(k);return MD[k]=Craft3D.make(young(I[n],q.tint,q.hd),null,{...Craft3D.KIND[C.kind],rk:a,cy:cy[0],cyb:cy[1],ac:q.k,...(C.five?{hd:C.hd[0]}:{})})};
+const model=k=>{if(MD[k])return MD[k];const q=BB[k],C=g.CR[q.b],a=q.a||1,cy=CY[q.b+a],n=key(k);return MD[k]=Craft3D.make(young(I[n],q.tint,q.hd),null,{...Craft3D.KIND[C.kind],rk:a,cy:cy[0],cyb:cy[1],ac:q.k,...(C.set?{hd:.1}:{})})};
 const flat=k=>{const m=young(I[key(k)],BB[k].tint,BB[k].hd);return(x,s)=>{const w=s*2/3,z=w*m.height/m.width;x.drawImage(m,(s-w)/2,s/2-z/2,w,z)}};
 // 전투에서는 날갯짓 12장을 미리 그려 두고 돌려 쓴다(휴대폰 속도를 위해)
 const frames=k=>pics(k)?FR[k]=FR[k]||Array.from({length:12},(_,i)=>{const o=document.createElement('canvas');o.width=o.height=150;const x=o.getContext('2d'),a=i*T/12;if(Craft3D.ok)x.drawImage(Craft3D.render(model(k),{roll:0,pitch:-.05,flap:.42*sin(a)+.05,curl:.3*sin(a-1.1),neck:[0,.08*sin(a)],tail:[0,.16,a,0],leg:.2*sin(a),br:0}),0,0,150,150);else flat(k)(x,150);return o}):null;
