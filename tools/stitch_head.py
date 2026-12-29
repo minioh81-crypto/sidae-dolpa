@@ -1,4 +1,4 @@
-"""처음 옷을 입은 새 모형(<이름>_base)의 머리를 떼어 의상 모형의 몸에 붙인다. 크레딧 0. 결과는 unpack_glb.mjs가 푼 것과 같은 꼴이라 make_model.py에 바로 넣는다.
+"""꾸민 머리(make_heads.py의 <이름>_head)를 의상 모형의 몸에 붙인다. 크레딧 0. 결과는 unpack_glb.mjs가 푼 것과 같은 꼴이라 make_model.py에 바로 넣는다.
 쓰는 법: python3 tools/stitch_head.py <푼 모형 폴더> <이름_의상 | 이름_base>...   결과: <폴더>/out/<이름_의상>.*
 서린은 ara_*, 우레는 haram_*의 몸을 쓴다(예복은 저마다의 몸). <이름>_base는 붙이지 않고 머리와 땋은 머리의 자리(.own)만 적는다.
 .own은 점마다 0 몸, 1 머리, 2 등으로 늘어진 땋은 머리. 좌표는 make_model.py와 같다. 필요한 것: numpy scipy pillow"""
@@ -17,12 +17,10 @@ def comps(n,E):return connected_components(coo_matrix((np.ones(2*len(E)),(np.r_[
 def weld(V):_,W=np.unique(np.round(V*4).astype(int),axis=0,return_inverse=True);return W.ravel()
 def big(V,E,least=500):                                     # 작은 조각을 버린다
     W=weld(V);l=comps(W.max()+1,W[E])[W];c=np.bincount(l[E[:,0]]);return E[c[l[E[:,0]]]>=least]
-# 새 머리의 자리: 얼굴 가운데 x, 턱 끝 y, 코끝 z, 의상에 붙일 때의 크기
-AT={'haram':(12,251,47,.95),'ara':(1,245,45,.96),'seorin':(2,251,39,.96),'ure':(5,225,51,1.0)}
 # 의상의 원래 얼굴 자리: 얼굴 가운데 x, 턱 끝 y, 코끝 z
 TO={'haram_dark':(1,262,45),'haram_fire':(-3,266,52),'haram_sera':(3,264,49),'haram_abys':(-2,261,48),'haram_emp':(-2,260,51),'ure_emp':(-13,258,45),
  'ara_dark':(0,265,45),'ara_fire':(1,266,50),'ara_sera':(-1,267,45),'ara_abys':(1,267,50),'ara_emp':(4,259,46),'seorin_emp':(0,252,48)}
-SKIN={'seorin':np.array([.73,.565,.49])} # 볼이 붉어서 얼굴에서 재면 너무 분홍빛이다
+SKIN={'haram':(.75,.575,.5),'ara':(.75,.575,.51),'seorin':(.77,.62,.57),'ure':(.75,.575,.5)} # 꾸민 얼굴의 살빛
 BODY={'seorin':'ara','ure':'haram'}
 def head(who,V,C):
     """점마다 0 몸, 1 머리, 2 땋은 머리"""
@@ -38,7 +36,7 @@ def head(who,V,C):
 def body(who,suit,V,C,E):
     fem=who in('ara','seorin');x,y,z=V.T;r,g,b=C.T;skin=(r>.45)&(r-b>.12)&(r-b<.5)
     if suit=='emp':
-        if who=='haram':off=(y>272-.23*z)|(skin&(y>255-.23*z)&(abs(x+2)<30)&(r<1.55*b+.12))
+        if who=='haram':off=(y>272-.23*z)|(skin&(y>262-.23*z)&(abs(x+2)<30)&(r<1.5*b+.08))
         elif who=='ure':off=(y>264-.25*z)|(skin&(y>250-.25*z)&(abs(x+13)<27)&(r<1.55*b+.12))
         elif who=='ara':off=(y>258-.17*z)|((y>253)&(abs(x)<56)&(C.mean(1)<.34))|((y>262)&(abs(x)<60))
         else:
@@ -71,6 +69,15 @@ def shoulder(V,U,E,C):
     return gaussian_filter(np.asarray(im)/255.,1.)
 def skinof(C,m,hi=55):
     q=C[m];r,g,b=q.T;k=(r>.5)&(r-g>.08)&(r-g<.3)&(g-b>.02)&(g-b<.2);return np.percentile(q[k],hi,axis=0) if k.sum()>40 else None
+def face(s): # make_heads.py가 만든 머리: 턱 끝이 y 0, 코끝이 z 0
+    U=np.fromfile(s+'.uv','<f4').reshape(-1,2)%1;T=np.asarray(Image.open(s+'.jpg').convert('RGB'));return np.fromfile(s+'.pos','<f4').reshape(-1,3),U,np.fromfile(s+'.idx','<u2').reshape(-1,3).astype(int),T,T[(U[:,1]*2047).astype(int),(U[:,0]*2047).astype(int)]/255.,np.fromfile(s+'.own','u1').astype(int)
+def drape(V1,M,BV,BE,chin): # 앞으로 늘어진 땋은 머리를 가슴 앞에 얹는다
+    b=M==2;y=V1[:,1];q=BV[np.unique(BE)];Y=np.arange(y[b].min()-4,chin+16,4);d=[]
+    for v in Y:
+        m=b&(abs(y-v)<5)
+        if m.sum()<4:d.append(d[-1] if d else 0);continue
+        x0,x1=V1[m,0].min()+3,V1[m,0].max()-3;n=(abs(q[:,1]-v)<5)&(q[:,0]>x0)&(q[:,0]<x1);d.append(np.percentile(q[n,2],96)+2-np.percentile(V1[m,2],14) if n.any() else 0)
+    d=np.clip(d,-14,60);d=np.convolve(np.pad(d,2,'edge'),np.ones(5)/5,'valid');f=np.clip((chin+10-y)/26,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f)
 def pack(U0,E0,T0,U1,E1,T1):
     G=8;N=256;rng=np.random.default_rng(0)
     def mark(U,E,o,sh=(0,0),k=1.):
@@ -78,7 +85,7 @@ def pack(U0,E0,T0,U1,E1,T1):
         for dx in(-3,3):
             for dy in(-3,3):q=((p+[dx,dy])/G-sh).astype(int);q=np.clip(q,0,[o.shape[1]-1,o.shape[0]-1]);o[q[:,1],q[:,0]]=1
     l=comps(len(U1),E1);ids=np.unique(l[E1[:,0]]);ch=[E1[l[E1[:,0]]==i] for i in ids]
-    for kb,k in((1,1),(1,.92),(.94,.92),(.9,.9),(.87,.88),(.84,.86),(.81,.84),(.78,.82),(.74,.78),(.7,.74)): # 몸을 조금 줄여 남는 자리에 머리를 넣는다
+    for kb,k in((1,.8),(1,.7),(1,.62),(.96,.62),(.93,.6),(.9,.6),(.87,.58),(.84,.56),(.8,.54),(.76,.5)): # 몸을 조금 줄여 남는 자리에 머리를 넣는다
         o=np.zeros((N,N),bool);mark(U0,E0,o,(0,0),kb);out=[];good=1
         info=[]
         for F in ch:
@@ -97,19 +104,24 @@ def pack(U0,E0,T0,U1,E1,T1):
 if __name__=='__main__':
     src=sys.argv[1];os.makedirs(src+'/out',exist_ok=True)
     for name in sys.argv[2:]:
-        who,suit=name.split('_');HV,HU,HE,HT,HC=load(f'{src}/{who}_base');M=head(who,HV,HC);o=f'{src}/out/{name}'
+        who,suit=name.split('_');o=f'{src}/out/{name}'
         if suit=='base':
+            HV,HU,HE,HT,HC=load(f'{src}/{who}_base');M=head(who,HV,HC)
             for e in('pos','uv','idx','jpg'):shutil.copy(f'{src}/{name}.{e}',f'{o}.{e}')
             M.astype('u1').tofile(o+'.own');print(name,np.bincount(M));continue
-        bn=name if suit=='emp' else BODY.get(who,who)+'_'+suit;BV,BU,BE,BT,BC=load(f'{src}/{bn}');BE=body(who,suit,BV,BC,BE);F=HE[(M[HE]>0).all(1)];F=big(HV,F)
+        HV,HU,F,HT,HC,M=face(f'{src}/{who}_head')
+        if who in('haram','ure') and suit in('fire','sera','abys'):hid=(HV[:,1]<(11 if suit=='abys' else 3))&(HV[:,2]<-38)&(HC[:,0]-HC[:,2]<.12);F=F[~hid[F].any(1)] # 높은 옷깃을 뚫는 뒷머리를 뺀다
+        if who in('haram','ure') and suit in('dark','emp'): # 잠긴 옷깃 안에 들어가게 목 아래를 가늘게
+            k=np.interp(HV[:,1],[-36,-4],[.6,1])[:,None]*(HC[:,0]-HC[:,2]>.1)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-47*(1-k)]
+        bn=name if suit=='emp' else BODY.get(who,who)+'_'+suit;BV,BU,BE,BT,BC=load(f'{src}/{bn}');BE=body(who,suit,BV,BC,BE)
         # 살빛은 새 얼굴에 맞춘다
-        hs=skinof(HC,(M==1)&(HV[:,2]>10),72 if who in('ara','seorin') else 55);bs=skinof(BC,(BV[:,1]>150)&(BV[:,1]<275)) if suit in('fire','sera','abys') else None
-        hs=SKIN.get(who,hs)
-        if bs is not None and hs is not None:BT=tone(BT,bs,hs,shoulder(BV,BU,BE,BC) if who in('ara','seorin') else None);print(name,'살빛',bs.round(2),'->',hs.round(2))
-        hx,hy,hz,s=AT[who];t=np.array(TO[bn],float);V1=(HV-[hx,hy,hz])*s+t;V1[:,2]+=(M==2)*np.interp(V1[:,1],[215,265],[15,0])
+        hs=np.array(SKIN[who]);bs=skinof(BC,(BV[:,1]>150)&(BV[:,1]<275)) if suit in('fire','sera','abys') else None
+        if bs is not None:BT=tone(BT,bs,hs,shoulder(BV,BU,BE,BC) if who in('ara','seorin') else None);print(name,'살빛',bs.round(2),'->',hs.round(2))
+        t=np.array(TO[bn],float);V1=HV+t
+        if(M==2).any():drape(V1,M,BV,BE,t[1])
         BU,U1,T,k=pack(BU,BE,BT,HU,F,HT)
         # 두 목 사이를 잇는 살색 기둥
-        fem=who in('ara','seorin');r0,r1=(15,15) if fem else (20,21);cz=t[2]-44;i=np.flatnonzero((M==1)&(HV[:,2]>10)&(HV[:,1]<hy+16)&np.isin(np.arange(len(HV)),F));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-30,t[1]+(48 if who=='haram' else 14)
+        fem=who in('ara','seorin');r0,r1=(15,15) if fem else (13,13);cz=t[2]-(44 if fem else 47);i=np.flatnonzero((M==1)&(HV[:,2]>-60)&(HV[:,1]<-2));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-(30 if fem else 40),t[1]+(14 if fem else 0)
         for j in range(7):
             q=j/6
             for a in np.arange(20)/20*2*np.pi:r=r0+(r1-r0)*q;NV.append([t[0]+np.sin(a)*r,y0+(y1-y0)*q,cz-4+6*q+np.cos(a)*r])

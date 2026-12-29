@@ -58,33 +58,34 @@ def bare(src,name):
         tr=ss(hem-.6,hem+.2,p[:,1])*(1-ss(hem+2.2,hem+3,p[:,1]))*on*(1-cl) if suit!='emp' else 0*m;out[iy,ix]=out[iy,ix]*(1-tr[:,None])+np.array(TRIM[suit])*np.clip(.75+.5*f,0,1.2)[:,None]*tr[:,None]
         out[iy,ix]=out[iy,ix]*(1-m[:,None])+np.clip(col,0,1)*m[:,None]
     Image.fromarray((np.clip(out,0,1)*255).astype('uint8')).save(f'img/{name}_m.webp',quality=84,method=6)
-src=sys.argv[1]
-if '--flat' in sys.argv:sys.argv.remove('--flat');FL=1
-else:FL=0
-for n in[] if FL else sys.argv[2:] or[f'{w}_{s}' for w in('ara','seorin') for s in('fire','sera','abys','emp')]:bare(src,n)
-# 모형을 받기 전에 잠깐 보이는 그림(f 앞, b 뒤, 예복의 s 앉음, j 뜀)도 같은 모습으로 맞춘다
-from scipy.ndimage import label
-def flat(name,k):
-    who,suit=name.split('_');f=f'img/{who}_{k}_{suit}.webp';I=Image.open(f).convert('RGBA');A=np.asarray(I)/255.;h,w=A.shape[:2];r,g,b,al=[A[...,i] for i in range(4)]
-    yy,xx=np.mgrid[:h,:w];ys=np.nonzero(al>.3)[0];y0=ys.min();H=ys.max()-y0
-    sk=np.array({'fire':(.81,.63,.55),'sera':(.85,.68,.61),'abys':(.80,.64,.60),'emp':(.81,.66,.58)}[suit])
-    if suit=='emp':
-        lo,hi={'f':(.36,.83),'b':(.36,.83),'s':(.55,.9),'j':(.42,.76)}[k];Y=(yy-y0)/H;m=(al>.3)&(A[...,:3].max(2)<.36)&(A[...,:3].max(2)-A[...,:3].min(2)<.11)&(Y>lo)&(Y<hi)
-        l,n=label(m);s=np.bincount(l.ravel());s[0]=0;m=s[l]>H*H*(.0005 if k=='b' else .0016)
-        m=gaussian_filter(m.astype(float),.7);m=ss(.25,.7,m)
-    else:
-        d=774;y=(d-yy)/.963-395;x=(xx-167)/.94;s_=(x>0).astype(int);ph=240+np.where(x<0,x+37,x-37)*2.0
-        q=[np.interp(ph,*zip(*BOOT[suit][i])) for i in(0,1)];bt=np.where(s_,q[1],q[0]);hem=3+.13*(abs(x)-38);t=A[...,:3]
-        cl={'fire':ss(.10,.16,r-g),'sera':ss(.04,.08,r-b)+ss(.12,.2,b-r),'abys':ss(.26,.36,b-g)}[suit]
-        lab=np.where(suit=='sera',(A[...,:3].max(2)-A[...,:3].min(2)<.07)&(A[...,:3].mean(2)>.5),A[...,:3].mean(2)<.27)
-        m=(al>.3)*(1-np.clip(cl,0,1))*ss(bt,bt+2,y)*(1-ss(hem-1,hem+1,y))*lab*(abs(x)<60)
-        for z in(0,1):
-            for c in BAND[suit][z]:
-                e=np.where(s_==z,abs(y-np.interp(ph,*zip(*c))),99);m=m*ss(3.4,4.6,e)
-        l,n=label(m>.5);s=np.bincount(l.ravel());s[0]=0;m=m*(gaussian_filter((s[l]>60).astype(float),1)>.3)
-    d=distance_transform_edt(m>.3);v=.90+.12*np.clip(d/(H*.035),0,1)**.7;col=sk*np.stack([v**.7,v**1.05,v**1.2],2);o=A.copy();o[...,:3]=A[...,:3]*(1-m[...,None])+col*m[...,None]
-    Image.fromarray((np.clip(o,0,1)*255).astype('uint8')).save(f,quality=88,method=6)
-if FL:
-    for w in('ara','seorin'):
-        for s in('fire','sera','abys'):flat(f'{w}_{s}','f')
-        for k in'fbsj':flat(f'{w}_emp',k)
+if __name__=='__main__':
+    src=sys.argv[1]
+    if '--flat' in sys.argv:sys.argv.remove('--flat');FL=1
+    else:FL=0
+    for n in[] if FL else sys.argv[2:] or[f'{w}_{s}' for w in('ara','seorin') for s in('fire','sera','abys','emp')]:bare(src,n)
+    # 모형을 받기 전에 잠깐 보이는 그림(f 앞, b 뒤, 예복의 s 앉음, j 뜀)도 같은 모습으로 맞춘다
+    from scipy.ndimage import label
+    def flat(name,k):
+        who,suit=name.split('_');f=f'img/{who}_{k}_{suit}.webp';I=Image.open(f).convert('RGBA');A=np.asarray(I)/255.;h,w=A.shape[:2];r,g,b,al=[A[...,i] for i in range(4)]
+        yy,xx=np.mgrid[:h,:w];ys=np.nonzero(al>.3)[0];y0=ys.min();H=ys.max()-y0
+        sk=np.array({'fire':(.81,.63,.55),'sera':(.85,.68,.61),'abys':(.80,.64,.60),'emp':(.81,.66,.58)}[suit])
+        if suit=='emp':
+            lo,hi={'f':(.36,.83),'b':(.36,.83),'s':(.55,.9),'j':(.42,.76)}[k];Y=(yy-y0)/H;m=(al>.3)&(A[...,:3].max(2)<.36)&(A[...,:3].max(2)-A[...,:3].min(2)<.11)&(Y>lo)&(Y<hi)
+            l,n=label(m);s=np.bincount(l.ravel());s[0]=0;m=s[l]>H*H*(.0005 if k=='b' else .0016)
+            m=gaussian_filter(m.astype(float),.7);m=ss(.25,.7,m)
+        else:
+            d=774;y=(d-yy)/.963-395;x=(xx-167)/.94;s_=(x>0).astype(int);ph=240+np.where(x<0,x+37,x-37)*2.0
+            q=[np.interp(ph,*zip(*BOOT[suit][i])) for i in(0,1)];bt=np.where(s_,q[1],q[0]);hem=3+.13*(abs(x)-38);t=A[...,:3]
+            cl={'fire':ss(.10,.16,r-g),'sera':ss(.04,.08,r-b)+ss(.12,.2,b-r),'abys':ss(.26,.36,b-g)}[suit]
+            lab=np.where(suit=='sera',(A[...,:3].max(2)-A[...,:3].min(2)<.07)&(A[...,:3].mean(2)>.5),A[...,:3].mean(2)<.27)
+            m=(al>.3)*(1-np.clip(cl,0,1))*ss(bt,bt+2,y)*(1-ss(hem-1,hem+1,y))*lab*(abs(x)<60)
+            for z in(0,1):
+                for c in BAND[suit][z]:
+                    e=np.where(s_==z,abs(y-np.interp(ph,*zip(*c))),99);m=m*ss(3.4,4.6,e)
+            l,n=label(m>.5);s=np.bincount(l.ravel());s[0]=0;m=m*(gaussian_filter((s[l]>60).astype(float),1)>.3)
+        d=distance_transform_edt(m>.3);v=.90+.12*np.clip(d/(H*.035),0,1)**.7;col=sk*np.stack([v**.7,v**1.05,v**1.2],2);o=A.copy();o[...,:3]=A[...,:3]*(1-m[...,None])+col*m[...,None]
+        Image.fromarray((np.clip(o,0,1)*255).astype('uint8')).save(f,quality=88,method=6)
+    if FL:
+        for w in('ara','seorin'):
+            for s in('fire','sera','abys'):flat(f'{w}_{s}','f')
+            for k in'fbsj':flat(f'{w}_emp',k)

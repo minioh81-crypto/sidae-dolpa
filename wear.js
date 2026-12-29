@@ -121,7 +121,7 @@ for(const w of['haram','ara','seorin','ure'])M3[w+'_base']=1;
 // 머리와 갑옷(tools/make_armor.py)
 for(const w of['haram','ara','seorin','ure'])for(const s in IT)if(IT[s].s=='head'||IT[s].s=='arm')M3[w+'_'+s]=1;
 // 휴대폰 메모리를 아끼려고 마지막에 쓴 다섯 개만 들고 있는다
-function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(4)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
+function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d?v=3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp?v=3`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(4)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
 // 망토 그림: 왼쪽은 바깥 면, 오른쪽은 어두운 안쪽 면
 const CP={};function capeOf3(id){const i=gim(id);if(!i?.naturalWidth)return null;return CP[id]??={tw:1024,th:512,tex:g.cvs(1024,512,x=>{x.imageSmoothingQuality='high';x.drawImage(i,0,0,512,512);x.drawImage(i,512,0,512,512);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(10,4,12,.5)';x.fillRect(512,0,512,512)},1)}}
 // 머리, 갑옷, 망토를 입은 몸: 처음 옷 모형에 장비 모형을 겹친다. 받는 동안은 받은 것만 입힌다. 마지막 두 벌을 기억한다
