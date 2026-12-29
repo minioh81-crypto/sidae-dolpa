@@ -51,7 +51,7 @@ function under(){BK.drawZones(c);const s=cur;if(s){const u=min(1,s.t/s.w),b=s.b;
  if(s.id=='storm'){const a=s.gap??PI/2+.62*sin(s.p);c.globalAlpha=u<1?.3*u:.13;c.fillStyle='#9effd0';c.beginPath();c.moveTo(b.x,b.y+20);c.arc(b.x,b.y+20,700,a-.17,a+.17);c.fill()}
  else if(u<1){c.globalCompositeOperation='lighter';put(G.red,b.x,b.y,50+70*u,.7)}
  c.restore();c.globalAlpha=1}
- const P=g.P,k=max(s?.k.f&&s.dark&&s.t>s.w?min(1,(s.t-s.w)*3,(s.dark+s.w-s.t)*3):0,min(1,(P.bld||0)*3));if(k>0){const q=c.createRadialGradient(P.x,P.y-20,60,P.x,P.y-20,250);q.addColorStop(0,'rgba(6,2,16,0)');q.addColorStop(1,`rgba(6,2,16,${.86*k})`);c.globalAlpha=1;c.fillStyle=q;c.fillRect(-20,-20,W+40,H+40)}}
+ const P=g.P,k=max(s?.k.f&&s.dark&&s.t>s.w?min(1,(s.t-s.w)*3,(s.dark+s.w-s.t)*3):0,min(1,(P.bld||0)*3));if(k>0){const q=c.createRadialGradient(P.x,P.y-20,60,P.x,P.y-20,250);q.addColorStop(0,'rgba(6,2,16,0)');q.addColorStop(1,`rgba(6,2,16,${.86*k})`);c.globalAlpha=1;c.fillStyle=q;c.fillRect(-20,-20-g.up,W+40,H+40+g.up)}}
 // 쫓아오는 탄은 미사일 모양으로 그린다. 붉은 불이 켜져 있는 동안만 쫓아온다
 function missiles(){for(const b of g.eb){if(b.hm==null||b.p)continue;const on=b.hm>0;c.save();c.translate(b.x,b.y);c.rotate(atan2(b.vy,b.vx));c.globalAlpha=1;c.fillStyle='#1a0a0a';c.beginPath();c.moveTo(13,0);c.lineTo(4,-6);c.lineTo(-10,-6);c.lineTo(-10,6);c.lineTo(4,6);c.fill();c.fillStyle=on?'#ff4a3a':'#c0a090';c.beginPath();c.moveTo(11,0);c.lineTo(3,-4);c.lineTo(-9,-4);c.lineTo(-9,4);c.lineTo(3,4);c.fill();c.fillStyle='#fff';c.fillRect(1,-1.5,6,3);c.restore()}}
 function over(){missiles();BK.draw(c);const s=cur;

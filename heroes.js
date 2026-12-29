@@ -12,7 +12,7 @@ HK=Object.keys(HERO),nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length]
 ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
 const HEROES=g=>{
-const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10&&e.y<650;
+const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10-g.up*.6&&e.y<650;
 // 가까운 적 n마리
 const close=(x,y,n,r,no)=>g.en.filter(e=>e!=no&&live(e)&&hypot(e.x-x,e.y-y)<r+g.DEF[e.k].r).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y)).slice(0,n);
 const BURN=.1,SLOW=.15,TINY=.55,RNG=105;             // 불씨 피해(초당 공격력 비율), 언 총알이 느려지고 작아지는 비율, 어는 거리. 느려지기만 하면 총알이 곁에 오래 머물러 오히려 더 맞는다
@@ -26,7 +26,7 @@ function hit(e,d){if(!on()||g.P.ultT>0)return;const k=el();
  else if(!e.dead&&(e.zp=(e.zp||0)+d)>=g.dps()*1.2){e.zp=0;const D=g.dps()*.13;sky(e.x,e.y);
   if(e==g.boss)g.hurtB(D,e.x,e.y+20,G.bolt);else{g.hurtE(e,D,e.x,e.y,G.bolt,.4);for(const o of close(e.x,e.y,2,120,e)){g.arcTo(e.x,e.y,o.x,o.y);g.hurtE(o,D*.7,o.x,o.y,G.bolt,.4)}}}}
 // 하늘에서 떨어지는 벼락
-function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10,x+(R()-.5)*8,y);g.fx.push({x,y,r:42,l:1,g:G.bolt,ring:'#e6c4ff'});FX.bolt()}
+function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10-g.up,x+(R()-.5)*8,y);g.fx.push({x,y,r:42,l:1,g:G.bolt,ring:'#e6c4ff'});FX.bolt()}
 // 적이 쓰러졌을 때
 function kill(e){if(el()=='fire'&&e.bu>0){for(const o of close(e.x,e.y,2,95,e)){o.bu=2;g.ps.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2,vx:(o.x-e.x)*2,vy:(o.y-e.y)*2,l:.35,r:16,g:G.f1})}}
  else if(el()=='ice'&&e.slow>0&&on()){const v=g.val(),n=8,D=(12+g.rank*3)*v.shard();g.fx.push({x:e.x,y:e.y,r:v.shardR(),l:1,g:G.ice,ring:'#d5f4ff'});

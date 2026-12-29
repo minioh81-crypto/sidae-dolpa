@@ -173,8 +173,8 @@ let bt=0,mark=0;const boardStart=()=>{bt=0;mark=0;g.FX.swap()};
 function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.jet,cue=(n,at,f)=>{if(mark==n&&t>=at){mark++;f()}},side=HERO[g.who].sd;
  cue(0,1.12,()=>g.FX.dodge());cue(1,2.05,()=>{g.FX.boom(0);g.FX.power()});cue(2,2.7,()=>jet?g.noise(.9,300,2600,.5):g.snd('roar',.7,1.25));cue(3,2.8,()=>g.FX.dive());
  const zin=ez(seg(t,.95,1.7)),fly=seg(t,2.7,3.45),pull=sin(seg(t,2.35,2.8)*PI),dip=t>2.05?Math.exp(-(t-2.05)*6)*sin((t-2.05)*22)*16:0,w=(215+95*zin)*(1-.55*fly),x=180,y=lp(455,400,zin)+dip+pull*26-fly**2*760;
- c.fillStyle='rgba(6,8,14,.42)';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';g.put(L,x,y,w*(.75+.04*sin(t*5)),.3);
- if(fly>0){c.strokeStyle=q.k;for(let i=0;i<26;i++){const X=(i*83.7)%W,Y=((i*131.3+t*1900)%(H+200))-100;c.globalAlpha=.5*fly;c.lineWidth=1+i%3;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-60-fly*130);c.stroke()}for(let i=0;i<4;i++)g.put(L,x+(i%2?1:-1)*(jet?w*.2:3),y+w*.5+i*26,w*.22,.6)}
+ c.fillStyle='rgba(6,8,14,.42)';c.fillRect(0,-240,W,H+480);c.globalCompositeOperation='lighter';g.put(L,x,y,w*(.75+.04*sin(t*5)),.3);
+ if(fly>0){c.strokeStyle=q.k;for(let i=0;i<26;i++){const X=(i*83.7)%W,Y=((i*131.3+t*1900)%(H+420))-210;c.globalAlpha=.5*fly;c.lineWidth=1+i%3;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-60-fly*130);c.stroke()}for(let i=0;i<4;i++)g.put(L,x+(i%2?1:-1)*(jet?w*.2:3),y+w*.5+i*26,w*.22,.6)}
  c.globalCompositeOperation='source-over';c.globalAlpha=1;const roll=.07*sin(t*2.2)*(1-fly);
  if(Craft3D.ok){const s=w*Craft3D.EXT;c.drawImage(Craft3D.render(g.model(k,g.rank),{...(jet?{}:LB(t,t>2.35?{beat:13,rush:fly>0?1:-.6,tuck:.6*fly}:{calm:1,beat:3.4,turn:t<2.05?side*.8*seg(t,.9,1.4):0})),roll,pitch:-.1-.25*pull,man:t>=2.05?g.wear.man():null}),x-s/2,y-s/2,s,s)}
  const[sa,sb]=seat(),X=x+sa*w,Y=y+sb*w,j=seg(t,1.1,2.05),x0=-40;
@@ -185,7 +185,7 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  const ci=ez(seg(t,0,.22)),co=seg(t,1.12,1.32);if(co<1){const m=g.I[g.who],ox=side*(1-ci)*400-side*co**2*420;c.save();c.globalAlpha=1;c.translate(ox,0);c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.lineTo(420,268);c.lineTo(-60,306);c.closePath();c.save();c.clip();const f=c.createLinearGradient(0,70,0,306);f.addColorStop(0,'#2b2f3a');f.addColorStop(1,'#0c0e14');c.fillStyle=f;c.fillRect(-60,60,480,260);c.globalCompositeOperation='lighter';g.put(L,side<0?110:250,190,190,.5);c.globalCompositeOperation='source-over';c.globalAlpha=1;const h=260,iw=h*m.naturalWidth/m.naturalHeight;c.drawImage(m,(side<0?-34:360-iw+20)-side*t*9,76,iw,h);c.restore();c.strokeStyle='#ffd27a';c.lineWidth=3;c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.moveTo(-60,306);c.lineTo(420,268);c.stroke();
   const tX=side<0?344:16,al=side<0?'right':'left';g.tx(PILOT[g.who].n,tX,232,38,'#ffd27a',al);c.restore();g.tx(LINE[g.who][jet?1:0].replace('{n}',q.n),180,336,17,'#fff4dc','center',ci*(1-co))}
  if(t>.3&&t<2.6)g.tx('눌러서 건너뛰기',180,622,12.5,'#fff4dc','center',.65);
- if(fly>.6){c.globalAlpha=(fly-.6)*2;c.fillStyle='#fff';c.fillRect(0,0,W,H)}c.globalAlpha=1;return t>=LEN}
+ if(fly>.6){c.globalAlpha=(fly-.6)*2;c.fillStyle='#fff';c.fillRect(0,-240,W,H+480)}c.globalAlpha=1;return t>=LEN}
 const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
