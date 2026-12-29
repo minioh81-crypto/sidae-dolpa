@@ -162,13 +162,13 @@ function drawBoss(b){if(b.gone)return;art=art||{b:[0,1,2].map(i=>tinted(I.abyss,
 const EY=.487;                                               // abyss.webp에서 눈이 놓일 높이(비율)
 
 /* ========== 그리기 ========== */
-const tile=(i,y,v)=>{const w=W+16,h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h-(g.up?h:0);k<H;k+=h)c.drawImage(i,-8,k-1,w,h+2)};
+const tile=(i,y,v)=>{const w=W+16,h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h*2;k<H+90;k+=h)c.drawImage(i,-8,k-1,w,h+2)};
 const SR=Array.from({length:70},(_,i)=>[(i*97.31)%W,(i*61.73*1.4)%(H+230),.5+(i*37%100)/70]);
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;g.sky(I.space,26*v);c.fillStyle=s.c;c.fillRect(-20,-20-g.up,W+40,H+40+g.up);g.base();
- c.globalAlpha=1;for(const[x,y,z]of SR){const Y=(y+now*46*z*v)%(H+20+g.up)-10-g.up,l=z>1.6?7*v:z;c.fillStyle=z>1.6?'rgba(190,230,255,.55)':`rgba(230,240,255,${.35+.3*sin(now*2+x)})`;c.fillRect(x,Y,z*.8,l)}}
+function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;g.sky(I.space,26*v);c.fillStyle=s.c;c.fillRect(-20,-90-g.up,W+40,H+180+g.up);g.base();
+ c.globalAlpha=1;for(const[x,y,z]of SR){const Y=(y+now*46*z*v)%(H+180+g.up)-90-g.up,l=z>1.6?7*v:z;c.fillStyle=z>1.6?'rgba(190,230,255,.55)':`rgba(230,240,255,${.35+.3*sin(now*2+x)})`;c.fillRect(x,Y,z*.8,l)}}
 function clouds(){for(const h of hz)if(h.k=='w'){const u=min(1,h.t/h.T,(h.T+h.hold-h.t)*3);spin(h.x,h.y,max(0,u))}}
 function spin(x,y,u){if(u<=0)return;c.globalCompositeOperation='lighter';put(G.vio,x,y,100*u,.55);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.scale(u,u);for(let i=0;i<5;i++){c.globalAlpha=.75-i*.12;c.strokeStyle=i%2?'#d88aff':'#7a4aff';c.lineWidth=3.4-i*.5;const r=22+i*15;c.beginPath();c.arc(0,0,r,g.t*(5-i*.7)+i,g.t*(5-i*.7)+i+4.1);c.stroke()}c.globalAlpha=1;c.fillStyle='#030108';c.beginPath();c.arc(0,0,17,0,T);c.fill();c.strokeStyle='#ffd9a0';c.lineWidth=1.8;c.stroke();c.restore();c.globalAlpha=1}
-function weather(){const s=ST[g.N],P=g.P;if(s.w=='dark'){const r=c.createRadialGradient(P.x,P.y-40,70,P.x,P.y-40,330),k=g.en.some(e=>g.DEF[e.k].mid)?.42:.74;r.addColorStop(0,'rgba(2,2,12,0)');r.addColorStop(1,`rgba(2,2,12,${k})`);c.globalAlpha=1;c.fillStyle=r;c.fillRect(-20,-20-g.up,W+40,H+40+g.up)}}
+function weather(){const s=ST[g.N],P=g.P;if(s.w=='dark'){const r=c.createRadialGradient(P.x,P.y-40,70,P.x,P.y-40,330),k=g.en.some(e=>g.DEF[e.k].mid)?.42:.74;r.addColorStop(0,'rgba(2,2,12,0)');r.addColorStop(1,`rgba(2,2,12,${k})`);c.globalAlpha=1;c.fillStyle=r;c.fillRect(-20,-90-g.up,W+40,H+180+g.up)}}
 const beam=(k,f)=>{c.globalCompositeOperation='lighter';c.globalAlpha=1;for(const[q,s]of[[1.7,'rgba(255,60,120,.28)'],[1,'rgba(255,130,170,.6)'],[.42,'#fff']]){c.fillStyle=s;f(k*q)}c.globalCompositeOperation='source-over'};
 function over(){const P=g.P,fk=.2+.2*sin(g.t*26);
  for(const h of hz){const k=h.t/h.T,on=k>=1,w=h.w*.5*min(1,(h.t-h.T)*12,(h.T+h.hold-h.t)*8);
@@ -176,7 +176,7 @@ function over(){const P=g.P,fk=.2+.2*sin(g.t*26);
   else if(h.k=='s'){c.save();c.translate(h.e.x,h.e.y);for(let i=0;i<h.n;i++){c.save();c.rotate(h.a+i*T/h.n);if(!on){c.globalAlpha=fk+.1;c.fillStyle='#ff3355';c.fillRect(h.r0,-h.w/2,900,h.w)}else beam(max(0,w),q=>c.fillRect(h.r0,-q,900,q*2));c.restore()}c.restore();c.globalAlpha=1}
   else if(h.k=='m'){c.globalAlpha=.24+.2*k;c.fillStyle='#ff2a3a';c.beginPath();c.arc(h.x,h.y,h.r*min(1,k),0,T);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff5a5a';c.lineWidth=2.4;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.globalAlpha=1}}
  if(hole)spin(hole.x,hole.y,min(1,hole.t*4,(3.4-hole.t)*4)*1.15);
- if(P.ultT>0&&(P.uw=='laser'||!P.uw&&g.kit()=='star')){const w=44*min(1,(2.3-P.ultT)*8,P.ultT*5)*(1+.06*sin(g.t*50)),y=P.y-30*g.scale();c.globalCompositeOperation='lighter';c.globalAlpha=1;for(const[q,s]of[[1.9,'rgba(40,160,255,.22)'],[1.25,'rgba(80,230,255,.45)'],[.6,'#eafdff']]){c.fillStyle=s;c.beginPath();c.moveTo(P.x-8*q,y);c.lineTo(P.x-w*q,y-70);c.lineTo(P.x-w*q,-10-g.up);c.lineTo(P.x+w*q,-10-g.up);c.lineTo(P.x+w*q,y-70);c.lineTo(P.x+8*q,y);c.fill()}put(G.cyan,P.x,y,70,.9);put(G.white,P.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
+ if(P.ultT>0&&(P.uw=='laser'||!P.uw&&g.kit()=='star')){const w=44*min(1,(2.3-P.ultT)*8,P.ultT*5)*(1+.06*sin(g.t*50)),y=P.y-30*g.scale();c.globalCompositeOperation='lighter';c.globalAlpha=1;for(const[q,s]of[[1.9,'rgba(40,160,255,.22)'],[1.25,'rgba(80,230,255,.45)'],[.6,'#eafdff']]){c.fillStyle=s;c.beginPath();c.moveTo(P.x-8*q,y);c.lineTo(P.x-w*q,y-70);c.lineTo(P.x-w*q,-90-g.up);c.lineTo(P.x+w*q,-90-g.up);c.lineTo(P.x+w*q,y-70);c.lineTo(P.x+8*q,y);c.fill()}put(G.cyan,P.x,y,70,.9);put(G.white,P.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
 const spr=(i,x,y,w,a=1)=>{const h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=a;c.drawImage(i,x-w/2,y-h*.55,w,h);c.globalAlpha=1};
 // 4단계부터 함께 나는 호위선, 분신, 위성
 function escort(P,rank){if(P.out)return;const s=g.scale();if(rank>3)for(const m of[-1,1])spr(I[g.kit()+1],P.x+m*(s*42+12),P.y+22+3*sin(g.t*3+m),26*s);
