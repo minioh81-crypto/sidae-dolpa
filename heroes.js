@@ -9,7 +9,7 @@ const HERO={
  ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[384,.5,.262],px:222,bg:'#371c5c'}},
 HK=Object.keys(HERO),
 // 주인공 그림(얼굴, 자세, 의상)을 새로 만들면 숫자를 올린다. 휴대폰에 남은 예전 그림이 나오지 않는다
-FV='?v=2',fv=n=>HK.includes(n.split(/[_-]/)[0])?FV:'',nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
+FV='?v=2',fv=n=>HK.includes(n.split(/[_-]/)[0])?FV:'',PICKED='<em class="pkd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10 3.2"/></svg>선택됨</em>',HIT='<s class="hit" aria-hidden="true"></s>',nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
 // 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(드레드노트는 얼음, 이지스는 불이 없다)
 ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
@@ -57,12 +57,13 @@ const SAY=[,{seorin:{intro:[['seorin','조용한 하늘이네. {n}, 숨소리까
 function say(CX){for(const n of[1,2,3])for(const w in SAY[n])for(const k in SAY[n][w])CX[n].info.LINES[k][w]=SAY[n][w][k]}
 
 /* ========== 고르는 화면 ========== 사선으로 나눈 네 칸. 고른 칸이 넓어진다 */
+// 고른 주인공 표시. 주인공을 고르는 모든 화면이 함께 쓴다(모양은 player.css). HIT는 고른 순간에 한 번 번쩍이는 빛
 const TOP=40,TALL=184,LOW=84,SK=26,u=n=>`calc(var(--u)*${n})`;
-function build(box,pick){box.innerHTML=HK.map(k=>{const h=HERO[k];return`<button id="p-${k}" class="${h.px>180?'r':''}" style="--k:${h.k};background-color:${h.bg}"><img src="img/${k}-dark.webp${FV}" alt=""><span><b>${h.n}</b><i>${h.t}</i></span></button>`}).join('')+`<svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">${HK.slice(1).map((k,i)=>`<g id="pl${i}"><path class="g" d="M-5 ${SK+4}L70 ${SK-13}L64 ${SK-4}L176 -2L168 8L286 ${-SK+4}L280 ${-SK+14}L365 ${-SK-6}L365 ${-SK}L284 ${-SK+19}L290 ${-SK+10}L172 14L180 4L68 ${SK+2}L74 ${SK-7}L-5 ${SK+10}Z"/><path d="M-5 ${SK+6}L70 ${SK-11}L64 ${SK-3}L176 0L168 9L286 ${-SK+6}L280 ${-SK+15}L365 ${-SK-4}L365 ${-SK-1}L284 ${-SK+17}L290 ${-SK+9}L172 12L180 3L68 ${SK}L74 ${SK-8}L-5 ${SK+8}Z"/></g>`).join('')}</svg>`;
+function build(box,pick){box.innerHTML=HK.map(k=>{const h=HERO[k];return`<button id="p-${k}" class="${h.px>180?'r':''}" style="--k:${h.k};background-color:${h.bg}"><img src="img/${k}-dark.webp${FV}" alt=""><span><b>${h.n}</b><i>${h.t}</i>${PICKED}</span>${HIT}</button>`}).join('')+`<svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">${HK.slice(1).map((k,i)=>`<g id="pl${i}"><path class="g" d="M-5 ${SK+4}L70 ${SK-13}L64 ${SK-4}L176 -2L168 8L286 ${-SK+4}L280 ${-SK+14}L365 ${-SK-6}L365 ${-SK}L284 ${-SK+19}L290 ${-SK+10}L172 14L180 4L68 ${SK+2}L74 ${SK-7}L-5 ${SK+10}Z"/><path d="M-5 ${SK+6}L70 ${SK-11}L64 ${SK-3}L176 0L168 9L286 ${-SK+6}L280 ${-SK+15}L365 ${-SK-4}L365 ${-SK-1}L284 ${-SK+17}L290 ${-SK+9}L172 12L180 3L68 ${SK}L74 ${SK-8}L-5 ${SK+8}Z"/></g>`).join('')}</svg>`;
  for(const k of HK)box.querySelector('#p-'+k).onclick=()=>pick(k)}
 // 처음 시작할 때 한 번만 나온다(player.js의 fresh). 그 뒤에는 주인공 칸에서 바꾼다
-function layout(box,who){let y=TOP;HK.forEach((k,i)=>{const h=HERO[k],b=box.querySelector('#p-'+k),on=k==who,a=y,z=y+=on?TALL:LOW,last=i==HK.length-1,m=(a+z)/2+(i?0:6),[w,fx,fy]=h.p,im=b.firstChild,q=b.children[1];
-  b.setAttribute('aria-pressed',on);b.style.clipPath=`polygon(0 ${i?u(a+SK):u(a-4)},100% ${i?u(a-SK):u(a-4)},100% ${last?u(640):u(z-SK)},0 ${last?u(640):u(z+SK)})`;
+function layout(box,who,hit){let y=TOP;HK.forEach((k,i)=>{const h=HERO[k],b=box.querySelector('#p-'+k),on=k==who,a=y,z=y+=on?TALL:LOW,last=i==HK.length-1,m=(a+z)/2+(i?0:6),[w,fx,fy]=h.p,im=b.firstChild,q=b.children[1];
+  b.setAttribute('aria-pressed',on);b.classList.remove('hot');if(on&&hit){void b.offsetWidth;b.classList.add('hot')}b.style.clipPath=`polygon(0 ${i?u(a+SK):u(a-4)},100% ${i?u(a-SK):u(a-4)},100% ${last?u(640):u(z-SK)},0 ${last?u(640):u(z+SK)})`;
   im.style.width=u(w);im.style.transform=`translate(${u(h.px-w*fx)},${u(m-w*fy)})`;q.style.transform=`translateY(${u(m-28+(h.px>180?10:-8))})`;if(i)box.querySelector('#pl'+(i-1)).style.transform=`translateY(${a}px)`})}
 const about=k=>`${HERO[k].ab}<br><em style="color:${HERO[k].k}">${ELEM[HERO[k].el].n} 무기</em> ${HERO[k].am}`;
 return{bead,hit,kill,dodge,tick,draw,reset,say,build,layout,about,on,close}};

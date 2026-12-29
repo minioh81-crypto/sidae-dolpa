@@ -469,11 +469,11 @@ let EP=null;
 const X=EXTRAS({get vil(){return VL},mini:()=>AK,play:k=>mgStart(k),lvNow:()=>GR.plv(who).l,whoName:()=>NM[who],pop:o=>PL.pop(o),mids:Object.entries(SB.B).filter(q=>q[1].m).map(([k,b])=>[k,b.n,+k[1],b.m]),show:id=>show(id),btn(){audio();FX.btn()},get gold(){return gold},pay(n){gold+=n;save();FX.power()},star:()=>[stars,stars2,stars3].reduce((a,o)=>a+Object.values(o).reduce((p,q)=>p+q,0),0),toast:(a,b)=>PL.toast(a,b),save,due:()=>PL.due(),claim:()=>PL.claim(),attUI:()=>PL.attUI(),day:()=>PL.data.at.n,hstar:()=>PL.hstar(),wave:()=>PL.data.ed.w,lvl:()=>max(...HK.map(k=>GR.plv(k).l)),four:()=>min(...HK.map(k=>GR.plv(k).l)),fleet:()=>Object.values(CR).filter(q=>q.un()).length,hon:()=>HN,baby:()=>PL.bcount(),craft:()=>Object.values(CR).filter(q=>q.un()).length,name:(n,c)=>bossName(n,c),run:rematch,arena:()=>HO.spot(5),place:()=>HO.spot(2),endless:()=>({on:edOpen(),...PL.data.ed}),edGo:()=>edStart(),won:(c,n)=>stOf(c)[n]>0,boss:(c,n)=>stgs(c)[n].boss,pic:k=>SP[k]||(DEF[k]?.sb?SP[k]=SB.shot(k):I[{imugi:'bh'}[k]||k])});
 
 /* ========== 상점과 옷장 (wear.js) ========== */
-const WR=WEAR({sell(i){NAV.go('shop.luck');GC.sell(i)},get vil(){return VL},get place(){return HO.spot(1,at||ch)},get era(){return at||ch},PN,bought(s){if(CSET[s])getSet(s).then(()=>{const c=CSET[s].c.map(k=>CR[k].n);PL.toast(c.join(', '),josa(CSET[s].n,'과','와')+' 함께 왔어요');save()})},CR,I,G,Craft3D,mine,art,model,save,cvs,josa,show:id=>show(id),FX,btn(){audio();FX.btn()},spot:(...a)=>GR.spot(...a),seatAt:(k,m)=>GR.seatAt(k,m),get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold},set gold(v){gold=v}});
+const WR=WEAR({choose:k=>choose(k),sell(i){NAV.go('shop.luck');GC.sell(i)},get vil(){return VL},get place(){return HO.spot(1,at||ch)},get era(){return at||ch},PN,bought(s){if(CSET[s])getSet(s).then(()=>{const c=CSET[s].c.map(k=>CR[k].n);PL.toast(c.join(', '),josa(CSET[s].n,'과','와')+' 함께 왔어요');save()})},CR,I,G,Craft3D,mine,art,model,save,cvs,josa,show:id=>show(id),FX,btn(){audio();FX.btn()},spot:(...a)=>GR.spot(...a),seatAt:(k,m)=>GR.seatAt(k,m),get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold},set gold(v){gold=v}});
 
 /* ========== 성장: 부위 강화, 조종사, 탑승 세트 (grow.js) ========== */
 const HN=HONOR({faceIm:w=>WR.faceIm(w),c,I,put,G,tx,W,josa,hero:k=>HERO[k],lv:k=>GR.plv(k).l,trail:()=>X.data.tr,get who(){return who}});
-const GR=GROW({sol:SOL,about:k=>HR.about(k),get vil(){return VL},get place(){return HO.spot(0,at||ch)},plus:PL,honor:HN,wear:WR,CR,G,I,FX,Craft3D,put,tx,snd,noise,mine,art,model,pick,save,evolve,show:id=>show(id),btn(){audio();FX.btn()},idle(){S='map';music(bgm())},get cr(){return cr},get rank(){return rank},get who(){return who},set who(v){who=v},get gold(){return gold},set gold(v){gold=v}});
+const GR=GROW({choose:k=>choose(k),sol:SOL,about:k=>HR.about(k),get vil(){return VL},get place(){return HO.spot(0,at||ch)},plus:PL,honor:HN,wear:WR,CR,G,I,FX,Craft3D,put,tx,snd,noise,mine,art,model,pick,save,evolve,show:id=>show(id),btn(){audio();FX.btn()},idle(){S='map';music(bgm())},get cr(){return cr},get rank(){return rank},get who(){return who},set who(v){who=v},get gold(){return gold},set gold(v){gold=v}});
 
 /* ========== 이야기와 화면 ========== */
 const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['haram','여기가 천 년 전 하늘이라고? {n}, 신나게 날아 보자!'],['ara','금빛 뱀을 잡아. 새 무기를 떨어뜨릴 거야.']],ara:[['ara','시간의 균열은 이 하늘 끝, 이무기의 둥지에 있어.'],['haram','금빛 뱀이 보이면 잡아 봐! {n이} 새 힘을 얻을 거야.']]},
@@ -484,9 +484,11 @@ let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','
 function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next()}
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:WR.face(k)}.webp${b?'':FV}`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
-HR.say(CX);HR.build($('pk'),k=>{who=k;audio();FX.btn();save();title()});
+HR.say(CX);HR.build($('pk'),k=>{audio();choose(k,1);title(1)});
 const ME=PLAYER({store,stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()}});
-function title(){S='title';show('ti');$('hb').classList.remove('on');HO.draw();music(bgm());flame(false);HR.layout($('pk'),who);$('ab').innerHTML=HR.about(who);$('st').textContent=josa(NM[who],'과','와')+' 시작하기'}
+// 주인공을 고른다. 소리, 진동, 알림으로 골랐다는 것을 알린다. q는 알림 없이(처음 고르는 화면은 화면 자체가 바뀐다)
+function choose(k,q){who=k;save();FX.swap();vib(25);if(!q)PL.why('함께 출격할 주인공',`<span class="pkt">${josa(NM[k],'을','를')} 선택했어요</span>`)}
+function title(hit){S='title';show('ti');$('hb').classList.remove('on');HO.draw();music(bgm());flame(false);HR.layout($('pk'),who,hit);$('ab').innerHTML=HR.about(who);$('st').textContent=josa(NM[who],'과','와')+' 시작하기'}
 /* 첫 화면(title.js): 접속할 때마다 두 그림 중 하나가 무작위로 뜬다. 첫 터치에 용이 깨어나며 음악이 나오고, 한 번 더 누르면 시작한다.
    음악은 1장 보스 곡을 조금 느리게 쓴다. 소리를 끈 사람은 터치 없이 깨어난다.
    audio()를 터치 전에 부르면 안 된다. 아이폰(사파리)은 터치 전에 켠 소리를 끝까지 막아 게임 전체가 조용해진다 */
