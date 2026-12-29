@@ -4,11 +4,11 @@ const Craft3D=(()=>{
 let S=720;const EXT=1.72,cv=document.createElement('canvas');cv.width=cv.height=S;
 const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
 if(!gl)return{ok:false,cv,EXT};
-// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림)
+// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸)
 const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;uniform vec4 rot;uniform vec4 w;uniform vec4 fd;uniform vec4 nk;uniform vec4 tl;uniform vec4 bd;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;
 void main(){vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
  // 살아 있는 용의 움직임. 아래 bend()가 같은 식을 자바스크립트로 쓴다. 고칠 때는 함께 고친다
- float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-bd.w*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
+ float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-bd.w*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));W*=1.+min(k.a,0.);   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
  if(bd.w>0.){q.xz*=1.+bd.x*m;float lg=max(0.,-p.z-.1)*m;q.y+=lg*bd.y;}                    // 숨쉬기, 다리 흔들기
  if(d>0.){float f=(p.x>0.?fd.y:fd.x)*smoothstep(0.,.2,d)*W,y=q.y-fd.z,c=cos(f),z=sin(f);      // 날개 접기: 어깨에서 뒤로 젖히고, 손목에서 한 번 더 접는다
   float o=max(0.,d-.38),g=f*.55,i=d-o,X=i+o*cos(g),Y=y-o*sin(g);d=max(-w.z*.4,X*c+min(Y,0.)*z*.55+max(Y,0.)*z);q.y=fd.z+Y*c-X*z;q.z+=f*.05;
@@ -77,7 +77,7 @@ const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+
 const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
 // 통째로 만든 3D 모형(img/d3_<용>.m3d, tools/make_dragon.py). 움직임은 그림으로 세운 용과 같은 식을 쓴다
 const solid=(buf,im,o)=>{const l=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,l)));let a=4+l;const p=new Int16Array(buf,a,h.n*4);a+=h.n*8;const n=new Int8Array(buf,a,h.n*4);a+=h.n*4;const t=new Uint16Array(buf,a,h.n*2);a+=h.n*4;const e=new Uint16Array(buf,a,h.m*3),v=new Float32Array(h.n*12);
- for(let i=0;i<h.n;i++){for(let c=0;c<3;c++){v[i*12+c]=p[i*4+c]/32767*h.s;v[i*12+3+c]=n[i*4+c]/127}v[i*12+6]=t[i*2]/65535;v[i*12+7]=t[i*2+1]/65535}
+ for(let i=0;i<h.n;i++){for(let c=0;c<3;c++){v[i*12+c]=p[i*4+c]/32767*h.s;v[i*12+3+c]=n[i*4+c]/127}v[i*12+6]=t[i*2]/65535;v[i*12+7]=t[i*2+1]/65535;const X=abs(v[i*12]),q=max(0,min(1,(v[i*12+2]+.1)/.07));v[i*12+11]=X<.21?q*q*(3-2*q)-1:0}
  const Y=j=>h.y0+(h.y1-h.y0)*j/h.ny;return{top:{...upload(v,e,im,texture(im,1024)),k:{hw:h.hw,zc:j=>h.top[j]-h.hw[j]*.6,dep:j=>h.hw[j]*.6,Y,ny:h.ny,q:(h.y0-h.y1)/h.ny,edge:()=>.4,wing:()=>.03}},bot:null,o,belly:[0,0,0,0],solid:1}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};

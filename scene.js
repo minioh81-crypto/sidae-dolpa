@@ -66,7 +66,7 @@ function sky3(b,f){const l=LV();f.save();f.beginPath();f.rect(0,0,360,l>3?138:23
  f.globalCompositeOperation='lighter';f.strokeStyle='#6ff0ff';for(let i=0;i<2;i++){const u=(clock*.4+i/2)%1,r=4.2-u*2.6;f.globalAlpha=.5*sin(u*PI);f.lineWidth=2;f.beginPath();for(let k=0;k<=40;k++){const a=k*PI/20,q=pr(cos(a)*r,sin(a)*r,0);k?f.lineTo(q.x,q.y):f.moveTo(q.x,q.y)}f.stroke()}f.globalAlpha=1;
  for(let i=0;i<4;i++){const a=clock*.7+i*PI/2;glow(f,180+cos(a)*150,331+sin(a)*28,5+2*sin(a),'#6ff0ff',.75)}
  if(l>2)glow(f,16,313,18+2*sin(clock*2),'#a884ff',.4);f.globalCompositeOperation='source-over'}
-function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k),im=g.I[k+art],jet=!!q.jet;if(!im)return;if(!jet)g.solid(k);const li=jet?null:lie(k),SP=jet?1.6:li?tw?.1:-1.1:3.4,cyc=a.rest+SP+a.T+.8;if(!still.matches)cy=cy%cyc;const u=still.matches?0:cy-a.rest,t=u-SP,fly=t>0&&t<a.T,wake=sm(0,1.1,u)*(1-sm(a.T-.2,a.T+.8,t)),open=jet?0:sm(.5,1.6,u);
+function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k),im=g.I[k+art],jet=!!q.jet;if(!im)return;const so=jet?null:g.solid(k),li=jet?null:lie(k),SP=jet?1.6:li?tw?.1:-1.1:3.4,cyc=a.rest+SP+a.T+.8;if(!still.matches)cy=cy%cyc;const u=still.matches?0:cy-a.rest,t=u-SP,fly=t>0&&t<a.T,wake=sm(0,1.1,u)*(1-sm(a.T-.2,a.T+.8,t)),open=jet?0:sm(.5,1.6,u);
  if(u>.9&&u<1.2&&!ev&&ch==1&&!jet){ev=1;strike();nb=clock+4}if(u<0)ev=0;                          // 날개를 펴는 순간 번개가 친다
  // 엎드린 그림(la 진하기, up 떠오른 높이): 번개와 함께 솟아오르며 모형으로 바뀌고, 모형이 둥지 위에 오면 그림이 내려앉는다
  const Te=a.T-(tw?.8:1.75),dn=t>a.T/2,la=li?dn?sm(Te-.25,Te+.15,t):1-sm(1.02,1.3,u):0,LQ=LS[tw];if(la>0){const up=dn?.16*(1-sm(Te-.25,Te+1,t)):.3*sm(.9,1.35,u)**2;if(li.naturalWidth)lying(f,li,k,LQ[0],LQ[1],LQ[2]*(.84+.04*r),la,up);if(la>=1)return}
@@ -74,9 +74,9 @@ function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k)
  const hd=turn(a.h,atan2(V[0],V[1]),go),n2=fly?on(a,min(a.T,t+.7)):p,dh=fly&&sp>1?turn(0,atan2(n2[0]-p[0],n2[1]-p[1])-atan2(V[0],V[1]),1):0,bank=cl(dh*1.5,-.95,.95)*go,climb=cl(atan2(V[2],max(3,sp)),-.5,.6)*go;
  if(!jet&&!still.matches)p[2]+=.12*sin(clock*5)*air;else if(ch==3||air)p[2]+=.09*sin(clock*1.7);
  const s=pr(...p);if(s.d<3.2)return;const el=atan2(CZ-p[2],hypot(p[0],p[1]-CY)),pitch=lerp(jet?-1.02:-1.1,-(PI/2-el)+.12,sm(0,2.5,p[2]-a.z)),yaw=-hd+atan2(p[0],p[1]-CY)*air;
- const w=(jet?7.4:9.4)*(tw?a.s:(a.s||1)*(1+(jet?.011:.02)*max(0,s.d-13)))*s.k,S=w*g.C3.EXT,back=p[1]>a.back,c=back?b:f;if(s.x<-S/2||s.x>360+S/2||s.y<-S/2)return;
+ const w=(jet?7.4:so?12:9.4)*(tw?a.s:(a.s||1)*(1+(jet?.011:.02)*max(0,s.d-13)))*s.k,S=w*g.C3.EXT,back=p[1]>a.back,c=back?b:f;if(s.x<-S/2||s.x>360+S/2||s.y<-S/2)return;
  let po={};if(!jet){const L=g.LF(clock,{calm:1-air,beat:air?lerp(8,4.6,sm(2,6,t)):3,turn:cl(-dh*1.2,-1,1)*air,rush:.35*air,tuck:0}),sl=mix({...L,flap:0},{...LIE,neck:[LIE.neck[0]+L.neck[0]*.7,LIE.neck[1]+L.neck[1]*.4],tail:[.5+.08*sin(clock*.6),.13,L.tail[2]*.5,-.18],br:.03*sin(clock*1.7)},.96),st={...L,flap:.42+.09*sin(clock*2.4),curl:.28,fold:[0,0],neck:[L.neck[0]*.6,.55],tail:[.35,.18,L.tail[2],.12]};po=mix(mix(sl,st,open),L,air);if(u>=0)po=mix(sl,po,max(wake,.0001))}
- const G=Math.round(cl(S*Z,64,g.C3.cv.width)),O=g.C3.cv.height-G,md=jet?g.model(k,r):g.solid(k)||g.model(k,r),P={...po,roll:bank+(ch==3&&!air?.04*sin(clock*1.1):0),tilt:climb,yaw};
+ const G=Math.round(cl(S*Z,64,g.C3.cv.width)),O=g.C3.cv.height-G,md=so||g.model(k,r),P={...po,roll:bank+(ch==3&&!air?.04*sin(clock*1.1):0),tilt:climb,yaw};
  // 바닥 그림자
  const hgt=p[2]-a.z;c.globalAlpha=1-la;if(!tw&&hgt<7&&hypot(p[0],p[1])<9&&!la){const G2=120,o=pr(p[0],p[1],ch==1?.8:.05),z2=S*o.k/s.k;f.globalAlpha=.55*(1-hgt/7);f.drawImage(g.C3.render(md,{...P,roll:0,tilt:0,pitch:-1.22,tint:[0,0,0,1],px:G2}),0,g.C3.cv.height-G2,G2,G2,o.x-z2/2,o.y-z2/2,z2,z2);f.globalAlpha=1}
  if(jet){const dx=sin(hd),dy=cos(hd),tl=pr(p[0]-dx*3,p[1]-dy*3,p[2]);c.globalCompositeOperation='lighter';if(ch==3&&!tw)glow(c,s.x,s.y+6*s.k/32,S*.3,'#59d8ff',.25*(1-air));if(air&&cos(hd)>-.3)glow(c,tl.x,tl.y,S*.17,'#ffb066',.75*air);c.globalCompositeOperation='source-over'}

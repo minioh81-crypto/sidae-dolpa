@@ -25,6 +25,6 @@ p16 = np.zeros((len(Q), 4), '<i2'); p16[:, :3] = np.round(Q / s * 32767)
 f = os.path.join(img, f'd3_{k}')
 open(f + '.m3d', 'wb').write(struct.pack('<I', len(head)) + head + p16.tobytes() + n8.tobytes() + np.round(np.clip(UV, 0, 1) * 65535).astype('<u2').tobytes() + E.astype('<u2').tobytes())
 # 받은 그림은 앉은 그림보다 빛깔이 옅다. 앉은 그림의 짙기와 붉은 기에 맞춘다
-T = np.asarray(Image.open(b + '.jpg').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); g = T @ [.3, .59, .11]; T = g[..., None] + (T - g[..., None]) * 1.45; T = T * [1.2, 1, .72]; T = 255 * (1 - np.exp(-T / 150)) / (1 - np.exp(-255 / 150)) * .78
+T = np.asarray(Image.open(b + '.jpg').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); g = T @ [.3, .59, .11]; T = g[..., None] + (T - g[..., None]) * 1.45; T = np.clip(T, 0, None) * [1.2, 1, .72]; T = 255 * (1 - np.exp(-T / 150)) / (1 - np.exp(-255 / 150)); T = 255 * (T / 255) ** 1.3 * .84
 Image.fromarray(np.clip(T, 0, 255).astype('uint8')).save(f + '.webp', quality=88, method=6)
 print(k, len(Q), len(E), 'root', root, Q.min(0), Q.max(0), os.path.getsize(f + '.m3d') // 1024, os.path.getsize(f + '.webp') // 1024, 'KB')
