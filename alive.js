@@ -106,7 +106,7 @@ const world=(e,p,x,y,q)=>{o[0]=x;o[1]=y;o[2]=1;if(p.rig)RIG[p.rig](o,q);let a=o[
 let frame=0;
 // 지금 이 적의 쏘는 자리들: {x,y,k 갈래,i 조각}
 function ports(e){const s=st(e);if(s.pf==frame&&s.po)return s.po;const l=[],add=(x,y,k,i,lit=1)=>l.push({x,y,k,i,lit,j:i*20+l.filter(q=>q.i==i).length});   // lit 힘을 모을 때 빛나는 자리
- for(const p of list(e)){if(p.tu!=null){const a=rot(e)+p.r+PI/2,[x,y]=world(e,{...p,rig:''},0,0);add(x-cos(a)*p.h*.6,y-sin(a)*p.h*.6,'g',p.i)}else if(p.gem){const[x,y]=world(e,{...p,rig:''},0,0);add(x,y,'o',p.i)}
+ for(const p of list(e)){if(p.wo)continue;if(p.tu!=null){const a=rot(e)+p.r+PI/2,[x,y]=world(e,{...p,rig:''},0,0);add(x-cos(a)*p.h*.6,y-sin(a)*p.h*.6,'g',p.i)}else if(p.gem){const[x,y]=world(e,{...p,rig:''},0,0);add(x,y,'o',p.i)}
   else if(PORT[p.rig]){const q=pose(e,p);for(const[x,y,k]of PORT[p.rig])add(...world(e,p,x,y,q),k,p.i,k!='g'||!SPIN.has(p.rig))}}
  for(const[x,y,k,i]of g.extraPorts(e))add(x,y,k,i,!'eh'.includes(k));s.pf=frame;return s.po=l}
 
@@ -143,7 +143,7 @@ function fire(e,al=1){const s=e.av;if(!s||!(s.ch>.02||s.fl.length))return;const 
  if(s.ch>.02){const k=s.ch;const done=[];for(const p of l){if(!p.lit||done.some(q=>hypot(q.x-p.x,q.y-p.y)<14))continue;done.push(p);put(gl,p.x,p.y,(5+13*k)*z*(1+.12*sin(g.t*46)),.85*k*al);put(G.white,p.x,p.y,(2+4*k)*z,k*al);
    // 빛 알갱이가 총구로 모여든다
    for(let j=0;j<4;j++){const u=(g.t*2.6+j/4)%1,a=j*2.4+p.x*.1,r=(1-u)*24*z;put(gl,p.x+cos(a)*r,p.y+sin(a)*r,2.6*z*(.5+u),k*u*al)}}
-  for(const p of list(e))if(EYE[p.rig]){const q=pose(e,p);for(const[x,y]of EYE[p.rig]){const[X,Y]=world(e,p,x,y,q);put(G.f1,X,Y,p.w*.07*k+2,.8*k*al)}}}
+  for(const p of list(e))if(EYE[p.rig]&&!p.wo){const q=pose(e,p);for(const[x,y]of EYE[p.rig]){const[X,Y]=world(e,p,x,y,q);put(G.f1,X,Y,p.w*.07*k+2,.8*k*al)}}}
  for(const f of s.fl){const p=l.find(q=>q.j==f.j);if(!p)continue;const q=f.l,r=(big?15:9)*(1.25-q*.35);put(gl,p.x,p.y,r*1.9,q*al);put(G.white,p.x,p.y,r*.75,q*al);
   c.globalAlpha=q*al;c.fillStyle='#fff3c8';c.translate(p.x,p.y);const ray=(a,L,w)=>{c.rotate(a);c.beginPath();c.moveTo(0,-w);c.lineTo(L,0);c.lineTo(0,w);c.fill();c.rotate(-a)};
   if(f.wd)for(let j=0;j<8;j++)ray(f.z+j*T/8,r*1.7,r*.16);else for(const[a,L]of[[0,2.6],[.5,1.4],[-.5,1.4]])ray(f.a+a,r*L*(.7+.5*q),r*.24);c.translate(-p.x,-p.y)}
