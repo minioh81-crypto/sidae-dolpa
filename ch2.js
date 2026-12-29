@@ -121,13 +121,13 @@ function hurt(b,d,x,y){const e=live(b,x,y,10);if(!e)return;e.hp-=d;e.f=.05;if(e.
 function die(b,dt){b.t0+=dt;b.beam=null;b.q=[];b.k=(b.k||0)-dt;bz=[];if(b.t0<4){b.x=180+sin(b.t0*30)*2;b.y+=9*dt;b.a+=.05*dt;if(b.k<=0){b.k=.17-b.t0*.02;burst(b.x+(R()-.5)*280,b.y+(R()-.5)*130,40+R()*46,12,G.f0);FX.boom(R()<.3?1:0);g.shake=max(g.shake,8)}}
  else if(!b.gone){b.gone=1;for(const x of[-110,0,110])burst(b.x+x,b.y,x?120:180,50);coins(b.x,b.y,50);FX.boom(1);snd('big',1,.6);g.flash=1;g.shake=26;g.P.mag=9}if(b.t0>6.4)g.win()}
 let WF=null,EF=null;const white=i=>{const o=document.createElement('canvas');o.width=i.naturalWidth;o.height=i.naturalHeight;const x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#fff';x.globalAlpha=.8;x.fillRect(0,0,o.width,o.height);return o};
-const tur=(x,y,a,w)=>{const h=w*I.tur.naturalHeight/I.tur.naturalWidth;c.save();c.translate(x,y);c.rotate(a+PI);c.drawImage(I.tur,-w/2,-h*.63,w,h);c.restore()};
+const tur=(x,y,a,w,k=0)=>{const h=w*I.tur.naturalHeight/I.tur.naturalWidth;c.save();c.translate(x,y);c.rotate(a+PI);c.drawImage(I.tur,-w/2,-h*.63+k*w*.18,w,h);c.restore()};
 const prop=(x,y,r)=>{c.globalAlpha=.32;c.fillStyle='#dfe8ec';c.beginPath();c.ellipse(x,y,r,r*.2,0,0,T);c.fill();c.globalAlpha=.55;c.fillStyle='#1a1418';const w=r*abs(sin(g.t*47+x));c.fillRect(x-w,y-1,w*2,2);c.globalAlpha=1};
 function drawBoss(b){if(b.gone)return;WF=WF||white(I.fort);EF=EF||white(I.feng);const h=FW*I.fort.naturalHeight/I.fort.naturalWidth,j=b.md=='rage'?sin(g.t*60)*2:0,m=b.beam;
  if(m){if(m.t<1.1)lane(m.x,56);else{const w=27*min(1,(m.t-1.1)*8,(2.5-m.t)*6)*(1+.08*sin(g.t*60)),y=b.y+90;c.globalCompositeOperation='lighter';for(const[k,s]of[[2,'rgba(255,40,70,.28)'],[1.2,'rgba(255,120,110,.6)'],[.55,'#fff']]){c.fillStyle=s;c.fillRect(m.x-w*k,y,w*2*k,H-y)}put(G.red,m.x,y,60);put(G.white,m.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
  c.save();c.translate(b.x+j,b.y);c.rotate(b.a);c.globalAlpha=1;c.drawImage(I.fort,-FW/2,-h/2,FW,h);if(b.f>0){c.globalAlpha=.1;c.drawImage(WF,-FW/2,-h/2,FW,h);c.globalAlpha=1}
  for(const e of b.eng)if(e.hp>0){const eh=e.w*I.feng.naturalHeight/I.feng.naturalWidth;c.drawImage(I.feng,e.x-e.w/2,e.y-eh/2,e.w,eh);if(e.f>0){c.globalAlpha=.55;c.drawImage(EF,e.x-e.w/2,e.y-eh/2,e.w,eh);c.globalAlpha=1}prop(e.x,e.y+eh*.38,e.w*.66)}
- for(const s of[-49,49])prop(s,88,30);TP.forEach(([x,y],i)=>tur(x,y,b.ta[i]-b.a,30));
+ for(const s of[-49,49])prop(s,88,30);TP.forEach(([x,y],i)=>tur(x,y,b.ta[i]-b.a,30,g.AV.back(b,i)));
  c.globalCompositeOperation='lighter';put(G.f0,0,12,17+5*sin(g.t*7),.9);if(m)put(G.red,0,100,30+m.t*22,min(1,m.t));c.globalCompositeOperation='source-over';c.globalAlpha=1;c.restore();
  for(const e of b.eng)if(e.hp>0&&e.hp<e.mx&&g.S!='bossdie'){const x=b.x+e.x,y=b.y+e.y+50;c.fillStyle='#071f1ecc';c.fillRect(x-17,y,34,4);c.fillStyle='#ff9a4a';c.fillRect(x-16,y+1,32*max(0,e.hp/e.mx),2)}}
 
@@ -141,7 +141,11 @@ function clouds(){const now=performance.now()/1000,s=ST[g.N]||ST[1];c.globalAlph
 function weather(){const now=performance.now()/1000,s=ST[g.N];if(s.w=='storm')return;c.globalAlpha=1;c.strokeStyle='rgba(190,215,240,.17)';c.lineWidth=1;c.beginPath();for(let i=0;i<26;i++){const x=(i*53.7+now*70)%(W+40)-20,y=(i*83.1+now*820)%(H+180+g.up)-90-g.up;c.moveTo(x,y);c.lineTo(x-4,y+17)}c.stroke()}
 // 물 위의 배: 물살과 포탑
 function wake(e){const d=DEF[e.k];c.globalCompositeOperation='lighter';if(e.k=='z4'){for(let i=0;i<9;i++)for(const m of[-1,1])put(G.white,e.x+m*(9+i*2.4),e.y+66-i*20,5+i*1.3,.15*(1-i/10));}else if(e.k=='wship')for(let i=0;i<16;i++)put(G.white,e.x-160+i*21,e.y+31+sin(g.t*4+i)*2,9,.16);c.globalCompositeOperation='source-over';c.globalAlpha=1}
-function deck(e){if(e.k=='z4')for(const i of[0,1])tur(e.x,e.y+(i?-1:1)*51,e['a'+i]||0,20);else if(e.k=='wship')TS.forEach((q,i)=>tur(e.x+q*338,e.y+sin(e.a)*q*338,e['a'+i]||0,33))}
+function deck(e){if(e.k=='z4')for(const i of[0,1])tur(e.x,e.y+(i?-1:1)*51,e['a'+i]||0,20,g.AV.back(e,i));else if(e.k=='wship')TS.forEach((q,i)=>tur(e.x+q*338,e.y+sin(e.a)*q*338,e['a'+i]||0,33,g.AV.back(e,i)))}
+// alive.js가 쓰는 포탑과 총구 자리: [x,y,갈래,번호]
+function guns(e){const l=[],t=(x,y,a,r,i)=>l.push([x-sin(a)*r,y+cos(a)*r,'g',i]);if(e.k=='z4')for(const i of[0,1])t(e.x,e.y+(i?-1:1)*51,e['a'+i]||0,18,i);
+ else if(e.k=='wship'){TS.forEach((q,i)=>t(e.x+q*338,e.y,e['a'+i]||0,29,i));for(let i=0;i<6;i++)l.push([e.x-140+i*56,e.y+25,'h',9]);l.push([e.x+10,e.y,'o',9])}
+ else if(e.kind=='fort'){TP.forEach(([x,y],i)=>t(e.x+x,e.y+y,e.ta[i],26,i));l.push([e.x,e.y+104,'n',9],[e.x,e.y+12,'o',9]);for(const q of e.eng)if(q.hp>0)l.push([e.x+q.x,e.y+q.y+34,'e',9])}return l}
 function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillRect(b.x-2.8,b.y-9,5.6,22);c.globalAlpha=1;c.fillStyle='#fff6cf';c.fillRect(b.x-1.2,b.y-8,2.4,16)}
  else if(b.k=='ap'){put(G.cyan,b.x,b.y,17,.7);c.globalAlpha=1;c.fillStyle='#f2fdff';c.beginPath();c.moveTo(b.x,b.y-20);c.quadraticCurveTo(b.x+5,b.y-8,b.x+3.6,b.y+12);c.lineTo(b.x-3.6,b.y+12);c.quadraticCurveTo(b.x-5,b.y-8,b.x,b.y-20);c.fill()}
  else if(b.k=='miss'){put(G.f0,b.x-b.vx*.02,b.y-b.vy*.02,10,.9);c.save();c.globalCompositeOperation='source-over';c.translate(b.x,b.y);c.rotate(b.a);c.globalAlpha=1;c.fillStyle='#d8402e';c.fillRect(-4.5,3,9,4);c.fillStyle='#f4f0e4';c.beginPath();c.moveTo(0,-10);c.lineTo(2.8,-4);c.lineTo(2.8,7);c.lineTo(-2.8,7);c.lineTo(-2.8,-4);c.fill();c.restore()}
@@ -149,7 +153,7 @@ function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillR
  else return false;return true}
 function over(){if(raid)for(const[x,y,w]of[[180,0,120],[72,56,92],[288,56,92]]){const i=I.bomber,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
 // 4단계부터 함께 나는 호위기
-function escort(P,rank){if(rank<4||P.out)return;const i=I[g.kit()+1],w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
+function escort(P,rank){if(rank<4||P.out)return;const i=g.mate(g.kit()),w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
 const TPI0=cvs(13,44,x=>{Pa(x,'M6.5,43 Q1.5,38 2,26 V8 H11 V26 Q11.5,38 6.5,43Z','#7c8890','#1c242a',1.2);Pa(x,'M2.2,28 H10.8 V32 H2.2Z','#d8402e');Pa(x,'M3,8 L0.6,1 H12.4 L10,8Z','#4a545c','#1c242a',1)});
 
 /* ========== 이야기 ========== */
@@ -159,4 +163,4 @@ const TPI=Object.assign(TPI0,{naturalWidth:TPI0.width,naturalHeight:TPI0.height}
 return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship',
   xy:[0,[70,356],[172,372],[286,338],[230,272],[116,284],[48,216],[130,176],[216,190],[306,196],[290,92]]},
  kit:{coin:'medal',cn:'금화',food:{pearl:'ammo',peach:'tool'},sp:['fuel','raid'],part:'강철 부품을'},
- DEF,KEY,AI,IC,TPI,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,drawB,over,escort,runQ,bz:()=>bz}};
+ DEF,KEY,AI,IC,TPI,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,guns,drawB,over,escort,runQ,bz:()=>bz}};

@@ -1,6 +1,6 @@
 """꾸민 머리(make_heads.py의 <이름>_head)를 의상 모형의 몸에 붙인다. 크레딧 0. 결과는 unpack_glb.mjs가 푼 것과 같은 꼴이라 make_model.py에 바로 넣는다.
 쓰는 법: python3 tools/stitch_head.py <푼 모형 폴더> <이름_의상 | 이름_base>...   결과: <폴더>/out/<이름_의상>.*
-서린은 ara_*, 우레는 haram_*의 몸을 쓴다(예복은 저마다의 몸). <이름>_base는 붙이지 않고 머리와 땋은 머리의 자리(.own)만 적는다.
+서린은 ara_*, 우레는 haram_*의 몸을 쓴다(예복과 처음 옷 <이름>_base는 저마다의 몸).
 .own은 점마다 0 몸, 1 머리, 2 등으로 늘어진 땋은 머리. 좌표는 make_model.py와 같다. 필요한 것: numpy scipy pillow"""
 import sys,os,shutil,numpy as np
 from PIL import Image,ImageDraw
@@ -20,8 +20,9 @@ def big(V,E,least=500):                                     # 작은 조각을 �
 # 의상의 원래 얼굴 자리: 얼굴 가운데 x, 턱 끝 y, 코끝 z
 TO={'haram_dark':(1,262,45),'haram_fire':(-3,266,52),'haram_sera':(3,264,49),'haram_abys':(-2,261,48),'haram_emp':(-2,260,51),'ure_emp':(-13,258,45),
  'ara_hero':(2.7,245.5,44),'haram_hero':(4,258,48),'ure_hero':(3,244.5,49.5),
- 'ara_dark':(0,265,45),'ara_fire':(1,266,50),'ara_sera':(-1,267,45),'ara_abys':(1,267,50),'ara_emp':(4,259,46),'seorin_emp':(0,252,48)}
-SKIN={'haram':(.75,.575,.5),'ara':(.75,.575,.51),'seorin':(.77,.62,.57),'ure':(.75,.575,.5)} # 꾸민 얼굴의 살빛
+ 'ara_dark':(0,265,45),'ara_fire':(1,266,50),'ara_sera':(-1,267,45),'ara_abys':(1,267,50),'ara_emp':(4,259,46),'seorin_emp':(0,252,48),
+ 'haram_base':(12,256,44),'ara_base':(3,247,40),'seorin_base':(5,250,40),'ure_base':(7,238,44)}   # 처음 옷
+SKIN={'haram':(.75,.575,.5),'ara':(.785,.62,.555),'seorin':(.77,.62,.57),'ure':(.75,.575,.5)} # 꾸민 얼굴의 살빛
 BIG={'ara_hero':1.06,'haram_hero':1.12,'ure_hero':1.12} # 전투복은 머리를 이만큼 크게 붙인다
 BODY={'seorin':'ara','ure':'haram'}
 def head(who,V,C):
@@ -39,7 +40,13 @@ def herohead(V,C): # 서린 전투복의 머리와 땋은 머리
     x,y,z=V.T;r,g,b=C.T;l=C.mean(1);m=np.zeros(len(V),int);m[y>262-.25*z]=1;hair=(C.max(1)-C.min(1)<.09)&(b<r*1.35);m[(y>243)&(y<=262-.25*z)&hair&((x>16)|(z<-24)|(x<-24))&(abs(x)<52)&(l<.6)]=1;m[(x>13)&(x<46)&(y>176)&(y<=262)&(z>np.interp(y,[176,200,230,262],[30,24,14,0]))&hair]=2;return m
 def body(who,suit,V,C,E):
     fem=who in('ara','seorin');x,y,z=V.T;r,g,b=C.T;skin=(r>.45)&(r-b>.12)&(r-b<.5)
-    if suit=='hero': # 전투복: 옷깃의 테두리 선 위와 옷 위로 늘어진 머리카락을 떼고, 옷깃은 남긴다
+    if suit=='base':
+        off=head(who,V,C)>0;sk=(r-b>.1)&(r>.3)&(r<1.75*g)
+        if who=='haram':off|=(y>205)&(r>.42)&(g>.27)&(abs(x-12)<60)|(y>238)&(abs(x-10)>44)&(r<1.75*g)|(y>232)&(abs(x-10)>54)|(y>238)&(r<1.7*g)&(z>-15)|(sk&(y>232)&(abs(x-12)<40)&(z>-10))
+        elif who=='ara':off|=(y>238)&(r-b>.1)&(abs(x)<30)|(y>236)&(abs(x)<24)
+        elif who=='seorin':off|=(y>262)|(sk&(y>232)&(abs(x)<40))|((y>240)&(C.mean(1)<.14)&(abs(x)<55))
+        else:off|=(y>224)&(r>b*1.2)&(r>.25)&(abs(x-8)<34)|(y>238)|((y>226)&(b>.45)&(abs(x-8)<32))
+    elif suit=='hero': # 전투복: 옷깃의 테두리 선 위와 옷 위로 늘어진 머리카락을 떼고, 옷깃은 남긴다
         if who=='ara':off=(y>251-.35*z)|((y>262)&(abs(x)<60))|((y>243)&(abs(x)>22)&(abs(x)<38)&(z>-6)&~(g>1.25*r))
         elif who=='haram':off=((y>271-.39*z)&(abs(x-3)<31))|(y>286)
         else:off=((y>259.5-.2*z)&(abs(x-3)<33)&~((b>1.35*r)&(b>1.2*g)&(y<266)))|(y>273)|((z>28)&(y>234)&(abs(x-3)<29)&(r>1.2*b))
@@ -86,6 +93,13 @@ def drape(V1,M,BV,BE,chin): # 앞으로 늘어진 땋은 머리를 가슴 앞에
         if m.sum()<4:d.append(d[-1] if d else 0);continue
         x0,x1=V1[m,0].min()+3,V1[m,0].max()-3;n=(abs(q[:,1]-v)<5)&(q[:,0]>x0)&(q[:,0]<x1);d.append(np.percentile(q[n,2],96)+2-np.percentile(V1[m,2],14) if n.any() else 0)
     d=np.clip(d,-14,60);d=np.convolve(np.pad(d,2,'edge'),np.ones(5)/5,'valid');f=np.clip((chin+10-y)/26,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f)
+def lay(V1,M,BV,BE,chin): # 등 뒤로 늘어진 묶은 머리가 등과 옷깃에 묻히지 않게 뒤로 민다
+    b=M==2;y=V1[:,1];q=BV[np.unique(BE)];q=q[q[:,2]<0];Y=np.arange(y[b].min()-4,chin+20,4);d=[]
+    for v in Y:
+        m=b&(abs(y-v)<5)
+        if m.sum()<4:d.append(d[-1] if d else 0);continue
+        n=(abs(q[:,1]-v)<5)&(q[:,0]>V1[m,0].min()+4)&(q[:,0]<V1[m,0].max()-4);d.append(np.percentile(q[n,2],4)-1-np.percentile(V1[m,2],80) if n.any() else 0)
+    d=np.clip(d,-45,6);d=np.convolve(np.pad(d,3,'edge'),np.ones(7)/7,'valid');f=np.clip((chin+15-y)/30,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f);return d
 def near(V,U,E,m,s=1.5): # 점 m의 자리(질감 위)
     im=Image.new('L',(2048,2048));d=ImageDraw.Draw(im)
     for t in E[m[E].all(1)]:d.polygon([tuple(q) for q in U[t]*2047],fill=255,outline=255)
@@ -119,27 +133,36 @@ if __name__=='__main__':
     src=sys.argv[1];os.makedirs(src+'/out',exist_ok=True)
     for name in sys.argv[2:]:
         who,suit=name.split('_');o=f'{src}/out/{name}'
-        if suit=='base' or name=='seorin_hero': # 서린의 전투복은 모형의 머리를 그대로 쓴다(땋은 머리가 옷과 붙어 있다)
-            HV,HU,HE,HT,HC=load(f'{src}/{name}');M=head(who,HV,HC) if suit=='base' else herohead(HV,HC)
+        if name=='seorin_hero': # 서린의 전투복은 모형의 머리를 그대로 쓴다(땋은 머리가 옷과 붙어 있다)
+            HV,HU,HE,HT,HC=load(f'{src}/{name}');M=herohead(HV,HC)
             for e in('pos','uv','idx','jpg'):shutil.copy(f'{src}/{name}.{e}',f'{o}.{e}')
-            if suit=='hero':Image.fromarray(spot(HV,HU,HE,HT)).save(o+'.jpg',quality=95)
+            Image.fromarray(spot(HV,HU,HE,HT)).save(o+'.jpg',quality=95)
             M.astype('u1').tofile(o+'.own');print(name,np.bincount(M));continue
         HV,HU,F,HT,HC,M=face(f'{src}/{who}_head')
         if who in('haram','ure') and suit in('fire','sera','abys'):hid=(HV[:,1]<(11 if suit=='abys' else 3))&(HV[:,2]<-38)&(HC[:,0]-HC[:,2]<.12);F=F[~hid[F].any(1)] # 높은 옷깃을 뚫는 뒷머리를 뺀다
-        if who in('haram','ure') and suit in('dark','emp'): # 잠긴 옷깃 안에 들어가게 목 아래를 가늘게
+        if who in('haram','ure') and suit in('dark','emp','base'): # 잠긴 옷깃 안에 들어가게 목 아래를 가늘게
             k=np.interp(HV[:,1],[-36,-4],[.6,1])[:,None]*(HC[:,0]-HC[:,2]>.1)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-47*(1-k)]
+        if who in('ara','seorin') and suit!='hero': # 목걸이와 옷깃 안에 들어가게
+            k=np.interp(HV[:,1],[-24,6],[.5 if suit in('fire','abys') else .72,1])[:,None]*(HC[:,0]-HC[:,2]>.08)[:,None]*(HV[:,2]<-20)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-45*(1-k)]
         if suit=='hero':k=np.interp(HV[:,1],[-30,0],[.6 if who=='ara' else .74,1])[:,None]*(HC[:,0]-HC[:,2]>.1)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-44*(1-k)] # 목은 옷깃 안으로
-        bn=name if suit in('emp','hero') else BODY.get(who,who)+'_'+suit;BV,BU,BE,BT,BC=load(f'{src}/{bn}');BE=body(who,suit,BV,BC,BE)
+        bn=name if suit in('emp','hero','base') else BODY.get(who,who)+'_'+suit;BV,BU,BE,BT,BC=load(f'{src}/{bn}');BE=body(who,suit,BV,BC,BE)
+        if name=='seorin_base': # 예전 땋은 머리에 가려 비어 있던 뒷옷깃을 옆의 털로 메운다
+            x,y,z=BV.T;ph=np.degrees(np.arctan2(x-2,-(z+25)));m=(y>203)&(y<264)&(ph>4)&(ph<82)&(np.hypot(x-2,z+25)>30);F1=BE[m[BE].all(1)];u=np.unique(F1);w_=np.full(len(BV),-1);w_[u]=np.arange(len(u))+len(BV);c_,s_=np.cos(np.radians(43)),np.sin(np.radians(43));Q=(BV[u]-[2,0,-25])*[.93,1,.93];Q=np.stack([Q[:,0]*c_+Q[:,2]*s_,Q[:,1],-Q[:,0]*s_+Q[:,2]*c_],1)+[2,0,-25];BV=np.r_[BV,Q];BU=np.r_[BU,BU[u]];BC=np.r_[BC,BC[u]];BE=np.r_[BE,w_[F1]]
         # 살빛은 새 얼굴에 맞춘다
         hs=np.array(SKIN[who]);bs=skinof(BC,(BV[:,1]>150)&(BV[:,1]<275)) if suit in('fire','sera','abys') else None
         if bs is not None:BT=tone(BT,bs,hs,shoulder(BV,BU,BE,BC) if who in('ara','seorin') else None);print(name,'살빛',bs.round(2),'->',hs.round(2))
-        if suit=='hero': # 남아 있는 목의 살빛을 새 얼굴에 맞춘다
-            m=(BV[:,1]>196)&(abs(BV[:,0]-3)<32)&(BV[:,2]>-24)&(BV[:,2]<40);q=BC[m&(BC[:,0]-BC[:,2]>.1)&(BC[:,0]>.33)&(BC[:,0]<1.9*BC[:,1])];a=np.percentile(q,60,axis=0);k=near(BV,BU,BE,m);r_=BT/255.;sk=np.clip((r_[...,0]-r_[...,2]-.07)/.06,0,1)*np.clip((r_[...,0]-.2)/.12,0,1)*np.clip((2.-r_[...,0]/np.maximum(r_[...,1],.02))/.25,0,1);k=k*sk[...,None]*(who!='ara');BT=(np.clip(r_*(1-k)+r_*(hs*.9/a)*k,0,1)*255).astype(np.uint8);print(name,'목',a.round(2))
+        if suit=='hero' or name in('ara_base','ure_base'): # 남아 있는 목의 살빛을 새 얼굴에 맞춘다
+            m=(BV[:,1]>196)&(abs(BV[:,0]-3)<32)&(BV[:,2]>-24)&(BV[:,2]<40);q=BC[m&(BC[:,0]-BC[:,2]>.1)&(BC[:,0]>.33)&(BC[:,0]<1.9*BC[:,1])];a=np.percentile(q,60,axis=0);k=near(BV,BU,BE,m);r_=BT/255.;sk=np.clip((r_[...,0]-r_[...,2]-.07)/.06,0,1)*np.clip((r_[...,0]-.2)/.12,0,1)*np.clip((2.-r_[...,0]/np.maximum(r_[...,1],.02))/.25,0,1);k=k*sk[...,None]*(name!='ara_hero');BT=(np.clip(r_*(1-k)+r_*(hs*(1.02 if name=='ure_base' else .9)/a)*k,0,1)*255).astype(np.uint8);print(name,'목',a.round(2))
         t=np.array(TO[bn],float);V1=HV*BIG.get(name,1)+t
-        if(M==2).any():drape(V1,M,BV,BE,t[1])
+        if(M==2).any():(lay if who=='ara' else drape)(V1,M,BV,BE,t[1])
+        if name in('ara_base','ure_base'): # 찢긴 목 끝을 새 목 둘레로 모아 자연스럽게 이어지게 한다
+            lo,hi=(202,217) if who=='ure' else (222,238);d=BV[:,[0,2]]-[t[0],t[2]-50];r_=np.hypot(*d.T);w_=np.clip((BV[:,1]-lo)/(hi-lo),0,1);w_=w_*w_*(3-2*w_)*((BC[:,0]>.33)&(BC[:,0]-BC[:,2]>.12)&(abs(d[:,0])<34)&(r_<60));BV=BV.copy();BV[:,[0,2]]-=d*(w_*np.clip(1-(12 if who=='ure' else 15)/np.maximum(r_,1),0,1))[:,None]
+        if name=='ure_base':F=F[~((V1[:,1]<211)&(M==1)&(HC[:,0]>.3))[F].any(1)] # 새 목의 찢긴 아래 끝
         BU,U1,T,k=pack(BU,BE,BT,HU,F,HT)
         # 두 목 사이를 잇는 살색 기둥
-        fem=who in('ara','seorin');r0,r1=(15,15) if fem else (13,13);cz=t[2]-(44 if fem else 47);i=np.flatnonzero((M==1)&(HV[:,2]>-60)&(HV[:,1]<-2));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-(30 if fem else 40),t[1]+(14 if fem else 0)
+        fem=who in('ara','seorin');r0,r1=(15,15) if fem else (13,13);cz=t[2]-(44 if fem else 47);r0,r1,cz=(10,10,cz-6) if suit=='base' else (r0,r1,cz);
+        if name=='ure_base':r0,r1,cz=17,13,cz-5
+        i=np.flatnonzero((M==1)&(HV[:,2]>-60)&(HV[:,1]<-2));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-(30 if fem else 40),t[1]+(14 if fem else 0)
         for j in range(7):
             q=j/6
             for a in np.arange(20)/20*2*np.pi:r=r0+(r1-r0)*q;NV.append([t[0]+np.sin(a)*r,y0+(y1-y0)*q,cz-4+6*q+np.cos(a)*r])

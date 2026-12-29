@@ -131,7 +131,7 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
  c.globalAlpha=1;raf=requestAnimationFrame(paint)}
 
 /* 조종사 탭 */
-const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}"><img src="img/${w}.webp" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
+const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}"><img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
 const SKI={a:'a',b:'h',c:'h',d:'t',e:'m',f:'e',r:'b'};   // 기량의 그림 글자
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
  return`${who2()}<div class="cd lv"><i class="lb">${v.l}</i><section><b>${title(w)}</b><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<PMAX?`경험 ${v.x}/${v.n} · 출격하면 쌓여요`:'가장 높은 레벨이에요'}</small></section><span class="pt">기량 점수<b>${n}</b>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</span></div>
@@ -139,7 +139,7 @@ function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
- return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${w}.webp" alt=""></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
+ return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${g.wear.face(w)}.webp${FV}" alt=""></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
  ${TIER.map((t,i)=>`<div class="cd tr ${i<n?'on':'off'}"><i class="lb">${i+1}</i><section><b>공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}`:'함께 타면 바로 켜져요'}</p></section><span>${i<n?'켜졌어요':t.t.replace(', ','<br>')}</span></div>`).join('')}
  ${suitUI(w,k)}`}
 // 의상 세트: 같은 세트의 의상을 입고 탔는지
@@ -187,7 +187,7 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  else if(j>=1&&!jet)rider(c,x,y,w,roll);
  if(t>2.05){const u=seg(t,2.05,2.6);if(u<1){c.globalCompositeOperation='lighter';g.put(G.white,X,Y,30+60*u,.9*(1-u));g.put(L,X,Y,60+160*u,1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=7*(1-u);c.beginPath();c.arc(X,Y,20+190*u,0,T);c.stroke();c.globalCompositeOperation='source-over'}
   const n=tier(),[nm]=setOf(g.who,k),al=min(seg(t,2.1,2.25),1-seg(t,3.2,3.45)),dy=(1-ez(seg(t,2.1,2.3)))*20;c.globalAlpha=al*.7;c.fillStyle='#07090e';c.fillRect(0,92+dy,W,84);g.tx(nm,180,134+dy,34,'#ffd27a','center',al);g.tx(`탑승 세트 ${n}단계 · 공격력 +${TIER[n-1].a}%`,180,162+dy,16,'#fff4dc','center',al);const ms=CSET[g.wear.match()];if(ms){c.globalAlpha=al*.7;c.fillStyle='#07090e';c.fillRect(0,182+dy,W,50);g.tx(ms.n+' 세트 완성',180,203+dy,19,ms.k,'center',al);g.tx(g.who=='ara'&&ms.ta||ms.t,180,223+dy,14,'#fff4dc','center',al)}}
- const ci=ez(seg(t,0,.22)),co=seg(t,1.12,1.32);if(co<1){const m=g.I[g.who],ox=side*(1-ci)*400-side*co**2*420;c.save();c.globalAlpha=1;c.translate(ox,0);c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.lineTo(420,268);c.lineTo(-60,306);c.closePath();c.save();c.clip();const f=c.createLinearGradient(0,70,0,306);f.addColorStop(0,'#2b2f3a');f.addColorStop(1,'#0c0e14');c.fillStyle=f;c.fillRect(-60,60,480,260);c.globalCompositeOperation='lighter';g.put(L,side<0?110:250,190,190,.5);c.globalCompositeOperation='source-over';c.globalAlpha=1;const h=260,iw=h*m.naturalWidth/m.naturalHeight;c.drawImage(m,(side<0?-34:360-iw+20)-side*t*9,76,iw,h);c.restore();c.strokeStyle='#ffd27a';c.lineWidth=3;c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.moveTo(-60,306);c.lineTo(420,268);c.stroke();
+ const ci=ez(seg(t,0,.22)),co=seg(t,1.12,1.32);if(co<1){const m=g.wear.faceIm(g.who),ox=side*(1-ci)*400-side*co**2*420;c.save();c.globalAlpha=1;c.translate(ox,0);c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.lineTo(420,268);c.lineTo(-60,306);c.closePath();c.save();c.clip();const f=c.createLinearGradient(0,70,0,306);f.addColorStop(0,'#2b2f3a');f.addColorStop(1,'#0c0e14');c.fillStyle=f;c.fillRect(-60,60,480,260);c.globalCompositeOperation='lighter';g.put(L,side<0?110:250,190,190,.5);c.globalCompositeOperation='source-over';c.globalAlpha=1;const h=260,iw=h*m.naturalWidth/m.naturalHeight;c.drawImage(m,(side<0?-34:360-iw+20)-side*t*9,76,iw,h);c.restore();c.strokeStyle='#ffd27a';c.lineWidth=3;c.beginPath();c.moveTo(-60,108);c.lineTo(420,70);c.moveTo(-60,306);c.lineTo(420,268);c.stroke();
   const tX=side<0?344:16,al=side<0?'right':'left';g.tx(PILOT[g.who].n,tX,232,38,'#ffd27a',al);c.restore();g.tx(LINE[g.who][jet?1:0].replace('{n}',q.n),180,336,17,'#fff4dc','center',ci*(1-co))}
  if(t>.3&&t<2.6)g.tx('눌러서 건너뛰기',180,622,12.5,'#fff4dc','center',.65);
  if(fly>.6){c.globalAlpha=(fly-.6)*2;c.fillStyle='#fff';c.fillRect(0,-240,W,H+480)}c.globalAlpha=1;return t>=LEN}

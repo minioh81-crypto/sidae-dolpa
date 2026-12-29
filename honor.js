@@ -35,7 +35,7 @@ function under(x,y,w,t,dodge,dk){const h=g.hero(g.who),gl=G[HL[h.el]]||G.gold,fl
  if(has(20)&&fly){const u=sin(dodge*PI),R=w*(.75+.6*(1-dodge));c.save();c.globalCompositeOperation='source-over';for(const s of dk?[-dk]:[-1,1])for(let i=0;i<6;i++){const a=-.55+i*.3,L=R*(1-i*.1),X=x+s*(w*.1+L*cos(a)),Y=y+L*sin(a),mx=x+s*L*.5*cos(a-.35),my=y+L*.55*sin(a-.35);c.globalAlpha=u*.75;c.fillStyle=h.k;quill(x+s*w*.08,y,mx,my,X,Y,w*.075);c.globalAlpha=u*.8;c.fillStyle='#ffffff';quill(x+s*w*.1,y,mx,my,x+s*(w*.1+L*.8*cos(a)),y+L*.8*sin(a),w*.022)}c.restore()}
  c.globalAlpha=1}
 // 필살기 등장: 비스듬한 띠에 얼굴이 지나간다. 0.95초이고 그동안은 다치지 않는다
-function over(){if(cut>.95)return;const u=cut/.95,a=min(1,u*7,(1-u)*5),h=g.hero(g.who),i=I[g.who+'-dark'],e=1-(1-min(1,u*3))**3,s=h.sd||1,y=196,H2=54*min(1,u*6,(1-u)*6);if(!i?.naturalWidth||H2<1)return;
+function over(){if(cut>.95)return;const u=cut/.95,a=min(1,u*7,(1-u)*5),h=g.hero(g.who),i=g.faceIm(g.who),e=1-(1-min(1,u*3))**3,s=h.sd||1,y=196,H2=54*min(1,u*6,(1-u)*6);if(!i?.naturalWidth||H2<1)return;
  c.save();c.globalAlpha=a;c.beginPath();c.moveTo(-10,y-H2+16);c.lineTo(W+10,y-H2-16);c.lineTo(W+10,y+H2-16);c.lineTo(-10,y+H2+16);c.closePath();c.save();c.clip();c.fillStyle='#0a080c';c.fillRect(0,y-90,W,180);const g0=c.createLinearGradient(0,0,W,0);g0.addColorStop(s<0?0:1,h.k+'66');g0.addColorStop(s<0?1:0,'#0000');c.fillStyle=g0;c.fillRect(0,y-90,W,180);
  c.strokeStyle=h.k;for(let j=0;j<9;j++){const Y=y-60+j*15,X=((j*83+cut*1500*(j%2?1:.7))%(W+160))-80;c.globalAlpha=a*.35;c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X+80,Y-7);c.stroke()}
  const z=250,k=z/i.naturalWidth,x=s<0?lerp(-120,-14,e)+u*8:lerp(W-z+120,W-z+14,e)-u*8;c.globalAlpha=a;c.drawImage(i,x,y-H2-(s<0?2:22),z,i.naturalHeight*k);c.restore();
