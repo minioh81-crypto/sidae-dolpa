@@ -74,3 +74,7 @@ body[data-skin] #cf #cl .no img,body[data-skin] #cn.no img{filter:grayscale(.55)
 /* 출석: 지난 날도 읽히게 */
 body[data-skin] #xl .at .ok{opacity:1;filter:none}body[data-skin] #xl .at .ok :is(i,b,em){color:var(--dim)}body[data-skin] #xl .at .ok b::after{content:" 받음";font-size:.56em;color:var(--up)}
 body[data-skin] #wr[data-v=r] #wv{-webkit-mask-image:linear-gradient(#000 84%,#0000);mask-image:linear-gradient(#000 84%,#0000)}
+/* 뒤로 가기: 모든 메뉴 화면의 왼쪽 위에 늘 보인다(손가락에 맞게 44 이상) */
+body[data-skin] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy) .gh .bk{position:relative;flex:none;display:flex!important;align-items:center;justify-content:center;gap:.2em;width:auto!important;height:calc(var(--u)*36)!important;padding:0 .75em 0 .45em!important;font:700 1.08em/1 var(--f)!important;color:var(--lt)!important;background:color-mix(in srgb,var(--bg) 88%,var(--ln))!important;outline:1px solid var(--ce)!important;border:0;clip-path:none}
+body[data-skin] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy) .gh .bk::after{content:"";position:absolute;inset:calc(var(--u)*-8) calc(var(--u)*-6) calc(var(--u)*-6) calc(var(--u)*-14)}
+body[data-skin] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy) .gh h2{white-space:nowrap;font-size:1.5em}body[data-skin] :is(#ug,#wr,#rc,#cf,#gc,#sy) .gh .au{flex:none}body[data-skin] .gh .co{flex:none}body[data-skin] :is(#ug,#cf) .gh .sb{padding:0 .3em}body[data-skin] :is(#ug,#cf) .gh{gap:calc(var(--u)*6)}
