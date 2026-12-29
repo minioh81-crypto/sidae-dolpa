@@ -137,7 +137,12 @@ const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}
 const SKI={a:'a',b:'h',c:'h',d:'t',e:'m',f:'e',r:'b'};   // 기량의 그림 글자
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
  return`${who2()}<div class="cd lv"><i class="lb">${v.l}</i><section><b>${title(w)}</b><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<PMAX?`경험 ${v.x}/${v.n} · 출격하면 쌓여요`:'가장 높은 레벨이에요'}</small></section><span class="pt">기량 점수<b>${n}</b>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</span></div>
- <div class="sc" id="g-sc">${Object.entries({...PILOT[w].s,...COM}).map(([k,[nm,f]])=>{const hd=k=='a'?`${PILOT[w].n}만의 능력`:k=='d'?'모든 주인공 공통 능력':'';const l=s[k]||0,m=SMAX(k);return`${hd?`<h3>${hd}</h3>`:''}${k=='a'?`<p class="ha">${g.about(w)}</p>`:''}<div class="cd sk" style="--q:${HEX[SKI[k]]||'#1fa87a'}"><i class="ib">${MI(SKI[k])}</i><section><b>${nm}</b>${pips(l,m)}<small>${l?`지금 ${f(l)}`:''}${l&&l<m?'<br>':''}${l<m?`<em>다음 ${f(l+1)}</em>`:''}</small></section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}).join('')}</div>`}
+ ${skUI(w,s,n)}`}
+// 능력: 특기와 기량 일곱을 작은 칸으로, 고른 것만 아래에 자세히
+let skS='a';
+function skUI(w,s,n){const A={...PILOT[w].s,...COM},k=skS,cell=q=>{const l=s[q]||0;return`<button class="kc" data-ks="${q}" id="g-k${q}" aria-pressed="${q==k}" style="--q:${HEX[SKI[q]]||'#1fa87a'}">${MI(q=='z'?'p':SKI[q])}<b>${q=='z'?'특기':A[q][0]}</b>${q=='z'?'<small>타고난 힘</small>':pips(l,SMAX(q))}${q!='z'&&n>0&&l<SMAX(q)?'<u>+</u>':''}</button>`};let d;
+ if(k=='z')d=`<div class="cd kd"><section><b>${PILOT[w].n}의 특기</b><p class="ha">${g.about(w)}</p></section></div>`;else{const[nm,f]=A[k],l=s[k]||0,m=SMAX(k);d=`<div class="cd sk kd" style="--q:${HEX[SKI[k]]||'#1fa87a'}"><i class="ib">${MI(SKI[k])}</i><section><b>${nm} <em>${l}/${m}</em></b><small>${l?`지금 ${f(l)}`:'아직 배우지 않았어요'}${l<m?`<br><em>다음 ${f(l+1)}</em>`:''}</small></section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}
+ return`<h3 class="kh"><span>${PILOT[w].n}만의 능력</span></h3><div class="kg">${['z','a','b','c'].map(cell).join('')}</div><h3 class="kh"><span>모든 주인공 공통 능력</span></h3><div class="kg">${['d','e','f','r'].map(cell).join('')}</div>${d}`}
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
@@ -151,7 +156,7 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(d.back)return back();
  if(d.mv){if(tab=='p')g.choose(hot=nextHero(g.who,+d.mv));else{const a=list();g.pick(a[(a.indexOf(g.cr)+ +d.mv+a.length)%a.length]);seen=0}g.save()}
  else if(d.who)g.choose(hot=d.who);
- else if(d.part)sel=d.part;
+ else if(d.part)sel=d.part;else if(d.ks)skS=d.ks;
  else if(d.see){const r=+d.see,o=own(g.cr);seen=r;if(r<=o.t){o.r=r;g.pick(g.cr);g.save()}}
  else if(d.up){const o=own(g.cr),l=o.p[sel],p=cost(sel,l);if(l<capOf(o.t)&&g.gold>=p){g.gold-=p;o.p[sel]++;g.save();g.FX.power();pops.push({k:sel,t:performance.now()/1000})}}
  else if(d.sk){const s=pilot(g.who).s;if(pts(g.who)>0&&(s[d.sk]||0)<SMAX(d.sk)){s[d.sk]=(s[d.sk]||0)+1;g.save();g.FX.power()}}
