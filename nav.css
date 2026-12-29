@@ -1,0 +1,28 @@
+/* 아래 메뉴(#nb)와 작은 탭(.nv), 내 능력치(#sy). menu.css보다 뒤에 부른다. --nb: 메뉴가 게임 화면을 가리는 높이(긴 휴대폰에서는 0) */
+#nb{position:fixed;z-index:4;display:none;grid-template-columns:repeat(5,1fr);height:calc(var(--u)*54);font-size:calc(var(--u)*14);padding:0 calc(var(--u)*4);background:linear-gradient(#2a221c,#15110e);box-shadow:0 calc(var(--u)*-1.5) 0 #c08a45,0 calc(var(--u)*-6) calc(var(--u)*14) #0007}#nb.on{display:grid}
+#nb button{--b:none!important;position:relative;height:100%;padding:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*4);font:400 .93em/1 "Black Han Sans","Noto Sans KR",sans-serif;color:#cdb998;text-shadow:none;letter-spacing:.02em}#nb .mi{font-size:1.25em}
+#nb button[aria-pressed=true]{color:#ffd98a}#nb button[aria-pressed=true]::after{content:"";position:absolute;top:calc(var(--u)*-1.5);left:18%;right:18%;height:calc(var(--u)*3);border-radius:9px;background:#ff9a3c}
+#nb .nw::before{content:"";position:absolute;left:50%;top:calc(var(--u)*6);margin-left:calc(var(--u)*11);width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:#ff3b52;border:calc(var(--u)*1.5) solid #fff}
+body[data-skin=steel] #nb{background:linear-gradient(#2b321f,#14180d);box-shadow:0 calc(var(--u)*-1.5) 0 #8c9a58,0 calc(var(--u)*-6) calc(var(--u)*14) #0007}body[data-skin=ceramic] #nb{background:linear-gradient(#1a2b55,#0b1430);box-shadow:0 calc(var(--u)*-1.5) 0 #5f97e6,0 calc(var(--u)*-6) calc(var(--u)*14) #0007}
+/* 메뉴가 보일 때는 화면을 그만큼 위로 */
+#w.nav>:is(#ug,#wr,#rc,#cf,#gc,#sy){bottom:var(--nb,0)}
+/* 뒤로 버튼은 돌아갈 곳(결과, 지도, 첫 화면)이 있을 때와 게임장, 능력치, 설정에서만 */
+#w:not(.ret) :is(#ug,#wr,#rc,#cf,#gc) .gh:has(+.nv) .bk{display:none}
+#cfh{width:100%;display:grid;gap:calc(var(--u)*7)}
+:is(#ug,#wr,#rc,#cf,#gc,#sy) .sb{flex:none;width:auto!important;margin-left:auto;height:calc(var(--u)*34);padding:0 .7em 0 .55em;display:flex;align-items:center;gap:.35em;font-size:1.05em;white-space:nowrap;border-radius:var(--r2);background:var(--chip)!important;color:var(--tot)!important;box-shadow:0 calc(var(--u)*3) 0 var(--ce),0 calc(var(--u)*5) calc(var(--u)*8) #0005!important}.sb+.au{margin-left:0!important}
+/* 작은 탭은 어느 화면에서나 맨 윗줄 바로 아래 */
+:is(#ug,#wr,#rc,#cf,#gc) nav.nv{order:0!important;margin:0!important;z-index:3}
+#ug{--sy:calc(var(--u)*336)}#ug[data-t=p]{--sy:calc(var(--u)*100)}#ug[data-t=s]{--sy:calc(var(--u)*262)}#ug .gs{height:calc(var(--u)*236)}#gv,#bv{height:calc(var(--u)*214)!important}
+#ug[data-t=c] .pin{margin-top:calc(var(--u)*-14)}#ug[data-t=c] .rk{bottom:calc(var(--u)*2)}
+#ug .sc h3{margin:calc(var(--u)*3) 0 0;font:400 1.1em/1 var(--f);color:var(--tx)}
+#wr{--sy:calc(var(--u)*320)}#wr .ws{height:calc(var(--u)*222)}#wr[data-t=s]{--sy:calc(var(--u)*320)}#wr[data-t=s] .ws{height:calc(var(--u)*222)}#wr nav.sl{margin-top:calc(var(--u)*2)!important}
+#rc:has(.nv),#cf{--sy:calc(var(--u)*100)}#cn{margin-top:calc(var(--u)*6)}#rc:has(.nv) #xl{margin-top:calc(var(--u)*6)}
+#gc nav.nv{width:100%}
+/* 마을 */
+#ho #hgo{bottom:calc(var(--nb,0px) + var(--u)*10);height:calc(var(--u)*46)}#ho:not(.nest) #hw{display:none}#ho.nest #hp{bottom:var(--nb,0)}#ho.nest #hw{top:auto;bottom:calc(var(--nb,0px) + var(--u)*70)}
+#ho .sp span{width:max-content;height:auto!important;line-height:1.15!important;padding:calc(var(--u)*4) calc(var(--u)*8)!important;text-align:center}#ho .sp span small{display:block;font:700 .68em/1.25 "Noto Sans KR",sans-serif;color:#ffe3a6}
+/* 내 능력치 */
+#sy{--sy:calc(var(--u)*62)}.sw{margin:calc(var(--u)*12) 0 0;font:400 1.2em/1 var(--f);color:var(--dim)}#sy .sc{width:100%;flex:1 1 0;min-height:0;overflow:hidden auto;touch-action:pan-y;display:grid;gap:calc(var(--u)*7);align-content:start;padding:calc(var(--u)*2) 0}
+.sr{gap:calc(var(--u)*5) calc(var(--u)*9);padding:calc(var(--u)*7) calc(var(--u)*10)}.sr .ib{width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:1.05em}.sr strong{font:400 1.5em/1 var(--f);color:var(--up)}.sr p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:calc(var(--u)*5)}
+#sy .sr p button{height:calc(var(--u)*30);padding:0 .7em;display:flex;align-items:center;gap:.45em;font:700 .84em/1 "Noto Sans KR",sans-serif;border-radius:var(--r2);background:var(--inn)!important;box-shadow:inset 0 0 0 1px var(--ce2)}.sr em{font-style:normal;color:var(--up)}.sr .z em{color:var(--dim)}
+#ug .wh{margin-top:calc(var(--u)*7)}
