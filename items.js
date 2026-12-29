@@ -18,19 +18,21 @@ const weapon=i=>CR[g.kit()].wp[i.w%4];
 /* ========== 무기 보급지 ========== 무기는 배경에 놓인 보급지에 있다: 1장 바위 제단, 2장 바다 뗏목, 3장 보급 위성. 위로 지나가면 무기를 얻는다.
  배경과 같은 속도로 흐르고, 배경의 색을 입히기 전에 그려서 같은 공기 안에 있어 보인다. 구름과 적은 그 위로 지나간다.
  그림 img/supply.webp: 보급지 셋, 그 아래 틀 없는 무기(SHEET의 무기 순서) */
-const PAD=330,SYM=110,WD=[132,100,128],ER=[25,20,20],LY=[58,62,46],PS=[];let SY=null,pads=[];
+const PAD=330,SYM=110,WD=[132,100,128],ER=[25,20,20],LY=[58,62,46],PS=[];let SY=null,AL=null,pads=[];
+// 1장 제단: 그림의 네모난 바위 가장자리가 떨어져 나온 땅 조각처럼 보여서, 둥근 제단과 덤불만 남기고 둘레를 구름 속으로 녹인다
+const altar=()=>AL=AL||mk(PAD,PAD,q=>{q.drawImage(I.supply,0,0);q.globalCompositeOperation='destination-in';const m=mk(PAD,PAD,z=>{const b=(x,y,r,k)=>{const f=z.createRadialGradient(x,y,r*k,x,y,r);f.addColorStop(0,'#000');f.addColorStop(1,'#0000');z.fillStyle=f;z.fillRect(0,0,PAD,PAD)};b(165,165,100,.7);for(let i=0;i<9;i++){const a=i*T/9+.3;b(165+cos(a)*70,165+sin(a)*70,34+i*5%3*7,.1)}});q.drawImage(m,0,0)});
 const flow=()=>[g.boss?92:58,g.boss?86:52,46][g.ch-1],now=()=>performance.now()/1000,ready=()=>I.supply.naturalWidth>=PAD*4;
 // 무기가 나오면 화면 위에서 보급지가 흘러 들어온다. 이미 있는 보급지와 겹치지 않게 자리를 고른다. 무기를 떨어뜨린 자리(x,y)에서 빛이 날아가 알려 준다
 function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.x,74,W-74),y=-62-g.up;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
  i.x=x;i.y=y;i.vx=0;i.vy=flow();i.t=1;const p={i,x,y,w:weapon(i),ch:g.ch,t:0,fx,fy};pads.push(p);return i}
 function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||!ready())return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.supply,n%12*SYM,PAD+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
 // 배경 바로 위에 그리는 부분(각 장의 backdrop이 부른다)
-function base(){if(!pads.length||!ready())return;const t=now();for(const p of pads){const n=p.ch-1,w=WD[n],y=p.y+(n==1?1.4*sin(t*1.6+p.x):0),a=[0,.04*sin(t*.9+p.x),.1*sin(t*.4+p.x)][n],pic=(i,o,X,Y,s=1)=>{c.globalAlpha=o;c.save();c.translate(X,Y);c.rotate(a);if(i==I.supply)c.drawImage(i,n*PAD,0,PAD,PAD,-w/2,-w/2,w,w);else c.drawImage(i,-w*s/2,-w*s/2,w*s,w*s);c.restore()};
-  PS[n]=PS[n]||shade(mk(PAD,PAD,q=>q.drawImage(I.supply,-n*PAD,0)),110,110);c.globalCompositeOperation='source-over';
+function base(){if(!pads.length||!ready())return;const t=now();for(const p of pads){const n=p.ch-1,w=WD[n],y=p.y+(n==1?1.4*sin(t*1.6+p.x):0),a=[0,.04*sin(t*.9+p.x),.1*sin(t*.4+p.x)][n],pic=(i,o,X,Y,s=1)=>{c.globalAlpha=o;c.save();c.translate(X,Y);c.rotate(a);if(i==I.supply&&!n)c.drawImage(altar(),-w*.66,-w*.66,w*1.32,w*1.32);else if(i==I.supply)c.drawImage(i,n*PAD,0,PAD,PAD,-w/2,-w/2,w,w);else c.drawImage(i,-w*s/2,-w*s/2,w*s,w*s);c.restore()};
+  PS[n]=PS[n]||shade(mk(PAD,PAD,q=>n?q.drawImage(I.supply,-n*PAD,0):q.drawImage(altar(),0,0)),110,110);c.globalCompositeOperation='source-over';
   if(n==0)pic(PS[0],.3,p.x+12,y+17,1.04);
   if(n==1){c.strokeStyle='#d8f0ff';c.lineWidth=2.2;for(let j=0;j<8;j++){const u=(j/8+t*.2)%1;c.globalAlpha=.24*(1-u);c.beginPath();c.ellipse(p.x,y-4-u*12,37+u*26,41+u*30,0,0,T);c.stroke()}c.globalCompositeOperation='lighter';for(let j=0;j<12;j++){const q=j*T/12+sin(t+j)*.1;put(G.white,p.x+cos(q)*34,y+sin(q)*42,7+2*sin(t*3+j),.16)}c.globalCompositeOperation='source-over';pic(PS[1],.5,p.x+5,y+7)}
   pic(I.supply,1,p.x,y);
-  if(n==0)for(let j=0;j<3;j++)put(G.fog,p.x+[-44,48,2][j]+8*sin(t*.5+j),y+[42,38,60][j],44+j*8,.4);
+  if(n==0)for(let j=0;j<8;j++){const q=j*T/8+.2+.12*sin(t*.4+j*2);put(G.fog,p.x+cos(q)*52,y+sin(q)*52,30+j*5%3*5,.5)}
   c.globalAlpha=1}}
 // 무기 빛과 그림, 이름은 총알 위에 그려 늘 잘 보인다
 function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k;

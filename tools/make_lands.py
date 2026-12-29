@@ -57,14 +57,19 @@ def nest():                                                         # 검은 화
     f1,f2,_=cells(33,150);e=f2-f1;big=sm(-.3,.9,noise(37,330,6));cr=sm(.045,.0,e)*big;f3,f4,_=cells(39,58);cr=np.maximum(cr,sm(.05,.0,f4-f3)*.75*sm(.4,1.3,noise(38,200,6)))
     pool=sm(.13,.03,hh)*.9;cr=np.clip(np.maximum(cr,pool)*(.75+.25*noise(83,16,3)),0,1);gl=G(cr,6)*.8+G(cr,24)*1.5
     c=c*(1-.6*G(cr,3))[...,None]+C('#ff4410')*np.clip(gl,0,1)[...,None]*.40;c=mix(c,mix(np.broadcast_to(C('#c22a08'),c.shape),C('#ffb050'),sm(.45,1,G(cr,1))),sm(.12,.6,cr)*.92);save('nest',c)
-def cloud():                                                       # 구름바다. 틈으로 깊은 산이 비친다
-    wx,wy=noise(135,300,6)*7,noise(136,300,6)*7;k=warp(noise(141,300,4.3),wx,wy)+warp(noise(142,70,3.6),wx,wy)*.30;t=sm(-1.5,2.4,k)
-    b=0
-    for o,(q,m) in enumerate(((78,1.),(38,.62),(18,.40))):f,_,_=cells(150+o*3,q);b=b+np.sqrt(np.clip(1-(f*1.1)**2,0,1))*m
-    h=t*60+G(b,1.2)*13*sm(-1.,.8,k);d,ao,_=light(G(h,1.2),1.,(-.6,-.5,.95),60,18)
-    g=G(hills(11,300,7,.18,.7,.012),.7)*30;gd,ga,_=light(g,1,(-.6,-.5,.8),100);low=ramp(norm(g),(0,'#27464f'),(.6,'#4b6c70'),(1,'#8397a0'))*(.45+.6*gd)[...,None]
-    aa=np.clip(1+(h-G(h,9))/22,.6,1.2)*np.clip(1+(h-G(h,40))/90,.7,1.15);c=C('#ffe6cc')*(.66*G(d,1.))[...,None]+C('#9db2cd')*(.50*aa)[...,None]
-    a=sm(-1.25,.15,k);sh=1-.5*G(np.roll(a,(34,40),(0,1)),8);low=mix(low,C('#7f99aa'),np.full(h.shape,.28));c=mix(low*sh[...,None],c,a**1.3);save('cloud',calm(c,.82,.80))
+def cloud():                                                       # 구름바다. 1장 기본 그림(back.webp)에서 섬이 없는 구름만 떼어 겹겹이 잇는다. 땅은 하나도 없다
+    b=np.asarray(Image.open(os.path.join(IMG,'back.webp')).convert('RGB').resize((W,H)),float);b=np.concatenate([b,b[:400]]);r=np.random.default_rng(7)
+    A=[(290,0,170,560),(245,760,240,560),(150,1210,270,400),(180,1650,520,340),(150,1640,330,420)]                    # x, y, 너비, 높이
+    c=np.empty((H,W,3));c[:]=C('#6d7f90')
+    def lay(x,y,z,al=1.):
+        nonlocal c
+        X,Y,w,h=A[int(r.choice(len(A),p=[.12,.2,.16,.32,.2]))];q=b[Y:Y+h,X:X+w]
+        if r.random()<.5:q=q[:,::-1]
+        q=np.asarray(Image.fromarray(q.astype('uint8')).resize((int(w*z),int(h*z)),3),float);h,w=q.shape[:2];yy,xx=np.mgrid[0:h,0:w]
+        d=np.hypot((xx+.5)/w*2-1,(yy+.5)/h*2-1);lum=q.mean(-1);d=d-(lum-lum.mean())/90*.22;a=sm(1.,.45,d)*np.minimum(1,np.minimum(np.minimum(xx,w-1-xx),np.minimum(yy,h-1-yy))/90)*al
+        I=np.ix_((y+np.arange(h))%H,(x+np.arange(w))%W);c[I]=c[I]*(1-a[...,None])+q*a[...,None]
+    for _ in range(170):lay(int(r.integers(W)),int(r.integers(H)),r.uniform(1.0,1.45))
+    m=np.stack([G(c[...,i],150) for i in range(3)],-1);c=c-m*.6+m.mean((0,1))*.6;save('cloud',calm(c,.95,.90))
 def sea_base():
     im=np.asarray(Image.open(os.path.join(IMG,'ocean.webp')).convert('RGB'),float);return im
 def isle():                                                         # 산호초와 숲이 있는 섬들. 가운데는 배가 지나는 물길로 비워 둔다

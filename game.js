@@ -18,10 +18,11 @@ const SIDE=(()=>{const b=$('bk'),x=b.getContext('2d'),Q=5;let w=0,h=0,X=0,Y=0,on
   sky(){if(!on||id||n++%2)return;flip(cv,cv.width,cv.height);const m=$('mp').classList.contains('on'),v=$('en').classList.contains('on');dark(v?[.75,.75,.75]:m?[.5,.6,.2]:[0,0,0])}}})();
 /* 긴 휴대폰에서는 전투와 지도 화면을 위로 늘려 끝까지 채운다. 화면 아래쪽이 언제나 y=H이고, 위쪽 끝은 y=-UP이다.
    새 적과 총알은 step()이 UP만큼 더 위에서 들여보내므로, 새로 만들 때는 예전처럼 y=-60쯤에 두면 된다. kind: sky 전투와 지도, menu 아래 다섯 칸이 있는 메뉴(그 위까지 채운다), set 설정, base 9:16 그대로인 첫 화면과 마을 */
-let UP=0,mode='';const LONG=210,MENUS=['ug','cf','se','rc','wr','gc','sy'],kind=()=>SIDE.id?MENUS.includes(SIDE.id)?SIDE.id=='se'?'set':'menu':'base':S=='title'||S=='load'?'base':'sky';
+/* 위쪽 상태 표시줄 자리(TP)와 아래쪽 홈 막대 자리(DN)도 전투에서는 같은 그림을 이어 그린다. 거울처럼 비춘 흐린 띠가 일렁여 보여서 바꿨다(1-4 신고). 화면 전체를 칠하는 것은 위아래로 90 넉넉히 칠한다 */
+let UP=0,TP=0,DN=0,mode='';const LONG=210,MENUS=['ug','cf','se','rc','wr','gc','sy'],kind=()=>SIDE.id?MENUS.includes(SIDE.id)?SIDE.id=='se'?'set':'menu':'base':S=='title'||S=='load'?'base':'sky';
 const fit=()=>{if(document.activeElement?.tagName=='INPUT')return; // 이름을 적을 때 휴대폰 자판이 화면을 줄여도 게임은 그대로 둔다
  const w=min(innerWidth,innerHeight*9/16),u=w/W,safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;const free=n=>cl(floor((innerHeight-safe-top)/u)-H-n,0,LONG);mode=kind();UP=mode=='sky'?free(0):0;const more=mode=='menu'?free(54):mode=='set'?free(0):UP;
- const h=Math.round((H+more)*u),x=Math.round((innerWidth-w)/2),st=more?top:0,y=Math.round(st+max(0,innerHeight-st-(more?safe:0)-(mode=='menu'&&more?54*u:0)-h)/2);$('w').style.cssText=`left:${x}px;top:${y}px;transform:none;width:${w}px;height:${h}px;--u:${u}px;--tall:${more*u}px;--g:${min(more,96)*u*.86}px`;K=min(KM,(devicePixelRatio||1))*u;cv.width=W*K;cv.height=(H+UP)*K;SIDE.fit(w,h,x,y)};
+ const h=Math.round((H+more)*u),x=Math.round((innerWidth-w)/2),st=more?top:0,y=Math.round(st+max(0,innerHeight-st-(more?safe:0)-(mode=='menu'&&more?54*u:0)-h)/2);$('w').style.cssText=`left:${x}px;top:${y}px;transform:none;width:${w}px;height:${h}px;--u:${u}px;--tall:${more*u}px;--g:${min(more,96)*u*.86}px`;K=min(KM,(devicePixelRatio||1))*u;const sk=mode=='sky';TP=sk?min(80,y/u):0;DN=sk?cl((innerHeight-y-h)/u,0,80):0;const a=TP*u,b=DN*u;cv.width=W*K;cv.height=(H+UP+TP+DN)*K;cv.style.cssText=sk?`height:${h+a+b}px;margin-top:${-a}px`:'';$('w').style.overflow=sk?'visible':'';$('w').style.clipPath=sk?`inset(${-a}px 0 ${-b}px)`:'';SIDE.fit(w,h+a+b,x,y-a)};
 addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{fit();scrollTo(0,0)},350));
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
@@ -201,7 +202,7 @@ function reset(){cp=null;hold=mw=0;RB={bh:1,bs:1};t=0;wi=0;en=[];eb=[];fb=[];fx=
 
 /* ========== 조작 ========== */
 const key={};let drag=null,lastTap=null,mash=-1e9;const ptrs=new Map,steer=()=>S=='play'||S=='warn';   // ptrs: 화면에 닿아 있는 손가락, drag: 그중 기체를 움직이는 손가락
-const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*(H+UP)-UP]};
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*(H+UP+TP+DN)-UP-TP]};
 // 전투 버튼(회피, 필살)은 그림보다 조금 넓게 받는다. 아직 못 쓰면 까닭을 버튼 위에 띄운다. press: 방금 누른 버튼(작아졌다 돌아온다)
 let press=null,denied=0;const deny=(k,x)=>{const n=performance.now();if(n-denied<500)return;denied=n;const s=P.stun>0?0:k=='u'?(P.ultT>0?'':`필살 ${floor(P.ult)}%`):P.cd>0?`${P.cd.toFixed(1)}초 뒤`:'';if(s){nm.push({x:cl(x,46,W-46),y:552,s,l:1.5});FX.btn();vib(12)}};
 // 회피 방향은 친 자리로 정한다: 가운데는 공중제비(0), 왼쪽 3분의 1은 왼쪽 회전(-1), 오른쪽 3분의 1은 오른쪽 회전(1)
@@ -384,20 +385,22 @@ function drawBoss(b){if(b.kind)return CX[ch].drawBoss(b);const n=S=='bossdie'?b.
  for(const i of GEM)if(i<n-6&&S!='bossdie'){const q=b.n[i];{im(I.gem,q[0],q[1],tl(i),wd(i)*.74,.5);c.globalCompositeOperation='lighter';put(G.vio,q[0],q[1],22+5*sin(t*6),.6);c.globalCompositeOperation='source-over'}}
  if(!b.gone){const j=b.md=='roar'||S=='bossdie'?sin(t*60)*2.5:0;im(I.bh,b.x+j,b.y,b.a,120,.5);c.globalCompositeOperation='lighter';put(G.vio,b.x,b.y-10,32+6*sin(t*7),.35);c.globalCompositeOperation='source-over'}
  if(b.md=='mark')lane(b.dx,84)}
-function lane(x,w){c.globalAlpha=.2+.2*sin(t*26);c.fillStyle='#ff3355';c.fillRect(x-w/2,-UP,w,H+UP);c.globalAlpha=1}
+function lane(x,w){c.globalAlpha=.2+.2*sin(t*26);c.fillStyle='#ff3355';c.fillRect(x-w/2,-90-UP,w,H+180+UP);c.globalAlpha=1}
 function venom(x,y,r,n){c.globalCompositeOperation='lighter';put(G.mist,x,y,r*1.5,.35+n*.1);for(let j=0;j<n;j++){const q=(t*.9+j*.37)%1;put(G.psn,x+sin(j*2.4+t)*r*.8,y+r*.5-q*r*1.6,5*(1-q)+2,1-q)}c.globalCompositeOperation='source-over'}
 // 스테이지마다 다른 배경 그림(tools/make_lands.py). 빈칸은 그 장의 기본 그림이다. 필요할 때 받고, 늦게 오면 기본 그림 위로 서서히 나타난다
 const LAND=[,[,'cloud','','ridge','cloud','','ridge','','cloud','ridge','nest'],[,'','isle','','isle','ice','','','ice','isle',''],[,'','planet','rock','neb','planet','sun','neb','rock','','neb']],LD={};
 function land(a,n){const k=LAND[a]?.[n];if(!k)return;let q=LD[k];if(!q){q=LD[k]={i:new Image,at:0};q.i.onload=()=>q.at=performance.now()/1000;q.i.onerror=()=>delete LD[k];q.i.src=`img/l_${k}.webp`}return q.at?q:null}
-function sky(b,v,x=0,w=W){const now=performance.now()/1000,q=['title','load','map'].includes(S)?null:land(ch,N),a=q?min(1,(now-q.at)/.7):0,go=i=>{const h=Math.round(w*i.naturalHeight/i.naturalWidth*K)/K;for(let y=Math.round(((now*v)%h-h-(UP?h:0))*K)/K;y<H+20;y+=h)if(y+h>-UP-20)c.drawImage(i,x,y,w,h+1/K)};if(a<1)go(b);if(a){c.globalAlpha=a;go(q.i);c.globalAlpha=1}}
-function backdrop(){if(ch>1)return CX[ch].backdrop();const now=performance.now()/1000;sky(I.back,boss?92:58,-8,W+16);GX.base();const s=ST[N]||ST[1];c.fillStyle=s.c;c.fillRect(-20,-20-UP,W+40,H+40+UP);c.fillStyle='rgba(8,26,34,.16)';c.fillRect(-20,-20-UP,W+40,H+40+UP);
- if(s.w=='night')for(let i=0;i<46;i++){const x=(i*97.3)%W,y=(i*61.7+now*20)%(H+UP)-UP;put(G.white,x,y,1.6+(i%3),.35+.3*sin(now*2+i))}}
-function weather(){const s=ST[N],now=performance.now()/1000;if(ch>1)CX[ch].weather();if(s.w=='fog')for(let i=0;i<9;i++){const y=(i*97+now*(40+i*5))%(H+240+UP)-120-UP;put(G.fog,(i*131)%W+sin(now*.3+i)*50,y,150,.62)}
- if(s.w=='storm'){c.strokeStyle='rgba(190,215,255,.32)';c.lineWidth=1;c.beginPath();for(let i=0;i<46;i++){const x=(i*53.7+now*60)%(W+40)-20,y=(i*83.1+now*900)%(H+40+UP)-20-UP;c.moveTo(x,y);c.lineTo(x-4,y+18)}c.stroke();if(bolt&&!bolt.z)lane(bolt.x,46)}}
-function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,UP*K);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#20404a';c.fillRect(0,-UP,W,H+UP);c.save();
+function sky(b,v,x=0,w=W){const now=performance.now()/1000,q=['title','load','map'].includes(S)?null:land(ch,N),a=q?min(1,(now-q.at)/.7):0,go=i=>{const h=Math.round(w*i.naturalHeight/i.naturalWidth*K)/K;for(let y=Math.round(((now*v)%h-h*2)*K)/K;y<H+90;y+=h)if(y+h>-UP-90)c.drawImage(i,x,y,w,h+1/K)};if(a<1)go(b);if(a){c.globalAlpha=a;go(q.i);c.globalAlpha=1}}
+function backdrop(){if(ch>1)return CX[ch].backdrop();const now=performance.now()/1000;sky(I.back,boss?92:58,-8,W+16);GX.base();const s=ST[N]||ST[1];c.fillStyle=s.c;c.fillRect(-20,-90-UP,W+40,H+180+UP);c.fillStyle='rgba(8,26,34,.16)';c.fillRect(-20,-90-UP,W+40,H+180+UP);
+ if(s.w=='night')for(let i=0;i<46;i++){const x=(i*97.3)%W,y=(i*61.7+now*20)%(H+180+UP)-90-UP;put(G.white,x,y,1.6+(i%3),.35+.3*sin(now*2+i))}}
+function weather(){const s=ST[N],now=performance.now()/1000;if(ch>1)CX[ch].weather();if(s.w=='fog')for(let i=0;i<9;i++){const y=(i*97+now*(40+i*5))%(H+400+UP)-200-UP;put(G.fog,(i*131)%W+sin(now*.3+i)*50,y,150,.62)}
+ if(s.w=='storm'){c.strokeStyle='rgba(190,215,255,.32)';c.lineWidth=1;c.beginPath();for(let i=0;i<46;i++){const x=(i*53.7+now*60)%(W+40)-20,y=(i*83.1+now*900)%(H+180+UP)-90-UP;c.moveTo(x,y);c.lineTo(x-4,y+18)}c.stroke();if(bolt&&!bolt.z)lane(bolt.x,46)}}
+// 위아래 띠: 전투에서는 끝으로 갈수록 조금만 어둡게, 지도와 결과 화면에서는 그 화면의 어둡기에 맞춘다
+function edge(){if(TP<1&&DN<1)return;const m=$('mp').classList.contains('on'),v=$('en').classList.contains('on'),p=$('px')?.classList.contains('on')?.72:0,a=(v?[.85,.85]:m?[.9,.95]:[0,0]).map(q=>1-(1-q)*(1-p)),k='6,8,12';for(const[d,y,z,q]of[[TP,-UP,-UP-TP,a[0]],[DN,H,H+DN,a[1]]])if(d>=1){const g=c.createLinearGradient(0,y,0,z);g.addColorStop(0,`rgba(${k},${q})`);g.addColorStop(1,`rgba(${k},${max(q,.45)})`);c.fillStyle=g;c.fillRect(0,min(y,z),W,d+1)}}
+function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#20404a';c.fillRect(0,-90-UP,W,H+180+UP);c.save();
  if(zoom>0&&opt.shk){const z=1+zoom*LV[opt.shk];c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2)}{const q=shake*LV[opt.shk];if(q>.3)c.translate((R()-.5)*q,(R()-.5)*q)};backdrop();SIDE.sky();
- if(S=='board'){c.restore();c.save();c.translate(0,-UP/2);const end=GR.board(c,bdt);c.restore();bdt=0;if(end)boardEnd();return}
- if(['title','load','map'].includes(S)||!P){if(ch>1)CX[ch].clouds();c.restore();return}
+ if(S=='board'){c.restore();c.save();c.translate(0,-UP/2);const end=GR.board(c,bdt);c.restore();bdt=0;edge();if(end)boardEnd();return}
+ if(['title','load','map'].includes(S)||!P){if(ch>1)CX[ch].clouds();c.restore();edge();return}
  // 물 위의 배를 먼저, 그 위로 구름, 그 위로 나는 적
  if(ch>1){for(const e of en)if(DEF[e.k].sea){C2.wake(e);drawE(e)}CX[ch].clouds()}for(const e of en)if(!DEF[e.k].sea)drawE(e);
  function drawE(e){const i=SP[e.k],d=DEF[e.k],w=d.w*(e.k=='e1'?1+.05*sin(e.t*11):1),h=i?d.w*i.height/i.width:d.w,q=e.sq||0;if(e.el)SK.aura(e);if(e.k=='ee'||d.gl){c.globalCompositeOperation='lighter';put(G.gold,e.x,e.y,58+5*sin(t*8),.55);c.globalCompositeOperation='source-over'}if(['e5','z5','s5'].includes(e.k)&&e.t<.75){c.globalCompositeOperation='lighter';put(G.red,e.x,e.y,40+8*sin(t*30),.7);c.globalCompositeOperation='source-over'}if(e.ch>0&&e.ch<.8)lane(e.cx,130);
@@ -419,7 +422,7 @@ function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,UP*K);c.globalAlp
  if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#2dffb4'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
  SK.over();IT.over();HN.over();UL.name();for(const q of nm)tx(q.s,q.x,q.y,q.k?21:13,q.k?'#ffd23a':'#fff','center',min(1,q.l*1.6),q.k?'#7a1c08':'#071f1e');
  for(const f of fx)if(f.s)tx(f.s,cl(f.x,90,270),f.y-(1.25-f.l)*24,18,'#8effd8','center',min(1,f.l*2));
- c.restore();if(flash>0&&opt.fl){c.globalAlpha=min(.8,flash)*LV[opt.fl];c.fillStyle='#fff';c.fillRect(0,-UP,W,H+UP);c.globalAlpha=1}hud()}
+ c.restore();if(flash>0&&opt.fl){c.globalAlpha=min(.8,flash)*LV[opt.fl];c.fillStyle='#fff';c.fillRect(0,-90-UP,W,H+180+UP);c.globalAlpha=1}edge();hud()}
 function hud(){if(S=='evo')return;PL.hud();const[gd,gm,mt]=U.col,{plate:pl,bar,icon}=U;c.save();c.translate(0,-UP);c.globalAlpha=.94;pl('hud',8,8,146,54);pl('hud2',160,8,92,54);c.globalAlpha=1;
  tx(P.score.toLocaleString('en-US'),20,33,20,gd);for(let i=0;i<HP();i++){const x=28+i*20,y=48;c.beginPath();c.moveTo(x,y+7);c.bezierCurveTo(x-14,y-3,x-7,y-12,x,y-5);c.bezierCurveTo(x+7,y-12,x+14,y-3,x,y+7);const g=c.createLinearGradient(0,y-8,0,y+7);g.addColorStop(0,'#ff9aa0');g.addColorStop(.45,'#e8323f');g.addColorStop(1,'#7a0f1c');c.fillStyle=i<P.hp?g:'#000a';c.fill();c.lineWidth=1.6;c.strokeStyle=mt;c.stroke();if(i<P.hp){c.fillStyle='#fffb';c.beginPath();c.ellipse(x-3.6,y-4,2,1.2,-.6,0,T);c.fill()}}
  c.drawImage(IC[kit()?.coin||'coin'],171,14,20,20);tx(P.gold,196,31,17,'#ffe08a');const w=WP[P.wp];c.drawImage(IC[P.wp],169,34,24,24);for(let i=0;i<5;i++){c.fillStyle='#000a';c.fillRect(196+i*9,40,7.4,12);if(i<P.lv){const g=c.createLinearGradient(0,40,0,52);g.addColorStop(0,'#fff');g.addColorStop(.35,w.k);g.addColorStop(1,w.k);c.fillStyle=g;c.fillRect(196.7+i*9,40.7,6,10.6)}}
