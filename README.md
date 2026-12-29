@@ -111,7 +111,7 @@
 
 마을 전체 그림 `img/town<장><단계>.webp`는 ElevenLabs(gpt-image-2.5-sunburst)로 4단계를 먼저 그리고, 그 그림을 고쳐 1~3단계를 그린 것입니다. 원본 12장(`t<장><단계>.png`)을 `tools/fit_town.py`로 게임에 맞춥니다. 이 도구가 뽑기 배경 `img/draw<장>.webp`와, 번개가 성 뒤에서 치도록 하늘만 남긴 `img/townsky1.webp`도 만듭니다. 그림을 바꾸면 `home.js`의 `HM`과 `scene.js`의 쉬는 자리(`AT`), 불빛 자리(`FLM`, `SMK`)를 함께 맞춥니다. 예전의 무료 그림은 `tools/make_town.py`로 그렸습니다.
 
-둥지, 격납고, 정박장 안쪽 그림 `img/home<장><단계>.webp`도 같은 방법으로 ElevenLabs로 그렸습니다. 원본(`h<장><단계>.png`)을 `tools/fit_nest.py`로 게임에 맞춥니다. 1장은 세 겹입니다. 하늘 `img/nestsky1.webp`, 앞 풍경, 용보다 앞에 놓이는 둥지 앞쪽 `img/nest<단계>.webp`이고, 번개 빛 `img/bolt<단계>.webp`도 이 도구가 만듭니다. 기체가 앉는 높이는 `scene.js`의 `OY`로 맞춥니다. 전투기는 격납고 문을 지나 활주로로 나갔다 돌아옵니다. 예전의 무료 그림은 `tools/make_nest.py`, `tools/make_home.py`로 그렸습니다.
+둥지, 격납고, 정박장 안쪽 그림 `img/home<장><단계>.webp`도 같은 방법으로 ElevenLabs로 그렸습니다. 원본(`h<장><단계>.png`)을 `tools/fit_nest.py`로 게임에 맞춥니다. 1장은 세 겹입니다. 하늘 `img/nestsky1.webp`, 앞 풍경, 용보다 앞에 놓이는 둥지 앞쪽 `img/nest<단계>.webp`이고, 번개 빛 `img/bolt<단계>.webp`도 이 도구가 만듭니다. 기체가 앉는 높이는 `scene.js`의 `OY`로 맞춥니다. 전투기는 격납고 문을 지나 활주로로 나갔다 돌아옵니다. 둥지에 엎드린 용은 용마다 그린 그림 `img/lie_<용>.webp`이고 `tools/fit_lie.py`가 원본을 맞춥니다. 날아오를 때 `scene.js`가 입체 모형으로 바꿉니다. 새 용을 더하면 그림과 `scene.js`의 `LIEG`(가슴 보석과 눈 자리, 빛깔)에 한 줄을 넣습니다. 그림이 없는 용은 예전처럼 입체 모형이 엎드립니다. 예전의 무료 그림은 `tools/make_nest.py`, `tools/make_home.py`로 그렸습니다.
 
 ## 상점과 옷장
 
