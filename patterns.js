@@ -25,8 +25,8 @@ const spin=new Set(['coin','burst','rock','star','cross','cube','hole','ring','g
 const sprite=(l,q)=>{const key=l[0]+l[1+q];if(spr[key])return spr[key];const o=document.createElement('canvas'),z=2.5;o.width=o.height=44*z;const c=o.getContext('2d');c.scale(z,z);c.translate(22,22);
  const gl=c.createRadialGradient(0,0,2,0,0,21);gl.addColorStop(0,l[1+q]);gl.addColorStop(1,l[1+q]+'00');c.globalAlpha=.55;c.fillStyle=gl;c.fillRect(-22,-22,44,44);c.globalAlpha=1;c.lineJoin='round';
  const d=(w,k)=>{c.beginPath();path[l[0]](c);c.lineWidth=w;c.strokeStyle=k;c.stroke()};d(5,'#14060e');c.beginPath();path[l[0]](c);c.fillStyle=l[1+q];c.fill('evenodd');d(1.3,'#fff');c.fillStyle='#fff';c.beginPath();c.arc(0,0,2.6,0,T);c.fill();return spr[key]=o};
-/* ========== 진짜 물 ==========  img/water.webp(tools/make_water.py). wt orb 소용돌이 물포탄, jet 이어진 물줄기, pool 떠도는 소용돌이 */
-const wim=new Image;wim.src='img/water.webp?v=1';let spl=[],mst=null,wet=[],hn=0,wv='orb';
+/* ========== 진짜 물 ==========  img/water.webp(tools/make_water.py). wt jet 이어진 물줄기, orb 튀는 물방울 */
+const wim=new Image;wim.src='img/water.webp?v=1';let spl=[],mst=null,wet=[],hn=0;
 wim.onload=()=>{mst=document.createElement('canvas');mst.width=mst.height=160;mst.getContext('2d').drawImage(wim,520,480,160,160,0,0,160,160)};
 const mist=(x,y,r=26,l=.9,vx=0,vy=-14)=>mst&&g.ps.push({x,y,vx:vx+(R()-.5)*26,vy:vy+(R()-.5)*20,l,r,g:mst,sm:1});
 const splash=(x,y,s=1)=>{spl.push({x,y,s,t:0,a:R()*T});for(let i=0;i<3*s;i++)mist(x+(R()-.5)*30*s,y+(R()-.5)*30*s,22*s)};
@@ -35,7 +35,6 @@ function wmove(dt){const P=g.P,n=P.hitN+(P.sh?0:.5);if(n>hn&&wet.some(q=>hypot(q
  for(const q of spl)q.t+=dt/.5;spl=spl.filter(q=>q.t<1)}
 const pool=(c,x,y,r,al,w=1)=>{if(!wim.width)return;c.save();c.translate(x,y);c.globalAlpha=al;c.save();c.rotate(g.t*3.2*w);c.drawImage(wim,0,480,264,264,-r*1.1,-r*1.1,r*2.2,r*2.2);c.restore();c.rotate(g.t*5.4*w+1);c.globalAlpha=al*.55;c.drawImage(wim,0,480,264,264,-r*.66,-r*.66,r*1.32,r*1.32);c.restore()};
 function water(c){if(!wim.width)return;const J=new Map;for(const b of g.eb){if(b.jt)(J.get(b.jt)||J.set(b.jt,[]).get(b.jt)).push(b);}
- for(const b of g.eb)if(b.wt=='pool'){const z=28*min(1,.3+b.tt*1.6)*(1+.05*sin(b.tt*6));pool(c,b.x,b.y,z,b.p?.35:min(1,b.tt*4),b.ws*1.5)}
  for(const l of J.values()){l.sort((a,b)=>a.si-b.si);for(let i=l.length-1;i>0;i--){const a=l[i-1],b=l[i],d=hypot(a.x-b.x,a.y-b.y);if(b.si-a.si>1||d>44||d<.5)continue;const w=(27+min(15,b.tt*13))*min(1,.12+a.si*.2)*min(1,.4+(b.jt.n-b.si)*.12);c.save();c.translate(b.x,b.y);c.rotate(atan2(a.y-b.y,a.x-b.x));c.globalAlpha=b.p?.35:1;c.drawImage(wim,264+(7-b.si%8)*32,480,32,80,-2,-w*.75,d+4,w*1.5);c.restore()}}
  for(const b of g.eb)if(b.wt=='orb'&&!(b.dl>0)){const f=floor((g.t*18+(b.wf??=R()*16))%16),s=b.ws*min(1,.4+b.tt*3);c.save();c.translate(b.x,b.y);c.rotate(atan2(b.y-(b.qy??b.y-1),b.x-(b.qx??b.x)));c.globalAlpha=b.p?.35:1;c.scale(s,s);c.drawImage(wim,f%12*224,floor(f/12)*120,224,120,-80,-30,112,60);c.restore()}
  for(const q of spl){const f=min(10,2+floor(q.t*9));c.save();c.translate(q.x,q.y);c.rotate(q.a);c.globalAlpha=min(.8,(1-q.t)*2);const z=60*q.s;c.drawImage(wim,f*240,240,240,240,-z,-z,z*2,z*2);c.restore()}c.globalAlpha=1}
@@ -88,10 +87,9 @@ const SIG={
  d9(e,h){const{p,ln}=kit(e);ln(h?3:2,.8,k=>{const o=R();for(let i=0;i<5;i++){const a=o+i*T/5,b=a+T*2/5;for(let j=0;j<5;j++){const x=cos(a)+(cos(b)-cos(a))*j/5,y=sin(a)+(sin(b)-sin(a))*j/5;p(e.x+x*20,e.y+y*20,atan2(y,x),135*hypot(x,y),{c:j?0:1})}}});return 2.6},
  m1_1(e,h){const{p,ln}=kit(e),a=aim(e.x,e.y);ln(h?16:12,.12,i=>{for(const o of[-.4,0,.4])p(e.x,e.y+50,a+o,150,{wv:[24,4],c:o?0:1})});return 2.4},
  m1_2(e,h){const{p,ln}=kit(e);ln(h?8:6,.24,i=>p(e.x,e.y+40,D+(i%2?1:-1)*(.65+R()*.5),165,{bn:3,r:9,c:i%2}));return 2.3},
- m1_3(e,h){const{p,ln}=kit(e),mo=m=>[e.x+m*36,e.y+46];
-  if(wv=='orb'){ln(h?4:3,.55,k=>{const a=aim(e.x,e.y+46)+[0,.42,-.42][k%3]*(k%2?1:.9);for(const m of[-1,1]){const[x,y]=mo(m);if(k%2==0)splash(x,y+6,.45);p(x,y,a,95,{wt:'orb',ws:.98,r:9.5,ac:.5,wv:[-m*34,3.1]})}});return 2.5}
-  if(wv=='jet'){const a0=aim(e.x,e.y+46),n=h?28:22;for(const m of[-1,1]){const jt={n};splash(...mo(m),.6);later(e,n,.045,i=>{const[x,y]=mo(m),u=i/n;p(x,y,a0+m*(.7-.45*u)+.1*sin(i*.3),215,{wt:'jet',jt,si:i,r:8});if(i%5==0)mist(x,y+8,26)})}return 3.1}
-  ln(h?3:2,1,k=>{for(const m of[-1,1]){const[x,y]=mo(m),a=aim(x,y)+(k%2?-m:m)*.3;splash(x,y+6,.6);p(x,y,a,88,{wt:'pool',ws:m,r:15,ac:.28,wv:[(k%2?-m:m)*30,2]})}});return 2.5},
+ m1_3(e,h){const{p}=kit(e),mo=m=>[e.x+m*36,e.y+46];
+  // 두 머리가 물줄기를 바깥에서 안으로 휘두른다. 가운데와 양 끝에 피할 자리가 남는다
+  const a0=aim(e.x,e.y+46),n=h?24:19;for(const m of[-1,1]){const jt={n};splash(...mo(m),.6);later(e,n,.045,i=>{const[x,y]=mo(m),u=i/n;p(x,y,a0+m*(.78-.38*u)+.08*sin(i*.3),205,{wt:'jet',jt,si:i,r:7});if(i%5==0)mist(x,y+8,26)})}return 3.5},
  m1_4(e,h){const{p,ln}=kit(e);ln(h?24:18,.14,i=>{for(const m of[-1,1])for(let j=0;j<3;j++)p(e.x+m*52,e.y,m*i*.16+j*T/3,128,{c:m>0?1:0})});return 3},
  m1_5(e,h){const{p,ln}=kit(e);ln(h?24:18,.12,i=>{const x=((i*137)%340)+10;p(x,-8,D+(180-x)/900,130+R()*50,{c:i%2});if(h&&i%3==0)p(e.x,e.y+40,aim(e.x,e.y),190,{c:1})});return 2.6},
  m1_6(e,h){const{p,ln}=kit(e),o=[-2,-1,0,1,2].sort(()=>R()-.5);ln(h?20:15,.085,i=>{const x=e.x+o[floor(i/3)%5]*58;for(const v of[185,215])p(cl(x,16,344),e.y+30,D,v,{r:7,c:v>200?1:0})});return 2.4},
@@ -213,4 +211,4 @@ const skills=b=>{const l=SKL[id(b)];return Array.isArray(l)?l:l?[l]:[]};
 /* ========== 도감에 적는 말 ========== */
 const TIPS={};for(const k in SKL)TIPS[k]=(Array.isArray(SKL[k])?SKL[k]:[SKL[k]]).map(q=>`${q.n}: ${q.h||(q.storm?'탄막의 틈을 따라가세요':'끌어들인 뒤 옆으로 피하세요')}`).join('. ')+'.';
 BOSSKIT.TIPS=TIPS;
-return{pool,set wv(v){wv=v},LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};
+return{pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};
