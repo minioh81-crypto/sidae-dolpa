@@ -1,9 +1,25 @@
 // 위에서 본 그림의 몸 너비를 재서 둥근 몸통과 얇은 날개를 세우고, 뿔과 다리 같은 입체를 더해 기체를 그린다. 외부 라이브러리 없음.
 // Craft3D.make(등, 배, 설정) → 모형,  Craft3D.render(모형, 자세) → 그려진 캔버스
 const Craft3D=(()=>{
-let S=720;const EXT=1.72,cv=document.createElement('canvas');cv.width=cv.height=S;
-const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
-if(!gl)return{ok:false,cv,EXT};
+// CAP: 그림판의 가장 큰 크기. 휴대폰 화면(가장 큰 곳이 옷장의 약 830점)에 맞추고, 더 키우면 휴대폰 그래픽 메모리만 먹는다
+let S=720,CAP=840,cv,G,GEN=0,up=false,wait=0;const EXT=1.72;
+/* 휴대폰은 메모리가 모자라거나 다른 앱에 다녀오면 WebGL이 들고 있던 것을 통째로 버린다. 그래서 진짜 WebGL(G) 앞에 gl을 두고,
+ 모양(bufferData)과 겉그림(texture)의 원본을 기억했다가 되살아난 뒤 처음 쓸 때 다시 올린다. 되살아날 때까지 ok는 false이고 화면마다 그림으로 대신한다 */
+const open=()=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!g)return false;cv=c;G=g;
+ c.addEventListener('webglcontextlost',e=>{if(c!=cv)return;e.preventDefault();up=false;CAP=720;clearTimeout(wait);wait=setTimeout(again,1200)});
+ c.addEventListener('webglcontextrestored',()=>{if(c==cv)start()});return true},
+// 브라우저가 스스로 되살리지 않으면 새 그림판을 만든다. 그래도 안 되면 조금 뒤에 다시 해 본다
+again=()=>{if(up&&!G.isContextLost())return;if(document.hidden||!open()||!start()){clearTimeout(wait);wait=setTimeout(again,4000)}},
+start=()=>{try{S=Math.min(S,CAP);cv.width=cv.height=S;boot();GEN++;clearTimeout(wait);return up=true}catch{return false}};
+if(!open())return{ok:false,cv:document.createElement('canvas'),EXT};
+const gl={},held={};for(const n in G)gl[n]=typeof G[n]=='function'?(...a)=>G[n](...a):G[n];
+const live=(o,mk)=>{if(o.gen!=GEN){o.gen=GEN;o.o=G[mk]();return true}};
+gl.createBuffer=()=>({});gl.createTexture=()=>({});
+gl.bindBuffer=(t,o)=>{held[t]=o;const n=live(o,'createBuffer');G.bindBuffer(t,o.o);if(n&&o.d)G.bufferData(t,o.d,o.u)};
+gl.bufferData=(t,d,u)=>{const o=held[t];o.d=d;o.u=u;G.bufferData(t,d,u)};
+gl.bindTexture=(t,o)=>{const n=live(o,'createTexture');G.bindTexture(t,o.o);if(n&&o.im)paint(o)};
+gl.deleteBuffer=o=>{if(o?.gen==GEN)G.deleteBuffer(o.o);if(o)o.o=o.d=o.gen=null};
+gl.deleteTexture=o=>{if(o?.gen==GEN)G.deleteTexture(o.o);if(o)o.o=o.im=o.gen=null};
 // 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림, 5 탄 사람, 5.3 탄 사람의 갑옷, 6 고삐. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸)
 const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;uniform vec4 rot;uniform vec4 w;uniform vec4 fd;uniform vec4 nk;uniform vec4 tl;uniform vec4 bd;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;
 void main(){vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
@@ -32,18 +48,20 @@ void main(){vec4 c=texture2D(t,uv);if(kc.a>5.5)c=vec4(kc.rgb,1.);else if(kc.a>4.
  if(kc.a>5.2){float g=dot(c.rgb,vec3(.4));k=c.rgb*(.62+.5*l+.24*f)+(c.rgb*.7+.3)*r*.75*smoothstep(.22,.75,g);}else if(kc.a>4.5)k=c.rgb*(.7+.42*l+.2*f)+c.rgb*r*.18;else if(gt>.5){float g=dot(c.rgb,vec3(.4));k=c.rgb*(.52+.48*l+.18*f)+c.rgb*r*(.05+.5*g);}if(tone.w>0.&&kc.a<.5){float a=min(c.r,min(c.g,c.b)),b=max(c.r,max(c.g,c.b)),m=min(ac.r,min(ac.g,ac.b));k+=ac*.27*smoothstep(.5,.95,b)*smoothstep(.25,.6,b-a)*smoothstep(.86,.97,dot(normalize(c.rgb-a+.001),normalize(ac-m+.001)))*tone.z+ac*pow(1.-abs(N.z),4.)*tone.z*.18;}   // 무늬와 테두리와 보석이 빛난다
  gl_FragColor=vec4(mix(k,tint.rgb*c.a,tint.a),c.a);}`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
-const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
-const U=n=>gl.getUniformLocation(P,n),u={rot:U('rot'),w:U('w'),tint:U('tint'),belly:U('belly'),tone:U('tone'),ac:U('ac'),fd:U('fd'),nk:U('nk'),tl:U('tl'),bd:U('bd')},AT=[['p',3],['g',3],['h',2],['k',4]].map(([n,z])=>[gl.getAttribLocation(P,n),z]);
-for(const[a]of AT)gl.enableVertexAttribArray(a);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+let u,AT;const boot=()=>{const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
+ u={};for(const n of['rot','w','tint','belly','tone','ac','fd','nk','tl','bd'])u[n]=gl.getUniformLocation(P,n);AT=[['p',3],['g',3],['h',2],['k',4]].map(([n,z])=>[gl.getAttribLocation(P,n),z]);
+ for(const[a]of AT)gl.enableVertexAttribArray(a);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)};
+start();
 const NX=90,{min,max,abs,sin,cos,sqrt,PI}=Math,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>max(a,min(b,v)),hump=(v,m,w)=>Math.exp(-(((v-m)/w)**2));
 // 꼭짓점 넣기(put), 곧추선 판(plate: 등 가시, 꼬리날개), 원뿔(cone: 뿔, 다리)
 const tools=(v,e)=>{const put=(p,n,t,k)=>{v.push(...p,...n,...t,...k);return v.length/12-1};
  const plate=(ps,n,t,k)=>{const b=ps.map(p=>put(p,n,t(p),k));for(let i=1;i<b.length-1;i++)e.push(b[0],b[i],b[i+1])};
  const cone=(ps,rs,col,kd=2,N=8)=>{const b=v.length/12;ps.forEach((p,i)=>{const A=ps[max(0,i-1)],B=ps[min(ps.length-1,i+1)],f=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(...f)||1,F=f.map(z=>z/l),s=abs(F[2])<.9?[F[1],-F[0],0]:[1,0,0],L=Math.hypot(...s)||1,S1=s.map(z=>z/L),S2=[F[1]*S1[2]-F[2]*S1[1],F[2]*S1[0]-F[0]*S1[2],F[0]*S1[1]-F[1]*S1[0]];for(let a=0;a<=N;a++){const t=a/N*PI*2,nn=[0,1,2].map(z=>S1[z]*cos(t)+S2[z]*sin(t));put([0,1,2].map(z=>p[z]+nn[z]*rs[i]),nn,[0,0],[...(col[i]||col[0]),kd])}});for(let i=0;i<ps.length-1;i++)for(let a=0;a<N;a++){const k=b+i*(N+1)+a;e.push(k,k+1,k+N+1,k+1,k+N+2,k+N+1)}};
  return{put,plate,cone}};
-const texture=(im,w,h=w)=>{const t=gl.createTexture(),tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(im,0,0,w,h);
- gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.generateMipmap(gl.TEXTURE_2D);
- for(const[k,z]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,z);return t};
+const paint=({im,w,h})=>{const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(im,0,0,w,h);
+ G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,tc);G.generateMipmap(G.TEXTURE_2D);tc.width=tc.height=0;   // 아이폰은 캔버스 메모리를 늦게 돌려주므로 바로 비운다
+ for(const[k,z]of[[G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE],[G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE],[G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR]])G.texParameteri(G.TEXTURE_2D,k,z)},
+texture=(im,w,h=w)=>{const t=gl.createTexture();Object.assign(t,{im,w,h});gl.bindTexture(gl.TEXTURE_2D,t);return t};
 const upload=(v,e,im,t=texture(im,512))=>{
  const vb=gl.createBuffer(),eb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(e),gl.STATIC_DRAW);
  return{vb,eb,t,n:e.length}};
@@ -171,4 +189,4 @@ const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:
  ssip:{lim:.24,cap:.1,thin:.2,nh:0,sh:.24,dih:.07,zc:flat,up:v=>.75+.25*hump(v,.4,.16),dn:()=>.65}};
 // 사람의 꼭짓점만 비운다(겉그림은 남긴다)
 const unbuf=b=>{for(const k of['vb','eb'])if(b[k]){gl.deleteBuffer(b[k]);b[k]=null}};
-return{ok:true,cv,EXT,size:n=>{if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,life,KIND}})();
+return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,life,KIND}})();
