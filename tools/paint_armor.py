@@ -16,6 +16,7 @@ def go(name):
     w,k=name.split('_');s=f'{w}_{FROM[k]}';b=open(IMG+s+'.m3d','rb').read();n=struct.unpack('<I',b[:4])[0];h=json.loads(b[4:4+n]);N=h['n'];g=lambda q,t:np.frombuffer(b,t,h['at'][q][1]//np.dtype(t).itemsize,4+n+h['at'][q][0])
     P=g('p','<i2')[:N*3].reshape(-1,3)/32.;U=g('u','<u2')[:N*2].reshape(-1,2)/65535.;B=g('b','u1')[:N*4].reshape(-1,4);W=g('w','u1')[:N*4].reshape(-1,4)/255.;C=g('c','u1')[:N]/255.;E=g('e','<u2');E=E[:len(E)//3*3].reshape(-1,3);E=E[(E<N).all(1)]
     F=np.zeros((N,13));np.add.at(F,(np.arange(N)[:,None],B),W);hd=F[:,2];arm=F[:,[3,4,8,9]].sum(1);leg=F[:,[5,6,7,10,11,12]].sum(1)
+    if w=='ara':f=np.clip((P[:,1]-170)/110,0,1);f=f*f*(3-2*f);hd=np.where((abs(hd-f)<.02)&(abs(hd+F[:,1]-1)<.02)&(P[:,1]<284)&(P[:,1]>200),2,hd)   # 등에 늘어진 묶은 머리는 칠하지 않는다
     im=Image.open(IMG+s+'_m.webp').convert('RGB');Z=im.width;a=np.asarray(im)/255.;Q=512;J=h['joints'];ax=np.full(N,1e9)
     for q in'LR':
         for a_,b_ in((J['th'+q],J['ca'+q]),(J['ca'+q],J['ft'+q])):
@@ -55,6 +56,7 @@ def go(name):
         tg=ramp(L,(.3,.1,.02),(.75,.42,.12),(1,.80,.38))*cc[...,None]+ramp(L,(.12,.03,.01),(.42,.10,.03),(.75,.30,.08))*(1-cc[...,None]);base=base*(1-tr[...,None])+tg*tr[...,None]
         base=base*(1-blue[...,None])+ramp(V,(.3,0,.02),(.85,.03,.06),(1,.65,.55))*blue[...,None];out=base*(1-skin[...,None])+a*skin[...,None]
     keep=ss(.35,.6,hd)*ss(215,228,y);keep*=1-np.where(y<268,1,0)*dict(pad=np.where((H>235)&(H<330),1.,0)*ss(.15,.3,S),plate=np.where((H>335)|(H<9),1.,0)*ss(.62,.75,S),scale=0*L)[k] # 목걸이와 옷깃도 칠한다
+    keep=np.maximum(keep,ss(1.05,1.4,hd))
     keep=np.maximum(keep,(~np.isfinite(L)).astype(float))[...,None];out=out*(1-keep)+a*keep
     Image.fromarray((np.clip(out,0,1)*255).astype(np.uint8)).save(IMG+name+'_m.webp',quality=88,method=6);print(name)
 for q in sys.argv[1:] or[w+'_'+k for w in('haram','ara','seorin','ure') for k in FROM]:go(q)

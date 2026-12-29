@@ -33,7 +33,7 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;P.stun=max(0,(P.stun||0)-dt
  const b=g.boss||g.en.find(e=>(e.k=='lion'||g.DEF[e.k].mid)&&!e.dead);
  if(!b||cur&&cur.b!=b){cur=null;BK.reset();return}
  const lk=BK.LOOK[BK.id(b)];for(const o of g.eb)BK.dress(o,lk);
- if(cur){const s=cur;s.t+=dt;hold(b);if(b.hp<=0||b.md&&b.md!='fight'){cur=null;BK.reset();return}
+ if(cur){const s=cur;s.t+=dt;hold(b);g.AV.at(b);if(b.hp<=0||b.md&&b.md!='fight'){cur=null;BK.reset();return}
   const u=s.t-s.w;if(u>0){if(s.k.f){if(!s.go){s.go=1;s.k.f(s)}s.u=u;for(const e of s.q)if(!e.z&&u>=e[0]){e.z=1;e[1]()}}else A[s.id](s,b,dt,u);
    if(s.wind){P.tx=cl(P.tx+s.wind[0]*dt,22,W-22);if(R()<.6)g.ps.push({x:R()*W,y:R()*H,vx:s.wind[0]*5,vy:0,l:.4,r:5,g:G.white})}
    if(s.hole){const[x,y,v]=s.hole,q=hypot(x-P.x,y-P.y)||1,k=min(1,q/40)*v*dt*(q<260?1:.4);P.tx=cl(P.tx+(x-P.x)/q*k,22,W-22);P.ty=cl(P.ty+(y-P.y)/q*k,90,H-46)}}
