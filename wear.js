@@ -29,8 +29,8 @@ bonus=k=>{let v=0;for(const q of Object.values(SETS))if(q.k==k){const l=lvl(inSe
 match=()=>{const s=data.p[g.who]?.suit;return s&&CR[g.cr].set==s?s:''};
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*100))).join('<br>');
 let data;const fresh=()=>({o:{},d:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
-// 저장된 것 가운데 지금도 있는 장비만 읽는다
-function load(s){data=fresh();if(s){for(const i in s.o)if(IT[i])data.o[i]=1;const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,data.p[g.who]?.suit);bodyOf(g.who,data.p[g.who])}
+// 저장된 것 가운데 지금도 있는 장비만 읽는다. data.o는 가진 개수다(예전 저장은 모두 1)
+function load(s){data=fresh();if(s){for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,data.p[g.who]?.suit);bodyOf(g.who,data.p[g.who])}
 // 한 벌 그림은 많아서 입거나 볼 때 받는다. 아직이면 undefined
 const SI={};function suitIm(w,m,id){if(!id)return;const k=w+'_'+m+'_'+id;let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1;if(cv?.isConnected)for(const c of $('wr').querySelectorAll('[data-ic]'))if(c.dataset.ic==id)icon(c,id)};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp`}return i.ok?i:undefined}
 
@@ -159,7 +159,7 @@ const LUCK='<button class="go" id="w-lk" data-nv="shop.luck">뽑기 가기</butt
 function itemUI(){const on=worn(),sl=slot[tab],cur=cover(on,sl)?'':on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel],st=q&&Object.values(SETS).find(z=>z.i.includes(sel)),cs=CSET[sel];
  return`<nav class="sl">${Object.entries(SLOT[tab]).filter(([k])=>k!='suit'||suits()).map(([k,n])=>`<button data-sl="${k}" id="w-s${k}" aria-pressed="${k==sl}">${MI(k)}<span>${n}</span></button>`).join('')}</nav>
  <div class="wl${sl=='suit'?' w5':''}">${items().map(i=>`<button data-i="${i}" id="w-i${i}" class="${RAR(i)[0]}" aria-pressed="${i==sel}" aria-label="${IT[i].n}, ${RAR(i)[1]}, ${i==cur?'착용 중':data.o[i]?'가진 것':drawn(i)?'뽑기에서 나와요':'금화 '+num(price(i))}"><u>${RAR(i)[1]}</u><canvas data-ic="${i}" width="150" height="120"></canvas><b>${i==cur?'착용 중':data.o[i]?'보유':drawn(i)?'뽑기':CO+num(price(i))}</b></button>`).join('')}</div>
- <div class="cd it ${q?RAR(sel)[0]:''}"><section><b>${q?q.n:(sl=='suit'?'원래 옷':SLOT[tab][sl]+' 없음')}${q&&!own?'<u>입어 본 모습</u>':''}</b>${note?`<p class="ok">${note}</p>`:q?cs?'':`<p>${q.d}</p>`:'<p>위에서 장비를 골라 입어 보세요</p>'}${st?`<small class="sp">${st.n} 세트${st.i.map(i=>`<i class="${data.o[i]?'f':''}"></i>`).join('')}</small>`:q?`<small>${efs(q)}${cs?`<br>${own?'':'함께 오는 기체: '}${cs.c.map(k=>CR[k].n).join(', ')}${own?`에 타면 ${vw=='ara'&&cs.ta||cs.t}`:''}`:''}</small>`:''}</section>${q&&!own&&drawn(sel)?LUCK:q?`<button class="go" id="w-go" data-go="${sel}" ${own?'':SHORT(g.gold,price(sel))}>${sel==cur?'벗기':own?'착용':`구매<i>${CO}${num(price(sel))}</i>`}</button>`:''}</div>`}
+ <div class="cd it ${q?RAR(sel)[0]:''}"><section><b>${q?q.n:(sl=='suit'?'원래 옷':SLOT[tab][sl]+' 없음')}${q&&!own?'<u>입어 본 모습</u>':own&&spare(sel)?`<button class="wsl" id="w-sl" data-sell="${sel}">팔기${data.o[sel]>1?` ${data.o[sel]}개 있음`:''}</button>`:''}</b>${note?`<p class="ok">${note}</p>`:q?cs?'':`<p>${q.d}</p>`:'<p>위에서 장비를 골라 입어 보세요</p>'}${st?`<small class="sp">${st.n} 세트${st.i.map(i=>`<i class="${data.o[i]?'f':''}"></i>`).join('')}</small>`:q?`<small>${efs(q)}${cs?`<br>${own?'':'함께 오는 기체: '}${cs.c.map(k=>CR[k].n).join(', ')}${own?`에 타면 ${vw=='ara'&&cs.ta||cs.t}`:''}`:''}</small>`:''}</section>${q&&!own&&drawn(sel)?LUCK:q?`<button class="go" id="w-go" data-go="${sel}" ${own?'':SHORT(g.gold,price(sel))}>${sel==cur?'벗기':own?'착용':`구매<i>${CO}${num(price(sel))}</i>`}</button>`:''}</div>`}
 const SQ={sky:'q1',star:'q2',king:'q3'};
 function setUI(){const q=SETS[vs],n=inSet(q,vw),m=missing(q),c=cost(q),l=lvl(n);
  return`<div class="wl ws3">${Object.entries(SETS).map(([k,z])=>`<button data-set="${k}" id="w-k${k}" class="${SQ[k]}" aria-pressed="${k==vs}" aria-label="${z.n}"><u>${inSet(z,vw)}/7</u><canvas data-ic="${z.i[0]}" width="150" height="120"></canvas><b>${z.n}</b></button>`).join('')}</div>
@@ -202,6 +202,7 @@ function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;c
  raf=requestAnimationFrame(tick)}
 $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();note='';
  if(d.back){if(Craft3D.ok)Craft3D.size(720);return back()}
+ if(d.sell)return g.sell(d.sell);
  if(d.sl){slot[tab]=d.sl;pickd=null;face()}
  else if(d.look){if(look=='r'||d.look=='r'){face();look=d.look;if(look=='b')ang=Math.PI}else{const n=Math.round(ang/Math.PI);aim=(Math.abs(n%2)==(d.look=='b')?n:n+1)*Math.PI;spin=0;for(const q of $('wr').querySelectorAll('[data-look]'))q.setAttribute('aria-pressed',q==b);return}}
  else if(d.set)vs=d.set;
@@ -212,4 +213,7 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.go){const i=d.go,s=IT[i].s,on=worn();if(!data.o[i]){if(drawn(i)||g.gold<price(i))return;g.gold-=price(i);data.o[i]=1;g.bought(i);if(s!='suit')tab=='p'&&delete on.suit;on[s]=i;g.FX.power();note='샀어요! 바로 착용했어요.'}else if(on[s]==i&&!cover(on,s)){delete on[s];pickd=''}else{if(tab=='p'&&s!='suit')delete on.suit;on[s]=i;g.FX.swap()}g.save()}
  draw();$(id)?.focus({preventScroll:true})};
 
-return{icon,has:i=>!!data.o[i],give(i){data.o[i]=1},match,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+// 팔기: 누구든 입고 있는 장비 하나와 의상은 팔 수 없다. 입은 장비만 세트 효과를 내므로 세트 효과도 지켜진다
+const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,...Object.values(data.p)].some(o=>o[IT[i].s]==i),spare=i=>IT[i].s=='suit'||!data.o[i]?0:data.o[i]-(used(i)?1:0);
+function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
+return{icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
