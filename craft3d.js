@@ -75,6 +75,10 @@ function half(im,cy,o,side){const as=im.naturalHeight/im.naturalWidth,ny=Math.ro
 const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+=a[i];r[1]+=a[i+1];r[2]+=a[i+2];n++}return r.map(z=>z/n/255)};
 // 용은 등 그림 한 장으로 등과 배를 모두 만들어 위에서 본 머리와 아래에서 본 머리가 이어진다. 배는 비늘판을 입힌다
 const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
+// 통째로 만든 3D 모형(img/d3_<용>.m3d, tools/make_dragon.py). 움직임은 그림으로 세운 용과 같은 식을 쓴다
+const solid=(buf,im,o)=>{const l=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,l)));let a=4+l;const p=new Int16Array(buf,a,h.n*4);a+=h.n*8;const n=new Int8Array(buf,a,h.n*4);a+=h.n*4;const t=new Uint16Array(buf,a,h.n*2);a+=h.n*4;const e=new Uint16Array(buf,a,h.m*3),v=new Float32Array(h.n*12);
+ for(let i=0;i<h.n;i++){for(let c=0;c<3;c++){v[i*12+c]=p[i*4+c]/32767*h.s;v[i*12+3+c]=n[i*4+c]/127}v[i*12+6]=t[i*2]/65535;v[i*12+7]=t[i*2+1]/65535}
+ const Y=j=>h.y0+(h.y1-h.y0)*j/h.ny;return{top:{...upload(v,e,im,texture(im,1024)),k:{hw:h.hw,zc:j=>h.top[j]-h.hw[j]*.6,dep:j=>h.hw[j]*.6,Y,ny:h.ny,q:(h.y0-h.y1)/h.ny,edge:()=>.4,wing:()=>.03}},bot:null,o,belly:[0,0,0,0],solid:1}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
 // 탄 사람(body3d.js): 자세가 바뀔 때마다 꼭짓점을 다시 올린다. put(p) 사람 자리를 기체 자리로, pn(n) 방향
@@ -143,4 +147,4 @@ const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:
  sdrg:{one:1,lim:.13,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
  sfig:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16]},
  ssip:{lim:.24,cap:.1,thin:.2,nh:0,sh:.24,dih:.07,zc:flat,up:v=>.75+.25*hump(v,.4,.16),dn:()=>.65}};
-return{ok:true,cv,EXT,size:n=>{if(n!=S)S=cv.width=cv.height=n},make,render,gear,man,bend,rode:()=>rode,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);gl.deleteBuffer(b.gl.vb);gl.deleteBuffer(b.gl.eb);b.gl=null}},at,life,KIND}})();
+return{ok:true,cv,EXT,size:n=>{if(n!=S)S=cv.width=cv.height=n},make,solid,render,gear,man,bend,rode:()=>rode,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);gl.deleteBuffer(b.gl.vb);gl.deleteBuffer(b.gl.eb);b.gl=null}},at,life,KIND}})();

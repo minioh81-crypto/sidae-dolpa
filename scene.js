@@ -8,7 +8,7 @@ let CY=-12.7,CZ=4.2,CA=11.3*PI/180;const CF=424,OY=[0,9,48,42],look=t=>{tw=t;[CY
 /* 장마다: z 쉬는 높이, h 쉴 때 보는 방향(0 안쪽, 시계 방향), rest 쉬는 시간, back 이보다 깊으면 앞 풍경 뒤에 그린다,
  path 한 바퀴 도는 길 [초, x, y, z]. 처음과 끝은 쉬는 자리다 */
 const AT=[[],
-{z:1.3,h:-2.45,rest:7,back:999,path:[[1.5,-.5,-.3,3.6],[3,-3.4,3,6.2],[5,-11,20,11],[7.5,-18,48,14],[10,-16,84,17],[12.5,8,104,18.5],[15,24,74,16],[17.3,16,46,13.5],[19.5,2,30,13],[21.4,-6.5,18,9.5],[23.3,-3.4,7,6.8],[25,0,1.2,4],[26.8,0,0,0]]},
+{z:1.3,h:-2.45,rest:7,back:999,path:[[1.5,-.5,-.3,3.6],[3,-2,3.4,5.4],[5,-3.6,18,8.6],[7.5,-8.5,38,10.4],[10,-7,58,12.6],[12.5,5,68,13.6],[15,14.5,52,11.8],[17.3,9.5,36,9.8],[19.5,1,26,8.8],[21.4,-3.6,16,7.4],[23.3,-2.4,7,5.8],[25,0,1.2,4],[26.8,0,0,0]]},
 {z:1.0,h:-2.45,rest:6,back:999,path:[[1.8,0,5,1.3],[3.2,0,14,2.3],[4.8,1,34,4.6],[7.2,9,72,8.5],[10,3,112,11],[12.6,-9,76,9],[14.8,-1.5,36,4.6],[16.6,0,14,2.3],[18.2,0,4,1.3],[19.6,0,0,0]]},
 {z:1.35,s:.88,h:-2.45,rest:6,back:999,path:[[1.8,0,.4,3.6],[3.4,-1,7,6.4],[5.5,1.5,34,13.5],[7.4,-5,74,17],[8.9,-13,100,20],[10.9,10,112,21],[13.2,24,86,18],[15.2,15,46,14],[17.2,6,18,10],[19,1.2,3.6,4.2],[20.8,0,0,0]]},
 // 마을 전체 화면의 길. o 쉬는 자리, s 크기 배수
@@ -76,7 +76,7 @@ function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k)
  const s=pr(...p);if(s.d<3.2)return;const el=atan2(CZ-p[2],hypot(p[0],p[1]-CY)),pitch=lerp(jet?-1.02:-1.1,-(PI/2-el)+.12,sm(0,2.5,p[2]-a.z)),yaw=-hd+atan2(p[0],p[1]-CY)*air;
  const w=(jet?7.4:9.4)*(tw?a.s:(a.s||1)*(1+(jet?.011:.02)*max(0,s.d-13)))*s.k,S=w*g.C3.EXT,back=p[1]>a.back,c=back?b:f;if(s.x<-S/2||s.x>360+S/2||s.y<-S/2)return;
  let po={};if(!jet){const L=g.LF(clock,{calm:1-air,beat:air?lerp(8,4.6,sm(2,6,t)):3,turn:cl(-dh*1.2,-1,1)*air,rush:.35*air,tuck:0}),sl=mix({...L,flap:0},{...LIE,neck:[LIE.neck[0]+L.neck[0]*.7,LIE.neck[1]+L.neck[1]*.4],tail:[.5+.08*sin(clock*.6),.13,L.tail[2]*.5,-.18],br:.03*sin(clock*1.7)},.96),st={...L,flap:.42+.09*sin(clock*2.4),curl:.28,fold:[0,0],neck:[L.neck[0]*.6,.55],tail:[.35,.18,L.tail[2],.12]};po=mix(mix(sl,st,open),L,air);if(u>=0)po=mix(sl,po,max(wake,.0001))}
- const G=Math.round(cl(S*Z,64,g.C3.cv.width)),O=g.C3.cv.height-G,md=g.model(k,r),P={...po,roll:bank+(ch==3&&!air?.04*sin(clock*1.1):0),tilt:climb,yaw};
+ const G=Math.round(cl(S*Z,64,g.C3.cv.width)),O=g.C3.cv.height-G,md=jet?g.model(k,r):g.solid(k)||g.model(k,r),P={...po,roll:bank+(ch==3&&!air?.04*sin(clock*1.1):0),tilt:climb,yaw};
  // 바닥 그림자
  const hgt=p[2]-a.z;c.globalAlpha=1-la;if(!tw&&hgt<7&&hypot(p[0],p[1])<9&&!la){const G2=120,o=pr(p[0],p[1],ch==1?.8:.05),z2=S*o.k/s.k;f.globalAlpha=.55*(1-hgt/7);f.drawImage(g.C3.render(md,{...P,roll:0,tilt:0,pitch:-1.22,tint:[0,0,0,1],px:G2}),0,g.C3.cv.height-G2,G2,G2,o.x-z2/2,o.y-z2/2,z2,z2);f.globalAlpha=1}
  if(jet){const dx=sin(hd),dy=cos(hd),tl=pr(p[0]-dx*3,p[1]-dy*3,p[2]);c.globalCompositeOperation='lighter';if(ch==3&&!tw)glow(c,s.x,s.y+6*s.k/32,S*.3,'#59d8ff',.25*(1-air));if(air&&cos(hd)>-.3)glow(c,tl.x,tl.y,S*.17,'#ffb066',.75*air);c.globalCompositeOperation='source-over'}
