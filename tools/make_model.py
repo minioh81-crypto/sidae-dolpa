@@ -101,8 +101,8 @@ f=np.clip((24-y)/42,0,1);coat*=f*f*(3-2*f) # 허리 쪽은 천천히 옷자락�
 if hair.any():
     f=np.clip((y-170)/110,0,1);f=f*f*(3-2*f);R[hair]=0;R[hair,B.index('head')]=f[hair];R[hair,B.index('chest')]=1-f[hair]
 if name in('ara_emp','seorin_emp') or 'hem' in o: # 치마는 두 허벅지를 따라 벌어진다
-    top=60 if base else 78;sk=(y<top)&(y>(o['hem'] if base else -24 if name=='ara_emp' else -64))&(coat<.5)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&((D[:,B.index('hips')]>.72)|(y<20))
-    f=np.clip((top-y)/75,0,1);f=f*f*(3-2*f);q=np.clip(.5+(x-o.get('dx',0))/(110 if base else 70),0,1);q=q*q*(3-2*q);R[sk]=0;R[sk,B.index('hips')]=1-f[sk];R[sk,B.index('thL')]=(f*(1-q))[sk];R[sk,B.index('thR')]=(f*q)[sk]
+    top=85 if base else 78;sk=(y<top)&(y>(o['hem'] if base else -24 if name=='ara_emp' else -64))&(coat<.5)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&(base|(D[:,B.index('hips')]>.72)|(y<20))
+    f=np.clip((top-y)/(150 if base else 75),0,1);f=f*f*(3-2*f);q=np.clip(.5+(x-o.get('dx',0))/(110 if base else 70),0,1);q=q*q*(3-2*q);R[sk]=0;R[sk,B.index('hips')]=1-f[sk];R[sk,B.index('thL')]=(f*(1-q))[sk];R[sk,B.index('thR')]=(f*q)[sk]
     for _ in range(3):R=.5*R+.5*(Ad@R)
 if base: # 팔을 의상 모형들과 같은 각도로 내린다(자세를 함께 쓰려고)
     X0=X.copy()
@@ -110,6 +110,9 @@ if base: # 팔을 의상 모형들과 같은 각도로 내린다(자세를 함�
         t=g_*o['arm'];c_,d_=np.cos(t),np.sin(t);Q=np.array([[c_,-d_,0],[d_,c_,0],[0,0,1]]);j=J['up'+s_];w=(R[:,B.index('up'+s_)]+R[:,B.index('fo'+s_)])[:,None];X=X+w*((X0-j)@Q.T+j-X0)
         for d in(J,END):d['fo'+s_]=(d['fo'+s_]-j)@Q.T+j
     V=X[W];X=np.asarray(X)
+if 'hem' in o: # 윗옷에 가려 안 보이는 속 바지는 뺀다(앉으면 옷 위로 비어져 나온다)
+    m=(y>o['hem']+8)&(y<48)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&(abs(x)<125);dz=zz-np.interp(y,[-150,50],[J['hips'][2]]*2);dx_=x-o['dx'];ga=((np.arctan2(dx_,dz)/np.pi+1)*36).astype(int)%72;gy=((y+160)/9).astype(int).clip(0,40);rr=np.hypot(dx_,dz);gm=np.zeros((41,72));np.maximum.at(gm,(gy[m],ga[m]),rr[m])
+    gm=np.maximum(gm,np.minimum(np.roll(gm,1,1),np.roll(gm,-1,1)));inn=m&(rr<gm[gy,ga]-11);E=E[~inn[F].all(1)];F=W[E];print('속 바지',int(inn.sum()))
 # 점마다 뼈 네 개
 top=np.argsort(-R,1)[:,:4];wt=np.take_along_axis(R,top,1);wt/=wt.sum(1,keepdims=True)
 # 법선
