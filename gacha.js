@@ -8,7 +8,7 @@ const ONE=150,TEN=1350,PITY0=30,PURSE=80,SPARE=100;   // SPARE 다 모아서 뽑
 const pity=()=>PITY0-g.vil.steps(4); // 뽑기 건물의 단계만큼 빨라진다
 const RT=[{k:'l',p:4,n:'전설 장비',s:'king'},{k:'r',p:16,n:'고급 장비',s:'star'},{k:'c',p:40,n:'일반 장비',s:'sky'},{k:'f',p:20,n:'기체 조각'},{k:'g',p:20,n:'금화 주머니'}],RK={l:'전설',r:'고급',c:'일반',f:'조각',g:'금화'};
 const NAME=[,['소원의 샘','샘에 금화를 던지면 하늘이 선물을 돌려줘요'],['보급 상자','낙하산을 단 상자에 무엇이 들었을까요'],['차원의 문','문 너머의 물건을 불러와요']];
-let D={n:0,p:0,k:0},back=null,got=null,odds=0,busy=0,tm=0;const load=o=>{D={...D,...o}};
+const PU=PULL(g);let D={n:0,p:0,k:0},back=null,got=null,odds=0,busy=0,tm=0,go=0;const load=o=>{D={...D,...o}};
 const pool=k=>g.wear.SETS[RT.find(q=>q.k==k).s].i,left=k=>pool(k).filter(i=>!g.wear.has(i)),cash=g.wear.cash,shards=()=>g.shards().filter(q=>q.open&&q.v<q.max);
 const full=()=>!shards().length&&!['l','r','c'].some(k=>left(k).length),pick=a=>a[floor(R()*a.length)];
 // 한 번 뽑아 바로 넣어 준다. min1: 고급 장비부터 나오게(열 번 뽑기의 마지막 한 번)
@@ -28,9 +28,15 @@ const sellBody=()=>{const{x,l}=list();return`<div class="gt gsl" tabindex="0">${
 function sum(){const a=picked(),n=a.reduce((s,q)=>s+q.n,0),c=a.reduce((s,q)=>s+q.n*cash(q.i),0),z=last().length;$('gc').querySelector('.gn').textContent=sold||(sure?`하나뿐인 장비 ${z}개가 사라져요. 정말 팔까요?`:n?`장비 ${n}개를 골랐어요.`:'팔 장비를 눌러서 고르세요.');
  const b=$('gc-y');b.disabled=!n;b.innerHTML=`${sure?'정말 팔기':'팔기'}<i>${CO}${num(c)}</i>`;$('gc-x').disabled=!extra()}
 function sellGo(){if(!picked().length)return;if(last().length&&!sure){sure=1;return sum()}let c=0,n=0;for(const q of picked()){n+=q.n;c+=g.wear.sell(q.i,q.n)}on.clear();sure=0;sold=`장비 ${n}개를 팔아 금화 ${num(c)}개를 받았어요.`;g.save();g.FX.power();draw()}
-function roll(n){const tk=n<2&&D.k>0,c=n>1?TEN:tk?0:ONE;if(busy||g.gold<c||full())return;g.gold-=c;if(tk)D.k--;const a=[];for(let i=0;i<n;i++)a.push(one(n>1&&i==n-1&&!a.some(q=>q.k=='l'||q.k=='r')));got=a;odds=0;g.save();busy=1;clearTimeout(tm);
+function roll(n){const tk=n<2&&D.k>0,c=n>1?TEN:tk?0:ONE;if(busy||g.gold<c||full())return;g.gold-=c;if(tk)D.k--;const a=[];for(let i=0;i<n;i++)a.push(one(n>1&&i==n-1&&!a.some(q=>q.k=='l'||q.k=='r')));odds=0;g.save();busy=1;clearTimeout(tm);btns();
+ // 그림을 못 받았거나 '동작 줄이기'를 켰으면 장면 없이 바로 카드를 보여 준다. go: 기다리는 사이에 화면을 나갔는지 본다
+ const id=++go,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm)return show(a);
+ Promise.race([PU.need(g.ch),new Promise(r=>setTimeout(r,1500))]).then(ok=>{if(id!=go||!$('gc').classList.contains('on'))return;ok?PU.play(g.ch,a.map(q=>q.k),()=>id==go&&show(a)):show(a)})}
+// 결과 카드
+function show(a){got=a;
+
  const o=$('gc');o.classList.remove('rolled');draw();void o.offsetWidth;o.classList.add('rolled');g.FX.swap();tm=setTimeout(()=>{busy=0;const top=a.some(q=>q.k=='l');top?g.FX.win():g.FX.power();btns()},matchMedia('(prefers-reduced-motion:reduce)').matches?60:700+a.length*70)}
-function open(b){if(full()&&D.k){g.gold+=D.k*SPARE;D.k=0;g.save()}back=b;got=null;odds=0;sl=0;busy=0;g.show('gc');draw()}
+function open(b){if(full()&&D.k){g.gold+=D.k*SPARE;D.k=0;g.save()}back=b;got=null;odds=0;sl=0;busy=0;go++;clearTimeout(tm);PU.stop();g.show('gc');draw();PU.need(g.ch)}
 const btns=()=>{const f=full();for(const[i,c]of[['gc-1',ONE],['gc-10',TEN]]){const b=$(i);b.disabled=!!(busy||f);if(!b.disabled&&g.gold<c&&!(c==ONE&&D.k>0)){b.dataset.why=SHORT(g.gold,c).match(/data-why="(.*)"/)[1];b.setAttribute('aria-disabled',true)}else{delete b.dataset.why;b.removeAttribute('aria-disabled')}}$('gc-b').disabled=!!busy};
 function body(){if(sl)return sellBody();if(odds)return`<div class="gt" tabindex="0"><table>${RT.map(q=>`<tr class="k-${q.k}"><th>${q.n}</th><td>${q.p}%</td><td>${q.s?`${pool(q.k).length-left(q.k).length}/${pool(q.k).length}개 모음`:q.k=='f'?g.shards().filter(z=>z.open).map(z=>`${z.n} ${z.v}/${z.max}`).join('<br>'):PURSE+'개'}</td></tr>`).join('')}</table>
   <p>일반과 고급 장비는 뽑기에서만 나와요. 전설 장비는 상점에서 골라 살 수도 있어요.</p><p>아직 없는 장비가 먼저 나와요. 한 등급을 다 모은 뒤에 나온 겹친 장비는 '팔기'에서 금화로 바꿔요(${['c','r','l'].map(k=>`${RK[k]} ${min(...pool(k).map(cash))}~${max(...pool(k).map(cash))}개`).join(', ')}).</p><p>열 번 뽑으면 고급이나 전설 장비가 하나는 꼭 나와요. ${pity()}번 안에 전설 장비가 꼭 한 번 나와요.</p><p> 조각을 다 모으면 새 기체를 만나요.</p></div>`;
@@ -47,4 +53,4 @@ $('gc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(b.id=='gc-x'){for(const q of list().x)on.add(q.key);sure=0;sold='';for(const e of $('gc').querySelectorAll('[data-k]'))e.setAttribute('aria-pressed',on.has(e.dataset.k));sum()}
  else if(b.id=='gc-y')sellGo();
  else if(b.id=='gc-1')roll(1);else if(b.id=='gc-10')roll(10);else if(b.id=='gc-o'){sl=0;odds^=1;draw();$('gc-o').focus({preventScroll:true})}else back()};
-return{SPARE,give(n){D.k+=n},open,sell,load,roll,RT,ONE,TEN,get PITY(){return pity()},full,one,get got(){return got},get data(){return D}}};
+return{SPARE,give(n){D.k+=n},open,sell,load,roll,RT,ONE,TEN,get PITY(){return pity()},full,one,PU,get got(){return got},get data(){return D}}};
