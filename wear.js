@@ -19,7 +19,7 @@ IT={pad:{s:'arm',n:'숲 바람 가죽 갑옷',p:160,d:'나뭇잎빛 자락이 �
  emp:{s:'suit',n:'황금 제국 예복',p:1200,d:'황금 날개 어깨와 붉은 자수의 예복',e:{gold:.06},w:HK,f:1},
  hero:{s:'suit',n:'영웅의 전투복',p:2000,d:'주인공마다 모양이 다른 전투복',e:{dodge:.05,gold:.04},w:HK,f:1},
  s1:{s:'sad',n:'가죽 안장',p:120,d:'허리를 세우고 말 타듯 앉아요'},s2:{s:'sad',n:'강철 전투 안장',p:380,d:'검은 가죽에 강철을 두른 안장'},s3:{s:'sad',n:'황금 비단 안장',p:800,d:'붉은 비단을 깐 황금 안장'},
- h0:{s:'helm',n:'가죽 굴레',p:110,d:'이마와 콧등에 두른 가죽 굴레'},h1:{s:'helm',n:'강철 이마 갑옷',p:200,d:'이마와 콧등을 덮는 강철판'},h2:{s:'helm',n:'황금 뿔 투구',p:600,d:'큰 황금 뿔과 붉은 보석'},
+ h0:{s:'helm',n:'가죽 굴레',p:110,d:'이마와 콧등에 두른 가죽 굴레'},h1:{s:'helm',n:'강철 이마 갑옷',p:200,d:'이마와 콧등을 덮는 강철판'},h2:{s:'helm',n:'황금 비늘 투구',p:600,d:'황금 비늘판에 붉은 보석을 박은 투구'},
  w0:{s:'wing',n:'가죽 날개 보호대',p:140,d:'날개 뼈를 감싼 가죽 띠'},w1:{s:'wing',n:'강철 날개 칼날',p:250,d:'날개 앞쪽에 두른 강철 칼날'},w2:{s:'wing',n:'황금 날개 깃발',p:600,d:'황금 테와 휘날리는 붉은 깃발'},
  t0:{s:'tail',n:'꼬리 매듭',p:100,d:'꼬리 끝에 묶은 가죽 매듭'},t1:{s:'tail',n:'가시 철퇴',p:220,d:'꼬리 끝에 단 가시 철퇴'},t2:{s:'tail',n:'초승달 칼날',p:550,d:'꼬리 끝에 단 황금 칼날'},
  jung:{s:'jp',n:'밀림 위장',p:200,d:'초록 얼룩에 흰 띠를 두른 위장 무늬'},snow:{s:'jp',n:'겨울 눈꽃',p:350,d:'얼음 조각처럼 각진 겨울 무늬'},wave:{s:'jp',n:'푸른 파도',p:550,d:'흰 물마루가 이는 깊은 바다 무늬'},tiger:{s:'jp',n:'호랑이',p:800,d:'주황 바탕에 검은 줄을 그은 맹수 무늬'},eagle:{s:'jp',n:'황금 깃',p:1100,d:'검은 몸에 금빛 깃을 겹친 독수리 에이스의 무늬'},
@@ -64,31 +64,41 @@ function kit(k){const at=f=>{const x=max(0,min(k.ny-.001,f*k.ny)),i=x|0,t=x-i,L=
  band=(f,A,l,r,c,kd=3)=>k.cone(Array.from({length:15},(_,i)=>{const a=lerp(-A,A,i/14);return pos(f,a,l+RIDGE(a))}),Array(15).fill(r),[c],kd),
  ball=(p,r,c,kd=3)=>k.cone(Array.from({length:9},(_,i)=>[p[0],p[1]-cos(i/8*PI)*r,p[2]]),Array.from({length:9},(_,i)=>max(.001,sin(i/8*PI)*r)),[c],kd,12),
  wz=k.wz||((X,f)=>{const a=at(f);return a.z*max(0,1-abs(X)*2)+k.wing(X,f)}),Yf=f=>at(f).y;
- return{...k,at,pos,wrap,band,ball,wz,Yf}}
+ // 살갗: 앞뒤 y, 등에서 옆으로 A만큼 돌아간 곳의 몸 표면까지의 거리. 3D 모형이면 실제 모양을 자른 테두리에서 잰다
+ const sc={},fy=y=>(k.Y(0)-y)/(k.Y(0)-k.Y(k.ny)),cut=y=>{const q=Math.round(y*250);return sc[q]||(sc[q]=k.sl(q/250))},skin=(y,A,xm=1)=>{const a=at(fy(y)),X=sin(A),Z=cos(A);if(!k.sl)return Math.hypot(X*a.r,Z*a.d);
+  let R=0;for(const[x,z,p,q]of cut(y)){const z0=z-a.z,z1=q-a.z,c0=x*Z-z0*X,c1=p*Z-z1*X;if(c0*c1>0)continue;const t=c0==c1?0:c0/(c0-c1),r=lerp(x,p,t)*X+lerp(z0,z1,t)*Z;if(r>R)R=r}return min(R,xm/max(.01,abs(X)))},
+ on=(y,A,l=0,xm)=>{const a=at(fy(y)),r=skin(y,A,xm)+l;return[sin(A)*r,y,a.z+cos(A)*r]},
+ // 천이나 판을 살갗에 덮는다. P(u, s) 자리 [y, A], lift(u, s) 뜬 높이. 비늘과 가시의 잔 굴곡은 펴서 팽팽하게 한다. 만든 점들을 돌려준다
+ drape=(P,lift,uv,kd=3,nu=16,nv=20,{xm=1,sm=2,dl=1,on}={})=>{const W=nv+1,ya=[],N=(nu+1)*W;let R=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=P(i/nu,j/nv);ya.push(q);R.push(on?on(...q):skin(q[0],q[1],xm))}
+  const near=(i,j)=>{const o=[];for(let a=max(0,i-1);a<=min(nu,i+1);a++)for(let b=max(0,j-1);b<=min(nv,j+1);b++)if(R[a*W+b]>0)o.push(R[a*W+b]);return o.length?o:[at(fy(ya[i*W+j][0])).r]},go=f=>{R=R.map((_,n)=>f(near(n/W|0,n%W)))};
+  if(!on){const raw=R,avg=()=>go(L=>L.reduce((a,b)=>a+b)/L.length);for(let i=0;i<dl;i++)go(L=>max(...L));for(let i=0;i<sm;i++)avg();for(let i=0;i<2;i++){R=R.map((r,n)=>max(r,raw[n]));avg()}
+   R=R.map((r,n)=>(r+R[n-n%W+nv-n%W])/2)}
+  const pt=ya.map(([y,A],n)=>{const a=at(fy(y)),r=R[n]+lift((n/W|0)/nu,n%W/nv);return[sin(A)*r,y,a.z+cos(A)*r]}),id=pt.map((p,n)=>{const i=n/W|0,j=n%W,a=pt[i*W+max(0,j-1)],b=pt[i*W+min(nv,j+1)],c=pt[max(0,i-1)*W+j],d=pt[min(nu,i+1)*W+j],X=b.map((q,m)=>q-a[m]),Y=c.map((q,m)=>q-d[m]),v=[X[1]*Y[2]-X[2]*Y[1],X[2]*Y[0]-X[0]*Y[2],X[0]*Y[1]-X[1]*Y[0]],l=Math.hypot(...v)||1;
+   return k.put(p,v.map(q=>q/l),[lerp(uv[0],uv[2],j/nv),lerp(uv[1],uv[3],i/nu)],[0,0,0,kd])});
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const q=id[i*W+j],t=q+W;k.e(q,q+1,t,q+1,t+1,t)}
+  const f=(i,j)=>pt[i*W+j];f.r=(u,s)=>{const x=max(0,min(nu-.001,u*nu)),y=max(0,min(nv-.001,s*nv)),i=x|0,j=y|0,g=(a,b)=>R[a*W+b]+lift(a/nu,b/nv);return lerp(lerp(g(i,j),g(i,j+1),y-j),lerp(g(i+1,j),g(i+1,j+1),y-j),x-i)};return f};
+ return{...k,at,pos,wrap,band,ball,wz,Yf,skin,on,drape}}
 // 장비 겉그림(tools/make_gear.py)을 한 장에 모은다. 이름: [x, y, 너비, 높이]. 모든 용과 장비가 이 한 장을 함께 쓴다
 const PG={s1:[0,0,256,256],s2:[256,0,256,256],s3:[512,0,256,256],h0:[768,0,256,256],h1:[0,256,256,256],h2:[256,256,256,256],w0:[512,256,512,128],w1:[512,384,512,128],w2:[0,512,512,128],t0:[512,512,256,256],t2:[768,512,256,256],rib:[0,640,128,256]};
-let atlas;const tex=()=>atlas||(atlas=g.cvs(1024,1024,x=>{x.imageSmoothingQuality='high';for(const k in PG){const i=gim(k);if(i?.naturalWidth)x.drawImage(i,...PG[k])}},1)),
+// 그림이 다 오기 전에 모으면 빈 칸이 그대로 남아 장비가 보이지 않으므로, 다 온 뒤에만 만든다
+let atlas;const inked=()=>!!atlas||Object.keys(PG).every(k=>gim(k)?.naturalWidth),tex=()=>atlas||(atlas=g.cvs(1024,1024,x=>{x.imageSmoothingQuality='high';for(const k in PG){const i=gim(k);if(i?.naturalWidth)x.drawImage(i,...PG[k])}},1)),
 UV=(k,u,v)=>{const q=PG[k];return[(q[0]+1.5+u*(q[2]-3))/1024,(q[1]+1.5+v*(q[3]-3))/1024]},UB=(k,v0=0,v1=1)=>[...UV(k,0,v0),...UV(k,1,v1)];
+// 3D 용의 [투구가 시작되는 코, 눈썹뼈, 뿔 사이 끝]. 모형의 앞뒤 자리(코끝이 .62)
+const HB={mir:[.612,.53,.455],seol:[.612,.53,.455],heuk:[.612,.53,.455],hong:[.612,.53,.455],baek:[.612,.53,.455],simy:[.612,.53,.455]};
 const DRAW={
- sad(b,id,sf){const m=id=='s2'?ST:GD,E=b.rs?.7:1,q=b.rs?.55:1,RG=A=>RIDGE(A)*(b.rs?.3:1),hi=id=='s1'?0:.015,W=.19,ball=(p,r,c)=>b.ball(p,r,c);
-  b.wrap(sf-.085*E,sf+.165*E,-1.42,1.42,A=>.012+RG(A),UB(id,0,.75),4,14,18);                              // 깔개
-  const f0=sf-.055*E,f1=sf+.085*E,wd=u=>.62+.42*sm(.25,.85,u),top=u=>q*(.026+(.05+hi)*exp(-(((u-1.02)/.17)**2))+(.045+hi*.6)*exp(-(((u+.02)/.13)**2)));
-  b.wrap(f0,f1,0,wd,(A,u,s)=>.012+RG(A)+top(u)*(1-Math.pow(abs(2*s-1),7))*(1-.25*(2*s-1)**2),UB(id,.76,.995),4,18,18);   // 앉는 자리
-  const rim=(f,u,r)=>b.cone(Array.from({length:17},(_,i)=>{const s=lerp(-1,1,i/16),A=s*wd(u);return b.pos(f,A,.014+RG(A)+top(u)*(1-Math.pow(abs(s),7))*(1-.25*s*s))}),Array.from({length:17},(_,i)=>r*(.55+.45*sin(i/16*PI))),[m],3);
-  rim(f1,1,.014);rim(f0,0,.011);const p=b.pos(f0,0,(.10+hi)*q);b.cone([[p[0],p[1],p[2]-.03],[p[0],p[1]+.012,p[2]],[p[0],p[1]+.016,p[2]+.022],[p[0],p[1]+.018,p[2]+.034]],[.014,.011,.021,.004],[m],3,10);
-  for(const s of[-1,1]){const a=b.pos(sf+.01,s*1.0,.03),c=b.pos(sf+.03,s*1.5,.035),y=c[1]-.03;b.cone([a,b.pos(sf+.02,s*1.28,.034),c],[.011,.011,.009],[LE],2);ball(b.pos(sf+.008,s*.98,.036),.014,m);
-   b.cone(Array.from({length:11},(_,i)=>{const t=i/10*T;return[c[0]+s*.012,y+cos(t)*.036,c[2]-.012+sin(t)*.03]}),Array(11).fill(.0075),[m],3)}},
- helm(b,id,sf,hd){const gold=id=='h2',r=b.at(hd).r,y=b.Yf(hd),zt=b.at(hd).z,f1=hd*1.34;
-  // 그림의 눈 구멍(세로 0.465)이 늘 용의 눈(머리의 0.62)에 오게 한다
-  let f0=0;while(f0<hd*.4&&b.at(f0).r<r*.36)f0+=.002;const fe=hd*.62;b.wrap(u=>u<.465?lerp(f0,fe,u/.465):lerp(fe,f1,(u-.465)/.535),0,-1.62,1.62,(A,u)=>(id=='h0'?.008:.012+.008*u)+.6*RIDGE(A)*sm(.75,1,u),UB(id),4,18,20,.82);
-  if(id=='h0')return;
-  // 뿔에 씌운 쇠. 뿔과 같은 길을 따라간다(craft3d.js의 dragon)
-  for(const m of[-1,1]){const P=[[m*r*.62,y,zt+r*.75],[m*r,y-.06,zt+r*1.35],[m*r*1.15,y-.14,zt+r*1.75],[m*r*.95,y-.2,zt+r*2.3]],mix=(a,c,t)=>a.map((q,i)=>lerp(q,c[i],t));
-   if(gold){const e=[P[3][0]+m*.006,P[3][1]-.045,P[3][2]+.05],Q=[mix(P[0],P[1],.35),P[1],P[2],P[3],e],n=26,R=t=>t<.02?.022:lerp(.029,.001,Math.pow(t,1.25)),c=[],w=[];
-    // 부드럽게 휜 뿔에 고리를 새긴다
-    for(let i=0;i<=n;i++){const t=i/n*4,j=min(3,t|0),v=t-j,g0=Q[max(0,j-1)],g1=Q[j],g2=Q[j+1],g3=Q[min(4,j+2)];c.push(g1.map((q,a)=>.5*(2*q+(g2[a]-g0[a])*v+(2*g0[a]-5*q+4*g2[a]-g3[a])*v*v+(3*q-g0[a]-3*g2[a]+g3[a])*v*v*v)));w.push(R(i/n)*(i<20&&i%4==1?1.2:1))}
-    b.cone(c,w,w.map((_,i)=>i<20&&i%4==1?[.98,.80,.46]:GD),3,14)}
-   else{const c=mix(P[0],P[1],.3),d=mix(P[0],P[1],.62);b.cone([c,mix(c,d,.2),mix(c,d,.8),d],[.024,.033,.031,.022],[ST],3,12);b.cone([mix(c,d,.35),mix(c,d,.65)],[.0345,.0335],[GD],3,12)}}},
+ // 안장: 등을 감싸는 방패꼴 담요, 그 위에 앞뒤가 솟은 앉는 자리
+ sad(b,id,sf){const m=id=='s2'?ST:GD,z=b.rs?.8:1,y0=b.Yf(sf),hi=id=='s1'?0:.008,NU=18,NV=22,XM=b.sl?max(.135,min(.158,b.at(sf).r*1.1)):1;
+  const cl=b.drape((u,s)=>[y0+lerp(.17,-.17,u)*z,lerp(-1.3,1.3,s)],u=>.009+.014*sm(.72,.9,u)+.008*sm(.75,.9,1-u),UB(id,0,.75),4,NU,NV,{xm:XM,sm:7,dl:2});
+  const cr=s=>1-Math.pow(abs(2*s-1),4),top=(u,s)=>.004+z*(.013+(.042+hi)*exp(-(((u-.88)/.13)**2))+(.026+hi)*exp(-(((u-.1)/.1)**2)))*cr(s)*sm(0,.09,min(u,1-u)+.02);
+  const q=b.drape((u,s)=>[y0+lerp(.085,-.085,u)*z,lerp(-1,1,s)*(.5+.26*sm(.1,.8,u))],top,UB(id,.76,.995),4,NU,NV,{on:(y,A)=>cl.r((.17-(y-y0)/z)/.34,(A+1.3)/2.6)});
+  for(const[i,r]of[[NU-2,.0095]])b.cone(Array.from({length:NV+1},(_,j)=>q(i,j)),Array.from({length:NV+1},(_,j)=>r*z*(.5+.5*sin(j/NV*PI))),[m],3,8);
+  const p=q(2,NV/2);b.ball([p[0],p[1],p[2]+.004*z],.0145*z,m);if(id!='s1')for(const s of[-1,1])b.ball(q(NU-2,NV/2+s*8),.0125*z,m)},
+ // 투구: 콧등에서 뿔 사이까지 덮는 판. 눈과 뿔은 비워 둔다. hd 3D 모형이 아닐 때의 머리 자리, HB 용마다 눈썹뼈의 자리
+ helm(b,id,sf,hd,k){const sy=b.sl&&b.sy,[n,br,en]=sy?HB[k].map(sy):[.12,.62,1.15].map(q=>b.Yf(hd*q)),w=1.25,XM=b.sl?.12:1,ys=u=>u<.57?lerp(n,br,u/.57):lerp(br,en,(u-.57)/.43);
+  const q=b.drape((u,s)=>[ys(u),lerp(-w,w,s)*(1.75-.6*sm(.1,.5,u))],(u,s)=>id=='h0'?.005:.006+.006*exp(-(((s-.5)/.06)**2)),UB(id),4,20,20,{xm:XM,sm:id=='h0'?1:2});if(id=='h0')return;
+  const gold=id=='h2',c=gold?GD:ST,L=n-en;
+  // 이마의 볏: 뒤로 누운 날들
+  for(const[i,h]of gold?[[10,.5],[13,.68],[16,.8],[19,.62]]:[[14,.42],[17,.55]]){const p=q(i,10),z=L*.34*h;b.cone([[p[0],p[1]+z*.25,p[2]-.004],[p[0],p[1]-z*.05,p[2]+z*.38],[p[0],p[1]-z*.75,p[2]+z*.75]],[z*.17,z*.13,.0008],[c,gold?[.98,.8,.46]:c],3,6)}},
  wing(b,id){const N=30,X0=.27,X1=.95;for(const s of[-1,1]){let p=Array.from({length:N+1},(_,i)=>{const X=s*lerp(X0,X1,i/N);return[X,b.Yf(b.edge(X,0))]});
    for(let r=0;r<10;r++)p=p.map((q,i)=>i&&i<N?[q[0],(p[i-1][1]+2*q[1]+p[i+1][1])/4]:q);const L=[0];for(let i=1;i<=N;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
    const len=L[N],w=id=='w0'?.17:.2,M=6,ids=[];for(let i=0;i<=N;i++){const a=p[max(0,i-1)],c=p[min(N,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=-(c[1]-a[1])/l*s,ny=(c[0]-a[0])/l*s,k=w*(1.1-.35*i/N),f=b.edge(p[i][0],0);
@@ -104,8 +114,8 @@ const DRAW={
   ring(-.05,ST);ring(-.03,GD,.009);const C=[0,y-.055,z],R=.066,S=(r,c,k0=0,k1=1)=>{const n=12;b.cone(Array.from({length:n+1},(_,i)=>[C[0],C[1]-cos(lerp(k0,k1,i/n)*PI)*r,C[2]]),Array.from({length:n+1},(_,i)=>max(.001,sin(lerp(k0,k1,i/n)*PI)*r)),[c],3,18)};S(R,DK);S(R+.006,GD,.43,.57);b.cone([[0,y+.05,z],[0,y+.02,z],[0,y-.0,z]],[.026,.034,.03],[ST],3,12);
   for(const[h,n,o]of[[-.95,1,0],[-.5,6,0],[0,8,.4],[.52,6,.5]])for(let i=0;i<n;i++){const t=i/n*T+o,q=Math.sqrt(1-h*h),d=[cos(t)*q,h,sin(t)*q],P=l=>d.map((v,k)=>C[k]+v*l);b.cone([P(.058),P(.071),P(.076),P(.142)],[.02,.019,.0145,.001],[GD,GD,ST],3,10)}}};
 // 모형에 장비를 붙인다. 한 번 만든 조합은 모형에 남겨 다시 쓴다
-function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Object.keys(SLOT.d).map(s=>on[s]||'').join();m.gs=m.gs||{};if(key==',,,'){m.gear=null;return m}
- if(!m.gs[key])m.gs[key]=Craft3D.gear(m,tex(),q=>{const b=kit(q),sf=g.seatAt(k,m);for(const s in SLOT.d)if(on[s])DRAW[s](b,on[s],sf,m.o.hd||.13)});m.gear=m.gs[key];return m}
+function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Object.keys(SLOT.d).map(s=>on[s]||'').join();m.gs=m.gs||{};if(key==',,,'||!inked()){m.gear=null;return m}
+ if(!m.gs[key])m.gs[key]=Craft3D.gear(m,tex(),q=>{const b=kit(q),sf=g.seatAt(k,m);for(const s in SLOT.d)if(on[s])DRAW[s](b,on[s],sf,m.o.hd||.13,k)});m.gear=m.gs[key];return m}
 
 /* ========== 주인공 장비 ========== 자세: r 그냥 탐, s 안장에 앉음, j 뛰어오름
  n 목 아래 자리, s 어깨 반너비, a 기울기. 그림 크기는 img/<이름>_<자세>. 망토를 여기에 맞춰 건다 */
@@ -200,8 +210,8 @@ function draw(){if(slot.p=='suit'&&!suits())slot.p='arm';
 const hero=w=>w=='ara'||w=='seorin'?.045:.005;
 function icon(o,id){const x=o.getContext('2d'),s=IT[id].s,W=o.width,H=o.height;if(s=='suit'||s=='arm'){const f=IT[id].f,m=f?'f':'s',i=suitIm(vw,m,id);x.clearRect(0,0,W,H);o.ic=id;if(!i)SI[vw+'_'+m+'_'+id].addEventListener('load',()=>o.ic==id&&icon(o,id),{once:true});else{const w=i.naturalWidth*(f?.74:.56),h=w*H/W,q=hero(vw);x.drawImage(i,i.naturalWidth*(f?.13:.22),i.naturalHeight*(f?q:.14),w,h,0,0,W,H)}return}if(SLOT.p[s]){const i=gim(id),k=min(W/i.naturalWidth,H/i.naturalHeight);x.drawImage(i,(W-i.naturalWidth*k)/2,(H-i.naturalHeight*k)/2,i.naturalWidth*k,i.naturalHeight*k);return}
  if(SLOT.j[s])return jicon(x,id,s,W,H);
- if(!Craft3D.ok)return;const r=1,a=g.art(r,vk),m=fit(g.model(vk,r),vk,{[s]:id}),S=Craft3D.cv.width,u=S/Craft3D.EXT,h=g.spot(vk,r,'h')[1],b=g.spot(vk,r,'b')[1],im=I[vk+a],as=im.naturalHeight/im.naturalWidth,end=(1-CR[vk].cy[a][0])*as,[X,Y,z]={sad:[0,b+.05,.42],helm:[0,h+.02,.36],wing:[.29,-.02,.5],tail:[0,end-.05,.3]}[s];
- Craft3D.render(m,{roll:s=='sad'?.5:s=='wing'?0:.35,pitch:s=='sad'?-.35:-.1});x.drawImage(Craft3D.cv,S/2+(X-z/2)*u,S/2+(Y-z*.4)*u,z*u,z*.8*u,0,0,W,H);fit(m,vk)}
+ if(!Craft3D.ok)return;const r=1,a=g.art(r,vk),m=fit(g.model(vk,r),vk,{[s]:id}),S=Craft3D.cv.width,u=S/Craft3D.EXT,h=g.spot(vk,r,'h')[1],b=g.spot(vk,r,'b')[1],im=I[vk+a],as=im.naturalHeight/im.naturalWidth,end=(1-CR[vk].cy[a][0])*as,[X,Y,z]={sad:[0,b+.015,.25],helm:[0,h-.015,.21],wing:[.29,-.02,.5],tail:[0,end-.05,.3]}[s];
+ Craft3D.render(m,{roll:s=='wing'?0:s=='helm'?.25:.35,pitch:s=='sad'?-.2:s=='helm'?.2:-.1});x.drawImage(Craft3D.cv,S/2+(X-z/2)*u,S/2+(Y-z*.4)*u,z*u,z*.8*u,0,0,W,H);fit(m,vk)}
 // 용 장비 그림은 입체로 그리느라 오래 걸린다. 한 번 그린 것을 두었다가 다시 써서, 누를 때마다 멈칫하지 않게 한다
 const kept={};
 // 무늬는 지금 보는 기체에 작게 칠해서, 연기와 불꽃은 그 색의 줄기로 보여 준다
@@ -209,12 +219,14 @@ function jicon(x,id,s,W,H){const e=JE[s],k=CR[vk].jet==e?vk:Object.keys(CR).find
  if(s=='jp'||s=='sp'){const r=g.mine(k).r,a=g.art(r,k),i=g.PN.skin(I[k+a],k,a,id,'',0,200),q=min(W*.96/i.naturalWidth,H*.98/i.naturalHeight);x.drawImage(i,W/2-i.naturalWidth*q/2,H/2-i.naturalHeight*q/2,i.naturalWidth*q,i.naturalHeight*q);return}
  if(s=='sm'){const L=g.PN.LIFE,tr=Array.from({length:40},(_,i)=>({t:-i*L/40,x:W*.5+sin(i*.13)*W*.1,y:-6}));g.PN.smoke(x,id,tr,W*.62,0,H/L*.98);return}
  const[c0,c1]=g.PN.FL[id];for(const[w,h,c,y]of[[.3,.98,c0,0],[.2,.76,c1,.04],[.09,.5,'#ffffff',.08]]){const f=x.createLinearGradient(0,H*y,0,H*(y+h));f.addColorStop(0,c);f.addColorStop(.45,c);f.addColorStop(1,c+'00');x.fillStyle=f;x.beginPath();x.moveTo(W*(.5-w*.6),H*y);x.quadraticCurveTo(W*(.5-w*1.1),H*(y+h*.45),W/2,H*(y+h));x.quadraticCurveTo(W*(.5+w*1.1),H*(y+h*.45),W*(.5+w*.6),H*y);x.fill()}}
-function ico(o,id){if(SLOT.p[IT[id].s]||!Craft3D.ok)return icon(o,id);const k=vk+g.mine(vk).r+id;if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id)}o.getContext('2d').drawImage(kept[k],0,0)}
+// 장비 그림이나 용 모형을 아직 받는 중이면 두지 않고, 1초마다(열다섯 번까지) 다시 그린다
+let late=0,lt=0;const whole=()=>inked()&&!!g.model(vk,1)?.solid;
+function ico(o,id){if(SLOT.p[IT[id].s]||!Craft3D.ok)return icon(o,id);const k=vk+g.mine(vk).r+id;if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id);if(SLOT.d[IT[id].s]&&!whole()&&late<15){o.getContext('2d').drawImage(q,0,0);delete kept[k];o.wait=1;return}}o.wait=0;const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0)}
 // 미리 보기를 그리는 데 오래 걸리는 휴대폰에서는 드물게 그려 버튼을 받을 틈을 남긴다
 let lp=0,pc=0;
 let was=Craft3D.ok;
 function tick(n){if(was!=Craft3D.ok){was=!was;if(was){for(const k in kept)delete kept[k];return draw()}}   // 3D가 되살아나면 장비 그림도 다시 그린다
- if(n-lp<min(120,pc*2)){raf=requestAnimationFrame(tick);return}lp=n;const q=performance.now();paint();pc+=(performance.now()-q-pc)*.2}
+ if(n-lp<min(120,pc*2)){raf=requestAnimationFrame(tick);return}lp=n;if(n-lt>1000){lt=n;const L=[...$('wr').querySelectorAll('[data-ic]')].filter(o=>o.wait);if(L.length&&(whole()||++late>=15))for(const o of L)ico(o,o.dataset.ic)}const q=performance.now();paint();pc+=(performance.now()-q-pc)*.2}
 function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;const bb=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(bb.width*z),H=Math.round(bb.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,tl=d.tail?1:0,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*(tl?.8:.94)/as),w=base*lerp(1,2.15,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*(tl?.46:.5)+(q.cy[g.art(r,k)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=!ofCraft()?vw:g.who;
  const sd=stand(),fr=sd&&look!='r'&&suitIm(vw,look=='b'?'b':'f',sd);

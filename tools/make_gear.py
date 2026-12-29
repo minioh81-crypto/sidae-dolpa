@@ -102,22 +102,30 @@ def paint(base, m, c): k = np.clip(m, 0, 1)[..., None]; return base * (1 - k) + 
 def dome(X, Y, x, y, rx, ry, h): return h * np.sqrt(mx(0, 1 - ((X - x) / rx) ** 2 - ((Y - y) / ry) ** 2))
 def saddle(k):
     n = 512; X, Y = grid(n, n); u = (X - 256) / 256; top = Y < 384; base = np.zeros((n, n, 3), F); C = dict(s1=np.array([.30, .035, .02], F), s2=np.array([.05, .06, .14], F), s3=SILK)[k]; T = dict(s1=np.array([.85, .55, .2], F), s2=STL, s3=GLD)[k]; Z = .35 * sin(X * 1.6) * sin(Y * 1.6) + 1.5 * fbm(X * .02, Y * .02); metal = np.zeros((n, n), F)
-    base[:] = C; base *= (1 + .3 * fbm(X * .03, Y * .03))[..., None]; d = mn(mn(X, 512 - X), 352 - Y); al = np.ones((n, n), F)
-    tr = ss(5, 6.5, d) * ss(27, 25.5, d) * (Y < 384); along = np.where(352 - Y < mn(X, 512 - X), X, Y); dm = ab(((along / 26) % 1) - .5) * 2 + ab((d - 16) / 9); tr = tr * (1 - .9 * ((dm < .75) & (dm > .35))); tr = mx(tr, ss(32, 33, d) * ss(36, 35, d) * (Y < 384))
+    base[:] = C; base *= (1 + .3 * fbm(X * .03, Y * .03))[..., None]; a_ = ab(u); v_ = Y / 384
+    # 깔개: 앞은 어깨를 비켜 휘고 뒤로 갈수록 좁아지는 방패 모양
+    d = dist(mn(mn(.97 - a_, (v_ - .03 - .13 * a_ ** 2) * 1.5), (.96 - .42 * a_ ** 1.7 - v_) * 1.5)); al = np.where(top, np.clip(d + .5, 0, 1), 1.)
+    tr = ss(4, 5.5, d) * ss(24, 22.5, d) * (Y < 384); along = np.where((v_ > .5) & (a_ < .8), X, Y); dm = ab(((along / 26) % 1) - .5) * 2 + ab((d - 16) / 9); tr = tr * (1 - .9 * ((dm < .75) & (dm > .35))); tr = mx(tr, ss(32, 33, d) * ss(36, 35, d) * (Y < 384))
     for m in (-1, 1):                          # 양옆의 자수
         x, y = X - (256 + m * 176), Y - 262; q = np.sqrt(x * x + y * y); a = np.arctan2(y, x); fl = (ab(q - 34) < 2.2) | (q < 24 * (.55 + .45 * ab(cos(a * 3))) - 1) & (q > 6) | (q < 3.5) | (ab(q - 41 - 3 * cos(a * 12)) < 1.6); tr = mx(tr, fl * 1.)
         for i in range(4): x, y = X - (256 + m * 176) + 15 * sin((Y - 60) / 26), Y - 60 - i * 38; tr = mx(tr, ((ab(X - (256 + m * 176) - 13 * sin((Y - 40) / 24)) < 2) & (Y > 40) & (Y < 212)) * 1.); xx = X - (256 + m * 176) - 13 * sin((Y - 40) / 24); lf = (((xx - (12 if i % 2 else -12)) / 9) ** 2 + ((Y - 62 - i * 40) / 5) ** 2) < 1; tr = mx(tr, lf * 1.)
-    fringe = (Y > 352) & (Y < 384); sx = (X / 9) % 1; Z = np.where(fringe, 5 * np.sqrt(mx(0, 1 - ((sx - .5) * 2) ** 2)), Z); base = np.where(fringe[..., None], T * .8, base); al = np.where(fringe & ((ab(sx - .5) > .40) | (Y > 378 + 5 * sin(X * .7))), 0, al); metal = np.where(top, tr, 0); base = paint(base, tr * top, T); Z = Z + 3.2 * smooth(tr, 1) * top
+    tr = tr * (d > 3); Z = Z + 5 * ss(0, 7, d) * top; metal = np.where(top, tr, 0); base = paint(base, tr * top, T); Z = Z + 3.2 * smooth(tr, 1) * top
+    # 다리가 닿는 가죽 날개
+    lf = dist(mn(.70 - .10 * ss(.42, .16, v_) - a_, mn((v_ - .13) * 1.5, (.66 - .20 * mx(0, a_ - .25) - v_) * 1.5))) * top + (~top) * -9.; fk = np.clip(lf + .5, 0, 1); lc = dict(s1=LTH * 1.15, s2=BLK * 1.5, s3=np.array([.33, .10, .035], F))[k]; stl = (ab(lf - 11) < 1.5) & (((X + Y) % 13) < 8); base = paint(base, fk, lc * .9); base = np.where((stl & top)[..., None], T, base); base = paint(base, (lf > 0) * (lf < 4.5) * top * 1., T); metal = np.where((lf > 0) & top, (lf < 4.5) * 1., metal); Z = np.where((lf > -.5) & top, 9 * ss(-1, 8, lf) + 2 * fbm(X * .06, Y * .06), Z)
+    base = np.where(((lf < 0) & (lf > -14) & top)[..., None], base * (.45 + .55 * ss(0, -14, lf))[..., None], base)
     # 아래 4분의 1: 앉는 가죽
     y = Y - 384; lc = dict(s1=LTH * 1.15, s2=BLK * 1.5, s3=np.array([.33, .10, .035], F))[k]; se = y > 0; Zs = 3 * fbm(X * .05, y * .05) + 1.0 * fbm(X * .3, y * .3); e = mn(mn(X, 512 - X), mn(y, 128 - y)); q1 = ex(-(sin((X + y * 1.0) * np.pi / 36) / .16) ** 2) + ex(-(sin((X - y * 1.0) * np.pi / 36) / .16) ** 2); mid = ss(28, 34, e); Zs = Zs - 4 * q1 * mid + 5 * ss(28, 20, e); st = (ab(e - 13) < 1.5) & (((X + y) % 13) < 8)
     bt = np.zeros_like(X); 
     for a in range(-2, 16):
         for b in range(0, 5): bt = mx(bt, dome(X, y, a * 36 + (18 if b % 2 else 0), b * 18 + 27 - 9, 4.5, 4.5, 1))
     bt = bt * mid; Z = np.where(se, Zs + bt * 4 + st * 2.5, Z); base = np.where(se[..., None], lc * (1 + .4 * fbm(X * .02, y * .03, 3))[..., None], base); mm = mx(st * 1., bt > .15); base = np.where((se & (mm > 0))[..., None], T, base); metal = np.where(se, mm, metal); return relief(Z * 1.0, base, metal, al)
+def brow(k, v):                                # 투구의 반너비: 콧등을 따라가다 눈 뒤에서 날개처럼 벌어지고, 뿔 사이로 좁아져 목덜미에서 뾰족하게 끝난다
+    w = (.20 + .12 * ss(0, .30, v)) * (1 - ss(.80, .985, v)); g = .10 if k == 'h2' else 0
+    return w + (.36 + g) * ss(.49, .60, v) * (1 - ss(.62, .77, v)) + g * 1.4 * ss(.70, .75, v) * (1 - ss(.77, .86, v))
 def dhelm(k):
     n = 512; X, Y = grid(n, n); x, v = (X - 256) / 256, Y / n; a = ab(x); lea = k == 'h0'
-    if k == 'h1': w = .20 + .42 * ss(0, .36, v) + .34 * ss(.42, .80, v); f = mn(w - a, .90 + .07 * ex(-(a / .10) ** 2) - .16 * ab(a - .5) * (a > .1) - v)
-    elif k == 'h2': w = .24 + .44 * ss(0, .34, v) + .30 * ss(.42, .78, v); f = mn(w - a, .84 + .14 * ab(cos(a * np.pi * 2.4)) ** .7 - v)
+    if k == 'h1': f = mn(brow(k, v) - a, v - .02 - .10 * a)
+    elif k == 'h2': f = mn(brow(k, v) - a, v - .02 - .10 * a)
     else: w = .055 + 0 * v; f = mx(mx(mn(w - a, .97 - v), mn(.05 - ab(v - .24 - .05 * a), .99 - a)), mx(mn(.058 - ab(v - .84 + .10 * a), .99 - a), mn(.045 - ab(a - .74 - .1 * (v - .5)), mn(v - .22, .86 - v))))
     eye = (((a - .52 + .25 * (v - .46)) / .15) ** 2 + ((v - .465) / .062) ** 2); 
     if not lea: f = mn(f, (eye - 1) * .10)
@@ -136,7 +144,7 @@ def dhelm(k):
         for r_ in (0, 1): j = j0 + r_; cx = (np.round((X - 256) / s_ - .5 * (j % 2)) + .5 * (j % 2)) * s_ + 256; dx, dy = X - cx, Y - j * 22; best = mx(best, np.where((np.sqrt(dx * dx + (dy * .8) ** 2) < 21) & (dy < 22), 8 - dy * .28 - dx * dx * .014, 0))
         Z = Z + best * ss(.50, .56, v) * .9
     tr = ss(1, 2.5, d) * ss(17, 15.5, d); base = paint(base, tr, c2); Z = Z + 7 * ss(1, 5, d) * ss(18, 13, d); te = ss(1.0, 1.15, eye) * ss(1.75, 1.6, eye); base = paint(base, te, c2); Z = Z + 5 * te
-    for i in range(7): vy = .16 + i * .115; wx = (.20 + .42 * ss(0, .36, vy) + .34 * ss(.42, .80, vy)) - .035; Z = Z + dome(a * 256, Y, wx * 256, vy * n, 5, 5, 6) * (d > 2)
+    for i in range(7): vy = .16 + i * .115; wx = brow(k, vy) - .045; Z = Z + dome(a * 256, Y, wx * 256, vy * n, 5, 5, 6) * (d > 2)
     for vy, q in ((.56, 1.), (.72, .7)) if k == 'h2' else ((.50, .7),):
         r_ = np.sqrt((x * 256 / 17) ** 2 + ((v - vy) * n / 25) ** 2) / q; m = r_ < 1.5; Z = np.where(m, 30 + 8 * (r_ > 1.05), Z); base = np.where(m[..., None], c2, base); g_ = r_ < 1; Z = np.where(g_, 34 + 12 * np.sqrt(mx(0, 1 - r_ ** 2)), Z); gem = np.where(g_, 1, gem); base = np.where(g_[..., None], np.array([.62, .0, .015], F) if k == 'h2' else np.array([.02, .10, .62], F), base)
     return relief(Z, base, metal, al, gem, flat=1.3)

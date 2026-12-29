@@ -9,7 +9,7 @@ const HERO={
  ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[384,.5,.262],px:222,bg:'#371c5c'}},
 HK=Object.keys(HERO),
 // 주인공 그림(얼굴, 자세, 의상)을 새로 만들면 숫자를 올린다. 휴대폰에 남은 예전 그림이 나오지 않는다
-FV='?v=2',fv=n=>HK.includes(n.split(/[_-]/)[0])?FV:'',PICKED='<em class="pkd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10 3.2"/></svg>선택됨</em>',HIT='<s class="hit" aria-hidden="true"></s>',nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
+FV='?v=2',fv=n=>HK.includes(n.split(/[_-]/)[0])?FV:n.startsWith('g_')?'?v=2':'',PICKED='<em class="pkd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10 3.2"/></svg>선택됨</em>',HIT='<s class="hit" aria-hidden="true"></s>',nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
 // 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(드레드노트는 얼음, 이지스는 불이 없다)
 ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
