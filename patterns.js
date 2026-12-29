@@ -125,7 +125,7 @@ function inside(h,P){const x=P.x-h.x,y=P.y-h.y;
  if(h.k=='r'){const f=x*cos(h.a)+y*sin(h.a);return f>0&&abs(-x*sin(h.a)+y*cos(h.a))<h.w*.42}
  if(h.k=='o'){const d=hypot(x,y),r=(h.t-h.T)*h.v;return d>=r-h.v*.03&&d<r+4&&!(h.gp&&turn(atan2(y,x),h.ga)<h.gp)}
  return !h.l.some(q=>hypot(P.x-q.x,P.y-q.y)<q.r)}
-const affect=(ef,q)=>{const P=g.P;if(P.dodge>0||P.inv>0||P.big>0||P.out)return;if(!ef)return g.hurtP();if(ef=='ice'||ef=='fear')return fall(ef,ef=='ice'?1.2:.95);if(P.sh>0)return g.hurtP();
+const affect=(ef,q)=>{const P=g.P;if(P.dodge>0||P.inv>0||P.big>0||P.out)return;if(!ef)return g.hurtP('zone');if(ef=='ice'||ef=='fear')return fall(ef,ef=='ice'?1.2:.95);if(P.sh>0)return g.hurtP('zone');
  P.slk=ef=='slow'&&q;const n={slow:['slw',2.2,q?'소용돌이에 휘말렸다!':'느려졌다!'],rev:['rvs',2.4,'방향이 뒤집혔다!'],blind:['bld',2.6,'눈앞이 캄캄하다!']}[ef];P[n[0]]=n[1];snd('hurt',.5);g.fx.push({x:P.x,y:P.y-50,l:1.25,s:n[2]})};
 function status(dt){const P=g.P;for(const k of['slw','rvs','bld'])P[k]=P.ultT>0?0:max(0,(P[k]||0)-dt);
  if(P.rvs>0&&P.lt){P.tx=cl(2*P.lt[0]-P.tx,22,W-22);P.ty=cl(2*P.lt[1]-P.ty,90,H-46)}if(P.slw>0){P.tx=cl(P.tx,P.x-9,P.x+9);P.ty=cl(P.ty,P.y-9,P.y+9)}P.lt=[P.tx,P.ty]}

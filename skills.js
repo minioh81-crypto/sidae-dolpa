@@ -10,7 +10,7 @@ let cur=null,seen=new Set;
 function reset(){cur=null;BK.reset()}
 
 /* ========== 멈춤 ==========  회피, 방패, 거대화로 막는다. 화면을 치거나 필살기를 쓰면 빨리 풀린다 */
-function stun(k,s){const P=g.P;if(P.dodge>0||P.inv>0||P.big>0||P.out)return;if(P.sh>0)return g.hurtP();
+function stun(k,s){const P=g.P;if(P.dodge>0||P.inv>0||P.big>0||P.out)return;if(P.sh>0)return g.hurtP('zone');
  P.stun=s;P.stk=k;P.combo=0;g.shake=max(g.shake,10);k=='ice'?FX.frz():snd('hurt',.6);g.fx.push({x:P.x,y:P.y-50,l:1.25,s:k=='ice'?'얼었다! 화면을 톡톡':'겁에 질렸다! 화면을 톡톡'})}
 BK.stun=(k,s)=>stun(k,s);
 const shake=()=>{const P=g.P;if(P.stun>0){P.stun-=.2;g.shake=max(g.shake,4)}};
