@@ -21,7 +21,7 @@ const weapon=i=>CR[g.kit()].wp[i.w%4];
 const PAD=330,SYM=110,WD=[132,100,128],ER=[25,20,20],LY=[58,62,46],PS=[];let SY=null,pads=[];
 const flow=()=>[g.boss?92:58,g.boss?86:52,46][g.ch-1],now=()=>performance.now()/1000,ready=()=>I.supply.naturalWidth>=PAD*4;
 // 무기가 나오면 화면 위에서 보급지가 흘러 들어온다. 이미 있는 보급지와 겹치지 않게 자리를 고른다. 무기를 떨어뜨린 자리(x,y)에서 빛이 날아가 알려 준다
-function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.x,74,W-74),y=-62;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
+function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.x,74,W-74),y=-62-g.up;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
  i.x=x;i.y=y;i.vx=0;i.vy=flow();i.t=1;const p={i,x,y,w:weapon(i),ch:g.ch,t:0,fx,fy};pads.push(p);return i}
 function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||!ready())return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.supply,n%12*SYM,PAD+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
 // 배경 바로 위에 그리는 부분(각 장의 backdrop이 부른다)
@@ -36,7 +36,7 @@ function base(){if(!pads.length||!ready())return;const t=now();for(const p of pa
 function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k;
  c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=1;c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
  c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,.16+.06*sin(t*7));c.globalCompositeOperation='source-over';tx(NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,HUE[a]||'#fff2c8','center')}
-function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,y=i.y+(n==1?1.4*sin(now()*1.6+i.x):0);if(y<-40)return;
+function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,y=i.y+(n==1?1.4*sin(now()*1.6+i.x):0);if(y<-40-g.up)return;
  c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,r*1.7+2*sin(t*5),.4);c.globalCompositeOperation='source-over';
  c.globalAlpha=.6;c.fillStyle='#0b0d14';c.beginPath();c.arc(i.x,y,r-2,0,T);c.fill();
  c.strokeStyle=k;c.lineWidth=2.2;for(let j=0;j<3;j++){const a=t*1.2+j*T/3;c.globalAlpha=.95;c.beginPath();c.arc(i.x,y,r,a,a+1.35);c.stroke()}const u=t*.7%1;c.lineWidth=1.6;c.globalAlpha=.7*(1-u);c.beginPath();c.arc(i.x,y,r+u*24,0,T);c.stroke();

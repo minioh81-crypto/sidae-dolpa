@@ -123,7 +123,7 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;
   if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:abs(P.x-h.x)<h.w*.42&&P.y>(h.e?h.e.y+30:0))g.hurtP();if(h.o||h.t>h.T+h.hold||h.e?.dead)h.dead=1}
  hz=hz.filter(h=>!h.dead)}
 function over(){for(const h of hz){const k=h.t/h.T;if(h.o){c.globalAlpha=.24+.2*k;c.fillStyle='#ff2a3a';c.beginPath();c.arc(h.x,h.y,h.r*min(1,k),0,T);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff5a5a';c.lineWidth=2.4;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.globalAlpha=1}
-  else if(k<1)lane(h.x,h.w);else{const y=h.e?h.e.y+50:-10,w=h.w*.5*(1+.1*sin(g.t*60));c.globalCompositeOperation='lighter';for(const[q,s]of h.gold?[[1.7,'rgba(255,200,60,.3)'],[1,'rgba(255,230,120,.6)'],[.45,'#fff']]:[[1.7,'rgba(255,70,40,.3)'],[1,'rgba(255,140,90,.6)'],[.45,'#fff']]){c.globalAlpha=1;c.fillStyle=s;c.fillRect(h.x-w*q,y,w*2*q,H-y+10)}c.globalCompositeOperation='source-over'}}}
+  else if(k<1)lane(h.x,h.w);else{const y=h.e?h.e.y+50:-10-g.up,w=h.w*.5*(1+.1*sin(g.t*60));c.globalCompositeOperation='lighter';for(const[q,s]of h.gold?[[1.7,'rgba(255,200,60,.3)'],[1,'rgba(255,230,120,.6)'],[.45,'#fff']]:[[1.7,'rgba(255,70,40,.3)'],[1,'rgba(255,140,90,.6)'],[.45,'#fff']]){c.globalAlpha=1;c.fillStyle=s;c.fillRect(h.x-w*q,y,w*2*q,H-y+10)}c.globalCompositeOperation='source-over'}}}
 
 /* ========== 공격 ==========  (e 보스, h 분노했는지) => 다음 공격까지 쉬는 시간 */
 const later=(e,n,gap,f)=>{(e.q=e.q||[]).push({n,gap,k:0,i:0,f})};
@@ -159,7 +159,7 @@ const A={
 function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g.BS;e.no=e.no||0;
  if(!b.m&&!e.rg&&e.hp<e.mx*.5){e.rg=1;e.rt=1;e.q=[];hz=[];e.cd=1.2;e.bm=0;g.eb=[];snd('roar',.9,1.1);g.shake=16;g.flash=.35;burst(e.x,e.y,110,26,b.g);g.fx.push({x:180,y:e.y+110,l:1.25,s:'분노했다!'});drop(e.x-20,e.y+50,g.food('pearl'));if(g.P.hp<g.HP())drop(e.x+24,e.y+50,g.food('peach'))}
  e.rt=max(0,(e.rt||0)-dt);e.bm=max(0,(e.bm||0)-d);
- if(e.ch){e.ch+=d;if(e.ch<.8){e.x+=(e.cx-e.x)*d*5;e.y+=(70-e.y)*d*5}else if(e.ch<9&&e.y<H+130)e.y+=620*d;else{if(e.ch<9){e.ch=10;e.y=-140;e.x=180}e.y+=(b.y-e.y)*d*3;if(e.y>b.y-14)e.ch=0}return}
+ if(e.ch){e.ch+=d;if(e.ch<.8){e.x+=(e.cx-e.x)*d*5;e.y+=(70-e.y)*d*5}else if(e.ch<9&&e.y<H+130)e.y+=620*d;else{if(e.ch<9){e.ch=10;e.y=-140-g.up;e.x=180}e.y+=(b.y-e.y)*d*3;if(e.y>b.y-14)e.ch=0}return}
  if(e.bk){const q=e.bk;e.bk+=d;e.al=q<.5?1-q*1.8:.1+cl((q-.75)*2.2,0,.9);if(q<.6&&e.bk>=.6){e.x=e.xx=e.bx;ring(e.x,e.y,12+lv()*3,116,'bv',R())}if(e.bk>1.2){e.bk=0;e.al=1}return}
  const s=e.rg?1.25:1;e.ph=(e.ph||0)+d*s;
  let x=180,y=b.y;if(b.mv=='sway'){x+=sin(e.ph*.9)*76;y+=sin(e.ph*1.7)*10}else if(b.mv=='eight'){x+=sin(e.ph)*84;y+=sin(e.ph*2)*26}else if(b.mv=='hold'){x+=sin(e.ph*.6)*26;y+=sin(e.ph*1.1)*8}
@@ -172,7 +172,7 @@ const next=(e,L)=>{let k;do k=L[floor(R()*L.length)];while(k==e.lk&&L.length>1);
 const AI={};for(const k in B)AI[k]=brain(k);
 // 돌사자 수문장: 갈기처럼 퍼지는 고리, 발톱 자국, 돌진, 박쥐 부르기
 AI.lion=(e,d,dt)=>{const P=g.P,h=e.hp/e.mx<.5;e.cd=(e.cd??1.6)-d*g.BS;
- if(e.ch){e.ch+=dt;if(e.ch<.8){e.x+=(e.cx-e.x)*dt*5;e.y+=(70-e.y)*dt*5}else if(e.y<H+140&&e.ch<3)e.y+=640*dt;else{if(e.ch<9){e.ch=10;e.y=-150}e.y+=(135-e.y)*dt*3;if(e.y>120){e.ch=0;e.t2=0}}return}
+ if(e.ch){e.ch+=dt;if(e.ch<.8){e.x+=(e.cx-e.x)*dt*5;e.y+=(70-e.y)*dt*5}else if(e.y<H+140&&e.ch<3)e.y+=640*dt;else{if(e.ch<9){e.ch=10;e.y=-150-g.up}e.y+=(135-e.y)*dt*3;if(e.y>120){e.ch=0;e.t2=0}}return}
  e.y+=(135-e.y)*dt*1.6;e.x=lerp(e.x,180+sin(e.t*.9)*86,dt*3);e.t2=(e.t2||0)+dt;
  if(e.cd<0&&e.y>90&&!P.out){const k=next(e,['claw','mane','cubs']);if(k=='claw')e.cd=BK.SIG.lion(e,h);else if(k=='mane'){later(e,h?4:3,.5,i=>{const n=h?30:26;for(let j=0;j<n;j++)if(j%5)shoot(e.x,e.y,j*T/n+i*.1,96+(j%5)*16,i%2?'bo':'bv');FX.shot()});e.cd=2.6}else{for(const x of h?[50,180,310]:[50,310])add('e5',x,-40);e.cd=1.8}}
  if(e.t2>(h?7:9)&&!(e.q||[]).length){e.ch=.01;e.cx=cl(P.x,80,280);FX.dive()}};
@@ -180,7 +180,7 @@ AI.lion=(e,d,dt)=>{const P=g.P,h=e.hp/e.mx<.5;e.cd=(e.cd??1.6)-d*g.BS;
 /* ========== 새 대형: x 엇갈려 지나기, u 크게 돌아 나가기, c 원을 그리며 내려오기, z 뱀처럼 줄지어 ========== */
 function fly(e,d){const ox=e.x,m=e.m||1;
  if(e.mv=='x'){e.x+=m*150*d;e.y+=125*d}
- else if(e.mv=='u'){const s=e.t*165;if(s<360){e.x=180-130*m;e.y=-60+s}else{const h=(s-360)/130;if(h<PI){e.x=180-130*m*cos(h);e.y=300+130*sin(h)}else{e.x=180+130*m;e.y=300-(s-360-130*PI);if(e.y<-60)e.dead=2}}}
+ else if(e.mv=='u'){const s=e.t*165;if(s<360){e.x=180-130*m;e.y=-60+s}else{const h=(s-360)/130;if(h<PI){e.x=180-130*m*cos(h);e.y=300+130*sin(h)}else{e.x=180+130*m;e.y=300-(s-360-130*PI);if(e.y<-60-g.up)e.dead=2}}}
  else if(e.mv=='c'){const a=e.ph0+e.t*1.5*m;e.x=180+cos(a)*82;e.y=-100+e.t*78+sin(a)*82}
  else{e.x=180+m*sin(e.t*1.7)*132;e.y=-40+e.t*96}
  e.a=cl(-(e.x-ox)/max(d,.001)/330,-.6,.6);

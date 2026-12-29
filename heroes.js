@@ -12,7 +12,7 @@ HK=Object.keys(HERO),nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length]
 ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
 const HEROES=g=>{
-const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10&&e.y<650;
+const{sin,cos,PI,min,max,hypot,random:R}=Math,T=PI*2,{G,FX}=g,el=()=>HERO[g.who].el,on=()=>ELEM[el()].w.includes(g.P.wp),live=e=>!e.dead&&e.y>-10-g.up*.6&&e.y<650;
 // 가까운 적 n마리
 const close=(x,y,n,r,no)=>g.en.filter(e=>e!=no&&live(e)&&hypot(e.x-x,e.y-y)<r+g.DEF[e.k].r).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y)).slice(0,n);
 const BURN=.1,SLOW=.15,TINY=.55,RNG=105;             // 불씨 피해(초당 공격력 비율), 언 총알이 느려지고 작아지는 비율, 어는 거리. 느려지기만 하면 총알이 곁에 오래 머물러 오히려 더 맞는다
@@ -26,7 +26,7 @@ function hit(e,d){if(!on()||g.P.ultT>0)return;const k=el();
  else if(!e.dead&&(e.zp=(e.zp||0)+d)>=g.dps()*1.2){e.zp=0;const D=g.dps()*.13;sky(e.x,e.y);
   if(e==g.boss)g.hurtB(D,e.x,e.y+20,G.bolt);else{g.hurtE(e,D,e.x,e.y,G.bolt,.4);for(const o of close(e.x,e.y,2,120,e)){g.arcTo(e.x,e.y,o.x,o.y);g.hurtE(o,D*.7,o.x,o.y,G.bolt,.4)}}}}
 // 하늘에서 떨어지는 벼락
-function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10,x+(R()-.5)*8,y);g.fx.push({x,y,r:42,l:1,g:G.bolt,ring:'#e6c4ff'});FX.bolt()}
+function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10-g.up,x+(R()-.5)*8,y);g.fx.push({x,y,r:42,l:1,g:G.bolt,ring:'#e6c4ff'});FX.bolt()}
 // 적이 쓰러졌을 때
 function kill(e){if(el()=='fire'&&e.bu>0){for(const o of close(e.x,e.y,2,95,e)){o.bu=2;g.ps.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2,vx:(o.x-e.x)*2,vy:(o.y-e.y)*2,l:.35,r:16,g:G.f1})}}
  else if(el()=='ice'&&e.slow>0&&on()){const v=g.val(),n=8,D=(12+g.rank*3)*v.shard();g.fx.push({x:e.x,y:e.y,r:v.shardR(),l:1,g:G.ice,ring:'#d5f4ff'});
@@ -55,12 +55,12 @@ const SAY=[,{seorin:{intro:[['seorin','조용한 하늘이네. {n}, 숨소리까
 function say(CX){for(const n of[1,2,3])for(const w in SAY[n])for(const k in SAY[n][w])CX[n].info.LINES[k][w]=SAY[n][w][k]}
 
 /* ========== 고르는 화면 ========== 사선으로 나눈 네 칸. 고른 칸이 넓어진다 */
-const TALL=176,LOW=84,SK=26,u=n=>`calc(var(--u)*${n})`;
-function build(box,pick){box.innerHTML=HK.map(k=>{const h=HERO[k];return`<button id="p-${k}" class="${h.px>180?'r':''}" style="--k:${h.k};background-color:${h.bg}"><img src="img/${k}-dark.webp" alt=""><span><b>${h.n}</b><i>${h.t}</i><em></em><s><u></u></s></span></button>`}).join('')+`<svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">${HK.slice(1).map((k,i)=>`<g id="pl${i}"><path class="g" d="M-5 ${SK+4}L70 ${SK-13}L64 ${SK-4}L176 -2L168 8L286 ${-SK+4}L280 ${-SK+14}L365 ${-SK-6}L365 ${-SK}L284 ${-SK+19}L290 ${-SK+10}L172 14L180 4L68 ${SK+2}L74 ${SK-7}L-5 ${SK+10}Z"/><path d="M-5 ${SK+6}L70 ${SK-11}L64 ${SK-3}L176 0L168 9L286 ${-SK+6}L280 ${-SK+15}L365 ${-SK-4}L365 ${-SK-1}L284 ${-SK+17}L290 ${-SK+9}L172 12L180 3L68 ${SK}L74 ${SK-8}L-5 ${SK+8}Z"/></g>`).join('')}</svg>`;
+const TOP=40,TALL=184,LOW=84,SK=26,u=n=>`calc(var(--u)*${n})`;
+function build(box,pick){box.innerHTML=HK.map(k=>{const h=HERO[k];return`<button id="p-${k}" class="${h.px>180?'r':''}" style="--k:${h.k};background-color:${h.bg}"><img src="img/${k}-dark.webp" alt=""><span><b>${h.n}</b><i>${h.t}</i></span></button>`}).join('')+`<svg viewBox="0 0 360 640" preserveAspectRatio="none" aria-hidden="true">${HK.slice(1).map((k,i)=>`<g id="pl${i}"><path class="g" d="M-5 ${SK+4}L70 ${SK-13}L64 ${SK-4}L176 -2L168 8L286 ${-SK+4}L280 ${-SK+14}L365 ${-SK-6}L365 ${-SK}L284 ${-SK+19}L290 ${-SK+10}L172 14L180 4L68 ${SK+2}L74 ${SK-7}L-5 ${SK+10}Z"/><path d="M-5 ${SK+6}L70 ${SK-11}L64 ${SK-3}L176 0L168 9L286 ${-SK+6}L280 ${-SK+15}L365 ${-SK-4}L365 ${-SK-1}L284 ${-SK+17}L290 ${-SK+9}L172 12L180 3L68 ${SK}L74 ${SK-8}L-5 ${SK+8}Z"/></g>`).join('')}</svg>`;
  for(const k of HK)box.querySelector('#p-'+k).onclick=()=>pick(k)}
-// lv(k) 그 주인공의 레벨 {l, 다음 레벨까지 찬 비율 q}
-function layout(box,who,lv){let y=8;HK.forEach((k,i)=>{const h=HERO[k],b=box.querySelector('#p-'+k),on=k==who,a=y,z=y+=on?TALL:LOW,last=i==HK.length-1,m=(a+z)/2+(i?0:6),[w,fx,fy]=h.p,im=b.firstChild,q=b.children[1];
-  b.setAttribute('aria-pressed',on);if(lv){const v=lv(k);q.children[2].textContent=v.l+'레벨';q.children[3].firstChild.style.width=v.q*100+'%';b.setAttribute('aria-label',`${h.n}, ${h.t}, ${v.l}레벨`)}b.style.clipPath=`polygon(0 ${i?u(a+SK):0},100% ${i?u(a-SK):0},100% ${last?u(640):u(z-SK)},0 ${last?u(640):u(z+SK)})`;
+// 처음 시작할 때 한 번만 나온다(player.js의 fresh). 그 뒤에는 주인공 칸에서 바꾼다
+function layout(box,who){let y=TOP;HK.forEach((k,i)=>{const h=HERO[k],b=box.querySelector('#p-'+k),on=k==who,a=y,z=y+=on?TALL:LOW,last=i==HK.length-1,m=(a+z)/2+(i?0:6),[w,fx,fy]=h.p,im=b.firstChild,q=b.children[1];
+  b.setAttribute('aria-pressed',on);b.style.clipPath=`polygon(0 ${i?u(a+SK):u(a-4)},100% ${i?u(a-SK):u(a-4)},100% ${last?u(640):u(z-SK)},0 ${last?u(640):u(z+SK)})`;
   im.style.width=u(w);im.style.transform=`translate(${u(h.px-w*fx)},${u(m-w*fy)})`;q.style.transform=`translateY(${u(m-28+(h.px>180?10:-8))})`;if(i)box.querySelector('#pl'+(i-1)).style.transform=`translateY(${a}px)`})}
 const about=k=>`${HERO[k].ab}<br><em style="color:${HERO[k].k}">${ELEM[HERO[k].el].n} 무기</em> ${HERO[k].am}`;
 return{bead,hit,kill,dodge,tick,draw,reset,say,build,layout,about,on,close}};

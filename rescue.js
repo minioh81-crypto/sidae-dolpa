@@ -28,7 +28,7 @@ function call(k){const L=others(),h=L[k%L.length],r={k,h,t:0,m:g.ch};
 const AI={
  cap(e,d){e.y+=(e.y<130?85:e.t>15?95:3)*d;e.x=cl(e.x0+sin(e.t*.8)*62,60,W-60);e.a=cos(e.t*.8)*-.08},
  // 뒤쫓는 적은 아군 아래쪽에 붙어 위를 보고 난다. 쏘는 총알은 보이기만 하고 나를 맞히지 않는다
- chs(e,d){const r=e.r;if(r.end){e.y+=(r.end=='ok'?0:-260)*d;e.x+=e.m*60*d;if(e.y<-60)e.dead=2;return}const X=r.X+e.m*30+sin(e.t*2.3+e.m)*10,Y=r.Y+78+sin(e.t*1.7+e.m)*9,k=1-Math.exp(-d*3.2),o=e.x;e.x+=(X-e.x)*k;e.y+=(Y-e.y)*k;e.a=PI+cl((e.x-o)*.09,-.35,.35)}};
+ chs(e,d){const r=e.r;if(r.end){e.y+=(r.end=='ok'?0:-260)*d;e.x+=e.m*60*d;if(e.y<-60-x.up)e.dead=2;return}const X=r.X+e.m*30+sin(e.t*2.3+e.m)*10,Y=r.Y+78+sin(e.t*1.7+e.m)*9,k=1-Math.exp(-d*3.2),o=e.x;e.x+=(X-e.x)*k;e.y+=(Y-e.y)*k;e.a=PI+cl((e.x-o)*.09,-.35,.35)}};
 
 /* ========== 한 프레임 ========== */
 function won(r,s,ult=6){const P=g.P;r.end='ok';r.z=0;P.sd.push(r.k);P.sv++;g.X.add('save');P.ult=min(100,P.ult+ult);P.score+=300;FX.heal();g.coins(r.X,r.Y,5+g.sk('r'));say(r.h,s);g.fx.push({x:r.X,y:r.Y,r:84,l:1,g:G.gold,ring:'#fff2b0'},{x:cl(r.X,90,W-90),y:r.Y-(r.m==3?96:34),l:1.3,s:`구출했어요! ${P.sv}/${total()}`})}
@@ -44,7 +44,7 @@ function tick(dt){const P=g.P;if(P.nx)return;const[i,n]=g.wv,q=n?i/n:1,L=g.ed?[.
     else{r.Y-=(r.end=='ok'?90+r.z*260:150)*dt;if(r.end=='no')r.X+=r.s*150*dt;r.a=lerp(r.a||0,r.end=='no'?r.s*.6:0,min(1,dt*3))}}
   else if(!r.end){r.v=min(118,r.v+16*dt);r.Y+=r.v*dt;r.X=cl(r.x+sin(r.t*1.1)*26,40,W-40);if(!P.out&&P.hp>0&&hypot(P.x-r.X,P.y-r.Y)<CATCH*ez()){r.px=r.X;r.py=r.Y;won(r,'멋지게 받았어! 힘을 나눠 줄게!',FILL);FX.ready();g.fx.push({x:cl(P.x,80,W-80),y:P.y-62,l:1.5,s:`필살기 +${FILL}%`})}else if(r.Y>H+50)lost(r,'괜찮아! 난 알아서 돌아갈게!')}}
  rs=rs.filter(r=>r.end?r.m==2?r.Y>-70&&r.z<4:r.z<.6:1);
- if(al){al.t-=dt;al.a+=dt*9;const gone=al.t<=0,m=al.m=P.x<130?1:P.x>230?-1:al.m||1,u=1-Math.exp(-dt*4.5),s=g.scale();if(gone){al.y-=(120-al.t*320)*dt;if(al.y<-60)al=null;return}
+ if(al){al.t-=dt;al.a+=dt*9;const gone=al.t<=0,m=al.m=P.x<130?1:P.x>230?-1:al.m||1,u=1-Math.exp(-dt*4.5),s=g.scale();if(gone){al.y-=(120-al.t*320)*dt;if(al.y<-60-x.up)al=null;return}
   al.x+=(cl(P.x+m*(s*40+38),24,W-24)-al.x)*u;al.y+=(P.y+2-al.y)*u;if(g.S!='play'||P.out||P.stun>0)return;al.s-=dt;if(al.s<=0){al.s=.24;const d=g.dps()*.3*.24/2;al.f=.1;for(const o of[-7,7])g.fb.push({x:al.x+o,y:al.y-22,vx:0,vy:-620,d,r:7,l:1.2,L:1.2,k:'pet',g:G[g.CR[al.d].g]})}if(al.f>0)al.f-=dt}}
 
 /* ========== 그리기 ========== */

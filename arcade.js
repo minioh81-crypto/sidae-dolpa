@@ -5,7 +5,7 @@
 const ARCADE=g=>{
 const{sin,cos,PI,min,max,floor,abs,hypot,random:R}=Math,T=PI*2,{W,H,c,G,put,tx,cl,lerp,FX,burst,DEF,SP,IC,snd}=g;
 let D={run:{s:0,t:0},ship:{n:0},day:{d:'',s:0,b:0},w:{}},m=null;
-const num=n=>floor(n).toLocaleString('en-US'),pic=n=>{const i=new Image;i.src='img/'+n+'.webp?v=1';return i},I={wall:pic('canyon'),rock:pic('rocks'),ship:pic('tship')};
+const UPG=()=>g.up,num=n=>floor(n).toLocaleString('en-US'),pic=n=>{const i=new Image;i.src='img/'+n+'.webp?v=1';return i},I={wall:pic('canyon'),rock:pic('rocks'),ship:pic('tship')};
 const say=(s,x=180,y=250,l=1.5)=>g.fx.push({x,y,l,s});
 
 /* ========== 상금 ========== 놀이마다 하루 세 번까지 상금이 있다. 그 뒤에는 주운 금화만 받는다 */
@@ -45,7 +45,7 @@ const wallAt=(y,side)=>{const q=m.s-y+H,k=EDGE?EDGE[m.ch-1][floor(mod(side<0?y-m
 const rock=(x,y,r,o={})=>m.ob.push({x,y,r,k:floor(R()*5),a:R()*T,va:(R()-.5)*1.6,f:1,vx:0,...o});
 function scroll(dt){const v=speed()*(1+(g.P.out>1.4?1.2:0));m.s+=v*dt;for(const o of m.ob){o.y+=v*o.f*dt;o.x+=o.vx*dt;o.a+=o.va*dt}for(const q of m.co)q.y+=v*dt;m.ob=m.ob.filter(o=>!o.dead&&o.y<H+80);m.co=m.co.filter(q=>!q.dead&&q.y<H+30);return v}
 // 다가오는 바위의 모양들. L, C는 그 높이의 협곡 왼쪽 끝과 오른쪽 끝
-function spawn(){const y=-70,q=m.s+H+70,a=max(26,mid(q)-wide(q)+16),b=min(W-26,mid(q)+wide(q)-16),w=b-a,p=prog(),n=m.i++,k=n<2?0:n%5==4?2:n%3;
+function spawn(){const y=-70-g.up,q=m.s+H-y,a=max(26,mid(q)-wide(q)+16),b=min(W-26,mid(q)+wide(q)-16),w=b-a,p=prog(),n=m.i++,k=n<2?0:n%5==4?2:n%3;
  if(k==0){const l=R()<.5?0:1,r=27+R()*9;rock(a+w*(l?.24:.76),y,r);rock(a+w*(l?.62:.38),y-105,r*.85);line(a+w*(l?.72:.28),y-10,3)}
  else if(k==1){const gap=lerp(116,98,p),x=cl((m.gx??180)+(R()-.5)*260,a+gap/2,b-gap/2);m.gx=x;for(let z=a+4;z<b;z+=37)if(abs(z-x)>gap/2+17)rock(z,y-8+R()*16,21+R()*5);line(x,y-46,3)}
  else{rock(cl(180+(R()-.5)*90,a+50,b-50),y-20,lerp(40,50,R()),{va:.35});if(p>.25)fall(.5)}
@@ -55,23 +55,23 @@ const fall=d=>m.warn.push({t:-d,x:0});                    // 위에서 빨리 �
 function hit(o){if(g.P.inv>0||g.P.dodge>0||g.P.big>0)return;g.hurtP();m.sc=max(0,m.sc-60);if(o){o.dead=1;burst(o.x,o.y,o.r*1.3,12,G.smoke);for(let i=0;i<9;i++)g.ps.push({x:o.x,y:o.y,vx:(R()-.5)*260,vy:(R()-.5)*260,l:.7,r:o.r*.5,g:G.smoke,sm:1})}}
 function run(dt){const P=g.P,v=scroll(dt);m.sc+=v*dt/8;edges();
  if(m.s>m.next&&m.t<m.T-2.2)m.next=m.s+spawn();
- for(const w of m.warn){const was=w.t;w.t+=dt;if(was<0&&w.t>=0){const q=m.s+H;w.x=cl(P.x,mid(q)-wide(q)+34,mid(q)+wide(q)-34);FX.dive()}if(w.t>=.85&&!w.z){w.z=1;rock(w.x,-50,22,{f:2.1,va:4})}}m.warn=m.warn.filter(w=>!w.z);
+ for(const w of m.warn){const was=w.t;w.t+=dt;if(was<0&&w.t>=0){const q=m.s+H;w.x=cl(P.x,mid(q)-wide(q)+34,mid(q)+wide(q)-34);FX.dive()}if(w.t>=.85&&!w.z){w.z=1;rock(w.x,-50-g.up,22,{f:2.1,va:4})}}m.warn=m.warn.filter(w=>!w.z);
  // 벽: 닿으면 다치고 안쪽으로 밀려난다
  const l=wallAt(P.y,-1)+13,r=wallAt(P.y,1)-13;if(P.x<l||P.x>r){const s=P.x<l?1:-1,x=s>0?l:r;if(P.dodge<=0&&P.inv<=0){hit();P.tx=x+s*34;g.ps.push({x:x-s*8,y:P.y,vx:s*90,vy:-40,l:.5,r:16,g:G.smoke,sm:1})}P.x=x;P.tx=s>0?max(P.tx,x+4):min(P.tx,x-4)}
  for(const o of m.ob){const d=hypot(o.x-P.x,o.y-P.y);if(d<o.r*.82+5)hit(o);if(!o.ok&&!o.dead&&o.y>P.y){o.ok=1;if(d<o.r+26&&P.inv<=0){m.near++;m.sc+=40;say('아슬아슬! +40',P.x,P.y-46,.9);FX.dodge()}}}
  for(const q of m.co){q.t+=dt;const d=hypot(q.x-P.x,q.y-P.y);if(d<48){q.x+=(P.x-q.x)*min(1,dt*9);q.y+=(P.y-q.y)*min(1,dt*9)}if(d<22){q.dead=1;m.cn=(m.cn||0)+1;P.gold++;g.X.add('coin');m.sc+=10;FX.coin()}}
  P.score=floor(m.sc);if(m.t>=m.T){m.warn=[];P.out=.01;FX.power()}}
 function cliffs(){if(!EDGE)return;const k=m.ch-1;
- const strip=(img,dx,dy,A)=>{for(const side of[-1,1])for(let y=0;y<H;y+=A){const q=m.s-(y+A/2)+H,x=mid(q)+side*wide(q),v=mod(side<0?y-m.s:y-m.s+331,TH),sy=v*RH/TH,sh=A*RH/TH,sx=k*RW;
+ const strip=(img,dx,dy,A)=>{for(const side of[-1,1])for(let y=-A*Math.ceil(UPG()/A);y<H;y+=A){const q=m.s-(y+A/2)+H,x=mid(q)+side*wide(q),v=mod(side<0?y-m.s:y-m.s+331,TH),sy=v*RH/TH,sh=A*RH/TH,sx=k*RW;
   for(let o=0;o<2;o++){const h=o?sy+sh-RH:min(sh,RH-sy);if(h<=0)continue;const Y=o?y+(RH-sy)*TH/RH:y,z=h*TH/RH+.7;if(side<0)c.drawImage(img,sx,o?0:sy,RW,h,x-MID+dx,Y+dy,TW,z);else{c.save();c.translate(x+MID+dx,Y+dy);c.scale(-1,1);c.drawImage(img,sx,o?0:sy,RW,h,0,0,TW,z);c.restore()}}}};
  // 벽 그림 바깥쪽이 화면보다 좁을 때를 채운다
- c.globalAlpha=.4;strip(DARK,8,12,12);c.globalAlpha=1;for(const s of[-1,1])for(let y=0,A=8;y<H;y+=A){const q=m.s-(y+A/2)+H,x=mid(q)+s*(wide(q)+MID-3);if(s<0?x>-2:x<W+2){c.fillStyle=['#2f2a26','#4a2a1c','#1c1830'][k];s<0?c.fillRect(-20,y,x+20,A+1):c.fillRect(x,y,W+20-x,A+1)}}strip(I.wall,0,0,4)}
+ c.globalAlpha=.4;strip(DARK,8,12,12);c.globalAlpha=1;for(const s of[-1,1])for(let y=-8*Math.ceil(UPG()/8),A=8;y<H;y+=A){const q=m.s-(y+A/2)+H,x=mid(q)+s*(wide(q)+MID-3);if(s<0?x>-2:x<W+2){c.fillStyle=['#2f2a26','#4a2a1c','#1c1830'][k];s<0?c.fillRect(-20,y,x+20,A+1):c.fillRect(x,y,W+20-x,A+1)}}strip(I.wall,0,0,4)}
 function rocks(){const z=I.rock;if(!z.naturalWidth)return;for(const o of m.ob){const w=o.r*2.55;c.globalAlpha=.11;c.fillStyle='#04060a';for(const z of[1.05,.92,.78]){c.beginPath();c.ellipse(o.x+o.r*.3,o.y+o.r*.42,o.r*z,o.r*z*.95,0,0,T);c.fill()}c.globalAlpha=1;c.save();c.translate(o.x,o.y);
   if(o.f>1){c.globalCompositeOperation='lighter';for(let i=1;i<4;i++)put(G.f1,0,-i*14,o.r*(1.3-i*.2),.4);c.globalCompositeOperation='source-over';c.globalAlpha=1}c.rotate(sin(o.a)*.5);c.drawImage(z,o.k*160,(m.ch-1)*160,160,160,-w/2,-w/2,w,w);c.restore()}
  for(const w of m.warn)if(w.t>=0)g.lane(w.x,42);
  for(const q of m.co){c.save();c.translate(q.x,q.y);c.scale(max(.15,abs(cos(q.t*4))),1);c.drawImage(IC[g.coin()],-9,-9,18,18);c.restore()}}
 // 빠르기가 느껴지게 스치는 바람 줄
-function wind(){c.strokeStyle='#fff';c.lineWidth=1;const v=speed();for(let i=0;i<9;i++){const x=60+(i*71)%240,y=mod(i*173+m.s*1.9,H+160)-80;c.globalAlpha=.10+.12*prog();c.beginPath();c.moveTo(x,y);c.lineTo(x,y+v*.14);c.stroke()}c.globalAlpha=1}
+function wind(){c.strokeStyle='#fff';c.lineWidth=1;const v=speed();for(let i=0;i<9;i++){const x=60+(i*71)%240,y=mod(i*173+m.s*1.9,H+160+UPG())-80-UPG();c.globalAlpha=.10+.12*prog();c.beginPath();c.moveTo(x,y);c.lineTo(x,y+v*.14);c.stroke()}c.globalAlpha=1}
 
 /* ---------- 보물선 추격 ---------- */
 const HPS=13;                                             // 보물선 체력: 내 공격력으로 몇 초를 맞혀야 하는지
