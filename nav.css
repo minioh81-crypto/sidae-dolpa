@@ -6,8 +6,6 @@
 body[data-skin=steel] #nb{background:linear-gradient(#2b321f,#14180d);box-shadow:0 calc(var(--u)*-1.5) 0 #8c9a58,0 calc(var(--u)*-6) calc(var(--u)*14) #0007}body[data-skin=ceramic] #nb{background:linear-gradient(#1a2b55,#0b1430);box-shadow:0 calc(var(--u)*-1.5) 0 #5f97e6,0 calc(var(--u)*-6) calc(var(--u)*14) #0007}
 /* 메뉴가 보일 때는 화면을 그만큼 위로 */
 #w.nav>:is(#ug,#wr,#rc,#cf,#gc,#sy){bottom:var(--nb,0)}
-/* 뒤로 버튼은 돌아갈 곳(결과, 지도, 첫 화면)이 있을 때와 게임장, 능력치, 설정에서만 */
-#w:not(.ret) :is(#ug,#wr,#rc,#cf,#gc) .gh:has(+.nv) .bk{display:none}
 #cfh{width:100%;display:grid;gap:calc(var(--u)*7)}
 :is(#ug,#wr,#rc,#cf,#gc,#sy) .sb{flex:none;width:auto!important;margin-left:auto;height:calc(var(--u)*34);padding:0 .7em 0 .55em;display:flex;align-items:center;gap:.35em;font-size:1.05em;white-space:nowrap;border-radius:var(--r2);background:var(--chip)!important;color:var(--tot)!important;box-shadow:0 calc(var(--u)*3) 0 var(--ce),0 calc(var(--u)*5) calc(var(--u)*8) #0005!important}.sb+.au{margin-left:0!important}
 /* 작은 탭은 어느 화면에서나 맨 윗줄 바로 아래 */
