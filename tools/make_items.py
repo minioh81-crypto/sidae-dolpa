@@ -168,7 +168,8 @@ def _sat(g):
         ball((x,y,z),.13,steel(),g)
         for a in(-1,1):plate([[(x+a*.15,y-.08),(x+a*.33,y-.08),(x+a*.33,y+.08),(x+a*.15,y+.08)][::a]],mat('#2a70e0',.4,.2,.3),.02,.01,z,g)
 @w('#24508a')
-def _swal(g):plate('M20,4 Q23,10 23,15 Q31,17 37,27 Q29,24 24,25 L29,38 L20,30 L11,38 L16,25 Q11,24 3,27 Q9,17 17,15 Q17,10 20,4Z',mat('#1c2c5a',.5,.22),.08,.06,.16,g,.86,(0,0),-.5);plate('M20,10 Q22,16 22,22 L20,27 L18,22 Q18,16 20,10Z',mat('#ffffff',.1,.25),.08,.04,.3,g,.86,(0,0),-.5);ball((.24,.43,.42),.055,mat('#e84a3a',0,.3),g)
+def _swal(g):
+    for x,y,k in((-.38,-.16,.62),(.38,-.16,.62),(0,.06,.86)):rocket(g,x,y,k,0,'#dfe9f6','#2f7fe0')
 @w('#8a6a10')
 def _bomb(g):
     lathe([(.01,-.66),(.2,-.56),(.33,-.22),(.32,.1),(.16,.4),(.14,.46)],mat('#2a2c34',.7,.28),g,(0,0,.34));lathe([(.335,-.14),(.335,-.02)],mat('#ffcf3a',.1,.3),g,(0,0,.34))
@@ -184,12 +185,16 @@ def _ward(g):plate('M20,4 Q27,9 34,9 Q35,28 20,37 Q5,28 6,9 Q13,9 20,4Z',gold(),
 def _twin(g):
     for x,y,s,c,z in((-.36,-.18,.5,'#9a5aff',.12),(.36,-.18,.5,'#9a5aff',.12),(0,.08,.78,'#f0e0ff',.28)):plate('M20,3 L25,18 L36,30 L25,28 L20,35 L15,28 L4,30 L15,18Z',mat(c,.4,.2,.6),.08,.05,z,g,s,(x,y))
 @w('#0a4a58')
-def _drak(g):
-    G=gold();plate('M9,5 L15,13 H25 L31,5 L30,16 L34,21 L28,26 L25,35 H15 L12,26 L6,21 L10,16Z',G,.12,.08,.16,g,.86)
-    for x in(-.24,.24):ball((x,.12,.42),(.09,.06,.05),mat('#ff3a2a',0,.2,2.5),g,(0,0,x*1.6))
-    ball((0,-.12,.36),(.17,.28,.16),mat('#ffd878',1,.2),g)
-    for x in(-.07,.07):ball((x,-.3,.5),.03,dark(),g)
-    ball((0,-.52,.34),.13,mat('#6af4ff',0,.1,2.5),g)
+def _drak(g):   # 갈라진 뱃머리 사이의 거포
+    m=mat('#8494a4',.85,.3)
+    for a in(-1,1):plate([[(a*.12,-.66),(a*.5,-.6),(a*.62,-.05),(a*.42,.72),(a*.2,.3),(a*.12,.0)][::a]],m,.14,.07,.16,g);plate([[(a*.3,-.45),(a*.42,-.42),(a*.47,-.02),(a*.36,.36)][::a]],mat('#5af0ff',0,.2,1.6),.02,.02,.36,g)
+    ring((0,.12,.42),.24,.06,gold(),g);ball((0,.12,.42),.2,mat('#6af4ff',0,.08,2.4),g);ball((0,.12,.58),.08,mat('#ffffff',0,.1,4),g)
+    lathe([(.16,-.6),(.18,-.2),(.14,-.06)],dark(),g,(0,0,.34))
+@w('#4a0f3a')
+def _doom(g):   # 3연장 주포탑
+    plate([[(-.56,-.62),(.56,-.62),(.66,-.2),(.44,.06),(-.44,.06),(-.66,-.2)]],mat('#b03040',.5,.28,.1),.2,.08,.2,g);plate([[(-.46,-.5),(.46,-.5),(.5,-.38),(-.5,-.38)]],gold(),.04,.03,.46,g)
+    for x in(-.3,0,.3):
+        lathe([(.085,-.1),(.085,.5),(.105,.52),(.105,.66),(.06,.67)],mat('#3a3f4c',.9,.25),g,(x,0,.42));lathe([(.115,-.02),(.115,.08)],gold(),g,(x,0,.42));ball((x,.7,.42),.07,mat('#c88aff',0,.1,3.5),g)
 @w('#5a0c08')
 def _hfla(g):flame(g,'#e8301a','#ffb03a',.86);[plate([[(a*.32,.1),(a*.66,.52),(a*.5,.02)][::a]],gold(),.06,.03,.2,g) for a in(-1,1)]
 @w('#5a0c08')
@@ -293,7 +298,7 @@ def _clone():
     g=grp(-.35,.0);S='M20,1 L24,15 L38,29 L25,27 L20,35 L15,27 L2,29 L16,15Z'
     for x in(-.5,.5):plate(S,mat('#38c8ff',.2,.2,1,1,.75),.05,.05,-.2,g,.56,(x,-.18))
     plate(S,mat('#f0f4f8',.5,.22),.1,.07,.05,g,.8,(0,.06));ball((0,.2,.24),(.09,.2,.1),mat('#18b8e8',.1,.08,.8,1),g)
-ORDER=['fire','ice','bolt','wind','frost','mist','gun','ap','rocket','shot','laser','plasma','photon','sat','swal','bomb','spin','ward','twin','drak','hfla','hbom','hpla','clig','cmis','clas','ddrk','dneb','dhol','pearl','peach','cake','ginseng','moon','ammo','tool','fuel','raid','cell','bot','hole','clone']
+ORDER=['fire','ice','bolt','wind','frost','mist','gun','ap','rocket','shot','laser','plasma','photon','sat','swal','bomb','spin','ward','twin','drak','hfla','hbom','hpla','clig','cmis','clas','ddrk','dneb','dhol','pearl','peach','cake','ginseng','moon','ammo','tool','fuel','raid','cell','bot','hole','clone','doom']
 
 # ========== 낙하산과 조난자 ==========
 def canopy(ch):
@@ -358,8 +363,12 @@ if __name__=='__main__':
             f=f'{OUT}/{k}.png'
             if only and k not in only: continue
             reset(Z,Z,2.3);(W.get(k)or It[k])();shot(f)
+        if only and not all(os.path.exists(f'{OUT}/{k}.png') for k in ORDER):   # 몇 개만 다시 그릴 때는 나머지를 지금 모음에서 가져온다
+            old=Image.open(f'{HERE}/items.webp').convert('RGBA')
+            for i,k in enumerate(ORDER):
+                if not os.path.exists(f'{OUT}/{k}.png'):old.crop((i%7*Z,i//7*Z,i%7*Z+Z,i//7*Z+Z)).save(f'{OUT}/{k}.png')
         if all(os.path.exists(f'{OUT}/{k}.png') for k in ORDER):
-            S=Image.new('RGBA',(Z*7,Z*6))
+            S=Image.new('RGBA',(Z*7,Z*-(-len(ORDER)//7)))
             for i,k in enumerate(ORDER):S.paste(Image.open(f'{OUT}/{k}.png'),(i%7*Z,i//7*Z))
             S.save(f'{HERE}/items.webp',quality=88,method=6)
     if 'save' in a:
