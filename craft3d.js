@@ -178,18 +178,18 @@ function decks({J,Y,top,cone}){const[t,k,r,gn]=this.deck[this.rk<3?0:this.rk<5?1
 const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
  hawk:{lim:.17,cap:.11,thin:.16,nh:.5,sh:.16,dih:.07,zc:flat,up:v=>1+.3*hump(v,.44,.09),dn:()=>1,more:fin,fin:[.79,.97,.16]},
  star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]},
- tri:{lim:.19,cap:.11,thin:.2,nh:.8,nac:[.475,.1],sh:.6,dih:.05,zc:flat,up:()=>1,dn:()=>.9,more:fins,fin:[.82,.98,.15,.475],st:[{},{},{},{nac:[.52,.15]},{nac:[.47,.13],fin:null}]},   // 쌍동체가 집게발이 된다
+ tri:{lim:.12,cap:.09,thin:.2,nh:.85,nac:[.39,.07],sh:.45,dih:.06,zc:flat,up:v=>1+.35*hump(v,.3,.08),dn:()=>1,more:fins,fin:[.8,.98,.13,.39],st:[{},{},{},{nac:[.34,.1],up:v=>1+.35*hump(v,.42,.09),fin:[.78,.97,.15,.45]},{nac:[.33,.1],up:v=>1+.35*hump(v,.28,.09),fin:[.76,.92,.17,.45]}]},
  swal:{lim:.17,cap:.1,thin:.17,nh:.75,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.36,.1),dn:()=>1,more:fin,fin:[.8,.98,.15],fin5:[.6,.78,.13]},
  byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
  turt:{lim:.3,cap:.12,thin:.4,nh:0,sh:.3,dih:.03,zc:flat,up:()=>.55,dn:()=>.5,more:decks,dk:[[.36,.38,.42],[.52,.58,.64]],deck:[[.61,3,.085,[[0,.35],[0,.51]]],[.565,3,.1,[[0,.29],[0,.43],[0,.71]]],[.5,3,.09,[[0,.28],[0,.4],[0,.59],[0,.72]]]]},
  kite:{lim:.24,cap:.1,thin:.24,nh:0,sh:.24,dih:.1,zc:flat,up:v=>.7+.2*hump(v,.36,.1),dn:()=>.6},
- rag:{lim:.4,cap:.12,thin:.34,nh:0,sh:.42,dih:.07,zc:flat,up:()=>.5,dn:()=>.45,more:decks,dk:[[.9,.68,.3],[.95,.85,.6]],deck:[[.62,3,.1,[[0,.34],[0,.46]]],[.47,3,.11,[[.44,.44],[0,.67]]],[.52,3,.075,[[.345,.43],[.345,.64],[0,.79]]]]},
+ rag:{lim:.4,cap:.12,thin:.34,nh:0,sh:.42,dih:.07,zc:flat,up:()=>.5,dn:()=>.45,more:decks,dk:[[.9,.68,.3],[.95,.85,.6]],deck:[[.62,3,.1,[[0,.34],[0,.46]]],[.47,3,.11,[[.44,.44],[0,.67]]],[.52,4,.11,[[.34,.385],[.34,.52],[.57,.485],[.49,.66],[0,.7]]]],st:[{},{},{},{deck:[0,[.5,4,.1,[[.43,.45],[0,.7]]]]}]},
  come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]},
  // 의상과 세트인 기체: 용, 전투기, 함선(sets.js)
  sdrg:{one:1,lim:.13,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
  // 전투기와 함선은 단계마다 모양이 달라 st에 단계별로 바뀌는 값만 적는다(lim 몸 반너비, nac [가로 자리, 폭]과 nh 도톰한 곳, fin 꼬리날개)
- blaz:{lim:.22,cap:.13,thin:.17,nh:0,sh:.3,dih:.05,zc:flat,up:()=>.8,dn:()=>.7,more:fin,fin:[.76,.95,.18],st:[{},{lim:.3,nac:[.48,.08],nh:.7},{lim:.33,nac:[.55,.14],nh:.95},{lim:.37,nac:[.52,.14],nh:.95},{lim:.42,nac:[.62,.26],nh:.95}]},
- valk:{lim:.15,cap:.1,thin:.17,nh:0,sh:.15,dih:.09,zc:flat,up:v=>1+.3*hump(v,.42,.1),dn:()=>1,more:fin,fin:[.76,.94,.16],st:[{},{},{},{},{fin:null}]},
+ blaz:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16],st:[{nh:0},{nh:0},{},{nac:[.34,.12],nh:.6,fin:[.8,.97,.15]},{nac:[.34,.12],nh:.65,fin:[.67,.82,.15]}]},
+ valk:{lim:.14,cap:.1,thin:.17,nh:.55,nac:[.42,.09],sh:.14,dih:.06,zc:flat,up:v=>1+.35*hump(v,.38,.1),dn:()=>1,more:fin,fin:[.76,.94,.16],st:[{nh:0},{nh:0},{},{nac:[.34,.12],nh:.6,fin:[.8,.97,.15]},{nac:[.34,.12],nh:.65,fin:[.67,.82,.15]}]},
  ecli:{lim:.15,cap:.1,thin:.2,nh:0,sh:.9,dih:0,zc:flat,up:v=>1+.25*hump(v,.45,.12),dn:()=>1,more:fin,fin:[.78,.96,.15],st:[{sh:.15,dih:.06},{sh:.15,dih:.05},{thin:.28},{thin:.34},{thin:.4}]},
  infe:{lim:.6,cap:.14,thin:.5,nh:0,sh:.9,dih:0,zc:flat,up:()=>.5,dn:()=>.45,st:[{},{lim:.45,nac:[.3,.16],nh:.55},{lim:.42,nac:[.38,.18],nh:.6},{lim:.4,nac:[.38,.18],nh:.6},{lim:.42,nac:[.44,.2],nh:.65}]},
  sera:{lim:.24,cap:.1,thin:.5,nh:0,sh:.9,dih:0,zc:flat,up:v=>.42+.45*hump(v,.58,.08),dn:()=>.4,st:[]},
