@@ -14,6 +14,7 @@ const SIDE=(()=>{const b=$('bk'),x=b.getContext('2d'),Q=5;let w=0,h=0,X=0,Y=0,on
   let i=im[m[1]];if(!i){i=im[m[1]]=new Image;i.onload=paint;i.src=m[1]}if(!i.naturalWidth)return flat('#0a0a0e');flip(i,i.naturalWidth,i.naturalHeight);dark(id=='ho'?[.8,.87,.2]:[0,0,0])};
  return{fit(cw,ch){w=cw/Q;h=ch/Q;b.width=ceil(innerWidth/Q);b.height=ceil(innerHeight/Q);X=(b.width-w)/2;Y=(b.height-h)/2;on=X>.5||Y>.5;b.style.display=on?'':'none';paint()},
   menu(k){id=['in','ti','ug','cf','se','rc','wr','ho','gc','sy'].includes(k)?k:0;if(id)requestAnimationFrame(paint)},paint,
+  live(q){if(on&&id=='in'){flip(q,q.width,q.height);dark([0,0,0])}}, // 첫 화면의 움직임을 띠에도 비춘다
   sky(){if(!on||id||n++%2)return;flip(cv,cv.width,cv.height);const m=$('mp').classList.contains('on'),v=$('en').classList.contains('on');dark(v?[.75,.75,.75]:m?[.5,.6,.2]:[0,0,0])}}})();
 const fit=()=>{if(document.activeElement?.tagName=='INPUT')return; // 이름을 적을 때 휴대폰 자판이 화면을 줄여도 게임은 그대로 둔다
  const w=min(innerWidth,innerHeight*9/16),h=Math.round(w*16/9);$('w').style.cssText=`left:${Math.round((innerWidth-w)/2)}px;top:${Math.round((innerHeight-h)/2)}px;transform:none;width:${w}px;height:${h}px;--u:${w/360}px`;K=min(KM,(devicePixelRatio||1))*w/W;cv.width=W*K;cv.height=H*K;SIDE.fit(w,h)};addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{fit();scrollTo(0,0)},350));fit();
@@ -35,6 +36,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}c
 /* ========== 설정 ========== sen 이동 감도(%), bg 음악, fx 효과음, shk 흔들림, fl 번쩍임(0 끔, 1 약하게, 2 보통), sw 버튼 좌우 바꾸기, brd 탑승 장면(0 끔, 1 처음만, 2 항상) */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?1:2,opt={bg:100,fx:100,sen:100,vib:1,shk:calm,fl:calm,sw:0,brd:2,...store.get().opt};
 {const o=store.get().wr?.o||{};for(const s in CSET)if(o[s])IM.push(...setPics(s)),got[s]=1;loads.push(...IM.map(n=>pic(n).then(i=>{I[n]=i;tick()})),...U.loads.map(p=>p.then(tick)))}
+const TI=TITLE({motion:()=>({mv:LV[opt.shk],fl:LV[opt.fl]}),side:q=>SIDE.live(q)});loads.push(TI.load);
 const LV=[0,.4,1],vib=n=>{if(opt.vib)navigator.vibrate?.(n)},btnX=()=>opt.sw?{d:318,u:42}:{d:42,u:318};
 function vol(){if(!AC)return;mg.gain.setTargetAtTime(.42*opt.bg/100*(S=='pause'?.3:1),AC.currentTime,.1);sg.gain.setTargetAtTime(.9*opt.fx/100,AC.currentTime,.05)}
 
@@ -452,9 +454,12 @@ $('dl').onclick=()=>{audio();next()};
 HR.say(CX);HR.build($('pk'),k=>{who=k;audio();FX.btn();save();title()});
 const ME=PLAYER({store,stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()}});
 function title(){S='title';show('ti');HO.draw();ME.draw();music(bgm());flame(false);HR.layout($('pk'),who,k=>{const v=GR.plv(k);return{l:v.l,q:v.l<30?v.x/v.n:1}});$('ab').innerHTML=HR.about(who);$('cb').innerHTML=badge()}
-/* 첫 화면: 접속할 때마다 두 그림 중 하나가 무작위로 뜬다 */
-function intro(){$(Math.random()<.5?'ia':'ib').classList.add('on');show('in')}
-$('is').onclick=()=>{audio();FX.btn();title();ME.first()};
+/* 첫 화면(title.js): 접속할 때마다 두 그림 중 하나가 무작위로 뜬다. 첫 터치에 용이 깨어나며 음악이 나오고, 한 번 더 누르면 시작한다.
+   음악은 1장 보스 곡을 조금 느리게 쓴다. 소리가 이미 되는 기기, 소리를 끈 사람은 터치 없이 깨어난다 */
+function intro(){show('in');TI.open();music('bossbgm',.92);audio();if(AC)AC.onstatechange=()=>AC.state=='running'&&setTimeout(wake,300);setTimeout(()=>(!AC||muted||!opt.bg||AC.state=='running')&&wake(),900)}
+function wake(){if(!TI.wake())return false;snd('roar',.8,.8);if(LV[opt.fl])vib(40);return true}
+$('is').onclick=()=>{audio();if(!wake()&&TI.go(()=>{title();ME.first()}))FX.btn()};
+addEventListener('click',e=>{if(TI.st>=0&&!$('w').contains(e.target))$('is').click()}); // 긴 휴대폰의 위아래 띠를 눌러도 된다
 const badge=()=>`<img src="img/${cr}${art(rank)}.webp" alt=""><span>${CR[cr].n} ${rank}단계</span><b>기체 고르기</b>`;
 /* 기체 고르기(pick.css): 위에는 고른 기체, 아래에는 용, 전투기, 우주선 순서로 모든 기체. see 살펴보는 기체(잠긴 기체도 볼 수 있다) */
 let cfBack=title;
