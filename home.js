@@ -28,11 +28,11 @@ function draw(){const c=g.era,m=HM[c],L=lvs(c),l=L[6],u=v=>`calc(var(--u)*${v})`
  $('hg').textContent='금화 '+g.gold.toLocaleString('en-US');$('hn').textContent=nest?m.b:m.t;$('hl').textContent=nest?`${m.at[6][0]} ${l}단계`:`마을 ${Math.min(...L)}단계 · 건물 합 ${L.reduce((a,b)=>a+b,0)}/28`;$('vu').innerHTML=MI('up')+'건물 승급';$('vu').classList.toggle('nw',g.vil.ready(c));
  BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span>${t}<em>${L[i]}</em><small>${WHAT[i]}</small></span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.classList.toggle('vr',g.vil.can(c,i));o.setAttribute('aria-label',`${t} ${L[i]}단계`+(t==d?'':', '+d))});$('tv').textContent=ro(m.n);
  const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(256);
- $('hgo').textContent=g.ch+'장 출격';$('hp').src=`img/${g.who}.webp`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
+ {const n=g.next();$('hgo').innerHTML=`${g.ch}장 출격<small>${n?`다음 ${g.ch}-${n} · 10곳 중 ${g.done(g.ch)}곳 돌파`:'10곳 모두 돌파!'}</small>`}$('hp').src=`img/${g.who}.webp`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
 $('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.era&&!e.target.disabled){g.btn();const k=g.last(n,g.seen().c?.[n]);k?(g.take(k),open()):g.go(n);$('hh'+n)?.focus()}};
 const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
 $('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
 $('vu').onclick=()=>{g.btn();g.vil.open()};
 $('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,raise,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},spot:(i,c=g.era)=>HM[c].at[i][0]}};
+return{open,draw,on,raise,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};
