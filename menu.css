@@ -76,3 +76,5 @@ body[data-skin=ceramic] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy,#px,#nd,#ts,#ho,#ti,#mp,
 .gr>div{--k:#8d98a8;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--k) 60%,var(--cs1)),var(--cs1));border:0;border-radius:var(--r);box-shadow:0 0 0 calc(var(--u)*2) var(--k)}.gr .k-l{--k:#f09a10}.gr .k-r{--k:#2f86ea}.gr .k-c{--k:#46a470}.gr .k-f{--k:#a552e6}.gr .k-g{--k:#d9a520}.gr .k-l,.gr .k-f,.gr .k-r{box-shadow:0 0 0 calc(var(--u)*2) var(--k),0 0 calc(var(--u)*16) var(--k)}
 .gr em{align-self:flex-start;padding:.3em .6em;border-radius:calc(var(--u)*6);background:color-mix(in srgb,var(--k) 84%,#000);color:#fff;text-shadow:none;font:400 .74em/1 var(--f)}.gr b{color:var(--tx)}.gr small{color:color-mix(in srgb,var(--k) 62%,#000)}
 #gc .gt{padding:calc(var(--u)*6) calc(var(--u)*12) calc(var(--u)*12);border-radius:var(--r);background:var(--cd);color:var(--tx)}.gt :is(th,td){border-color:var(--em)}.gt .k-l th{color:#a86200}.gt .k-r th{color:#1a62ba}.gt .k-f th{color:#7b2fbd}
+/* 기체 꾸미기는 다섯 가지씩이라 다섯 칸 */
+#wr[data-t=j] .wl.w5{grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*5)}
