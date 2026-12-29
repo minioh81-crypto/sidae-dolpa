@@ -10,8 +10,15 @@ const mk=(w,h,f)=>{const o=document.createElement('canvas');o.width=w;o.height=h
 function icons(){const s=I.icons;if(s.naturalWidth<CELL*7)return;SHEET.forEach((k,i)=>{IC[k]=mk(CELL,CELL,q=>q.drawImage(s,-(i%7)*CELL,-floor(i/7)*CELL))});for(const k in ART){IC[k]=IC[ART[k]];SH[k]=SH[ART[k]]=SH[ART[k]]||shade(IC[k],84,84)}for(const k of['hole','clone'])SH[k]=shade(IC[k],84,84)}
 const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peach:'체력 회복',tool:'체력 회복',bot:'체력 회복',cake:'금화 자석',ginseng:'거대 변신',moon:'방패',fuel:'빠른 연사',raid:'폭격 지원',hole:'블랙홀',clone:'분신'},HUE={power:'#ff9a5a',heal:'#ff8a98',magnet:'#ffd76a',shield:'#7ab8ff',big:'#ffd23a',rapid:'#ffe23a',strike:'#ff7a5a',hole:'#c89aff',clone:'#7ae0ff'};
 
-/* ========== 무기 아이콘 ========== 떨어질 때 한 가지로 정해지고 바뀌지 않는다. KEEP: 지금 든 무기가 나올 확률(강화할 기회), 나머지 셋이 남은 확률을 똑같이 나눈다 */
-const KEEP=.4;
+/* ========== 무기 아이콘 ========== 떨어질 때 한 가지로 정해지고 바뀌지 않는다. 한 판의 처음 두 번은 보급지가 양옆에 둘씩 나와 네 무기를 모두 한 번씩 보여 준다(lap).
+ 처음 둘은 새 무기, 다음 둘은 남은 새 무기와 처음 들고 나온 무기다. 그 뒤로는 하나씩 나온다(roll). KEEP: 지금 든 무기가 나올 확률(강화할 기회), 나머지 셋이 남은 확률을 똑같이 나눈다 */
+const KEEP=.5,SIDE=84;
+// 아직 보여 주지 않은 무기는 P.wq에 남는다. 이번에 내놓을 [무기 번호, 가로 자리]를 돌려주고, 다 보여 줬으면 빈 목록이다
+const left=()=>{const P=g.P;if(!P.wq){const L=CR[g.kit()].wp,s=max(0,L.indexOf(P.wp)),o=L.map((w,i)=>i).filter(i=>i!=s);for(let i=o.length-1;i>0;i--){const j=R()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}P.wq=[...o,s]}return P.wq};
+// 다른 무기는 잠깐(HOLD초) 머물러야 바뀐다. 피하다가 스쳐서 바뀌는 일을 막는다. 지금 든 무기는 닿으면 바로 강화된다
+const HOLD=.3;
+function touch(i,on,dt){if(i.t<=.3)return false;if(on&&weapon(i)==g.P.wp)return true;i.hd=on?(i.hd||0)+dt:max(0,(i.hd||0)-dt*2);return i.hd>=HOLD}
+function lap(){const s=R()<.5;return left().splice(0,2).map((w,i)=>[w,!i==s?SIDE:W-SIDE])}
 function roll(){const L=CR[g.kit()].wp,n=L.indexOf(g.P.wp);if(n<0)return R()*4|0;if(R()<KEEP)return n;return(n+1+(R()*3|0))%4}
 const weapon=i=>CR[g.kit()].wp[i.w%4];
 
@@ -23,7 +30,7 @@ const PAD=330,SYM=110,WD=[132,100,128],ER=[25,20,20],LY=[58,62,46],PS=[];let SY=
 const altar=()=>AL=AL||mk(PAD,PAD,q=>{q.drawImage(I.supply,0,0);q.globalCompositeOperation='destination-in';const m=mk(PAD,PAD,z=>{const b=(x,y,r,k)=>{const f=z.createRadialGradient(x,y,r*k,x,y,r);f.addColorStop(0,'#000');f.addColorStop(1,'#0000');z.fillStyle=f;z.fillRect(0,0,PAD,PAD)};b(165,165,100,.7);for(let i=0;i<9;i++){const a=i*T/9+.3;b(165+cos(a)*70,165+sin(a)*70,34+i*5%3*7,.1)}});q.drawImage(m,0,0)});
 const flow=()=>[g.boss?92:58,g.boss?86:52,46][g.ch-1],now=()=>performance.now()/1000,ready=()=>I.supply.naturalWidth>=PAD*4;
 // 무기가 나오면 화면 위에서 보급지가 흘러 들어온다. 이미 있는 보급지와 겹치지 않게 자리를 고른다. 무기를 떨어뜨린 자리(x,y)에서 빛이 날아가 알려 준다
-function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.x,74,W-74),y=-62-g.up;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
+function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.px??i.x,74,W-74),y=-62-g.up;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
  i.x=x;i.y=y;i.vx=0;i.vy=flow();i.t=1;const p={i,x,y,w:weapon(i),ch:g.ch,t:0,fx,fy};pads.push(p);return i}
 function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||!ready())return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.supply,n%12*SYM,PAD+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
 // 배경 바로 위에 그리는 부분(각 장의 backdrop이 부른다)
@@ -42,6 +49,7 @@ function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,
  c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,r*1.7+2*sin(t*5),.4);c.globalCompositeOperation='source-over';
  c.globalAlpha=.6;c.fillStyle='#0b0d14';c.beginPath();c.arc(i.x,y,r-2,0,T);c.fill();
  c.strokeStyle=k;c.lineWidth=2.2;for(let j=0;j<3;j++){const a=t*1.2+j*T/3;c.globalAlpha=.95;c.beginPath();c.arc(i.x,y,r,a,a+1.35);c.stroke()}const u=t*.7%1;c.lineWidth=1.6;c.globalAlpha=.7*(1-u);c.beginPath();c.arc(i.x,y,r+u*24,0,T);c.stroke();
+ if(i.hd>0){c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(i.x,y,r+5,-PI/2,-PI/2+T*min(1,i.hd/HOLD));c.stroke()}
  c.globalAlpha=1;sym(w,i.x,y,40+1.5*sin(t*5));tx(WP[w].n+(same&&g.P.lv<5?' 강화':''),cl(i.x,40,W-40),y+LY[n],12.5,same?'#8effd8':k,'center')}
 // 얻는 순간: 무기가 떠올라 기체로 빨려 든다. 보급지는 빈 채로 흘러간다
 let tk=[];const take=i=>{tk.push({w:weapon(i),x:i.x,y:i.y,t:0})};
@@ -74,4 +82,4 @@ function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34
  if(!L.length){const o=(R()-.5)*50;L=[{x:P.x+o,y:-24}]}
  L.forEach((e,j)=>out.push(arcAt(0,0,0,0,{v:1,lv,l,j,from:j?pt(L[j-1]):muz(),to:pt(e)})));
  if(lv>3)for(const m of[-1,1])out.push(arcAt(0,0,0,0,{v:1,lv:lv-2,l,j:1,from:muz(m),to:pt(L[0])}));return out}
-return{NAME,icons,roll,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
+return{NAME,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
