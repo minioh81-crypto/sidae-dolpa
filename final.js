@@ -12,7 +12,7 @@ function make(ch,df,want){const f=g.flags,id=ch+'-'+df,first=want?want=='first':
  if(w.egg){const e=g.egg.pick(ch);g.egg.give(e.k,w.egg);o.push({t:'egg',e:e.k,n:e.n+'의 알 조각',v:w.egg+'개',c:e.c})}
  return{first,big:w.k=='big',list:o}}
 let on=0,q=null,t=0,to=-1,raf=0,last=0,ps=[],done=null;
-function open(o,boss,f){q=o;done=f;t=0;to=-1;ps=[];last=performance.now();on=1;g.show(null);const s=$('fc');
+function open(o,boss,f){if(!I.final)return void g.pic('final').then(i=>{I.final=i;open(o,boss,f)});q=o;done=f;t=0;to=-1;ps=[];last=performance.now();on=1;g.show(null);const s=$('fc');
  s.innerHTML=`<canvas id="fcc" aria-hidden="true"></canvas><button id="fct" aria-label="상자 열기"></button><h2>${boss}의 보물</h2><p id="fcp">${o.first?'처음 이긴 특별 보상! ':''}상자를 눌러서 열어 보세요</p><div id="fcr" hidden aria-live="polite"></div>`;
  s.classList.add('on');document.body.classList.add('fco');$('fct').onclick=tap;$('fct').focus({preventScroll:true});cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function tap(){if(to>=0||t<.45)return;to=t;FX.win();g.snd('evolve',.9,1.05);g.boom();$('fct').hidden=true;$('fcp').hidden=true;

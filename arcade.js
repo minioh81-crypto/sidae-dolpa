@@ -5,7 +5,7 @@
 const ARCADE=g=>{
 const{sin,cos,PI,min,max,floor,abs,hypot,random:R}=Math,T=PI*2,{W,H,c,G,put,tx,cl,lerp,FX,burst,DEF,SP,IC,snd}=g;
 let D={run:{s:0,t:0},ship:{n:0},day:{d:'',s:0,b:0},w:{}},m=null;
-const UPG=()=>g.up,num=n=>floor(n).toLocaleString('en-US'),pic=n=>{const i=new Image;i.src='img/'+n+'.webp?v=1';return i},I={wall:pic('canyon'),rock:pic('rocks'),ship:pic('tship')};
+const UPG=()=>g.up,num=n=>floor(n).toLocaleString('en-US'),I={wall:new Image,rock:new Image,ship:new Image};LATER.arcade=()=>Promise.all([['wall','canyon'],['rock','rocks'],['ship','tship']].map(([k,n])=>LATEPIC(I[k],`img/${n}.webp?v=1`)));
 const say=(s,x=180,y=250,l=1.5)=>g.fx.push({x,y,l,s});
 
 /* ========== 상금 ========== 놀이마다 하루 세 번까지 상금이 있다. 그 뒤에는 주운 금화만 받는다 */
