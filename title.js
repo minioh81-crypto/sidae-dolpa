@@ -4,7 +4,7 @@
 // 깨어나면 숨을 들이쉬고(0.55초) 브레스를 뿜는다: 붉은 용은 정면으로, 푸른 용은 보고 있는 오른쪽부터 온 화면으로. 번쩍임 설정이 0이면 브레스를 하지 않는다.
 // 그림을 바꾸면 PIC의 좌표(그림 너비, 높이를 1로 본 자리)와 tools/make_title.py의 BOX를 맞춘다.
 const TITLE=g=>{
-const $=id=>document.getElementById(id),k=Math.random()<.5?'red':'blue',el=$(k=='red'?'ia':'ib');
+const $=id=>document.getElementById(id),k=window.TK||'red',el=$(k=='red'?'ia':'ib');
 const PIC={red:`
 const vec2 E1=vec2(.537,.3266),E2=vec2(.617,.3266),CH=vec2(.578,.445),HD=vec2(.572,.27),GEM=vec2(.4995,.619);const vec3 EC=vec3(1.,.24,.08),SKY=vec3(1.,.32,.2),GC=vec3(1.,.25,.12);
 vec2 wing(vec2 u){float l=smoothstep(.43,.0,u.x)*smoothstep(.42,.27,u.y),r=smoothstep(.72,1.02,u.x)*smoothstep(.5,.36,u.y);return vec2(0.,.014*sin(T*1.5-l*1.3)*l+.012*sin(T*1.5-r*1.1)*r);}

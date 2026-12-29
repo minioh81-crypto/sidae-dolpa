@@ -27,22 +27,37 @@ addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{f
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},IM=['icons','supply','loot','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['bgm','bgm2','boss2','bgm3','boss3','bossbgm','fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
-const raw={},B={};let AC,mg,sg,bus,nz,muted=false,done=0;const tick=()=>{$('lt').textContent=`불러오는 중 ${Math.round(++done/(IM.length+U.loads.length)*100)}%`};
+const I={},IM=['icons','supply','loot','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const raw={},B={};let AC,mg,sg,bus,nz,muted=false;
 // 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 빈 그림을 써서 게임이 멈추지 않게 한다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
 const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;return o};
 const pic=(n,again)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>again?r(/_[jr]$/.test(n)?i:blank()):setTimeout(()=>r(pic(n,1)),500);i.src=`img/${n}.webp${fv(n)}${again?(fv(n)?'&':'?')+'r=1':''}`});
-const loads=[];
+/* 불러오기는 네 걸음이다. 첫 화면 그림(title.js) → 지금 하던 장과 기체에 필요한 그림(now) → 효과음 → 나머지(rest).
+   첫 화면은 첫 걸음만 끝나면 바로 뜨고, 나머지는 노는 동안 뒤에서 받는다. LD.st는 0 받는 중, 1 마을과 하던 장을 할 수 있음, 2 모두 받음.
+   아직 안 온 그림이 필요한 곳(메뉴, 다른 장, 게임장)은 LOAD.need(하려던 일)로 감싼다. 다 받았으면 바로 하고, 아니면 잠깐 기다렸다가 저절로 이어서 한다 */
+const LOAD=(()=>{let st=0,n=0,m=1,f=null;const e=$('lw'),pct=()=>{const p=Math.round(n/m*100);e.querySelector('b').textContent=`그림을 가져오는 중 ${p}%`;e.querySelector('u').style.width=p+'%'},hide=()=>{f=null;e.classList.remove('on')};
+ e.onclick=hide; // 기다리기 싫으면 눌러서 그만둔다
+ return{get st(){return st},all(a){n=0;m=a.length||1;pct();return Promise.all(a.map(p=>p.then(()=>{n++;pct()})))},at(k,g){if(st>=k)return g();f=[k,g];pct();e.classList.add('on')},need:g=>LOAD.at(2,g),drop(k){if(f&&f[0]==k)hide()},
+  to(k){st=k;if(f&&f[0]<=k){const g=f[1];hide();g()}}}})();
 // 의상과 세트인 기체(sets.js)의 그림은 의상을 산 세트만 받는다. 사면 바로 받고, 다 오면 기체가 열린다
 const got={},setPics=s=>CSET[s].c.flatMap(k=>[1,2,3,4,5].map(a=>k+a)),getSet=s=>got[s]||(got[s]=Promise.all(setPics(s).map(n=>pic(n).then(i=>{I[n]=i}))).then(()=>{got[s]=1}));
 // 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
-for(const n of SN)fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{});
+// 음악은 그 장에 갔을 때만 받는다(music이 부른다)
+const sget={},getS=n=>sget[n]=sget[n]||fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{delete sget[n]});
 const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('sidae1',JSON.stringify({...store.get(),...o}))}catch{}}};
 
 /* ========== 설정 ========== sen 이동 감도(%), bg 음악, fx 효과음, shk 흔들림, fl 번쩍임(0 끔, 1 약하게, 2 보통), sw 버튼 좌우 바꾸기, brd 탑승 장면(0 끔, 1 처음만, 2 항상) */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?1:2,opt={bg:100,fx:100,sen:100,vib:1,shk:calm,fl:calm,sw:0,brd:2,...store.get().opt};
-{const o=store.get().wr?.o||{};for(const s in CSET)if(o[s])IM.push(...setPics(s)),got[s]=1;loads.push(...IM.map(n=>pic(n).then(i=>{I[n]=i;tick()})),...U.loads.map(p=>p.then(tick)))}
-const TI=TITLE({motion:()=>({mv:LV[opt.shk],fl:LV[opt.fl]}),side:q=>SIDE.live(q)});loads.push(TI.load);
+const TI=TITLE({motion:()=>({mv:LV[opt.shk],fl:LV[opt.fl]}),side:q=>SIDE.live(q)});
+const FOE=[,['e1','e2','e3','e4','seol3','heuk3'],['swal3','byeo3','hawk3','bomber','ship','wship','fort','feng','tur','ocean','storm','z1','z2','z3'],['s1','s2','s3','s4','stn','abyss','space','e2','fort','star5']]; // 장마다 적, 보스(bosses.js가 엮는 그림), 배경, 구해 주는 동료(rescue.js)에 쓰는 그림
+const need=()=>{const o=store.get(),h=CX[o.ch]?o.ch:1,k=CR[o.cr]?o.cr:'mir',j=CR[k].jet||1,w=o.wr||{},worn=JSON.stringify(w.p||{}); // 저장된 기체, 장, 입은 장비로 먼저 받을 그림을 정한다
+ const now=new Set(['icons','supply','loot','bh','body','fin','gem','bt','back',...FOE[h],...FOE[j],...IM.filter(n=>[k,'mir'].includes(n.replace(/\db?$/,''))||HK.includes(n.split(/[_-]/)[0])||n.startsWith('g_')&&worn.includes(`"${n.slice(2)}"`))]);
+ if(IM.some(n=>n.startsWith('g_')&&now.has(n)))IM.forEach(n=>n.startsWith('g_')&&now.add(n)); // 장비 겉그림은 한 장으로 모아 쓰므로 함께 받는다
+ const sets=Object.keys(CSET).filter(s=>w.o?.[s]),mine=sets.filter(s=>CSET[s].c.includes(k));mine.forEach(s=>setPics(s).forEach(n=>now.add(n)));
+ return{h,j,now:[...now],sets,mine,rest:IM.filter(n=>!now.has(n))}};
+const grab=n=>pic(n).then(i=>{I[n]=i});
+// 한 번에 넷씩만 받아서, 그사이 마을이나 전투가 급히 찾는 그림이 밀리지 않게 한다
+const queue=l=>{const w=l.map(n=>{let r;const p=new Promise(q=>r=q);p.go=()=>grab(n).then(r);return p}),q=[...w],run=()=>q.shift()?.go().then(run);for(let i=0;i<4;i++)run();return w};
 const LV=[0,.4,1],vib=n=>{if(opt.vib)navigator.vibrate?.(n)},btnX=()=>opt.sw?{d:318,u:42}:{d:42,u:318};
 function vol(){if(!AC)return;mg.gain.setTargetAtTime(.42*opt.bg/100*(S=='pause'?.3:1),AC.currentTime,.1);sg.gain.setTargetAtTime(.9*opt.fx/100,AC.currentTime,.05)}
 
@@ -56,7 +71,7 @@ function audio(){if(lay)return;if(AC){AC.resume();return}try{AC=new(window.Audio
 const pre=n=>{try{new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,44100).decodeAudioData(raw[n].slice(0),b=>{B[n]??=b},()=>{})?.catch?.(()=>{})}catch{}};
 const dec=n=>AC.decodeAudioData(raw[n].slice(0),b=>{B[n]=b;if(n==want)music(want,wantR)},()=>{}).catch(()=>{});
 let want=null,wantR=1,cur=null,lastS={},fl=null;
-function music(n,rate=1){want=n;wantR=rate;if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);o.s.stop(AC.currentTime+1.2);cur=null}
+function music(n,rate=1){want=n;wantR=rate;if(n)getS(n);if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);o.s.stop(AC.currentTime+1.2);cur=null}
  if(!n)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.loop=true;s.playbackRate.value=rate;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+.6);s.connect(g).connect(mg);s.start();cur={n,s,g}}
 const gate=(k,g)=>{if(!AC||AC.currentTime-(lastS[k]??-9)<g)return false;lastS[k]=AC.currentTime;return true};
 function snd(n,v=1,rate=1,gap=.05){if(!AC||!B[n]||!gate(n,gap))return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.playbackRate.value=rate*(.94+R()*.12);g.gain.value=v;s.connect(g).connect(sg);s.start()}
@@ -145,8 +160,10 @@ const wide=(k=cr,r=rank)=>EQ[r-1]/fill(k+art(r,k)),scale=()=>wide()/84;
 // 이무기 머리 그림 끝에 남은 흐린 목 토막을 지운다. 목은 neckOf가 몸통 그림으로 잇는다
 function headCut(){const i=I.bh;if(i.cut)return;const w=i.naturalWidth,h=i.naturalHeight,o=document.createElement('canvas'),x=o.getContext('2d');o.width=o.naturalWidth=w;o.height=o.naturalHeight=h;x.drawImage(i,0,0);const g=x.createRadialGradient(w/2,w*.04,w*.24,w/2,w*.04,w*.38);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,0,w,h);o.cut=1;I.bh=o}
 function models(){headCut();IT.icons();if(Craft3D.ok)model(cr,rank);
- const tint=(n,k,a)=>{const i=I[n],w=i.naturalWidth,h=i.naturalHeight,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(i,0,0);if(k){x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=k;x.fillRect(0,0,w,h)}return o};
- for(const k in DEF){const d=DEF[k];if(d.sb)continue;SP[k]=tint(d.i,d.tint,.42);SP[k+'w']=tint(d.i,'#fff',.85)}}
+ tints()}
+// 적의 물든 그림. 뒤늦게 받은 그림은 다 온 뒤에 한 번 더 불러 채운다
+function tints(){const tint=(n,k,a)=>{const i=I[n],w=i.naturalWidth,h=i.naturalHeight,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(i,0,0);if(k){x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=k;x.fillRect(0,0,w,h)}return o};
+ for(const k in DEF){const d=DEF[k];if(d.sb||SP[k]||!I[d.i])continue;SP[k]=tint(d.i,d.tint,.42);SP[k+'w']=tint(d.i,'#fff',.85)}}
 const save=()=>{const o=AK.m?.old;if(!o)Object.assign(mine(cr),{r:rank,t:top});store.set({mg:AK.data,x:X.data,who,gold,pl:GR.pl,stars,stars2,stars3,seen2,seen3,ch:ed?ec:AK.m?mc:ch,cr:o?o.cr:cr,own,frag,frag2,frag3,wr:WR.data,more:PL.data,gc:GC.data,vb:VL.data})};
 
 /* ========== 무기: 중간 적이 떨어뜨리는 무기 아이콘으로 바꾼다(items.js) ========== */
@@ -520,7 +537,7 @@ function title(hit){S='title';show('ti');$('hb').classList.remove('on');HO.draw(
 function intro(){show('in');TI.open();music('bossbgm',.92);setTimeout(()=>(muted||!opt.bg)&&wake(),900)}
 function wake(){if(!TI.wake())return false;if(!TI.on){snd('roar',.8,.8);return true}
  if(AC){TITLE.sound(AC,sg,B,nz,TI.breath);mg.gain.setTargetAtTime(mg.gain.value*.3,AC.currentTime+.4,.08);setTimeout(vol,2400)}setTimeout(()=>vib([90,30,260]),540);return true}
-$('is').onclick=()=>{audio();if(!wake()&&TI.go(()=>ME.fresh()?title():home()))FX.btn()};
+$('is').onclick=()=>{audio();if(wake())return;if(!LOAD.st)return LOAD.at(1,()=>$('is').click());if(TI.go(()=>ME.fresh()?title():home()))FX.btn()};
 addEventListener('click',e=>{if(TI.st>=0&&!$('w').contains(e.target))$('is').click()}); // 긴 휴대폰의 위아래 띠를 눌러도 된다
 /* 기체 고르기(pick.css): 위에는 고른 기체, 아래에는 용, 전투기, 우주선 순서로 모든 기체. see 살펴보는 기체(잠긴 기체도 볼 수 있다) */
 let cfBack=title;
@@ -545,8 +562,8 @@ const CHN=CX.map(q=>q.info.title),stN=()=>stOf(ch),xy=()=>CI().xy||XY,openC=n=>n
 let at=0;const era=()=>CR[cr].jet||1,place=v=>{at=v;U.wear(v||ch)};
 const setCh=n=>{ch=n;place(0);ST=stgs(n);N=1};
 // 2장에 처음 들어가면 실버 머스탱을, 3장에 처음 들어가면 샛별을 만난다
-function goCh(n,to=()=>map()){setCh(n);const k=n==2&&!seen2?'hawk':n==3&&!seen3?'star':0;if(k){n==2?seen2=true:seen3=true;S='map';music(bgm());meet(k,to);save()}else{save();to()}}
-$('ct').onclick=e=>{const n=+e.target.dataset.h;if(n==4&&!e.target.disabled){audio();FX.btn();return edMenu()}if(n&&n!=ch&&!e.target.disabled){audio();FX.btn();goCh(n);$('h'+n).focus()}};
+function goCh(n,to=()=>map()){if(n!=ch&&LOAD.st<2)return LOAD.need(()=>goCh(n,to));setCh(n);const k=n==2&&!seen2?'hawk':n==3&&!seen3?'star':0;if(k){n==2?seen2=true:seen3=true;S='map';music(bgm());meet(k,to);save()}else{save();to()}}
+$('ct').onclick=e=>{const n=+e.target.dataset.h;if(n==4&&!e.target.disabled){audio();FX.btn();return LOAD.need(edMenu)}if(n&&n!=ch&&!e.target.disabled){audio();FX.btn();goCh(n);$('h'+n).focus()}};
 function map(n){if(ed)edEnd();mgLeave();place(0);S='map';show('mp');music(bgm());flame(false);boss=null;if(n)sel=n;else{sel=1;while(sel<10&&stN()[sel])sel++}drawMap();PL.onMap()}
 // 그 장에서 돌파한 스테이지 수
 const wonN=c=>Object.values(stOf(c)).filter(v=>v>0).length;
@@ -561,7 +578,7 @@ function shop(){S='map';NAV.go('craft.up')}
 const GC=GACHA({get vil(){return VL},I,wear:WR,FX,save,show:id=>show(id),btn(){audio();FX.btn()},get ch(){return at||ch},get gold(){return gold},set gold(v){gold=v},
  shards:()=>[['heuk',1,frag],['byeo',2,frag2],['come',3,frag3]].map(([id,c,v])=>({id,n:CR[id].n,open:openC(c),v:min(NEED,v),max:NEED,add(){c==1?frag++:c==2?frag2++:frag3++}}))});
 /* ========== 홈 화면: 둥지, 격납고, 정거장 (home.js) ========== */
-const HO=HOME({face:w=>WR.face(w),whoosh(k){noise(.6,170,620,.1*k,'lowpass',1.2)},done:c=>wonN(c),get vil(){return VL},CR,I,C3:Craft3D,LF,art,model,solid,josa,show:id=>show(id),pop:o=>PL.pop(o),won(h,p){FX.win();PL.toast(h,p)},openC:n=>openC(n),btn(){audio();FX.btn()},enter(){if(ed)edEnd();mgLeave();place(era());S='map';music(bgm());flame(false);boss=null},go:n=>goCh(n,home),get era(){return era()},last(n,k){const ok=k=>CR[k]?.un()&&(CR[k].jet||1)==n;return ok(k)?k:Object.keys(CR).find(ok)},take(k){pick(k);save()},map:()=>map(),crafts(){NAV.go('craft.pick')},pilot(){NAV.go('hero.grow')},boss(){X.open(home,'r')},luck(){NAV.go('shop.luck')},
+const HO=HOME({face:w=>WR.face(w),whoosh(k){noise(.6,170,620,.1*k,'lowpass',1.2)},done:c=>wonN(c),get vil(){return VL},CR,I,C3:Craft3D,LF,art,model,solid,josa,show:id=>show(id),pop:o=>PL.pop(o),won(h,p){FX.win();PL.toast(h,p)},openC:n=>openC(n),btn(){audio();FX.btn()},enter(){if(ed)edEnd();mgLeave();place(era());S='map';music(bgm());flame(false);boss=null},go:n=>goCh(n,home),get era(){return era()},last(n,k){const ok=k=>CR[k]?.un()&&(CR[k].jet||1)==n;return ok(k)?k:Object.keys(CR).find(ok)},take(k){pick(k);save()},need:LOAD.need,map:()=>map(),crafts(){NAV.go('craft.pick')},pilot(){NAV.go('hero.grow')},boss(){LOAD.need(()=>X.open(home,'r'))},luck(){NAV.go('shop.luck')},
  seen:v=>v?store.set({hv:v}):store.get().hv||{},next(){for(let n=1;n<11;n++)if(!stN()[n])return n;return 0},name:n=>ST[n].n,nm:w=>NM[w],up:()=>GR.ready(),news:()=>X.ready()>0,chip(){const v=GR.plv(who);$('lc').innerHTML=`<img src="img/${WR.face(who)}.webp${FV}" alt=""><em></em><b>${NM[who]} ${v.l}레벨</b><i>${X.ttl||GR.title(who)}</i><s><i style="width:${v.l<30?v.x/v.n*100:100}%"></i></s>`;$('lc').querySelector('em').textContent=ME.name();$('lc').setAttribute('aria-label',`${NM[who]} ${v.l}레벨, 주인공 능력 보기`)},get ch(){return ch},get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold}});
 /* ========== 건물 승급 (village.js) ========== */
 const eraOf=c=>Object.keys(CR).filter(k=>(CR[k].jet||1)==c&&own[k]);
@@ -569,7 +586,7 @@ const VL=VILLAGE({stages:c=>Object.values(stOf(c)).filter(v=>v>0).length,parts:c
  raise:(...a)=>HO.raise(...a),spot:(i,c)=>HO.spot(i,c),at:(i,c)=>HO.at(i,c),town:c=>HO.town(c),save,show:id=>show(id),btn(){audio();FX.btn()},get era(){return era()},get gold(){return gold},set gold(v){gold=v}});
 function home(){HO.open();PL.onMap()}
 /* 아래 메뉴와 작은 탭이 여는 화면(nav.js의 SEC와 같은 이름) */
-NAV.init({home:()=>home(),btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
+NAV.init({home:()=>home(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
  era:()=>at||ch,dot:k=>k=='craft.up'?GR.dots().up:k=='hero.grow'?GR.dots().pt:k=='craft.baby'?PL.BY.ready():k.startsWith('log.')?X.dot(k.slice(4)):false,
  to:{'shop.jet2':b=>WR.open(b,'j'),'shop.jet3':b=>WR.open(b,'j'),'shop.suit':b=>WR.open(b,'p'),'shop.gear':b=>WR.open(b,'d'),'shop.set':b=>WR.open(b,'s'),'shop.luck':b=>GC.open(b),'craft.pick':b=>{cfBack=b;crafts()},'craft.up':b=>GR.open(b,'c'),'craft.baby':b=>GR.open(b,'b'),
   'hero.grow':b=>GR.open(b,'p'),'hero.duo':b=>GR.open(b,'s'),'log.q':b=>X.open(b,'q'),'log.a':b=>X.open(b,'a'),'log.b':b=>X.open(b,'b'),'log.t':b=>X.open(b,'t')}});
@@ -581,7 +598,7 @@ function start(n,o,bd){place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)
 let rem=0;                                              // 보스 재도전 단계(0이면 보통 출격)
 function rematch(c,n,l){df=0;if(c!=ch)setCh(c);sel=n;rem=l;const m=X.RM[l-1];bossRun(n,m.bh,m.bs)}
 function remWin(){S='clear';flame(false);FX.win();const l=rem,n=N,m=X.RM[l-1],b=X.beat(ch+'-'+n,l),g=P.gold+b;gold+=g;save();FX.star(l);
- end('재도전 성공!',`${bossName(n)} · ${m.n}${stat([[coinN(),'+'+g],['피격',P.hitN+'번']])}${PL.BY.drop(ch,n,l-1,1).replace(/^<br>/,'')}${l<3?`<br>${X.RM[l].n} 단계가 열려 있어요.`:''}`,l<3?X.RM[l].n+' 도전':'다른 보스 고르기',()=>l<3?rematch(ch,n,l+1):(S='map',X.open(()=>map(sel),'r')),'w')}
+ end('재도전 성공!',`${bossName(n)} · ${m.n}${stat([[coinN(),'+'+g],['피격',P.hitN+'번']])}${PL.BY.drop(ch,n,l-1,1).replace(/^<br>/,'')}${l<3?`<br>${X.RM[l].n} 단계가 열려 있어요.`:''}`,l<3?X.RM[l].n+' 도전':'다른 보스 고르기',()=>l<3?rematch(ch,n,l+1):LOAD.need(()=>{S='map';X.open(()=>map(sel),'r')}),'w')}
 const bossName=(n,c=ch)=>{const b=stgs(c)[n].boss;return DEF[b]?.n||CX[c].info.boss};
 const bossRun=(n,bh=1,bs=1)=>start(n,{cp:{b:1,n:'보스'},bh,bs,kill:0,hitN:0,score:0});
 // 결과 그림 k: 'w' 이겼을 때(빛살과 환한 주인공), 'l' 쓰러졌을 때(어두운 주인공과 기운 기체). 없으면 글씨만 나온다. stat은 숫자 칸
@@ -611,7 +628,7 @@ function mgOver(ok,paid){if(!paid){S=ok?'clear':'over';flame(false);if(ok)FX.win
 function win(){if(rem)return remWin();if(ed)return edNext();if(AK.m)return mgOver(true);S='clear';X.add('clear');if(P.hitN<3)X.add('neat');if(!P.hitN)X.add('perf');flame(false);FX.win();sel=N;const kr=min(1,P.kill/tot),st=1+(P.hitN<4?1:0)+(kr>=.85?1:0),q=PL.DF[df],was=PL.starsAt(ch,N,df),first=!was,all=P.sv>=PL.total(),g=ceil((P.gold+(first?30+N*8:10)*q.g+(all?20:0))*(df?1+(q.g-1)*.6:1)*GR.val.gold());gold+=g;const st0=stN(),bN=CI().boss;const ev=(N==5&&!mine(cr)[G5()]||N==10)&&GR.wants(cr),had=Object.keys(CR).filter(k=>CR[k].un()),f0=[frag,frag2,frag3];const st1={...st0,[N]:max(st0[N]||0,st)};if(df)PL.setStar(ch,N,df,st);else if(ch==3)stars3=st1;else if(ch==2)stars2=st1;else stars=st1;if(N==10){if(ch==1)frag=min(NEED,frag+st);else if(ch==2)frag2=min(NEED,frag2+st);else frag3=min(NEED,frag3+st)}const mt=ev&&GR.give(cr);if(ev&&N==5)mine(cr)[G5()]=1;const xg=GR.xp(Math.round((12+N*2+st*4)*q.x))+PL.petXp(12+N*2),op=st>2&&was<3&&df<2?`<br>${ch}-${N} ${PL.DF[df+1].n} 단계가 열렸어요!`:'';const got=Object.keys(CR).filter(k=>CR[k].un()&&!had.includes(k));save();
  const p=`<u class="st3">${[1,2,3].map(i=>starS(i<=st)).join('')}</u>${stat([[coinN(),'+'+g],['격파',floor(kr*100)+'%'],['피격',P.hitN+'번'],['구출',P.sv+'/'+PL.total()]])}`+`${[all?'모두 구출해서 금화 20개를 더 받았어요.':'',st<3?'별 3개: 피격 3번 이하, 85% 이상 격파':''].filter(Boolean).join('<br>')}${LO.sum()}${PL.BY.drop(ch,N,df)}${[frag,frag2,frag3].map((n,i)=>n>f0[i]?`<br>${['이무기','하늘 요새','심연의 눈'][i]} 조각 ${n-f0[i]}개 획득 (${n}/${NEED})`:'').join('')}${xg}${op}`.replace(/^<br>/,'');for(let i=0;i<st;i++)setTimeout(()=>FX.star(i),350+i*230);
  const nx=()=>{const k=got.shift();k?meet(k,nx):N<10?map(N+1):ch<3&&first&&!df&&openC(ch+1)?goCh(ch+1,home):ch==3&&first&&!df?talk(CI().LINES.end,()=>map(10)):map(10)};
- if(ev)end(N==10?bN+' 격파!':CI().mid+' 격파!',p+`<br>${josa(mt,'을','를')} 얻었어요. ${top+1}단계 승급에 써요.`,'승급하러 가기',()=>{S='map';GR.open(nx,'c')},'w');else end(N==10?bN+' 격파!':`${ch}-${N}${df?' '+q.n:''} 돌파!`,p,N<10?'다음 스테이지':'지도로',nx,'w');if(got.length)$('e2').onclick=()=>{FX.btn();nx()}}
+ if(ev)end(N==10?bN+' 격파!':CI().mid+' 격파!',p+`<br>${josa(mt,'을','를')} 얻었어요. ${top+1}단계 승급에 써요.`,'승급하러 가기',()=>LOAD.need(()=>{S='map';GR.open(nx,'c')}),'w');else end(N==10?bN+' 격파!':`${ch}-${N}${df?' '+q.n:''} 돌파!`,p,N<10?'다음 스테이지':'지도로',nx,'w');if(got.length)$('e2').onclick=()=>{FX.btn();nx()}}
 function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>고르면 이 기체의 마을로 가요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
 const G5=()=>[,'g5','h5','i5'][ch];
 // 승급: 예전 모습이 빛을 모으다가 새 모습으로 바뀐다
@@ -681,7 +698,13 @@ addEventListener('dragstart',e=>e.preventDefault());
 let pn=0,pt0=0;function pace(n){if(!steer()||n-last>250){pn=0;return}if(!pn++)pt0=n;if(pn>90){const f=(n-pt0)/90;pn=0;if(f>25&&KM>1.3){KM=max(1.3,min(KM,devicePixelRatio||1)*.8);fit()}}}
 const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){requestAnimationFrame(loop);if(lay){last=n;return}pace(n);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
  if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on')))draw()}
-Promise.all(loads).then(()=>{const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
- own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);AK.load(s.mg);gold+=WR.load(s.wr)||0;GC.load(s.gc);VL.load(s.vb);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();title();intro();if(s.m)setMute(true);requestAnimationFrame(loop)});
-if(location.hash=='#dev')window.dev={AV,LO,startBoss,VL,solid,SOL,crafts,start,ME,HN,AK,mgStart,dps,save,GC,HO,HR,GX,get who(){return who},SK,UL,PL,edStart,get df(){return df},set df(v){df=v},get ed(){return ed},set ed(v){ed=v},get pr(){return pr},WR,model,C3,CX,lose,rematch,get rem(){return rem},set boss(v){boss=v},get VM(){return VM},X,opt,pause,C2,SB,bossRun,get cp(){return cp},get rest(){return[hs,slow]},setCh,goCh,get ch(){return ch},get fb(){return fb},get sel(){return sel},set seen2(v){seen2=v},set seen3(v){seen3=v},set top(v){top=v},get S(){return S},set S(v){S=v},get P(){return P},get boss(){return boss},get en(){return en},get eb(){return eb},get it(){return it},get t(){return t},get wv(){return[wi,tot]},set rank(v){rank=v},set who(v){who=v},GR,evolve,get gold(){return gold},get rank(){return rank},set stars(v){stars=v},set gold(v){gold=v},set cr(v){pick(v)},get cr(){return cr},set frag(v){frag=v},get frags(){return[frag,frag2,frag3]},set stars2(v){stars2=v},set stars3(v){stars3=v},CR,AR,SC,getSet,wide,get own(){return own},get score(){return P.score},crafts,win,end,start,next,step,draw,dodge,ult,map,shop,show,title,drop,IT,IC,WK,get arc(){return arc}};
+function ready(){const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
+ own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);AK.load(s.mg);gold+=WR.load(s.wr)||0;GC.load(s.gc);VL.load(s.vb);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();S='title';requestAnimationFrame(loop)}
+if(store.get().m)setMute(true);
+{const q=need(),fail=e=>{if(!LOAD.st)show('ld');throw e};let two;
+ TI.load.then(()=>{intro();for(const n of['roar','big','fire'])getS(n);two=U.get(new Set([q.h,q.j]));return LOAD.all([...q.now.map(grab),...two])}).then(()=>{q.mine.forEach(s=>got[s]=1);ready();HO.draw();LOAD.to(1);
+  // 여기서부터는 노는 동안 뒤에서 받는다. 하던 장의 음악과 효과음이 먼저다
+  getS(CI().bgm);return Promise.all([...SN.map(getS),LATER.shots()])}).then(()=>{getS(CI().bb);
+  return LOAD.all([...queue(q.rest),...U.get([1,2,3]),...q.sets.filter(s=>!got[s]).map(s=>getSet(s)),LATER.water(),LATER.arcade()])}).then(()=>{tints();LOAD.to(2);if(HO.on())HO.draw()}).catch(fail)}
+if(location.hash=='#dev')window.dev={AV,LOAD,I,LO,startBoss,VL,solid,SOL,crafts,start,ME,HN,AK,mgStart,dps,save,GC,HO,HR,GX,get who(){return who},SK,UL,PL,edStart,get df(){return df},set df(v){df=v},get ed(){return ed},set ed(v){ed=v},get pr(){return pr},WR,model,C3,CX,lose,rematch,get rem(){return rem},set boss(v){boss=v},get VM(){return VM},X,opt,pause,C2,SB,bossRun,get cp(){return cp},get rest(){return[hs,slow]},setCh,goCh,get ch(){return ch},get fb(){return fb},get sel(){return sel},set seen2(v){seen2=v},set seen3(v){seen3=v},set top(v){top=v},get S(){return S},set S(v){S=v},get P(){return P},get boss(){return boss},get en(){return en},get eb(){return eb},get it(){return it},get t(){return t},get wv(){return[wi,tot]},set rank(v){rank=v},set who(v){who=v},GR,evolve,get gold(){return gold},get rank(){return rank},set stars(v){stars=v},set gold(v){gold=v},set cr(v){pick(v)},get cr(){return cr},set frag(v){frag=v},get frags(){return[frag,frag2,frag3]},set stars2(v){stars2=v},set stars3(v){stars3=v},CR,AR,SC,getSet,wide,get own(){return own},get score(){return P.score},crafts,win,end,start,next,step,draw,dodge,ult,map,shop,show,title,drop,IT,IC,WK,get arc(){return arc}};
 }
