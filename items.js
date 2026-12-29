@@ -1,37 +1,56 @@
 // 전투 화면의 먹는 아이템과 무기 아이콘, 강화 알림, 번개 줄기. game.js가 ITEMS(g)로 불러 쓴다.
-// 그림은 img/items.webp와 img/drops.webp다(tools/make_items.py가 만든다). 아이콘을 더할 때: make_items.py의 ORDER와 아래 SHEET에 같은 순서로 넣고 icons와 drops를 둘 다 다시 만든다
+// 그림은 img/icons.webp와 img/supply.webp다(tools/make_items.py가 만든다). 아이콘을 더할 때: make_items.py의 ORDER와 아래 SHEET에 같은 순서로 넣고 icons와 drops를 둘 다 다시 만든다
 const ITEMS=g=>{
 const{sin,cos,PI,min,max,floor,hypot,atan2,random:R}=Math,{T,W,G,I,IC,CR,WP,c,put,tx,cl}=g;
-const SHEET='fire ice bolt wind frost mist gun ap rocket shot laser plasma photon sat swal bomb spin ward twin drak hfla hbom hpla clig cmis clas ddrk dneb dhol pearl peach cake ginseng moon ammo tool fuel raid cell bot hole clone doom'.split(' '),CELL=168;
+const SHEET='fire ice bolt wind frost mist gun ap rocket shot laser plasma photon sat swal bomb spin ward twin drak hfla hbom hpla clig cmis clas ddrk dneb dhol power heal magnet shield big rapid strike hole clone coin doom'.split(' '),CELL=168;
+// 같은 효과는 어느 기체든 같은 그림이다. 왼쪽이 코드 속 이름, 오른쪽이 그림
+const ART={pearl:'power',ammo:'power',cell:'power',peach:'heal',tool:'heal',bot:'heal',cake:'magnet',moon:'shield',ginseng:'big',fuel:'rapid',raid:'strike',medal:'coin',dust:'coin'},SH={};
 // 그림을 못 받으면 각 장 파일의 코드 그림(IC)을 그대로 쓴다
-function icons(){const s=I.items;if(s.naturalWidth<CELL*7)return;SHEET.forEach((k,i)=>{const o=document.createElement('canvas');o.width=o.height=CELL;o.getContext('2d').drawImage(s,-(i%7)*CELL,-floor(i/7)*CELL);IC[k]=o})}
-const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peach:'체력 회복',tool:'체력 회복',bot:'체력 회복',cake:'금화 자석',ginseng:'거대 변신',moon:'방패',fuel:'빠른 연사',raid:'폭격 지원',hole:'블랙홀',clone:'분신'};
+const mk=(w,h,f)=>{const o=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'));return o},shade=(i,w,h)=>mk(w,h,q=>{q.drawImage(i,0,0,w,h);q.globalCompositeOperation='source-in';q.fillStyle='#04080e';q.fillRect(0,0,w,h)});
+function icons(){const s=I.icons;if(s.naturalWidth<CELL*7)return;SHEET.forEach((k,i)=>{IC[k]=mk(CELL,CELL,q=>q.drawImage(s,-(i%7)*CELL,-floor(i/7)*CELL))});for(const k in ART){IC[k]=IC[ART[k]];SH[k]=SH[ART[k]]=SH[ART[k]]||shade(IC[k],84,84)}for(const k of['hole','clone'])SH[k]=shade(IC[k],84,84)}
+const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peach:'체력 회복',tool:'체력 회복',bot:'체력 회복',cake:'금화 자석',ginseng:'거대 변신',moon:'방패',fuel:'빠른 연사',raid:'폭격 지원',hole:'블랙홀',clone:'분신'},HUE={power:'#ff9a5a',heal:'#ff8a98',magnet:'#ffd76a',shield:'#7ab8ff',big:'#ffd23a',rapid:'#ffe23a',strike:'#ff7a5a',hole:'#c89aff',clone:'#7ae0ff'};
 
 /* ========== 무기 아이콘 ========== 떨어질 때 한 가지로 정해지고 바뀌지 않는다. KEEP: 지금 든 무기가 나올 확률(강화할 기회), 나머지 셋이 남은 확률을 똑같이 나눈다 */
 const KEEP=.4;
 function roll(){const L=CR[g.kit()].wp,n=L.indexOf(g.P.wp);if(n<0)return R()*4|0;if(R()<KEEP)return n;return(n+1+(R()*3|0))%4}
 const weapon=i=>CR[g.kit()].wp[i.w%4];
-// 무기는 기체의 시대에 맞는 물건에 담겨 나온다: 용 보물 상자, 전투기 보급 상자, 우주선 에너지 캡슐. 안의 빛은 무기 색이고 위로 그 무기가 떠오른다
-// 그림 img/drops.webp: 물건 셋, 빛 셋(흰색), 그 아래 틀 없는 무기(SHEET의 무기 순서)
-const BOX=200,SYM=110,OBJ={};let SY=null;
-function box(w){if(OBJ[w])return OBJ[w];const n=(CR[g.kit()].jet||1)-1,s=I.drops,m=(f)=>{const o=document.createElement('canvas');o.width=o.height=BOX;f(o.getContext('2d'));return o};
- const li=m(x=>{x.drawImage(s,600+n*BOX,0,BOX,BOX,0,0,BOX,BOX);x.globalCompositeOperation='source-in';x.fillStyle=WP[w].k;x.fillRect(0,0,BOX,BOX)});return OBJ[w]=m(x=>{x.drawImage(s,n*BOX,0,BOX,BOX,0,0,BOX,BOX);x.drawImage(li,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.35;x.drawImage(li,0,0)})}
-function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||I.drops.naturalWidth<BOX*6)return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.drops,n%12*SYM,BOX+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
-function draw(i,t){const w=i.k=='wp'?weapon(i):null,y=i.y+sin(i.t*2.6)*3,pop=min(1,i.t*4),z=pop<1?.4+.75*pop:1;
- if(!w||I.drops.naturalWidth<BOX*6){const q=(w?50:44)*z;c.globalCompositeOperation='lighter';put(w?G[WP[w].g]:G.gold,i.x,y,30+3*sin(t*7),.5);c.globalCompositeOperation='source-over';c.save();c.translate(i.x,y);c.rotate(.07*sin(i.t*2.3));c.globalAlpha=1;c.drawImage(IC[w||i.k],-q/2,-q/2,q,q);c.restore();return tx(w?WP[w].n:NAME[i.k]||'',cl(i.x,34,W-34),y+35,12,'#fff2c8','center')}
- const same=g.P.wp==w,k=WP[w].k,q=66*z,h=30+2*sin(i.t*3.1);
- c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,42+3*sin(t*6),.5);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.save();c.translate(i.x,y);c.rotate(.09*sin(i.t*1.7));c.drawImage(box(w),-q/2,-q/2,q,q);c.restore();
- c.globalCompositeOperation='lighter';const f=c.createLinearGradient(0,y-46,0,y);f.addColorStop(0,k+'00');f.addColorStop(1,k+'88');c.fillStyle=f;c.globalAlpha=.75+.2*sin(t*9);c.beginPath();c.moveTo(i.x-21,y-46);c.lineTo(i.x+21,y-46);c.lineTo(i.x+12,y-3);c.lineTo(i.x-12,y-3);c.fill();put(G[WP[w].g],i.x,y-h,17,.55);
- c.globalCompositeOperation='source-over';c.globalAlpha=1;sym(w,i.x,y-h,32*z);
- tx(WP[w].n+(same&&g.P.lv<5?' 강화':''),cl(i.x,40,W-40),y+42,12,same?'#8effd8':k,'center')}
-// 먹는 순간: 상자는 터지듯 사라지고 무기가 기체로 빨려 든다
-let tk=[];const take=i=>tk.push({w:weapon(i),x:i.x,y:i.y,t:0});
-function takes(){const P=g.P;for(const q of tk){const u=q.t/.45,e=u*u,x=q.x+(P.x-q.x)*e,y=q.y-30-26*sin(u*PI)+(P.y-q.y+30)*e;c.globalAlpha=max(0,1-u*2);const z=66*(1+u);if(I.drops.naturalWidth>=BOX*6)c.drawImage(box(q.w),q.x-z/2,q.y-z/2,z,z);c.globalCompositeOperation='lighter';put(G[WP[q.w].g],x,y,30,.8);c.globalCompositeOperation='source-over';c.globalAlpha=1;sym(q.w,x,y,44*(1-.5*u))}}
+
+/* ========== 무기 보급지 ========== 무기는 배경에 놓인 보급지에 있다: 1장 바위 제단, 2장 바다 뗏목, 3장 보급 위성. 위로 지나가면 무기를 얻는다.
+ 배경과 같은 속도로 흐르고, 배경의 색을 입히기 전에 그려서 같은 공기 안에 있어 보인다. 구름과 적은 그 위로 지나간다.
+ 그림 img/supply.webp: 보급지 셋, 그 아래 틀 없는 무기(SHEET의 무기 순서) */
+const PAD=330,SYM=110,WD=[132,100,128],ER=[25,20,20],LY=[58,62,46],PS=[];let SY=null,pads=[];
+const flow=()=>[g.boss?92:58,g.boss?86:52,46][g.ch-1],now=()=>performance.now()/1000,ready=()=>I.supply.naturalWidth>=PAD*4;
+// 무기가 나오면 화면 위에서 보급지가 흘러 들어온다. 이미 있는 보급지와 겹치지 않게 자리를 고른다. 무기를 떨어뜨린 자리(x,y)에서 빛이 날아가 알려 준다
+function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.x,74,W-74),y=-62;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
+ i.x=x;i.y=y;i.vx=0;i.vy=flow();i.t=1;const p={i,x,y,w:weapon(i),ch:g.ch,t:0,fx,fy};pads.push(p);return i}
+function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||!ready())return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.supply,n%12*SYM,PAD+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
+// 배경 바로 위에 그리는 부분(각 장의 backdrop이 부른다)
+function base(){if(!pads.length||!ready())return;const t=now();for(const p of pads){const n=p.ch-1,w=WD[n],y=p.y+(n==1?1.4*sin(t*1.6+p.x):0),a=[0,.04*sin(t*.9+p.x),.1*sin(t*.4+p.x)][n],pic=(i,o,X,Y,s=1)=>{c.globalAlpha=o;c.save();c.translate(X,Y);c.rotate(a);if(i==I.supply)c.drawImage(i,n*PAD,0,PAD,PAD,-w/2,-w/2,w,w);else c.drawImage(i,-w*s/2,-w*s/2,w*s,w*s);c.restore()};
+  PS[n]=PS[n]||shade(mk(PAD,PAD,q=>q.drawImage(I.supply,-n*PAD,0)),110,110);c.globalCompositeOperation='source-over';
+  if(n==0)pic(PS[0],.3,p.x+12,y+17,1.04);
+  if(n==1){c.strokeStyle='#d8f0ff';c.lineWidth=2.2;for(let j=0;j<8;j++){const u=(j/8+t*.2)%1;c.globalAlpha=.24*(1-u);c.beginPath();c.ellipse(p.x,y-4-u*12,37+u*26,41+u*30,0,0,T);c.stroke()}c.globalCompositeOperation='lighter';for(let j=0;j<12;j++){const q=j*T/12+sin(t+j)*.1;put(G.white,p.x+cos(q)*34,y+sin(q)*42,7+2*sin(t*3+j),.16)}c.globalCompositeOperation='source-over';pic(PS[1],.5,p.x+5,y+7)}
+  pic(I.supply,1,p.x,y);
+  if(n==0)for(let j=0;j<3;j++)put(G.fog,p.x+[-44,48,2][j]+8*sin(t*.5+j),y+[42,38,60][j],44+j*8,.4);
+  c.globalAlpha=1}}
+// 무기 빛과 그림, 이름은 총알 위에 그려 늘 잘 보인다
+function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k;
+ c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=1;c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
+ c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,.16+.06*sin(t*7));c.globalCompositeOperation='source-over';tx(NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,HUE[a]||'#fff2c8','center')}
+function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,y=i.y+(n==1?1.4*sin(now()*1.6+i.x):0);if(y<-40)return;
+ c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,r*1.7+2*sin(t*5),.4);c.globalCompositeOperation='source-over';
+ c.globalAlpha=.6;c.fillStyle='#0b0d14';c.beginPath();c.arc(i.x,y,r-2,0,T);c.fill();
+ c.strokeStyle=k;c.lineWidth=2.2;for(let j=0;j<3;j++){const a=t*1.2+j*T/3;c.globalAlpha=.95;c.beginPath();c.arc(i.x,y,r,a,a+1.35);c.stroke()}const u=t*.7%1;c.lineWidth=1.6;c.globalAlpha=.7*(1-u);c.beginPath();c.arc(i.x,y,r+u*24,0,T);c.stroke();
+ c.globalAlpha=1;sym(w,i.x,y,40+1.5*sin(t*5));tx(WP[w].n+(same&&g.P.lv<5?' 강화':''),cl(i.x,40,W-40),y+LY[n],12.5,same?'#8effd8':k,'center')}
+// 얻는 순간: 무기가 떠올라 기체로 빨려 든다. 보급지는 빈 채로 흘러간다
+let tk=[];const take=i=>{tk.push({w:weapon(i),x:i.x,y:i.y,t:0})};
+function takes(){const P=g.P;for(const p of pads)if(p.t<.8&&!p.i.dead){const u=p.t/.8,e=u*(2-u),k=G[WP[p.w].g];c.globalCompositeOperation='lighter';for(let j=0;j<7;j++){const v=max(0,e-j*.04),x=p.fx+(p.x-p.fx)*v,y=p.fy+(12-p.fy)*v;put(k,x,y,15-j*1.6,(1-j/7)*(1-u*u))}c.globalCompositeOperation='source-over'}
+ for(const q of tk){const u=q.t/.45,e=u*u,x=q.x+(P.x-q.x)*e,y=q.y-26*sin(u*PI)+(P.y-q.y)*e;c.globalCompositeOperation='lighter';put(G[WP[q.w].g],x,y,30,.8);c.globalCompositeOperation='source-over';c.globalAlpha=1;sym(q.w,x,y,46*(1-.5*u))}}
 
 /* ========== 강화 알림 ========== 화력이 오르면 무기 아이콘이 기체 위로 떠오르며 단계를 보여 준다 */
 let up=null,was=null;
 function tick(dt){const P=g.P,q=P.wp+P.lv;if(was&&was.wp==P.wp&&P.lv>was.lv){up={t:0,w:P.wp,lv:P.lv};for(let i=0;i<14;i++){const a=i*T/14;g.ps.push({x:P.x,y:P.y,vx:cos(a)*170,vy:sin(a)*170,l:.4,r:8,g:G[WP[P.wp].g]})}g.fx.push({x:P.x,y:P.y,r:60+P.lv*14,l:1,g:G[WP[P.wp].g],ring:WP[P.wp].k})}
- if(was?.wp!=P.wp||was?.lv!=P.lv)was={wp:P.wp,lv:P.lv};if(up&&(up.t+=dt)>1.1)up=null;for(const q of tk)q.t+=dt;tk=tk.filter(q=>q.t<.45)}
+ if(was?.wp!=P.wp||was?.lv!=P.lv)was={wp:P.wp,lv:P.lv};if(up&&(up.t+=dt)>1.1)up=null;for(const q of tk)q.t+=dt;tk=tk.filter(q=>q.t<.45);
+ for(const p of pads){p.t+=dt;p.y+=flow()*dt;if(!p.i.dead){p.i.x=p.x;p.i.y=p.y}}pads=pads.filter(p=>p.y<g.H+90)}
 function over(){takes();if(!up)return;const P=g.P,q=up.t,a=min(1,(1.1-q)*3),z=30+22*max(0,1-q*5),x=cl(P.x,50,W-50),y=P.y-116-q*14;c.globalAlpha=a;c.drawImage(IC[up.w],x-z/2,y-z/2,z,z);const k=WP[up.w].k;for(let i=0;i<5;i++){c.globalAlpha=a;c.fillStyle='#0b0d12';c.fillRect(x-31+i*12.6,y+21,11.4,6);if(i<up.lv){c.fillStyle=i==up.lv-1&&q*8%1<.5&&q<.6?'#fff':k;c.fillRect(x-30+i*12.6,y+22,9.4,4)}}c.globalAlpha=1}
 
 /* ========== 번개 줄기 ========== o가 없으면 가는 줄기 하나(필살기, 특기, 새끼 용이 함께 쓴다).
@@ -53,4 +72,4 @@ function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34
  if(!L.length){const o=(R()-.5)*50;L=[{x:P.x+o,y:-24}]}
  L.forEach((e,j)=>out.push(arcAt(0,0,0,0,{v:1,lv,l,j,from:j?pt(L[j-1]):muz(),to:pt(e)})));
  if(lv>3)for(const m of[-1,1])out.push(arcAt(0,0,0,0,{v:1,lv:lv-2,l,j:1,from:muz(m),to:pt(L[0])}));return out}
-return{icons,roll,weapon,draw,tick,over,arcAt,arcs,volt,take,reset(){up=was=null;tk=[]}}};
+return{icons,roll,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
