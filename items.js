@@ -1,5 +1,5 @@
 // 전투 화면의 먹는 아이템과 무기 아이콘, 강화 알림, 번개 줄기. game.js가 ITEMS(g)로 불러 쓴다.
-// 그림은 img/items.webp 한 장이다(tools/make_items.py가 만든다). 아이콘을 더할 때: make_items.py의 ORDER와 아래 SHEET에 같은 순서로 넣는다
+// 그림은 img/items.webp와 img/drops.webp다(tools/make_items.py가 만든다). 아이콘을 더할 때: make_items.py의 ORDER와 아래 SHEET에 같은 순서로 넣고 icons와 drops를 둘 다 다시 만든다
 const ITEMS=g=>{
 const{sin,cos,PI,min,max,floor,hypot,atan2,random:R}=Math,{T,W,G,I,IC,CR,WP,c,put,tx,cl}=g;
 const SHEET='fire ice bolt wind frost mist gun ap rocket shot laser plasma photon sat swal bomb spin ward twin drak hfla hbom hpla clig cmis clas ddrk dneb dhol pearl peach cake ginseng moon ammo tool fuel raid cell bot hole clone doom'.split(' '),CELL=168;
@@ -11,17 +11,28 @@ const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peac
 const KEEP=.4;
 function roll(){const L=CR[g.kit()].wp,n=L.indexOf(g.P.wp);if(n<0)return R()*4|0;if(R()<KEEP)return n;return(n+1+(R()*3|0))%4}
 const weapon=i=>CR[g.kit()].wp[i.w%4];
-function draw(i,t){const y=i.y+sin(i.t*3.4)*3,w=i.k=='wp'?weapon(i):null,pop=min(1,i.t*4),z=(w?50:46)*(pop<1?.4+.75*pop:1+.03*sin(i.t*5)),same=w&&g.P.wp==w;
- c.globalCompositeOperation='lighter';put(w?G[WP[w].g]:G.gold,i.x,y,(w?40:31)+3*sin(t*7),w?.7:.6);
- if(w){c.strokeStyle=WP[w].k;c.lineWidth=1.6;for(let j=0;j<3;j++){const a=i.t*1.5+j*T/3;c.globalAlpha=.8;c.beginPath();c.arc(i.x,y,31,a,a+1.1);c.stroke()}}
- c.globalCompositeOperation='source-over';c.save();c.translate(i.x,y);c.rotate(.07*sin(i.t*2.3));c.globalAlpha=1;c.drawImage(IC[w||i.k],-z/2,-z/2,z,z);c.restore();
- tx(w?WP[w].n+(same&&g.P.lv<5?' 강화':''):NAME[i.k]||'',cl(i.x,34,W-34),y+(w?40:35),12,same?'#8effd8':w?WP[w].k:'#fff2c8','center')}
+// 무기는 기체의 시대에 맞는 물건에 담겨 나온다: 용 보물 상자, 전투기 보급 상자, 우주선 에너지 캡슐. 안의 빛은 무기 색이고 위로 그 무기가 떠오른다
+// 그림 img/drops.webp: 물건 셋, 빛 셋(흰색), 그 아래 틀 없는 무기(SHEET의 무기 순서)
+const BOX=200,SYM=110,OBJ={};let SY=null;
+function box(w){if(OBJ[w])return OBJ[w];const n=(CR[g.kit()].jet||1)-1,s=I.drops,m=(f)=>{const o=document.createElement('canvas');o.width=o.height=BOX;f(o.getContext('2d'));return o};
+ const li=m(x=>{x.drawImage(s,600+n*BOX,0,BOX,BOX,0,0,BOX,BOX);x.globalCompositeOperation='source-in';x.fillStyle=WP[w].k;x.fillRect(0,0,BOX,BOX)});return OBJ[w]=m(x=>{x.drawImage(s,n*BOX,0,BOX,BOX,0,0,BOX,BOX);x.drawImage(li,0,0);x.globalCompositeOperation='lighter';x.globalAlpha=.35;x.drawImage(li,0,0)})}
+function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||I.drops.naturalWidth<BOX*6)return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.drops,n%12*SYM,BOX+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
+function draw(i,t){const w=i.k=='wp'?weapon(i):null,y=i.y+sin(i.t*2.6)*3,pop=min(1,i.t*4),z=pop<1?.4+.75*pop:1;
+ if(!w||I.drops.naturalWidth<BOX*6){const q=(w?50:44)*z;c.globalCompositeOperation='lighter';put(w?G[WP[w].g]:G.gold,i.x,y,30+3*sin(t*7),.5);c.globalCompositeOperation='source-over';c.save();c.translate(i.x,y);c.rotate(.07*sin(i.t*2.3));c.globalAlpha=1;c.drawImage(IC[w||i.k],-q/2,-q/2,q,q);c.restore();return tx(w?WP[w].n:NAME[i.k]||'',cl(i.x,34,W-34),y+35,12,'#fff2c8','center')}
+ const same=g.P.wp==w,k=WP[w].k,q=66*z,h=30+2*sin(i.t*3.1);
+ c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,42+3*sin(t*6),.5);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.save();c.translate(i.x,y);c.rotate(.09*sin(i.t*1.7));c.drawImage(box(w),-q/2,-q/2,q,q);c.restore();
+ c.globalCompositeOperation='lighter';const f=c.createLinearGradient(0,y-46,0,y);f.addColorStop(0,k+'00');f.addColorStop(1,k+'88');c.fillStyle=f;c.globalAlpha=.75+.2*sin(t*9);c.beginPath();c.moveTo(i.x-21,y-46);c.lineTo(i.x+21,y-46);c.lineTo(i.x+12,y-3);c.lineTo(i.x-12,y-3);c.fill();put(G[WP[w].g],i.x,y-h,17,.55);
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;sym(w,i.x,y-h,32*z);
+ tx(WP[w].n+(same&&g.P.lv<5?' 강화':''),cl(i.x,40,W-40),y+42,12,same?'#8effd8':k,'center')}
+// 먹는 순간: 상자는 터지듯 사라지고 무기가 기체로 빨려 든다
+let tk=[];const take=i=>tk.push({w:weapon(i),x:i.x,y:i.y,t:0});
+function takes(){const P=g.P;for(const q of tk){const u=q.t/.45,e=u*u,x=q.x+(P.x-q.x)*e,y=q.y-30-26*sin(u*PI)+(P.y-q.y+30)*e;c.globalAlpha=max(0,1-u*2);const z=66*(1+u);if(I.drops.naturalWidth>=BOX*6)c.drawImage(box(q.w),q.x-z/2,q.y-z/2,z,z);c.globalCompositeOperation='lighter';put(G[WP[q.w].g],x,y,30,.8);c.globalCompositeOperation='source-over';c.globalAlpha=1;sym(q.w,x,y,44*(1-.5*u))}}
 
 /* ========== 강화 알림 ========== 화력이 오르면 무기 아이콘이 기체 위로 떠오르며 단계를 보여 준다 */
 let up=null,was=null;
 function tick(dt){const P=g.P,q=P.wp+P.lv;if(was&&was.wp==P.wp&&P.lv>was.lv){up={t:0,w:P.wp,lv:P.lv};for(let i=0;i<14;i++){const a=i*T/14;g.ps.push({x:P.x,y:P.y,vx:cos(a)*170,vy:sin(a)*170,l:.4,r:8,g:G[WP[P.wp].g]})}g.fx.push({x:P.x,y:P.y,r:60+P.lv*14,l:1,g:G[WP[P.wp].g],ring:WP[P.wp].k})}
- if(was?.wp!=P.wp||was?.lv!=P.lv)was={wp:P.wp,lv:P.lv};if(up&&(up.t+=dt)>1.1)up=null}
-function over(){if(!up)return;const P=g.P,q=up.t,a=min(1,(1.1-q)*3),z=30+22*max(0,1-q*5),x=cl(P.x,50,W-50),y=P.y-116-q*14;c.globalAlpha=a;c.drawImage(IC[up.w],x-z/2,y-z/2,z,z);const k=WP[up.w].k;for(let i=0;i<5;i++){c.globalAlpha=a;c.fillStyle='#0b0d12';c.fillRect(x-31+i*12.6,y+21,11.4,6);if(i<up.lv){c.fillStyle=i==up.lv-1&&q*8%1<.5&&q<.6?'#fff':k;c.fillRect(x-30+i*12.6,y+22,9.4,4)}}c.globalAlpha=1}
+ if(was?.wp!=P.wp||was?.lv!=P.lv)was={wp:P.wp,lv:P.lv};if(up&&(up.t+=dt)>1.1)up=null;for(const q of tk)q.t+=dt;tk=tk.filter(q=>q.t<.45)}
+function over(){takes();if(!up)return;const P=g.P,q=up.t,a=min(1,(1.1-q)*3),z=30+22*max(0,1-q*5),x=cl(P.x,50,W-50),y=P.y-116-q*14;c.globalAlpha=a;c.drawImage(IC[up.w],x-z/2,y-z/2,z,z);const k=WP[up.w].k;for(let i=0;i<5;i++){c.globalAlpha=a;c.fillStyle='#0b0d12';c.fillRect(x-31+i*12.6,y+21,11.4,6);if(i<up.lv){c.fillStyle=i==up.lv-1&&q*8%1<.5&&q<.6?'#fff':k;c.fillRect(x-30+i*12.6,y+22,9.4,4)}}c.globalAlpha=1}
 
 /* ========== 번개 줄기 ========== o가 없으면 가는 줄기 하나(필살기, 특기, 새끼 용이 함께 쓴다).
  o: lv 강화 단계, from/to 움직이는 끝점(함수), l 남는 시간. 단계마다 줄기 수, 굵기, 곁가지, 바깥 빛이 달라진다 */
@@ -42,4 +53,4 @@ function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34
  if(!L.length){const o=(R()-.5)*50;L=[{x:P.x+o,y:-24}]}
  L.forEach((e,j)=>out.push(arcAt(0,0,0,0,{v:1,lv,l,j,from:j?pt(L[j-1]):muz(),to:pt(e)})));
  if(lv>3)for(const m of[-1,1])out.push(arcAt(0,0,0,0,{v:1,lv:lv-2,l,j:1,from:muz(m),to:pt(L[0])}));return out}
-return{icons,roll,weapon,draw,tick,over,arcAt,arcs,volt,reset(){up=was=null}}};
+return{icons,roll,weapon,draw,tick,over,arcAt,arcs,volt,take,reset(){up=was=null;tk=[]}}};

@@ -1,6 +1,6 @@
-# 전투 아이템과 무기 아이콘, 낙하산을 탄 조난자 그림을 Blender로 만든다 (크레딧 0).
-# 쓰는 법: pip install bpy pillow numpy 뒤에  python3 tools/make_items.py [icons|save] [이름 ...]
-# 결과: img/items.webp(아이콘 모음, 자리는 items.js의 SHEET 순서), img/save.webp(낙하산 3장, 사람 자세 3장 x 6칸)
+# 전투 아이템과 무기 아이콘, 무기가 담긴 상자 그림을 Blender로 만든다 (크레딧 0).
+# 쓰는 법: pip install bpy pillow numpy 뒤에  python3 tools/make_items.py [icons|drops] [이름 ...]
+# 결과: img/items.webp(아이콘 모음, 자리는 items.js의 SHEET 순서), img/drops.webp(물건 3, 빛 3, 틀 없는 무기)
 import bpy,math,os,re,sys
 from math import sin,cos,pi
 from PIL import Image
@@ -15,11 +15,6 @@ def mat(col,metal=0,rough=.35,glow=0,coat=.5,alpha=1):
     I['Base Color'].default_value=lin(col);I['Metallic'].default_value=metal;I['Roughness'].default_value=rough;I['Coat Weight'].default_value=coat;I['Alpha'].default_value=alpha
     if glow: I['Emission Color'].default_value=lin(col);I['Emission Strength'].default_value=glow
     MATS[k]=m;return m
-def cloth(col,glow=.02,scale=9,k=.25):   # 천: 거칠고 잔주름이 있다
-    key=('cloth',col,glow,scale)
-    if key in MATS:return MATS[key]
-    m=mat(col,0,.92,glow,0);T=m.node_tree;n=T.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=4;b=T.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=k;b.inputs['Distance'].default_value=.12;T.links.new(n.outputs[0],b.inputs['Height']);T.links.new(b.outputs[0],T.nodes['Principled BSDF'].inputs['Normal'])
-    del MATS[(col,0,.92,glow,0,1)];MATS[key]=m;return m
 gold=lambda:mat('#f0b03c',1,.24);steel=lambda:mat('#b8c4d0',1,.25);dark=lambda:mat('#20242c',.6,.35);brass=lambda:mat('#e8a840',1,.2);white=lambda:mat('#f6f2e8',0,.3)
 def reset(w,h,scale,world=.55):
     MATS.clear();bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
@@ -300,63 +295,42 @@ def _clone():
     plate(S,mat('#f0f4f8',.5,.22),.1,.07,.05,g,.8,(0,.06));ball((0,.2,.24),(.09,.2,.1),mat('#18b8e8',.1,.08,.8,1),g)
 ORDER=['fire','ice','bolt','wind','frost','mist','gun','ap','rocket','shot','laser','plasma','photon','sat','swal','bomb','spin','ward','twin','drak','hfla','hbom','hpla','clig','cmis','clas','ddrk','dneb','dhol','pearl','peach','cake','ginseng','moon','ammo','tool','fuel','raid','cell','bot','hole','clone','doom']
 
-# ========== 낙하산과 조난자 ==========
-def canopy(ch):
-    g=grp(.5,0,0);n=12;K=[['#c8281e','#f2e2b8','#1c4a8a','#f2e2b8'],['#e8dcc0','#e8dcc0','#c85a2a','#e8dcc0'],['#28b8f0','#b8d4e8','#1a4aa8','#b8d4e8']][ch]
-    ms=[cloth(k,.05,5,.35) if ch<2 else mat(k,.2,.3,.16,.6) for k in K];S=14
-    for j in range(n):
-        V=[];F=[]
-        for a in range(S+1):
-            u=a/S*pi*.5
-            for b in range(9):
-                v=b/8;th=(j+v)*2*pi/n+pi/n;puff=1+.085*sin(v*pi)*sin(u);r=sin(u)*puff;y=cos(u)*.72*puff+(-.10*sin(v*pi) if a==S else 0)*-1
-                V.append((r*cos(th),y,r*sin(th)))
-        for a in range(S):
-            for b in range(8):p=a*9+b;F.append((p,p+1,p+10,p+9))
-        me=bpy.data.meshes.new('c');me.from_pydata(V,[],F);me.update();o=add(bpy.data.objects.new('c',me),ms[j%4],g);smooth(o);sd=o.modifiers.new('s','SOLIDIFY');sd.thickness=.02
-        tube([V[a*9] for a in range(0,S+1,2)],.012 if ch<2 else .02,mat('#3a2a20' if ch<2 else '#bff6ff',0,.5,0 if ch<2 else 3),g)
-    top=mat('#f0b03c',.8,.3) if ch<2 else mat('#ffffff',0,.2,3);ring((0,.725,0),.1,.03,top,g,(pi/2,0,0))
-def person(ch,f):
-    # f 0~3 손 흔들고 다리 차기, 4 줄을 놓고 뛰기, 5 매달려 웅크리기
-    g=grp(.12,.35 if f<4 else .6);skin=mat('#d89a70',0,.55,.02,.1);cl=[cloth('#efe4cc'),cloth('#6a3c1e',.02,14),cloth('#dfe6ec',.02,6)][ch];pt=[cloth('#24467a'),cloth('#5c5a3a'),cloth('#dfe6ec',.02,6)][ch];bt=[mat('#2c1c14',0,.6),mat('#20140e',0,.35),mat('#f06a20',.1,.35)][ch];gl=[skin,mat('#3a2212',0,.45),mat('#f06a20',.1,.35)][ch]
-    q=f*pi/2;k=sin(q);wv=cos(q)
-    lathe([(.01,-.36),(.16,-.35),(.185,-.2),(.17,-.08),(.215,.12),(.24,.27),(.19,.37),(.07,.43),(.01,.44)],cl,g).scale=(1,1,.68);ball((0,-.31,0),(.185,.13,.14),pt,g);tube([(0,.4,0),(0,.52,.01)],.065,skin,g)
-    h=grp(0,0,-.06,(0,.6,.03),1,g)
-    ball((0,.02,0),(.135,.165,.145),skin,h);ball((0,-.07,.03),(.1,.09,.1),skin,h)
-    if ch==0:
-        hr=mat('#120c0a',0,.45);ball((0,.065,-.035),(.15,.145,.145),hr,h);ball((0,.24,-.04),(.055,.075,.055),hr,h);tube([(0,.19,-.04),(0,.205,-.04)],.045,mat('#b82018',0,.5),h);tube([(.13*sin(a*pi/6),.075,.135*cos(a*pi/6)) for a in range(12)],.022,cloth('#b82018'),h,cyc=True)
-        for a in(-1,1):tube([(a*.02,.08,-.15),(a*.12-.12,.06,-.2),(a*.1-.3,.12+.05*wv,-.2)],.022,cloth('#b82018'),h,[1,1,.6])
-        v=cloth('#8a2018',.02,10);lathe([(.225,-.14),(.215,-.02),(.24,.13),(.26,.27),(.2,.36)],v,g).scale=(1,1,.7);plate([[(-.05,-.2),(.05,-.2),(.08,.36),(-.08,.36)]],cl,.01,.01,.178,g);tube([(.21*cos(a*pi/6),-.17,.15*sin(a*pi/6)) for a in range(12)],.035,mat('#d8a03a',.3,.4),g,cyc=True)
-    elif ch==1:
-        lt=mat('#4a2814',0,.42,0,.4);ball((0,.045,-.025),(.16,.17,.16),lt,h);ball((0,-.025,.07),(.1,.115,.09),skin,h)
-        for x in(-.06,.06):ring((x,.105,.13),.045,.016,brass(),h,(-.35,0,0));ball((x,.105,.128),(.04,.04,.014),mat('#8fd8ff',.2,.05,.3,1),h)
-        for x in(-.145,.145):ball((x,-.03,0),(.035,.065,.055),lt,h)
-        v=cloth('#f0b418',.05,8)
-        for x in(-.095,.095):tube([(x*.8,.36,.08),(x*1.1,.2,.2),(x,-.06,.19)],.075,v,g,[.7,1,1])
-        tube([(-.1,.41,.05),(0,.44,-.08),(.1,.41,.05),(0,.38,.12)],.045,cloth('#ece6d6'),g,cyc=True);tube([(.06,.42,-.08),(.24,.46,-.16),(.42,.4+.06*wv,-.18)],.045,cloth('#ece6d6'),g,[1,1,.5])
-    else:
-        ball((0,.03,0),(.205,.215,.205),mat('#eef2f6',.1,.25,0,.8),h);ball((0,.03,.075),(.16,.145,.15),mat('#123c80',.5,.05,.12,1),h);ball((-.06,.08,.21),(.03,.018,.008),mat('#ffffff',0,.1,3),h);ring((0,-.14,0),.13,.03,mat('#f06a20',.1,.35),h,(pi/2,0,0))
-        plate([[(-.2,-.28),(.2,-.28),(.2,.34),(-.2,.34)]],mat('#98a4b0',.5,.35),.08,.04,-.24,g);plate([[(-.1,-.03),(.1,-.03),(.1,.13),(-.1,.13)]],mat('#22303c',.4,.3),.03,.02,.16,g)
-        for x,c in((.05,'#5affa0'),(-.05,'#ff5a3a')):ball((x,.05,.215),.024,mat(c,0,.2,4),g)
-    if ch<2:
-        for x in(-.05,.05):ball((x,.015,.143),(.018,.012,.012),mat('#1a100c',0,.3),h);plate([[(x-.028,.038),(x+.028,.038),(x+.028,.05),(x-.028,.05)]],mat('#1a100c',0,.5),.004,.004,.14,h)
-        ball((0,-.015,.155),(.02,.032,.022),skin,h)
-        if f!=5:ball((0,-.085,.128),(.03,.018,.012),mat('#5a1814',0,.4),h)
-    s=mat('#2a2420',0,.6) if ch<2 else mat('#f06a20',.1,.4)
-    for a in(-1,1):tube([(a*.14,.38,.05),(a*.14,.2,.19),(a*.1,-.1,.17),(a*.13,-.34,.13)],.02,s,g)
-    def limb(a,b,c_,r,m,end,er,tp=(1.2,1.1,.95,.85,.75)):tube([a,tuple((x+y)/2 for x,y in zip(a,b)),b,tuple((x+y)/2 for x,y in zip(b,c_)),c_],r,m,g,tp);ball(c_,er,end,g)
-    AR=(1.1,1.1,1.1,1.25,1.4) if ch==0 else(1.2,1.1,.95,.85,.8);LG=(1.2,1.3,1.35,1.2,.6) if ch==0 else(1.25,1.15,.95,.85,.75);A=.066 if ch<2 else .078;L=.085 if ch<2 else .098;F=(.062,.055,.115)
-    if f<4:
-        limb((-.2,.3,0),(-.34,.52,.05),(-.22,.86,.02),A,cl,gl,.058,AR)
-        limb((.2,.3,0),(.42,.42+.05*wv,.08),(.5+.16*k,.78+.06*wv,.1),A,cl,gl,.06,AR)
-        for a,z in((-1,k),(1,-k)):limb((a*.1,-.34,0),(a*.15,-.62+.06*z,.14+.12*z),(a*.13,-1.0+.1*z,-.04+.15*z),L,pt,bt,F,LG)
-    elif f==4:
-        limb((-.2,.3,0),(-.3,.55,.1),(-.24,.88,.12),A,cl,gl,.06,AR);limb((.2,.3,0),(.32,.55,.1),(.3,.9,.12),A,cl,gl,.06,AR)
-        limb((-.1,-.34,0),(-.24,-.62,.12),(-.4,-.92,-.08),L,pt,bt,F,LG);limb((.1,-.34,0),(.22,-.52,.26),(.12,-.86,.12),L,pt,bt,F,LG)
-    else:
-        for a in(-1,1):limb((a*.2,.3,0),(a*.28,.06,.18),(a*.1,.0,.36),A,cl,gl,.058,AR);limb((a*.1,-.32,0),(a*.16,-.3,.38),(a*.13,-.68,.28),L,pt,bt,F,LG)
+# ========== 무기가 담긴 시대의 물건: 1장 보물 상자, 2장 보급 상자, 3장 에너지 캡슐 ==========
+# c는 안에서 나오는 빛. 흰빛과 검은빛으로 두 번 그려 그 차이를 빛 그림으로 쓰고, 게임(items.js)이 무기 색을 입힌다
+def worn(col,metal,rough,k=.5,scale=7):
+    key=('worn',col)
+    if key in MATS:return MATS[key]
+    m=mat(col,metal,rough,0,.15);T=m.node_tree;b=T.nodes['Principled BSDF'];n=T.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=8
+    r=T.nodes.new('ShaderNodeValToRGB');c=lin(col);r.color_ramp.elements[0].position=.35;r.color_ramp.elements[0].color=(c[0]*.25,c[1]*.22,c[2]*.2,1);r.color_ramp.elements[1].position=.62;r.color_ramp.elements[1].color=c
+    T.links.new(n.outputs[0],r.inputs[0]);T.links.new(r.outputs[0],b.inputs['Base Color']);u=T.nodes.new('ShaderNodeBump');u.inputs['Strength'].default_value=k;u.inputs['Distance'].default_value=.06;T.links.new(n.outputs[0],u.inputs['Height']);T.links.new(u.outputs[0],b.inputs['Normal'])
+    del MATS[(col,metal,rough,0,.15,1)];MATS[key]=m;return m
+def box(x0,x1,y0,y1,z,d,m,g,bev=.04):plate([[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]],m,d,bev,z,g)
+def chest(c):
+    g=grp(-.75,.25,.12);w=worn('#5a2c14',0,.6);G=worn('#c08a30',1,.35,.3,11)
+    for a,b,e,f in((-.85,.85,-.55,-.4),(-.85,.85,.4,.55),(-.85,-.7,-.5,.5),(.7,.85,-.5,.5)):box(a,b,e,f,0,.42,w,g)
+    box(-.75,.75,-.45,.45,-.35,.05,w,g);box(-.7,.7,-.4,.4,.12,.03,mat(c,0,.3,4),g)
+    for x in(-.62,0,.62):box(x-.07,x+.07,-.6,-.55,0,.44,G,g);box(x-.07,x+.07,.55,.6,0,.44,G,g)
+    for y in(-.58,.58):box(-.88,.88,y-.03,y+.03,.4,.05,G,g);box(-.88,.88,y-.03,y+.03,-.38,.05,G,g)
+    for x in(-.88,.88):box(x-.03,x+.03,-.56,.56,.4,.05,G,g)
+    h=grp(-1.15,0,0,(0,.6,.42),1,g)
+    box(-.86,.86,.0,1.0,.1,.13,w,h);[box(x-.07,x+.07,-.02,1.03,.12,.17,G,h) for x in(-.62,0,.62)];box(-.88,.88,.95,1.05,.1,.16,G,h);ball((0,1.0,.3),.14,mat('#c02018',.1,.1,.6,1),h)
+    ball((0,-.62,.1),(.14,.05,.17),G,g)
+def crate(c):
+    g=grp(-.6,.3,-.12);o=worn('#4a5630',.1,.6);s=worn('#7c8894',1,.4,.3,11)
+    box(-.8,.8,-.62,.62,0,.45,o,g,.05)
+    for y in(-.36,.0,.36):box(-.76,.76,y-.012,y+.012,.49,.01,mat('#14180e',0,.8),g,.004)
+    for x in(-.52,.52):box(x-.07,x+.07,-.68,.68,0,.52,s,g)
+    for x in(-.52,.52):
+        for y in(-.5,.5):ball((x,y,.57),.04,s,g)
+    for x in(-.9,.9):tube([(x*.92,-.2,.1),(x*1.06,-.2,.1),(x*1.06,.2,.1),(x*.92,.2,.1)],.045,s,g)
+    ring((0,0,.52),.3,.035,mat('#e6dfc4',0,.6),g);plate([star(5,.24,.1)],mat('#e6dfc4',0,.6),.01,.01,.52,g)
+    for a in(-1,1):box(a*.3-.06 if a<0 else .24,a*.3+.06 if a>0 else -.24,-.62,-.56,.5,.02,mat(c,0,.3,5),g,.01)
+def pod(c):
+    g=grp(-.45,.35,.5);d=worn('#3a424c',.9,.35,.25,10);w=worn('#c8d2da',.7,.3,.15,9)
+    lathe([(.1,-1.0),(.34,-.96),(.46,-.8),(.48,-.58),(.4,-.54)],d,g);lathe([(.4,.54),(.48,.58),(.46,.8),(.34,.96),(.1,1.0)],d,g);lathe([(.36,-.56),(.36,.56)],mat(c,0,.12,1.6,1),g);lathe([(.485,-.76),(.485,-.66)],mat(c,0,.3,5),g);lathe([(.485,.66),(.485,.76)],mat(c,0,.3,5),g)
+    for i in range(5):a=i*2*pi/5+.5;tube([(.43*cos(a),-.6,.43*sin(a)),(.43*cos(a),.6,.43*sin(a))],.055,w,g)
 if __name__=='__main__':
-    a=sys.argv[1:] or['icons','save'];only=[x for x in a[1:] if x!='save']
+    a=sys.argv[1:] or['icons','drops'];only=[x for x in a[1:] if x!='drops']
     if a[0]=='icons':
         Z=168
         for k in ORDER:
@@ -371,13 +345,13 @@ if __name__=='__main__':
             S=Image.new('RGBA',(Z*7,Z*-(-len(ORDER)//7)))
             for i,k in enumerate(ORDER):S.paste(Image.open(f'{OUT}/{k}.png'),(i%7*Z,i//7*Z))
             S.save(f'{HERE}/items.webp',quality=88,method=6)
-    if 'save' in a:
-        cw,ch_,pw,ph=300,220,150,180
-        for c in range(3):
-            reset(cw,ch_,2.35);canopy(c);bpy.context.scene.camera.location.y=.12;shot(f'{OUT}/can{c}.png')
-            for f in range(6):reset(pw,ph,2.4);person(c,f);shot(f'{OUT}/man{c}{f}.png')
-        S=Image.new('RGBA',(900,ch_+ph*3))
-        for c in range(3):
-            S.paste(Image.open(f'{OUT}/can{c}.png'),(c*cw,0))
-            for f in range(6):S.paste(Image.open(f'{OUT}/man{c}{f}.png'),(f*pw,ch_+c*ph))
-        S.save(f'{HERE}/save.webp',quality=88,method=6)
+    if 'drops' in a:
+        from PIL import ImageChops
+        ws=[k for k in ORDER if k in W];Q,Y=200,110;S=Image.new('RGBA',(Y*12,Q+Y*((len(ws)+11)//12)))
+        for i,f in enumerate((chest,crate,pod)):
+            P=[]
+            for j,c in enumerate(('#000000','#ffffff')):reset(Q,Q,2.5,.42);f(c);shot(f'{OUT}/d{i}{j}.png');P.append(Image.open(f'{OUT}/d{i}{j}.png').convert('RGBA'))
+            L=ImageChops.subtract(P[1].convert('RGB'),P[0].convert('RGB')).convert('L');M=Image.new('RGBA',(Q,Q),(255,255,255,0));M.putalpha(L);S.paste(P[0],(i*Q,0));S.paste(M,(600+i*Q,0))
+        badge=lambda *a,**k:grp(-.3,.22)
+        for i,k in enumerate(ws):reset(Y,Y,1.9,.45);W[k]();shot(f'{OUT}/y_{k}.png');S.paste(Image.open(f'{OUT}/y_{k}.png'),(i%12*Y,Q+i//12*Y))
+        S.save(f'{HERE}/drops.webp',quality=90,method=6)

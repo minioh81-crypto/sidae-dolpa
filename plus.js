@@ -1,4 +1,4 @@
-// 출격 중 능력 고르기, 스테이지 어려움 단계, 끝없는 비행, 새끼 용, 조난자 구출, 출석, 축하 창과 알림.
+// 출격 중 능력 고르기, 스테이지 어려움 단계, 끝없는 비행, 새끼 용, 출석, 축하 창과 알림.
 // game.js가 PLUS(g)로 불러 쓴다. 기록은 저장 칸 more에 들어간다.
 const PLUS=g=>{
 const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,ceil,hypot,atan2,random:R}=Math,T=PI*2,{W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D}=g,num=n=>n.toLocaleString('en-US');
@@ -52,7 +52,7 @@ const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length
 const BB={ember:{n:'불씨',b:'mir',tint:['#d8401c',.82],g:'f0',k:'#ffb04a',p:1.1,d:'불덩이를 쏴요',ho:'1-5를 돌파하면 알을 찾아요',un:()=>[g.stars(1)[5]?1:0,1]},
  frost:{n:'서리',b:'seol',g:'ice',k:'#8fd8ff',p:1.2,d:'얼음 조각으로 적을 느리게 해요',ho:'7일 출석하면 알을 받아요',un:()=>[D.at.n,7]},
  volt:{n:'번개',b:'mir',tint:['#e8b820',.85],g:'bolt',k:'#ffe25a',p:1.5,d:'가까운 적 둘에게 번개를 옮겨요',ho:'끝없는 비행에서 5번째 하늘을 넘으면 알을 찾아요',un:()=>[D.ed.w,5]},
- shade:{n:'그늘',b:'heuk',g:'psn',k:'#b6f05a',p:1.4,d:'독 방울로 계속 아프게 해요',ho:'조난자 30명을 구하면 알을 받아요',un:()=>[g.X.tot('save'),30]}};
+ shade:{n:'그늘',b:'heuk',g:'psn',k:'#b6f05a',p:1.4,d:'독 방울로 계속 아프게 해요',ho:'동료 30명을 구하면 알을 받아요',un:()=>[g.X.tot('save'),30]}};
 const BMAX=10,bneed=l=>40*l,blv=k=>{let x=D.bb.x[k]||0,l=1;while(l<BMAX&&x>=bneed(l))x-=bneed(l++);return{l,x,n:bneed(l)}},has=k=>k in D.bb.x,bcount=()=>Object.keys(D.bb.x).length,
  bpow=k=>(.04+.005*blv(k).l)*(1+.08*g.sk('f')),bsize=k=>{const l=blv(k).l;return l<4?38:l<8?47:56},bage=k=>{const l=blv(k).l;return l<4?'갓 깬 용':l<8?'자란 용':'다 자란 용'};
 const MD={},FR={};
@@ -71,37 +71,18 @@ function petTick(dt){const P=g.P,k=baby();if(!k||P.nx)return;pet=pet||{x:P.x,y:P
  const a=atan2(e.y-pet.y,e.x-pet.x);g.fb.push({x:pet.x,y:pet.y-12,vx:cos(a)*460,vy:sin(a)*460,d,r:8,l:1.4,L:1.4,k:'pet',ho:1.6,g:G[q.g],fx:k})}
 function petDraw(){const k=baby(),P=g.P;if(!k||!pet||P.nx)return;const w=bsize(k)*1.5;c.globalCompositeOperation='lighter';put(G[BB[k].g],pet.x,pet.y,w*.4,.28);if(pet.f>0)put(G[BB[k].g],pet.x,pet.y-w*.3,10,.9);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(frames(k)[floor(pet.a/T*12)%12],pet.x-w/2,pet.y-w/2,w,w)}
 
-/* ========== 조난자 ========== 낙하산을 타고 내려온다. 가까이 가서 잠깐 머물면 줄을 놓고 뛰어 기체에 올라탄다.
- 그림은 img/save.webp(tools/make_items.py): 위에 장마다 낙하산 하나, 아래에 장마다 사람 자세 여섯(0~3 손 흔들기, 4 뛰기, 5 웅크리기) */
-const SPOT=[.16,.46,.8],PULL=62,JUMP=.6;let rs=[],si=-1;
-const total=()=>g.ed?1:3,swing=r=>-.2*cos(r.t*.9)-.05*sin(r.t*2.1);
-function rescueTick(dt){const P=g.P;if(P.nx)return;const[i,n]=g.wv,q=n?i/n:1,L=g.ed?[.45]:SPOT;if(si<0)si=L.filter(p=>p<q-.05).length;
- if(si<L.length&&q>=L[si]&&g.S=='play'&&!g.boss&&!P.out&&!g.half){const k=si++;if(!P.sd.includes(k))rs.push({k,x:60+R()*240,y:-50,t:R()*9,a:0,q:0})}
- for(const r of rs){r.t+=dt;r.a+=dt;if(r.j!=null){r.j+=dt;if(r.j>=JUMP&&!r.ok){r.ok=1;FX.heal();g.coins(P.x,P.y-20,5+g.sk('r'));g.fx.push({x:P.x,y:P.y,r:84,l:1,g:G.gold,ring:'#fff2b0'},{x:P.x,y:P.y-50,l:1.25,s:`구출했어요! ${P.sv}/${total()}`})}continue}
-  r.y+=(r.a<.7?190-160*r.a:r.y<130?46:27)*dt;r.X=max(44,min(W-44,r.x+sin(r.t*.9)*22));const near=!P.out&&hypot(P.x-r.X,P.y-r.y)<56;r.q=near?r.q+dt/.7*(1+.12*g.sk('r')):max(0,r.q-dt*.5);
-  // 태우는 순간 바로 센다. 뛰는 동안 스테이지가 끝나도 잃지 않는다
-  if(r.q>=1){r.j=0;r.px=r.X;r.py=r.y;r.b=swing(r);P.sd.push(r.k);P.sv++;g.X.add('save');P.ult=min(100,P.ult+6);P.score+=300;FX.dodge()}}
- rs=rs.filter(r=>(r.j!=null?r.j<1.1:r.y<H+110))}
-const cano=(z,a,sq=1)=>{c.globalAlpha=a;c.drawImage(I.save,(g.ch-1)*300,0,300,220,-43*z*sq,-31.5*z,86*z*sq,63*z)},man=(f,z)=>c.drawImage(I.save,f*150,220+(g.ch-1)*180,150,180,-25*z,-30*z,50*z,60*z);
-function rescueDraw(){if(I.save.naturalWidth<900)return;const P=g.P;for(const r of rs){c.globalCompositeOperation='source-over';
-  if(r.j!=null){const u=min(1,r.j/JUMP),o=1-r.j/1.1;c.save();c.translate(r.px+PULL*sin(r.b)+r.j*46,r.py-PULL*cos(r.b)-r.j*70);c.rotate(r.b+r.j*.9);cano(1,o,1-.35*r.j);c.restore();   // 빈 낙하산은 날아간다
-   if(!r.ok){const e=u*u*(3-2*u),x=r.px+(P.x-r.px)*e,y=r.py+(P.y-r.py)*e-sin(u*PI)*46;c.globalCompositeOperation='lighter';put(G.gold,x,y,30,.5);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.rotate(u<.45?.25*u:(u-.45)*3.2);c.globalAlpha=1;man(u<.45?4:5,1-.5*e);c.restore()}continue}
-  const x=r.X??r.x,y=r.y,a=swing(r),op=min(1,max(0,r.a-.12)/.42),z=op<1?.22+.9*op*(1.25-.25*op):1+.02*sin(r.t*4);
-  c.globalCompositeOperation='lighter';put(G.gold,x,y,40+4*sin(r.t*5),.32);c.globalCompositeOperation='source-over';
-  c.save();c.translate(x+PULL*sin(a),y-PULL*cos(a));c.rotate(a);c.strokeStyle=g.ch>2?'#bfeeff':'#f3e8cf';c.lineWidth=.9;c.globalAlpha=.9;c.beginPath();for(const[u,v,s]of[[-39,2,-1],[-29,12,-1],[-13,19,-1],[13,19,1],[29,12,1],[39,2,1]]){c.moveTo(u*z,v*z);c.lineTo(s*5,PULL-11)}c.stroke();
-  cano(z,1,op<1?.6+.4*op:1);c.translate(0,PULL);c.rotate(-a*.35);c.globalAlpha=1;man((r.t*6|0)%4,1);c.restore();
-  if(r.q>0){c.strokeStyle='#8effd8';c.lineWidth=2;c.globalAlpha=.75;c.setLineDash([5,4]);c.beginPath();c.moveTo(P.x,P.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);c.lineCap='round';for(const[w,k,v]of[[5,'#0009',1],[3.4,'#8effd8',min(1,r.q)]]){c.globalAlpha=1;c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(x,y,37,-PI/2,-PI/2+T*v);c.stroke()}c.lineCap='butt'}
-  c.globalAlpha=1;if(r.a>.6&&r.y<440)tx(r.q>0?'태우는 중!':'구해 줘요!',max(44,min(W-44,x)),y+47,13,r.q>0?'#8effd8':'#fff2b0','center')}}
+/* ========== 구출 ========== rescue.js */
+const RS=RESCUE(g,g.gx),total=RS.total;
 
 /* ========== 한 프레임 ========== */
 let spt=0;
-function reset(){rs=[];si=-1;pet=null;spt=1;hide();if(baby())frames(baby())}
-function tick(dt){const P=g.P;if(pet?.f>0)pet.f-=dt;petTick(dt);rescueTick(dt);
+function reset(){RS.reset();pet=null;spt=1;hide();if(baby())frames(baby())}
+function tick(dt){const P=g.P;if(pet?.f>0)pet.f-=dt;petTick(dt);RS.tick(dt);
  const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*.085,r:7,l:2,L:2,k:'pk',ho:7,g:G.gold})}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){if(b.fx=='frost'){e.slow=max(e.slow||0,1);e.fz=0}if(b.fx=='shade')g.poison(e,1),b.fx=0}}}
  gap-=dt;if(!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>1.5&&!g.boss?.beam)offer()}
-function draw(){rescueDraw();petDraw()}
-function hud(){const P=g.P;if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
+function draw(){RS.draw();petDraw()}
+function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
  if(g.ed)tx(g.ed+'번째 하늘',346,g.boss||g.half?128:104,14,'#ffe6a8','right',P.combo>4?0:.9)}
 
 /* ========== 끝없는 비행 ========== 하늘(장)이 차례로 바뀌고, 하늘마다 적 무리와 보스가 나온다. 다섯 번째마다 마지막 보스 */
@@ -144,4 +125,4 @@ function babyPaint(){const v=$('bv');if(!v||!$('ug').classList.contains('on'))re
 function babyClick(d){if(d.bb)sel=d.bb;else if(d.bon){D.bb.on=d.bon==baby()?'':d.bon;g.save();g.FX.swap()}else return false;return true}
 // 함께 난 만큼 자란다. 자라면 결과 화면에 넣을 말을 돌려준다
 function petXp(n){const k=baby();if(!k)return'';const a=blv(k).l;D.bb.x[k]+=n;const b=blv(k).l;return b>a?`<br>${BB[k].n} ${b}레벨!${b==4||b==8?' 몸이 커졌어요!':''}`:''}
-return{get rs(){return rs},DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,why,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get rs(){return rs},get data(){return D}}};
+return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,why,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get data(){return D}}};
