@@ -25,13 +25,28 @@ const spin=new Set(['coin','burst','rock','star','cross','cube','hole','ring','g
 const sprite=(l,q)=>{const key=l[0]+l[1+q];if(spr[key])return spr[key];const o=document.createElement('canvas'),z=2.5;o.width=o.height=44*z;const c=o.getContext('2d');c.scale(z,z);c.translate(22,22);
  const gl=c.createRadialGradient(0,0,2,0,0,21);gl.addColorStop(0,l[1+q]);gl.addColorStop(1,l[1+q]+'00');c.globalAlpha=.55;c.fillStyle=gl;c.fillRect(-22,-22,44,44);c.globalAlpha=1;c.lineJoin='round';
  const d=(w,k)=>{c.beginPath();path[l[0]](c);c.lineWidth=w;c.strokeStyle=k;c.stroke()};d(5,'#14060e');c.beginPath();path[l[0]](c);c.fillStyle=l[1+q];c.fill('evenodd');d(1.3,'#fff');c.fillStyle='#fff';c.beginPath();c.arc(0,0,2.6,0,T);c.fill();return spr[key]=o};
+/* ========== 진짜 물 ==========  img/water.webp(tools/make_water.py). wt jet 이어진 물줄기, orb 튀는 물방울 */
+const wim=new Image;wim.src='img/water.webp?v=1';let spl=[],mst=null,wet=[],hn=0;
+wim.onload=()=>{mst=document.createElement('canvas');mst.width=mst.height=160;mst.getContext('2d').drawImage(wim,520,480,160,160,0,0,160,160)};
+const mist=(x,y,r=26,l=.9,vx=0,vy=-14)=>mst&&g.ps.push({x,y,vx:vx+(R()-.5)*26,vy:vy+(R()-.5)*20,l,r,g:mst,sm:1});
+const splash=(x,y,s=1)=>{spl.push({x,y,s,t:0,a:R()*T});for(let i=0;i<3*s;i++)mist(x+(R()-.5)*30*s,y+(R()-.5)*30*s,22*s)};
+function wmove(dt){const P=g.P,n=P.hitN+(P.sh?0:.5);if(n>hn&&wet.some(q=>hypot(q[0]-P.x,q[1]-P.y)<40)){splash(P.x,P.y,1.25);snd('hurt',.2,1.6)}hn=n;wet=[];
+ for(const b of g.eb)if(b.wt){wet.push([b.x,b.y]);if(!(b.dl>0)&&R()<dt*(b.wt=='orb'?5*b.ws:b.wt=='jet'?2.2:4))mist(b.x,b.y,b.wt=='jet'?20:24,.8)}
+ for(const q of spl)q.t+=dt/.5;spl=spl.filter(q=>q.t<1)}
+const pool=(c,x,y,r,al,w=1)=>{if(!wim.width)return;c.save();c.translate(x,y);c.globalAlpha=al;c.save();c.rotate(g.t*3.2*w);c.drawImage(wim,0,480,264,264,-r*1.1,-r*1.1,r*2.2,r*2.2);c.restore();c.rotate(g.t*5.4*w+1);c.globalAlpha=al*.55;c.drawImage(wim,0,480,264,264,-r*.66,-r*.66,r*1.32,r*1.32);c.restore()};
+function water(c){if(!wim.width)return;const J=new Map;for(const b of g.eb){if(b.jt)(J.get(b.jt)||J.set(b.jt,[]).get(b.jt)).push(b);}
+ for(const l of J.values()){l.sort((a,b)=>a.si-b.si);const z=l[l.length-1];for(let i=l.length-1;i>0;i--){const a=l[i-1],b=l[i],d=hypot(a.x-b.x,a.y-b.y);if(b.si-a.si>1||d>44||d<.5)continue;const w=(27+min(15,b.tt*13))*min(1,.12+a.si*.2)*(z.tt>.09?min(1,.15+(z.si-b.si)*.18):1);c.save();c.translate(b.x,b.y);c.rotate(atan2(a.y-b.y,a.x-b.x));c.globalAlpha=b.p?.35:1;c.drawImage(wim,264+(7-b.si%8)*32,480,32,80,-2,-w*.75,d+4,w*1.5);c.restore()}}
+ for(const b of g.eb)if(b.wt=='orb'&&!(b.dl>0)){const f=floor((g.t*18+(b.wf??=R()*16))%16),s=b.ws*min(1,.4+b.tt*3);c.save();c.translate(b.x,b.y);c.rotate(atan2(b.y-(b.qy??b.y-1),b.x-(b.qx??b.x)));c.globalAlpha=b.p?.35:1;c.scale(s,s);c.drawImage(wim,f%12*224,floor(f/12)*120,224,120,-80,-30,112,60);c.restore()}
+ for(const q of spl){const f=min(10,2+floor(q.t*9));c.save();c.translate(q.x,q.y);c.rotate(q.a);c.globalAlpha=min(.8,(1-q.t)*2);const z=60*q.s;c.drawImage(wim,f*240,240,240,240,-z,-z,z*2,z*2);c.restore()}c.globalAlpha=1}
+// 소용돌이 덫: 붉은 테두리로 자리를 알리고, 물이 돌며 차오르다가 솟구친다
+const whirl=(c,h,u,on)=>{if(on){pool(c,h.x,h.y,h.r,min(1,(h.T+h.hold-h.t)*8));return}pool(c,h.x,h.y,h.r*(.45+.5*u),.25+.6*u);c.save();c.globalAlpha=.10+.1*u;c.fillStyle='#ff3040';c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.fill();c.globalAlpha=.95;c.strokeStyle='#ff4a58';c.lineWidth=2.4;c.setLineDash([10,6]);c.lineDashOffset=-g.t*40;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.restore()};
 const none=document.createElement('canvas');none.width=none.height=1;g.G.none=none;
 const id=b=>b.kind||b.k||'imugi';
-function draw(c){for(const b of g.eb){const l=b.ss;if(!l||b.fr||b.hm!=null)continue;const s=44*min(2.4,b.r/5)*.82;c.save();c.translate(b.x,b.y);c.rotate(spin.has(l[0])?g.t*4+b.x*.02:b.or?b.or.a+D:atan2(b.vy,b.vx));c.globalAlpha=b.p?.3:b.gh?.35+.65*abs(sin(b.gh+g.t*4)):1;c.drawImage(sprite(l,b.ci||0),-s/2,-s/2,s,s);c.restore()}c.globalAlpha=1}
+function draw(c){water(c);for(const b of g.eb){const l=b.ss;if(!l||b.wt||b.fr||b.hm!=null)continue;const s=44*min(2.4,b.r/5)*.82;c.save();c.translate(b.x,b.y);c.rotate(spin.has(l[0])?g.t*4+b.x*.02:b.or?b.or.a+D:atan2(b.vy,b.vx));c.globalAlpha=b.p?.3:b.gh?.35+.65*abs(sin(b.gh+g.t*4)):1;c.drawImage(sprite(l,b.ci||0),-s/2,-s/2,s,s);c.restore()}c.globalAlpha=1}
 const dress=(b,l)=>{if(b.ss||b.hm!=null)return;b.ci=b.g=='bv'?1:0;b.ss=l;b.g='none'};
 
 /* ========== 총알 움직임 ==========  ac 점점 빠르게, gy 아래로 당김, wv [폭,빠르기] 물결, bn 벽에 튕기는 횟수, dl 멈춰 있다 출발(am이면 나를 겨눔), or 둘레를 돌며 퍼짐, zz [시간,꺾는 각] 지그재그, br 때가 되면 갈라짐, tn [시간,새 방향,속도] 방향 바꾸기 */
-function move(dt){for(const b of g.eb){if(b.k0==null){b.k0=1;b.tt=0;if(b.dl){b.V=[b.vx,b.vy];b.vx=b.vy=0}}b.tt+=dt;
+function move(dt){if(g.P)wmove(dt);for(const b of g.eb){if(b.wt=='orb'){b.qx=b.lx;b.qy=b.ly;b.lx=b.x;b.ly=b.y}if(b.k0==null){b.k0=1;b.tt=0;if(b.dl){b.V=[b.vx,b.vy];b.vx=b.vy=0}}b.tt+=dt;
  if(b.dl>0){b.dl-=dt;if(b.dl<=0){if(b.am){const a=aim(b.x,b.y),v=hypot(...b.V);b.vx=cos(a)*v;b.vy=sin(a)*v}else[b.vx,b.vy]=b.V}continue}
  if(b.ac){const k=1+b.ac*dt;b.vx*=k;b.vy*=k}if(b.gy)b.vy+=b.gy*dt;
  if(b.wv){const v=hypot(b.vx,b.vy)||1,k=cos(b.tt*b.wv[1])*b.wv[0]*b.wv[1]*dt;b.x-=b.vy/v*k;b.y+=b.vx/v*k}
@@ -72,7 +87,9 @@ const SIG={
  d9(e,h){const{p,ln}=kit(e);ln(h?3:2,.8,k=>{const o=R();for(let i=0;i<5;i++){const a=o+i*T/5,b=a+T*2/5;for(let j=0;j<5;j++){const x=cos(a)+(cos(b)-cos(a))*j/5,y=sin(a)+(sin(b)-sin(a))*j/5;p(e.x+x*20,e.y+y*20,atan2(y,x),135*hypot(x,y),{c:j?0:1})}}});return 2.6},
  m1_1(e,h){const{p,ln}=kit(e),a=aim(e.x,e.y);ln(h?16:12,.12,i=>{for(const o of[-.4,0,.4])p(e.x,e.y+50,a+o,150,{wv:[24,4],c:o?0:1})});return 2.4},
  m1_2(e,h){const{p,ln}=kit(e);ln(h?8:6,.24,i=>p(e.x,e.y+40,D+(i%2?1:-1)*(.65+R()*.5),165,{bn:3,r:9,c:i%2}));return 2.3},
- m1_3(e,h){const{p,ln}=kit(e);ln(h?11:8,.2,i=>{for(const x of[-36,36])p(e.x+x,e.y+46,aim(e.x+x,e.y)+(R()-.5)*1.1,48,{ac:.95,r:8,c:x>0?1:0})});return 2.4},
+ m1_3(e,h){const{p}=kit(e),mo=m=>[e.x+m*36,e.y+46];
+  // 두 머리가 물줄기를 바깥에서 안으로 휘두른다. 가운데와 양 끝에 피할 자리가 남는다
+  const a0=aim(e.x,e.y+46),n=h?27:22;for(const m of[-1,1]){const jt={};splash(...mo(m),.6);later(e,n,.045,i=>{const[x,y]=mo(m),u=i/n;p(x,y,a0+m*(.78-.38*u)+.08*sin(i*.3),205,{wt:'jet',jt,si:i,r:7});if(i%5==0)mist(x,y+8,26)})}return 3.5},
  m1_4(e,h){const{p,ln}=kit(e);ln(h?24:18,.14,i=>{for(const m of[-1,1])for(let j=0;j<3;j++)p(e.x+m*52,e.y,m*i*.16+j*T/3,128,{c:m>0?1:0})});return 3},
  m1_5(e,h){const{p,ln}=kit(e);ln(h?24:18,.12,i=>{const x=((i*137)%340)+10;p(x,-8,D+(180-x)/900,130+R()*50,{c:i%2});if(h&&i%3==0)p(e.x,e.y+40,aim(e.x,e.y),190,{c:1})});return 2.6},
  m1_6(e,h){const{p,ln}=kit(e),o=[-2,-1,0,1,2].sort(()=>R()-.5);ln(h?20:15,.085,i=>{const x=e.x+o[floor(i/3)%5]*58;for(const v of[185,215])p(cl(x,16,344),e.y+30,D,v,{r:7,c:v>200?1:0})});return 2.4},
@@ -113,14 +130,14 @@ function inside(h,P){const x=P.x-h.x,y=P.y-h.y;
  if(h.k=='r'){const f=x*cos(h.a)+y*sin(h.a);return f>0&&abs(-x*sin(h.a)+y*cos(h.a))<h.w*.42}
  if(h.k=='o'){const d=hypot(x,y),r=(h.t-h.T)*h.v;return d>=r-h.v*.03&&d<r+4&&!(h.gp&&turn(atan2(y,x),h.ga)<h.gp)}
  return !h.l.some(q=>hypot(P.x-q.x,P.y-q.y)<q.r)}
-const affect=ef=>{const P=g.P;if(P.dodge>0||P.inv>0||P.big>0||P.out)return;if(!ef)return g.hurtP();if(ef=='ice'||ef=='fear')return fall(ef,ef=='ice'?1.2:.95);if(P.sh>0)return g.hurtP();
- const n={slow:['slw',2.2,'느려졌다!'],rev:['rvs',2.4,'방향이 뒤집혔다!'],blind:['bld',2.6,'눈앞이 캄캄하다!']}[ef];P[n[0]]=n[1];snd('hurt',.5);g.fx.push({x:P.x,y:P.y-50,l:1.25,s:n[2]})};
+const affect=(ef,q)=>{const P=g.P;if(P.dodge>0||P.inv>0||P.big>0||P.out)return;if(!ef)return g.hurtP();if(ef=='ice'||ef=='fear')return fall(ef,ef=='ice'?1.2:.95);if(P.sh>0)return g.hurtP();
+ P.slk=ef=='slow'&&q;const n={slow:['slw',2.2,q?'소용돌이에 휘말렸다!':'느려졌다!'],rev:['rvs',2.4,'방향이 뒤집혔다!'],blind:['bld',2.6,'눈앞이 캄캄하다!']}[ef];P[n[0]]=n[1];snd('hurt',.5);g.fx.push({x:P.x,y:P.y-50,l:1.25,s:n[2]})};
 function status(dt){const P=g.P;for(const k of['slw','rvs','bld'])P[k]=P.ultT>0?0:max(0,(P[k]||0)-dt);
  if(P.rvs>0&&P.lt){P.tx=cl(2*P.lt[0]-P.tx,22,W-22);P.ty=cl(2*P.lt[1]-P.ty,90,H-46)}if(P.slw>0){P.tx=cl(P.tx,P.x-9,P.x+9);P.ty=cl(P.ty,P.y-9,P.y+9)}P.lt=[P.tx,P.ty]}
 function zones(dt){const P=g.P;for(const h of hz){h.t+=dt;if(h.b){h.x=h.b.x+(h.ox||0);h.y=h.b.y+(h.oy||0)}const on=h.t>=h.T&&!h.wo;if(h.tr&&h.t<h.T-.35){if(h.k=='r')h.a=atan2(P.y-h.y,P.x-h.x);else{h.x=P.x;h.y=P.y}}if(on||h.mv){h.x+=h.vx*dt;h.y+=h.vy*dt;h.a+=h.va*dt;if(h.r)h.r+=h.vr*dt;if(h.k=='s')for(const q of h.l){q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt}}
-  if(!on)continue;if(!h.z){h.z=1;if(!h.qt){h.k=='c'?FX.boom(0):FX.zap();g.shake=max(g.shake,h.k=='c'?5:8)}}if((!h.ef||!h.hit)&&inside(h,P)){if(P.dodge<=0&&P.inv<=0)h.hit=1;affect(h.ef)}}
+  if(!on)continue;if(!h.z){h.z=1;if(!h.qt){h.k=='c'?FX.boom(0):FX.zap();g.shake=max(g.shake,h.k=='c'?5:8)}}if((!h.ef||!h.hit)&&inside(h,P)){if(P.dodge<=0&&P.inv<=0)h.hit=1;affect(h.ef,h.pt==whirl)}}
  hz=hz.filter(h=>h.t<h.T+(h.wo?0:h.hold))}
-function drawZones(c){for(const h of hz){const u=h.t/h.T,on=u>=1,k=h.ef?COL[h.ef]:on?h.col||'#ffb060':'#ff3040',f=on?min(1,(h.T+h.hold-h.t)*8):1;c.save();
+function drawZones(c){for(const h of hz){const u=h.t/h.T,on=u>=1,k=h.ef?COL[h.ef]:on?h.col||'#ffb060':'#ff3040',f=on?min(1,(h.T+h.hold-h.t)*8):1;if(h.pt){h.pt(c,h,u,on);continue}c.save();
  const shape=s=>{c.beginPath();if(h.k=='q')c.rect(h.x-h.w/2*s,h.y-h.h/2*(h.h>h.w?1:s),h.w*s,h.h*(h.h>h.w?1:s));else if(h.k=='c')c.arc(h.x,h.y,max(1,h.r*s),0,T);else if(h.k=='s'){c.rect(-30,-30,W+60,H+60);for(const q of h.l){c.moveTo(q.x+q.r,q.y);c.arc(q.x,q.y,q.r,0,T,true)}}};
  if(h.k=='r'){c.translate(h.x,h.y);c.rotate(h.a);if(on){c.globalCompositeOperation='lighter';for(const[q,a]of[[1,.4],[.6,.7],[.25,1]]){c.globalAlpha=a*f;c.fillStyle=q<.3?'#fff':k;c.fillRect(0,-h.w*q/2,900,h.w*q)}}else{c.globalAlpha=.16+.2*u;c.fillStyle=k;c.fillRect(0,-h.w/2,900,h.w);c.globalAlpha=.8;c.fillRect(0,-1.5,900,3)}}
  else if(h.k=='o'){if(!on){c.globalAlpha=.8;c.strokeStyle=k;c.lineWidth=4;c.beginPath();c.arc(h.x,h.y,30+90*(1-u),0,T);c.stroke()}const a0=h.ga+h.gp,a1=h.ga-h.gp+T,r=on?(h.t-h.T)*h.v:60;if(on||h.gp)for(const[w,q]of on?[[17,.4],[6,1]]:[[3,.6]]){c.globalAlpha=q;c.strokeStyle=q==1?'#fff':k;c.lineWidth=w;c.beginPath();c.arc(h.x,h.y,r,a0,a1);c.stroke()}}
@@ -161,7 +178,7 @@ const SKL={
  abyss:[{n:'절대 영도',h:'푸르지 않은 줄로 가세요',d:3.8,f(s){s.ev(0,1.8,2,()=>{const k=floor(R()*3);for(let i=0;i<3;i++)if(i!=k)V(60+i*120,{w:118,T:1.25,hold:.35,ef:'ice'})})}},{n:'혼돈의 시선',h:'고리를 회피하지 못하면 방향이 뒤집혀요',d:5,f(s){O(s.b.x,s.b.y,{ef:'rev',T:1.1,v:430,hold:1.6});s.ev(1.9,.2,14,i=>{for(let j=0;j<4;j++)s.p(s.b.x,s.b.y+20,D+(j-1.5)*.42+.3*sin(i*.6),130)})}}],
  m1_1:{n:'휘몰아치는 바람',h:'바람 반대로 움직이며 깃털을 피하세요',d:4,f(s){let m=R()<.5?1:-1;s.wind=[m*85,0];s.at(1.9,()=>{s.wind=[-m*85,0]});s.ev(.4,.22,14,()=>s.p(R()*W,-8,D+m*-.3,150))}},
  m1_2:{n:'낙석',h:'작은 원이 보이면 비키세요',d:3.8,f(s){s.ev(0,.27,s.h?11:9,i=>C(i%3?30+R()*300:s.P.x,i%3?270+R()*300:s.P.y,36,{T:.9,hold:.2}))}},
- m1_3:{n:'물방울 감옥',h:'물방울에 갇히면 느려져요',d:3.8,f(s){s.ev(0,1.1,3,()=>{const x=s.P.x,y=s.P.y;C(x,y,56,{ef:'slow',T:.9,hold:.35});s.at(s.u+1.1,()=>{for(let i=0;i<10;i++)s.p(x,y,i*T/10,95)})})}},
+ m1_3:{n:'소용돌이 감옥',h:'소용돌이에 휘말리면 느려져요',d:3.8,f(s){s.ev(0,1.1,3,()=>{const x=s.P.x,y=s.P.y;C(x,y,56,{ef:'slow',T:.9,hold:.35,pt:whirl});s.at(s.u+.9,()=>splash(x,y,1.3));s.at(s.u+1.1,()=>{for(let i=0;i<10;i++)s.p(x,y,i*T/10,95,{wt:'orb',ws:.5,r:5})})})}},
  m1_4:{n:'돌아가는 맷돌',h:'맷돌 두 개의 광선이 벌어질 때 지나가세요',d:4.2,f(s){for(const m of[-1,1])for(const o of[0,PI])B(0,0,D+m*.6+o,{b:s.b,ox:m*52,w:28,T:1,hold:2.7,va:m*.62})}},
  m1_5:{n:'황금 섬광',h:'빛이 닿을 때 회피하면 눈이 멀지 않아요',d:4,f(s){O(s.b.x,s.b.y,{ef:'blind',T:1.1,v:470,hold:1.5});s.ev(1.9,.16,12,i=>s.p(R()*W,-8,D,160))}},
  m1_6:{n:'솟구치는 불기둥',h:'불기둥이 따라와요. 한쪽으로 계속 움직이세요',d:3.8,f(s){s.ev(0,.5,s.h?6:5,()=>V(s.P.x,{w:58,T:.75,hold:.35,col:'#ff8030'}))}},
@@ -194,4 +211,4 @@ const skills=b=>{const l=SKL[id(b)];return Array.isArray(l)?l:l?[l]:[]};
 /* ========== 도감에 적는 말 ========== */
 const TIPS={};for(const k in SKL)TIPS[k]=(Array.isArray(SKL[k])?SKL[k]:[SKL[k]]).map(q=>`${q.n}: ${q.h||(q.storm?'탄막의 틈을 따라가세요':'끌어들인 뒤 옆으로 피하세요')}`).join('. ')+'.';
 BOSSKIT.TIPS=TIPS;
-return{LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};
+return{pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};
