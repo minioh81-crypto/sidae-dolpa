@@ -2,7 +2,7 @@
 // 그림은 img/items.webp 한 장이다(tools/make_items.py가 만든다). 아이콘을 더할 때: make_items.py의 ORDER와 아래 SHEET에 같은 순서로 넣는다
 const ITEMS=g=>{
 const{sin,cos,PI,min,max,floor,hypot,atan2,random:R}=Math,{T,W,G,I,IC,CR,WP,c,put,tx,cl}=g;
-const SHEET='fire ice bolt wind frost mist gun ap rocket shot laser plasma photon sat swal bomb spin ward twin drak hfla hbom hpla clig cmis clas ddrk dneb dhol pearl peach cake ginseng moon ammo tool fuel raid cell bot hole clone'.split(' '),CELL=168;
+const SHEET='fire ice bolt wind frost mist gun ap rocket shot laser plasma photon sat swal bomb spin ward twin drak hfla hbom hpla clig cmis clas ddrk dneb dhol pearl peach cake ginseng moon ammo tool fuel raid cell bot hole clone doom'.split(' '),CELL=168;
 // 그림을 못 받으면 각 장 파일의 코드 그림(IC)을 그대로 쓴다
 function icons(){const s=I.items;if(s.naturalWidth<CELL*7)return;SHEET.forEach((k,i)=>{const o=document.createElement('canvas');o.width=o.height=CELL;o.getContext('2d').drawImage(s,-(i%7)*CELL,-floor(i/7)*CELL);IC[k]=o})}
 const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peach:'체력 회복',tool:'체력 회복',bot:'체력 회복',cake:'금화 자석',ginseng:'거대 변신',moon:'방패',fuel:'빠른 연사',raid:'폭격 지원',hole:'블랙홀',clone:'분신'};

@@ -1,4 +1,4 @@
-// 2장 '1945': 폭풍 치는 바다, 전투기 참매, 군함과 하늘 요새.
+// 2장 '1945': 폭풍 치는 바다, 전투기 실버 머스탱, 군함과 하늘 요새.
 // game.js가 CH2(g)로 불러 쓴다. g는 game.js의 상태와 도구 모음이다.
 const CH2=g=>{
 const{sin,cos,PI,abs,min,max,hypot,atan2,floor,ceil,random:R}=Math,{T,W,H,G,I,c,put,tx,lane,cvs,Pa,rg,ball,shoot,fan,ring,aim,burst,drop,coins,snd,tone,noise,gate,FX,cl,lerp}=g;
@@ -64,7 +64,7 @@ function tick(dt){const P=g.P,s=ST[g.N];
  for(const b of g.fb)if(b.k=='miss'){const q=g.target(b.x,b.y);if(q){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*7.5,dt*7.5),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}const v=hypot(b.vx,b.vy),z=min(620,v+900*dt)/v;b.vx*=z;b.vy*=z;b.a=atan2(b.vx,-b.vy);if(R()<.7)g.ps.push({x:b.x-b.vx*.02,y:b.y-b.vy*.02,vx:0,vy:0,l:.3,r:6,g:R()<.5?G.f1:G.smoke,sm:R()<.4?1:0})}}
 function target(x,y){let m=1e9,o=null;for(const e of g.en)if(!e.dead&&e.y>-10){const q=hypot(e.x-x,e.y-y);if(q<m){m=q;o=e}}const b=g.boss;if(b&&b.md!='in'){const L=b.kind?b.eng.filter(e=>e.hp>0).map(e=>({x:b.x+e.x,y:b.y+e.y})):g.GEM.map(i=>({x:b.n[i][0],y:b.n[i][1]})).filter(p=>p.x>0&&p.x<W&&p.y>0);L.push({x:b.x,y:b.y+12});for(const p of L){const q=hypot(p.x-x,p.y-y);if(q<m){m=q;o=p}}}return o}
 
-/* ========== 참매 무기 ========== */
+/* ========== 실버 머스탱 무기 ========== */
 const miss=(x,y,vx,d)=>g.fb.push({x,y,vx,vy:-260,d,r:8,l:1.9,L:1.9,k:'miss',g:G.f0,a:0});
 const WP={
  gun:{n:'기관포',d:'아주 빠르게 쏴요',g:'gold',k:'#ffd27a',f(x,y,L,D){const P=g.P,n=L<3?1:2,s=g.scale();P.shot+=.06;P.br=!P.br;for(let i=0;i<n;i++)for(const m of[-1,1])g.fb.push({x:x+m*(5+i*15)*s,y:y+i*16+(P.br?0:8),vx:0,vy:-880,d:D*.06*.98/(n*2),r:6,l:.95,L:.95,k:'gun',g:G.gold});gunS()}},
@@ -147,8 +147,8 @@ function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillR
  else if(b.k=='miss'){put(G.f0,b.x-b.vx*.02,b.y-b.vy*.02,10,.9);c.save();c.globalCompositeOperation='source-over';c.translate(b.x,b.y);c.rotate(b.a);c.globalAlpha=1;c.fillStyle='#d8402e';c.fillRect(-4.5,3,9,4);c.fillStyle='#f4f0e4';c.beginPath();c.moveTo(0,-10);c.lineTo(2.8,-4);c.lineTo(2.8,7);c.lineTo(-2.8,7);c.lineTo(-2.8,-4);c.fill();c.restore()}
  else if(b.k=='pel'){c.save();c.translate(b.x,b.y);c.rotate(b.a);c.globalAlpha=min(1,b.l*4);c.fillStyle='#5dffa0';c.fillRect(-2.6,-7,5.2,15);c.fillStyle='#fff';c.fillRect(-1.2,-6,2.4,10);c.restore()}
  else return false;return true}
-function over(){if(raid)for(const[x,y,w]of[[180,0,120],[72,56,92],[288,56,92]]){const i=I.hawk5,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
-// 참매 4단계부터 함께 나는 호위기
+function over(){if(raid)for(const[x,y,w]of[[180,0,120],[72,56,92],[288,56,92]]){const i=I.bomber,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
+// 4단계부터 함께 나는 호위기
 function escort(P,rank){if(rank<4||P.out)return;const i=I[g.kit()+1],w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
 const TPI0=cvs(13,44,x=>{Pa(x,'M6.5,43 Q1.5,38 2,26 V8 H11 V26 Q11.5,38 6.5,43Z','#7c8890','#1c242a',1.2);Pa(x,'M2.2,28 H10.8 V32 H2.2Z','#d8402e');Pa(x,'M3,8 L0.6,1 H12.4 L10,8Z','#4a545c','#1c242a',1)});
 
