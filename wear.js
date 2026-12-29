@@ -41,12 +41,14 @@ match=()=>{const s=data.p[g.who]?.suit;return s&&CR[g.cr].set==s?s:''};
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*100))).join('<br>');
 let data;const fresh=()=>({o:{},d:{},j:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
 // 저장된 것 가운데 지금도 있는 장비만 읽는다. data.o는 가진 개수다(예전 저장은 모두 1)
-let paid=0;function load(s){data=fresh();if(s){paid=Object.keys(GONE).reduce((a,i)=>a+(s.o?.[i]>0?Math.round(GONE[i]*(.7+.3*min(99,s.o[i]))):0),0);for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');put(data.j,s.j,'j');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,wearing(data.p[g.who]));bodyOf(g.who,data.p[g.who]);return paid}
+let paid=0;function load(s){data=fresh();if(s){paid=Object.keys(GONE).reduce((a,i)=>a+(s.o?.[i]>0?Math.round(GONE[i]*(.7+.3*min(99,s.o[i]))):0),0);for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');put(data.j,s.j,'j');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,wearing(data.p[g.who]));faceIm(g.who);bodyOf(g.who,data.p[g.who]);return paid}
 // 몸을 통째로 바꾸는 옷: 한 벌이나 갑옷
 const wearing=on=>on?.suit||on?.arm;
 // 한 벌과 갑옷 그림은 많아서 입거나 볼 때 받는다. 아직이면 undefined
-const SI={};function suitIm(w,m,id){if(!id)return;const k=w+'_'+m+'_'+id;let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp`}return i.ok?i:undefined}
-
+const SI={};function suitIm(w,m,id){if(!id)return;const k=w+'_'+m+'_'+id;let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp${FV}`}return i.ok?i:undefined}
+ 
+// 얼굴 그림도 입은 의상을 따른다(tools/make_busts.cjs). dk 1이면 어두운 배경에 쓰는 테두리 빛이 있는 그림
+const bust=(w,dk)=>{const s=wearing(data.p[w]);faceIm(w);return w+(s?'_p_'+s:'')+(dk?'-dark':'')},faceIm=w=>{const s=wearing(data.p[w]);return s&&suitIm(w,'p',s+'-dark')||g.I[w+'-dark']};
 /* ========== 용 장비 ========== 단위: 용 너비의 절반이 1. f 머리(0)에서 꼬리(1), A 등 가운데(0)에서 옆구리(±PI/2) */
 const ST=rgb('#aebccb'),DK=rgb('#59636f'),GD=rgb('#e2a548'),RD=rgb('#c8242c'),LE=rgb('#7a4524'),
 // 등 가시 위로 지나가게 가운데를 볼록하게 한다
@@ -106,10 +108,10 @@ function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Objec
 
 /* ========== 주인공 장비 ========== 자세: r 그냥 탐, s 안장에 앉음, j 뛰어오름
  n 목 아래 자리, s 어깨 반너비, a 기울기. 그림 크기는 img/<이름>_<자세>. 망토를 여기에 맞춰 건다 */
-const AT={haram:{r:{n:[115,48],s:51,a:.03},s:{n:[118,47],s:49,a:.03},j:{n:[195,63],s:51,a:.3}},
- ara:{r:{n:[86,67],s:39,a:0},s:{n:[111,65],s:38,a:0},j:{n:[181,80],s:41,a:.26}},
- seorin:{r:{n:[98,62],s:44,a:0},s:{n:[113,60],s:43,a:0},j:{n:[177,73],s:47,a:.28}},
- ure:{r:{n:[101,68],s:40,a:0},s:{n:[112,66],s:39,a:0},j:{n:[179,84],s:45,a:.28}}};
+const AT={haram:{r:{n:[106,55],s:49,a:.05},s:{n:[114,53],s:48,a:.05},j:{n:[186,68],s:48,a:.38}},
+ ara:{r:{n:[88,65],s:40,a:.01},s:{n:[111,63],s:39,a:.01},j:{n:[183,79],s:43,a:.26}},
+ seorin:{r:{n:[99,54],s:46,a:.03},s:{n:[110,53],s:44,a:.03},j:{n:[181,67],s:49,a:.28}},
+ ure:{r:{n:[100,68],s:39,a:.01},s:{n:[111,66],s:38,a:.01},j:{n:[179,82],s:43,a:.29}}};
 // i 그림, w 이름, m 자세, q x h 그릴 크기(가운데가 0)
 // 한 벌 의상과 갑옷(img/<이름>_<s 또는 j>_<이름>.webp)은 몸까지 새로 그린 그림이다. 원래 그림과 가운데가 같고 높이 칸이 1.5배라서 옷자락이 잘리지 않는다
 // 한 벌의 빛: 불티, 깃털 빛, 보랏빛 불꽃이 몸 둘레를 떠오른다. h 사람 키, f 1이면 몸 앞
@@ -128,7 +130,7 @@ for(const w of['haram','ara','seorin','ure'])M3[w+'_base']=1;
 // 갑옷: 모형은 그 의상 것을 함께 쓰고 겉그림만 다르다
 for(const w of['haram','ara','seorin','ure'])for(const s in BODYOF)M3[w+'_'+s]=w+'_'+BODYOF[s];
 // 휴대폰 메모리를 아끼려고 마지막에 쓴 세 벌만 들고 있는다
-function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d?v=4`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp?v=4`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(2)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
+function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d?v=5`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp?v=5`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(2)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
 // 망토 그림: 왼쪽은 바깥 면, 오른쪽은 어두운 안쪽 면
 const CP={};function capeOf3(id){const i=gim(id);if(!i?.naturalWidth)return null;return CP[id]??={tw:1024,th:512,tex:g.cvs(1024,512,x=>{x.imageSmoothingQuality='high';x.drawImage(i,0,0,512,512);x.drawImage(i,512,0,512,512);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(10,4,12,.5)';x.fillRect(512,0,512,512)},1)}}
 // 갑옷이나 처음 옷에 망토를 걸친 몸. 마지막 두 벌을 기억한다
@@ -249,4 +251,4 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
 // 팔기: 누구든 입고 있는 장비 하나와 의상은 팔 수 없다. 입은 장비만 세트 효과를 내므로 세트 효과도 지켜진다
 const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,data.j,...Object.values(data.p)].some(o=>o[IT[i].s]==i),spare=i=>IT[i].s=='suit'||!data.o[i]?0:data.o[i]-(used(i)?1:0);
 function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
-return{look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
