@@ -10,7 +10,7 @@ for(const n of list){const out=await p.evaluate(async([n,OF])=>{const[who,suit]=
  const ax=(x,y,z,a)=>{const s=sin(a/2);return[x*s,y*s,z*s,cos(a/2)]},mul=([a,b,c,d],[e,f,g,h])=>[d*e+a*h+b*g-c*f,d*f-a*g+b*h+c*e,d*g+a*f-b*e+c*h,d*h-a*e-b*f-c*g];
  // 저마다의 자세: a 몸을 돌린 만큼, y 고개를 되돌린 만큼, t 고개를 기울인 만큼, x 턱(+ 숙임), z 크기
  const P={haram:{a:-.26,y:.03,t:.02,x:-.03,z:1.04},ara:{a:.5,y:-.36,t:-.03,x:-.04,z:1.02},seorin:{a:-.36,y:.3,t:.07,x:.05,z:1.04},ure:{a:.4,y:-.26,t:.09,x:-.02,z:1}}[who],RIM={haram:[255,170,80],ara:[120,240,215],seorin:[150,215,255],ure:[190,120,255]}[who];
- const low=(who=='ara'||who=='seorin')&&!['base','dark','emp','hero'].includes(suit),TY=low?.34:.41,im=new Image;im.src=`img/${n}_m.webp`;await im.decode();const b=BODY.model(await(await fetch(`img/${who}_${OF[suit]||suit}.m3d`)).arrayBuffer(),im),pose=BODY.standPose(0),hd=b.m.h.joints.head;
+ const low=(who=='ara'||who=='seorin')&&!['base','dark','emp','hero'].includes(suit),TY=low?.375:.41,im=new Image;im.src=`img/${n}_m.webp`;await im.decode();const b=BODY.model(await(await fetch(`img/${who}_${OF[suit]||suit}.m3d`)).arrayBuffer(),im),pose=BODY.standPose(0),hd=b.m.h.joints.head;
  pose.head=mul(ax(0,1,0,P.y),mul(ax(0,0,1,P.t),ax(1,0,0,P.x)));
  const S=1/130*P.z*(low?.9:1),cy=hd[1]+2,o=BODY.build(b,pose),c=C.render({man:C.man(b,o,(x,y,z)=>[x*S,(y-cy)*S,z*S],(x,y,z)=>[x,y,z])},{roll:P.a});
  const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0);x.clearRect(0,0,W,H);
