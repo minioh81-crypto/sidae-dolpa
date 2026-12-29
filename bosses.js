@@ -10,21 +10,21 @@ const{sin,cos,PI,abs,min,max,hypot,atan2,floor,random:R}=Math,{T,W,H,G,I,c,put,l
 const twin=(i,o,w,x,y,r)=>[-1,1].map(m=>({i,...o,w,x:m*x,y,r:-m*r,sw:.06*m}));
 const B={
  b1:{n:'잿빛 박쥐왕',hp:2300,w:220,r:52,y:152,mv:'sway',g:G.f1,pt:['sig','bats'],gp:[[0,60]],
-  p:[{i:'e1',k:.45,w:250,y:-16,fl:.1},{i:'e1',c:'#c0502a',a:.45,w:205,fl:.07},{i:'gem',c:'#ff7a20',a:.8,w:40,y:-4}]},
+  p:[{i:'e1',k:.45,w:250,y:-16,fl:.1},{i:'e1',c:'#c0502a',a:.45,w:205,fl:.07,ft:[0,.3,.42]},{i:'gem',c:'#ff7a20',a:.8,w:40,y:-4}]},
  b2:{n:'쌍두 붉은 뱀',hp:2900,w:200,r:52,y:152,mv:'eight',g:G.red,pt:['sig','heads'],gp:[[-40,72],[40,72]],
   p:[...twin('e2',{c:'#d02818',a:.75},138,38,0,.3),{i:'gem',c:'#ff3020',a:.8,w:46,y:-34}]},
  b3:{n:'폭포의 삼중 포대',hp:3500,w:240,r:58,y:162,mv:'hold',g:G.cyan,pt:['sig','orbit'],gp:[[0,0]],
   p:[{i:'e4',c:'#1f9aa8',a:.55,w:150,sp:.6},...[0,1,2].map(i=>({i:'e4',c:'#2fc0c8',a:.6,w:64,sp:-1.4,or:[104,.7,i*T/3]}))]},
  b4:{n:'황금 구렁이 여왕',hp:4100,w:230,r:56,y:157,mv:'eight',g:G.gold,pt:['sig','flower'],gp:[[-34,20],[34,20],[0,88]],
-  p:[{i:'e2',c:'#ffb400',a:.7,k:.25,w:230,y:-26,fl:.09},{i:'e2',c:'#ffc020',a:.8,w:176,fl:.06},{i:'gem',c:'#fff0a0',a:.7,w:32,y:-44}]},
+  p:[{i:'e2',c:'#ffb400',a:.7,k:.25,w:230,y:-26,fl:.09},{i:'e2',c:'#ffc020',a:.8,w:176,fl:.06,wo:1},{i:'gem',c:'#fff0a0',a:.7,w:32,y:-44}]},
  b6:{n:'노을 마룡',hp:5600,w:250,r:58,y:147,mv:'sway',g:G.f1,pt:['sig','beam'],gp:[[0,84]],
-  p:[{i:'e1',c:'#ff5a10',a:.7,w:260,y:-20,fl:.1},{i:'bh',c:'#ff6a18',a:.6,w:98,y:14,sw:.05}]},
+  p:[{i:'e1',c:'#ff5a10',a:.7,w:260,y:-20,fl:.1},{i:'bh',c:'#ff6a18',a:.6,w:98,y:14,ft:[.06,.2,.38]}]},
  b7:{n:'안개 숲 삼두사',hp:5400,w:230,r:58,y:157,mv:'sway',g:G.wind,pt:['sig','blink'],gp:[[-66,62],[0,84],[66,62]],
   p:[...twin('e2',{c:'#5fb890',a:.75},128,54,-6,.5),{i:'e2',c:'#a8f0d0',a:.7,w:146,y:4},{i:'gem',c:'#7dffc0',a:.8,w:40,y:-44}]},
  b8:{n:'천둥 북',hp:6000,w:230,r:62,y:162,mv:'hold',g:G.bolt,pt:['sig','bolts'],gp:[[0,0]],
   p:[{i:'e4',c:'#2a3aa0',a:.7,w:176,sp:.35},{i:'e4',c:'#ffd840',a:.65,w:104,sp:-.9},...[0,1,2,3].map(i=>({i:'gem',c:'#ffe25a',a:.85,w:34,or:[106,1.2,i*T/4]}))]},
  b9:{n:'달의 수호신',hp:6800,w:250,r:62,y:162,mv:'eight',g:G.vio,pt:['sig','curl'],gp:[[-60,30],[60,30],[0,50]],
-  p:[{i:'e2',c:'#5a70ff',a:.8,k:.3,w:250,y:-40,fl:.09},{i:'e3',c:'#6a7cff',a:.65,w:186},...[0,1].map(i=>({i:'e4',c:'#b8c8ff',a:.7,w:56,sp:1.6,or:[118,.9,i*PI]}))]},
+  p:[{i:'e2',c:'#5a70ff',a:.8,k:.3,w:250,y:-66,fl:.09},{i:'e3',c:'#6a7cff',a:.65,w:186},...[0,1].map(i=>({i:'e4',c:'#b8c8ff',a:.7,w:56,sp:1.6,or:[118,.9,i*PI]}))]},
  c1:{n:'붉은 편대장',hp:2900,w:190,r:46,y:152,mv:'roam',g:G.red,pt:['sig','fans'],gp:[[-34,34],[34,34]],
   p:[...[-1,1].map(m=>({i:'z1',c:'#d8a020',a:.6,w:70,x:m*96,y:-34,sw:.05*m})),{i:'z1',c:'#ff2a1a',a:.6,w:168,sw:.05}]},
  c2:{n:'검은 급강하 폭격기',hp:3000,w:210,r:52,y:152,mv:'sway',g:G.smoke,pt:['sig','dash'],gp:[[0,70]],
@@ -68,7 +68,7 @@ const M=[,[
  ['황금 박쥐왕',[one('e1','#ffc020',.75,180,{fl:.1}),eye('#fff0a0',-2)],'sway',{g:G.gold}],
  ['불꽃 돌사자',[one('e3','#ff5a10',.65,152),eye('#ffd040',-24)],'sway',{g:G.f1}],
  ['이끼 낀 제단',[one('e4','#4a9050',.65,130,{sp:.4}),...orb('gem',{c:'#7dffa0',a:.8},30,3,84,1.1)],'hold',{g:G.wind}],
- ['번개 날개 뱀',[one('e2','#3050d0',.7,176,{y:-12,fl:.08}),one('e2','#ffe040',.7,128,{fl:.05})],'roam',{g:G.bolt}],
+ ['번개 날개 뱀',[one('e2','#3050d0',.7,176,{y:-12,fl:.08}),one('e2','#ffe040',.7,128,{fl:.05,wo:1})],'roam',{g:G.bolt}],
  ['그림자 박쥐왕',[one('e1','#50308a',.8,190,{k:.3,fl:.1}),eye('#d060ff',-2)],'eight',{g:G.vio}],
  ['둥지의 파수꾼',[one('e3','#7030b0',.7,164),...orb('gem',{},32,2,96,1.2)],'sway',{g:G.vio}]],[
  ['녹색 정찰기',[one('z2','#4a8a40',.6,156,{sw:.05})],'sway',{g:G.wind}],
@@ -99,14 +99,19 @@ const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b
 
 /* ========== 그림: 조각에 색을 입혀 두고 매번 움직여 그린다 ========== */
 const pic={},AV=()=>g.AV;
-const paint=q=>{const key=q.i+(q.c||'')+(q.a||0)+(q.k||0)+q.w;if(pic[key])return pic[key];const i=I[q.i],w=max(8,min(i.naturalWidth,q.w*2.4))|0,h=w*i.naturalHeight/i.naturalWidth|0,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(i,0,0,w,h);
+const WO=[[.2,0],[.25,.34],[.325,.4],[.335,.46],[.375,.51],[.41,.58],[.415,.64],[.385,.67],[.385,1],[.615,1],[.615,.67],[.585,.66],[.6,.58],[.6,.5],[.59,.46],[.7,.36],[.8,0]];
+const paint=q=>{const key=q.i+(q.c||'')+(q.a||0)+(q.k||0)+q.w+(q.ft||'')+(q.wo||'');if(pic[key])return pic[key];const i=I[q.i],w=max(8,min(i.naturalWidth,q.w*2.4))|0,h=w*i.naturalHeight/i.naturalWidth|0,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(i,0,0,w,h);
  if(q.c){x.globalCompositeOperation='color';x.globalAlpha=q.a??.6;x.fillStyle=q.c;x.fillRect(0,0,w,h)}if(q.k){x.globalCompositeOperation='multiply';x.globalAlpha=q.k;x.fillStyle='#100818';x.fillRect(0,0,w,h)}
- x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(i,0,0,w,h);return pic[key]=o};
+ x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(i,0,0,w,h);
+ // ft: 겹쳐 놓은 조각의 위쪽(목 끝, 꼬리)을 부드럽게 지워 아래 몸과 한 몸으로 잇는다. [지울 반지름, 흐려지는 끝]은 너비가 1
+ if(q.ft){const[y,a,b]=q.ft,d=x.createRadialGradient(w/2,y*w,a*w,w/2,y*w,b*w);d.addColorStop(0,'#000');d.addColorStop(1,'#0000');x.globalCompositeOperation='destination-out';x.fillStyle=d;x.fillRect(0,0,w,h)}
+ // wo: 날개 뱀(e2)을 겹칠 때 위쪽 그림은 날개만 남긴다. 몸과 머리는 아래 뱀 하나뿐이라 꼬리가 둘로 보이지 않는다
+ if(q.wo){x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.beginPath();for(const[a,b]of WO)x.lineTo(a*w,b*h);x.fill()}return pic[key]=o};
 const at=(q,t)=>q.or?[cos(q.or[2]+t*q.or[1])*q.or[0],sin(q.or[2]+t*q.or[1])*q.or[0]*.8]:[q.x||0,q.y||0];
 // e를 주면 살아 움직이는 그림(alive.js)으로 그린다. pass 2는 맞았을 때 번쩍이는 덧칠이라 이미 번쩍인 조각은 건너뛴다
 function parts(x,b,t,look,e,pass){let n=-1;for(const q of b.p){n++;if(pass==2&&AV().RIG[q.i]&&AV().ok)continue;const o=paint(q),h=q.w*o.height/o.width,[a,d]=at(q,t);x.save();x.translate(a,d);x.rotate(q.tu?look(a,d)+PI:(q.r||0)+(q.sp||0)*t+(q.sw||0)*sin(t*2.6));if(e&&AV().RIG[q.i]&&AV().body(e,n)){x.restore();continue}if(e&&q.i=='gem'){const z=1+.07*sin(t*5+n)+.3*(e.av?.ch||0)+.2*AV().back(e,n);x.scale(z,z)}if(e&&q.tu)x.translate(0,AV().back(e,n)*q.w*.16);if(q.fl)x.scale(1+q.fl*sin(t*6),1-q.fl*.4*sin(t*6));x.drawImage(o,-q.w/2,-h*(q.tu?.63:.5),q.w,h);x.restore()}}
 // alive.js가 쓰는 조각 목록: 지금 자리와 기울기
-const pieces=e=>{const b=B[e.k],sc=1+.05*(e.sq||0);return b.p.map((q,i)=>{const o=paint(q),[a,d]=at(q,e.t);return{i,rig:AV().RIG[q.i]?q.i:'',gem:q.i=='gem',tu:q.tu,w:q.w*sc,h:q.w*sc*o.height/o.width,x:a*sc,y:d*sc,r:q.tu?atan2(-(g.P.x-e.x-a),g.P.y-e.y-d)+PI:(q.r||0)+(q.sp||0)*e.t+(q.sw||0)*sin(e.t*2.6),key:o._k??=q.i+(q.c||'')+(q.a||0)+(q.k||0)+q.w,im:o}})};
+const pieces=e=>{const b=B[e.k],sc=1+.05*(e.sq||0);return b.p.map((q,i)=>{const o=paint(q),[a,d]=at(q,e.t);return{i,rig:AV().RIG[q.i]?q.i:'',gem:q.i=='gem',tu:q.tu,w:q.w*sc,h:q.w*sc*o.height/o.width,x:a*sc,y:d*sc,r:q.tu?atan2(-(g.P.x-e.x-a),g.P.y-e.y-d)+PI:(q.r||0)+(q.sp||0)*e.t+(q.sw||0)*sin(e.t*2.6),key:o._k??=q.i+(q.c||'')+(q.a||0)+(q.k||0)+q.w+(q.ft||'')+(q.wo||''),wo:q.wo,im:o}})};
 // 쓰러질 때 조각나는 그림
 const shot=k=>{const b=B[k],o=document.createElement('canvas'),z=1.5;o.width=b.w*z;o.height=220*z;const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.scale(z,z);parts(x,b,0,()=>0);return o};
 function draw(e){const b=B[e.k],al=e.al??1,sc=1+.05*(e.sq||0);const look=(a,d)=>atan2(-(g.P.x-e.x-a),g.P.y-e.y-d);
