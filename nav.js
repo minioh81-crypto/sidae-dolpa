@@ -13,7 +13,8 @@ const last={},sec=()=>cur.split('.')[0],
 // 마을의 시대에 맞는 탭만(넷째 칸이 시대, 없으면 늘 보인다)
 tabs=s=>SEC[s].t.filter(q=>!q[3]||q[3]==g.era());
 // ret: 결과 화면이나 지도에서 들어왔을 때 돌아갈 곳. 없으면 뒤로 버튼은 홈으로 간다
-function go(k,b){if(b)ret=b;if(k=='home'){ret=null;return g.home()}if(!k.includes('.')){const q=tabs(k);k+='.'+(q.find(z=>z[0]==last[k])||q[0])[0]}cur=k;g.to[k](out)}
+function go(k,b){if(b)ret=b;if(k=='home'){ret=null;return g.home()}return g.need(()=>to(k))}
+function to(k){if(!k.includes('.')){const q=tabs(k);k+='.'+(q.find(z=>z[0]==last[k])||q[0])[0]}cur=k;g.to[k](out)}
 const out=()=>{const f=ret||g.home;ret=null;f()};
 // 화면이 그려질 때마다 HEAD가 부른다
 function sub(k){cur=k;const[s,t]=cur.split('.');last[s]=t;paint();
