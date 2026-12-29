@@ -207,7 +207,7 @@ addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(cons
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S=='play')pause();if(S!='load')save();AC?.suspend()}else AC?.resume()});
 // k가 없으면(회피 버튼, 스페이스바) 움직이던 방향을 따른다
 function dodge(k){if(S!='play'||P.dodge>0||P.cd>0)return P.dodge>0;if(P.stun>0)return SK.shake();P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=DCD*GR.val.dodge()*PL.val.cd();PL.dodged();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8);HR.dodge();return true}
-function ult(){if(S!='play'||P.ult<100||P.ultT>0)return;P.ult=0;P.rd=false;P.ultT=UL.TIME;UL.start();HN.ult();X.add('ult');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[];return true}
+function ult(){if(S!='play'||P.ult<100||P.ultT>0)return;P.ult=PL.val.again();P.rd=false;P.ultT=UL.TIME;UL.start();HN.ult();X.add('ult');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[];return true}
 
 /* ========== 적 공격과 타격 ========== */
 const shoot=(x,y,a,v,g='bo',r=5)=>{v*=VM;eb.push({x,y,vx:cos(a)*v,vy:sin(a)*v,g,r})},aim=(x,y)=>atan2(P.y-y,P.x-x);
@@ -228,7 +228,7 @@ const kit=()=>CX[CR[cr].jet]?.kit,food=k=>kit()?.food[k]||k,special=()=>{if(kit(
 // 맞았는지: 배처럼 긴 적은 네모, 나머지는 원
 const near=(e,x,y,r)=>{const d=DEF[e.k];return d.hw?abs(x-e.x)<d.hw+r&&abs(y-e.y)<d.hh+r:hypot(e.x-x,e.y-y)<=d.r+r};
 function spark(x,y,g,n=3,v=150){for(let i=0;i<n;i++){const a=PI/2+(R()-.5)*2.6;ps.push({x,y,vx:cos(a)*v*(.4+R()),vy:sin(a)*v*(.4+R()),l:.18+R()*.14,r:2+R()*2.5,g,sp:1})}ps.push({x,y,vx:0,vy:0,l:.13,r:13+R()*7,g:G.white})}
-function dmg(e,d,x,y,g){const cr=R()<.1+PL.val.crit();if(cr)d*=2;e.acc=(e.acc||0)+d;e.cr=e.cr||cr;spark(x,y,g,cr?6:2);cr?FX.crit():FX.hit(e.big);return d}
+function dmg(e,d,x,y,g){const cr=R()<.1+PL.val.crit();if(cr)d*=PL.val.big();e.acc=(e.acc||0)+d;e.cr=e.cr||cr;spark(x,y,g,cr?6:2);cr?FX.crit():FX.hit(e.big);return d}
 function pop(e,x,y,dt){if(!e.acc)return;e.pt=(e.pt||0)-dt;if(e.pt<=0||e.cr){nm.push({x:x+(R()-.5)*26,y,s:ceil(e.acc),l:1,k:e.cr});e.acc=0;e.cr=false;e.pt=.16}}
 const poison=(e,n)=>{e.pn=min(5,(e.pn||0)+n);e.pl=3};
 const chill=(e,big)=>{e.slow=2;e.fz=1;if(!big&&!(e.ice>0)&&(e.cold=(e.cold||0)+1)>=3){e.cold=0;e.ice=1.2;FX.frz();fx.push({x:e.x,y:e.y,r:34,l:1,g:G.ice,ring:'#d5f4ff'})}};
