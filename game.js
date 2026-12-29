@@ -17,11 +17,11 @@ const SIDE=(()=>{const b=$('bk'),x=b.getContext('2d'),Q=5;let w=0,h=0,X=0,Y=0,on
   live(q){if(on&&id=='in'){flip(q,q.width,q.height);dark([0,0,0])}}, // 첫 화면의 움직임을 띠에도 비춘다
   sky(){if(!on||id||n++%2)return;flip(cv,cv.width,cv.height);const m=$('mp').classList.contains('on'),v=$('en').classList.contains('on');dark(v?[.75,.75,.75]:m?[.5,.6,.2]:[0,0,0])}}})();
 /* 긴 휴대폰에서는 전투와 지도 화면을 위로 늘려 끝까지 채운다. 화면 아래쪽이 언제나 y=H이고, 위쪽 끝은 y=-UP이다.
-   새 적과 총알은 step()이 UP만큼 더 위에서 들여보내므로, 새로 만들 때는 예전처럼 y=-60쯤에 두면 된다. 메뉴는 9:16 그대로 */
-let UP=0,long=false;const LONG=210,tall=()=>!SIDE.id&&S!='title'&&S!='load';
+   새 적과 총알은 step()이 UP만큼 더 위에서 들여보내므로, 새로 만들 때는 예전처럼 y=-60쯤에 두면 된다. kind: sky 전투와 지도, menu 아래 다섯 칸이 있는 메뉴(그 위까지 채운다), set 설정, base 9:16 그대로인 첫 화면과 마을 */
+let UP=0,mode='';const LONG=210,MENUS=['ug','cf','se','rc','wr','gc','sy'],kind=()=>SIDE.id?MENUS.includes(SIDE.id)?SIDE.id=='se'?'set':'menu':'base':S=='title'||S=='load'?'base':'sky';
 const fit=()=>{if(document.activeElement?.tagName=='INPUT')return; // 이름을 적을 때 휴대폰 자판이 화면을 줄여도 게임은 그대로 둔다
- const w=min(innerWidth,innerHeight*9/16),u=w/W,safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0;long=tall();UP=long?cl(floor((innerHeight-safe)/u)-H,0,LONG):0;
- const h=Math.round((H+UP)*u),x=Math.round((innerWidth-w)/2),y=Math.round(max(0,innerHeight-(UP?safe:0)-h)/2);$('w').style.cssText=`left:${x}px;top:${y}px;transform:none;width:${w}px;height:${h}px;--u:${u}px;--tall:${UP*u}px`;K=min(KM,(devicePixelRatio||1))*u;cv.width=W*K;cv.height=(H+UP)*K;SIDE.fit(w,h,x,y)};
+ const w=min(innerWidth,innerHeight*9/16),u=w/W,safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;const free=n=>cl(floor((innerHeight-safe-top)/u)-H-n,0,LONG);mode=kind();UP=mode=='sky'?free(0):0;const more=mode=='menu'?free(54):mode=='set'?free(0):UP;
+ const h=Math.round((H+more)*u),x=Math.round((innerWidth-w)/2),st=more?top:0,y=Math.round(st+max(0,innerHeight-st-(more?safe:0)-(mode=='menu'&&more?54*u:0)-h)/2);$('w').style.cssText=`left:${x}px;top:${y}px;transform:none;width:${w}px;height:${h}px;--u:${u}px;--tall:${more*u}px;--g:${min(more,96)*u*.86}px`;K=min(KM,(devicePixelRatio||1))*u;cv.width=W*K;cv.height=(H+UP)*K;SIDE.fit(w,h,x,y)};
 addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{fit();scrollTo(0,0)},350));
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
@@ -390,7 +390,7 @@ function backdrop(){if(ch>1)return CX[ch].backdrop();const bh=W*I.back.naturalHe
  if(s.w=='night')for(let i=0;i<46;i++){const x=(i*97.3)%W,y=(i*61.7+now*20)%(H+UP)-UP;put(G.white,x,y,1.6+(i%3),.35+.3*sin(now*2+i))}}
 function weather(){const s=ST[N],now=performance.now()/1000;if(ch>1)CX[ch].weather();if(s.w=='fog')for(let i=0;i<9;i++){const y=(i*97+now*(40+i*5))%(H+240+UP)-120-UP;put(G.fog,(i*131)%W+sin(now*.3+i)*50,y,150,.62)}
  if(s.w=='storm'){c.strokeStyle='rgba(190,215,255,.32)';c.lineWidth=1;c.beginPath();for(let i=0;i<46;i++){const x=(i*53.7+now*60)%(W+40)-20,y=(i*83.1+now*900)%(H+40+UP)-20-UP;c.moveTo(x,y);c.lineTo(x-4,y+18)}c.stroke();if(bolt&&!bolt.z)lane(bolt.x,46)}}
-function draw(){if(long!=tall())fit();c.setTransform(K,0,0,K,0,UP*K);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#20404a';c.fillRect(0,-UP,W,H+UP);c.save();
+function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,UP*K);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#20404a';c.fillRect(0,-UP,W,H+UP);c.save();
  if(zoom>0&&opt.shk){const z=1+zoom*LV[opt.shk];c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2)}{const q=shake*LV[opt.shk];if(q>.3)c.translate((R()-.5)*q,(R()-.5)*q)};backdrop();SIDE.sky();
  if(S=='board'){c.restore();c.save();c.translate(0,-UP/2);const end=GR.board(c,bdt);c.restore();bdt=0;if(end)boardEnd();return}
  if(['title','load','map'].includes(S)||!P){if(ch>1)CX[ch].clouds();c.restore();return}
@@ -459,7 +459,7 @@ const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['har
  boss:{haram:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['haram','날개는 빼앗는 게 아니야. 보랏빛 구슬을 노리자, {n}!']],ara:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['ara','심연에 속은 거야. 몸통의 보랏빛 구슬이 약점이야!']]}};
 // 장마다 다른 것: 이름, 음악, 보스 그림, 대사. 2장과 3장은 각 파일의 info에 있다
 const CX=[,{info:{title:'1장 고대의 하늘',mid:'수문장',boss:'이무기',LINES,warn:'강한 기운이 다가온다',bgm:'bgm',bb:'bossbgm',pic:'bh',midPic:'e3'}},C2,C3],CI=()=>CX[ch].info,stgs=c=>CX[c].ST||ST1,stOf=c=>c==3?stars3:c==2?stars2:stars;
-let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(long!=tall())fit();NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
+let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(mode!=kind())fit();NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
 function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next()}
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:k}.webp`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
@@ -475,10 +475,13 @@ $('is').onclick=()=>{audio();if(!wake()&&TI.go(()=>ME.fresh()?title():home()))FX
 addEventListener('click',e=>{if(TI.st>=0&&!$('w').contains(e.target))$('is').click()}); // 긴 휴대폰의 위아래 띠를 눌러도 된다
 /* 기체 고르기(pick.css): 위에는 고른 기체, 아래에는 용, 전투기, 우주선 순서로 모든 기체. see 살펴보는 기체(잠긴 기체도 볼 수 있다) */
 let cfBack=title;
-const KINDS=[['용'],['전투기',2],['우주선',3]];let see='';
-function crafts(k=cr){see=k;show('cf');$('cfh').innerHTML=HEAD('craft.pick',gold.toLocaleString('en-US'));const Q=CR[k],ok=Q.un(),o=mine(k),im=(k,ok)=>`<img src="img/${k}${art(ok?mine(k).r:1,k)}.webp" alt="">`;
+const KINDS=[['용'],['전투기',2],['우주선',3]];let see='',kd=0;
+function crafts(k=cr,j=KINDS.findIndex(q=>q[1]==CR[k].jet)){see=k;kd=j;show('cf');$('cfh').innerHTML=HEAD('craft.pick',gold.toLocaleString('en-US'));const Q=CR[k],ok=Q.un(),o=mine(k),im=(k,ok)=>`<img src="img/${k}${art(ok?mine(k).r:1,k)}.webp" alt="">`;
  $('cn').className=ok?'':'no';$('cn').innerHTML=`${im(k,ok)}<section><b${Q.n.length>5?' class="l"':''}>${Q.n}${Q.sp?' <em class="sp">스페셜</em>':''}${ok&&Q.sp?'':k==cr?' <em>출격 중</em>':ok?'':' <em>잠김</em>'}</b><p>${ok?`${WP[Q.wp[0]].n}${Q.md?' · '+Q.md+' 바탕':''}<br>${Q.d}`:Q.ho()}</p></section>${ok?`<button id="cu">강화</button><span>${[1,2,3,4,5].map(i=>`<button id="r-${k}${i}" data-r="${i}" aria-pressed="${i==o.r}" ${i>o.t?'disabled':''} aria-label="${Q.n} ${i}단계${i>o.t?' 잠김':''}">${i}</button>`).join('')}단계</span>`:''}`;
- $('cl').innerHTML=KINDS.map(([n,j])=>`<h3>${n}</h3><div>${Object.entries(CR).filter(([,q])=>q.jet==j).map(([c,q])=>{const ok=q.un();return`<button id="c-${c}" data-c="${c}" class="${c==cr?'on':''}${ok?'':' no'}${q.sp?' sp':''}" aria-pressed="${c==k}" aria-label="${q.n}${q.sp?' 스페셜':''}${c==cr?' 출격 중':ok?'':' 잠김'}${ok?`, ${mine(c).t}단계`:''}">${im(c,ok)}${ok?`<u>${mine(c).t}단계</u>`:''}<b>${q.n}</b></button>`}).join('')}</div>`).join('');$('c-'+k).scrollIntoView({block:'nearest'})}
+ const L=j=>Object.entries(CR).filter(([,q])=>q.jet==KINDS[j][1]);
+ $('ck').innerHTML=KINDS.map(([n],i)=>`<button id="k-${i}" data-k="${i}" aria-pressed="${i==kd}">${n}<em>${L(i).filter(([,q])=>q.un()).length}/${L(i).length}</em></button>`).join('');
+ $('cl').innerHTML=L(kd).map(([c,q])=>{const ok=q.un();return`<button id="c-${c}" data-c="${c}" class="${c==cr?'on':''}${ok?'':' no'}${q.sp?' sp':''}" aria-pressed="${c==k}" aria-label="${q.n}${q.sp?' 스페셜':''}${c==cr?' 출격 중':ok?'':' 잠김'}${ok?`, ${mine(c).t}단계`:''}">${im(c,ok)}<u>${c==cr?'출격 중':ok?mine(c).t+'단계':'잠김'}</u><b>${q.n}</b></button>`}).join('');$('c-'+k)?.scrollIntoView({block:'nearest'})}
+$('ck').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();FX.btn();crafts(see,+b.dataset.k);$('cl').scrollTop=0;$(b.id).focus({preventScroll:true})};
 $('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c,y=$('cl').scrollTop;if(CR[k].un()){pick(k);save()}audio();FX.btn();crafts(k);$('cl').scrollTop=y;$(b.id).focus({preventScroll:true})};
 $('cn').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audio();FX.btn();if(b.id=='cu')return NAV.go('craft.up');mine(see).r=+b.dataset.r;pick(see);save();crafts(see);$(b.id).focus()};
 /* 큰 미리 보기(#wv, #gv)는 옆으로 끌 때만 돈다. 위아래로 밀다가 손가락이 옆으로 조금 흘러도 따라 움직이지 않게, 방향이 정해질 때까지와 위아래로 정해진 뒤에는 움직임을 막는다 */
@@ -519,8 +522,8 @@ function home(){HO.open();PL.onMap()}
 /* 아래 메뉴와 작은 탭이 여는 화면(nav.js의 SEC와 같은 이름) */
 NAV.init({home:()=>home(),btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
  dot:k=>k=='craft.up'?GR.dots().up:k=='hero.grow'?GR.dots().pt:k.startsWith('log.')?X.dot(k.slice(4)):false,
- to:{'shop.suit':b=>WR.open(b,'p'),'shop.gear':b=>WR.open(b,'d'),'shop.set':b=>WR.open(b,'s'),'shop.luck':b=>GC.open(b),'craft.pick':b=>{cfBack=b;crafts()},'craft.up':b=>GR.open(b,'c'),'craft.gear':b=>WR.open(b,'d'),'craft.baby':b=>GR.open(b,'b'),
-  'hero.grow':b=>GR.open(b,'p'),'hero.suit':b=>WR.open(b,'p'),'hero.duo':b=>GR.open(b,'s'),'log.q':b=>X.open(b,'q'),'log.a':b=>X.open(b,'a'),'log.b':b=>X.open(b,'b'),'log.t':b=>X.open(b,'t')}});
+ to:{'shop.suit':b=>WR.open(b,'p'),'shop.gear':b=>WR.open(b,'d'),'shop.set':b=>WR.open(b,'s'),'shop.luck':b=>GC.open(b),'craft.pick':b=>{cfBack=b;crafts()},'craft.up':b=>GR.open(b,'c'),'craft.baby':b=>GR.open(b,'b'),
+  'hero.grow':b=>GR.open(b,'p'),'hero.duo':b=>GR.open(b,'s'),'log.q':b=>X.open(b,'q'),'log.a':b=>X.open(b,'a'),'log.b':b=>X.open(b,'b'),'log.t':b=>X.open(b,'t')}});
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;
 function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show(null);f()}
@@ -579,7 +582,7 @@ const SE=[['m','소리',['끔','켬']],['bg','음악 크기',0,100],['fx','효�
 function settings(back){seBack=back;show('se');$('sl').innerHTML=`<div role="group" aria-label="내 이름"><b>내 이름<i id="snm"></i></b><span><button id="o-nm" data-nm="1">바꾸기</button></span></div>`+SE.map(([k,n,a,b])=>{const v=k=='m'?+!muted:opt[k];return`<div role="group" aria-label="${n}"><b>${n}${k=='vib'&&!navigator.vibrate?'<i>이 기기는 지원하지 않아요</i>':''}</b><span>${Array.isArray(a)?a.map((s,i)=>`<button id="o-${k}${i}" data-k="${k}" data-v="${i}" aria-pressed="${i==v}">${s}</button>`).join(''):`<button id="o-${k}-" data-k="${k}" data-v="${v-10}" ${v<=a?'disabled':''} aria-label="${n} 줄이기">-</button><em>${v}%</em><button id="o-${k}+" data-k="${k}" data-v="${v+10}" ${v>=b?'disabled':''} aria-label="${n} 키우기">+</button>`}</span></div>`}).join('');$('snm').textContent=ME.name()||'아직 없어요'}
 $('sl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.nm){audio();FX.btn();return ME.ask(()=>settings(seBack))}const k=b.dataset.k,v=+b.dataset.v;audio();if(k=='m')setMute(!v);else{opt[k]=v;store.set({opt});vol()}FX.btn();if(k=='vib')vib(35);settings(seBack);$(b.id)?.focus()};
 $('wb').onclick=()=>{audio();FX.btn();NAV.go('shop.suit')};$('rb').onclick=()=>{audio();FX.btn();NAV.go('log.a')};
-$('gs').onclick=()=>{audio();FX.btn();const m=S=='map',h=HO.on();settings(h?home:m?()=>map(sel):title)};$('sx').onclick=()=>{FX.btn();seBack()};$('sx').innerHTML=MI('back');
+$('gs').onclick=()=>{audio();FX.btn();const m=S=='map',h=HO.on();settings(h?home:m?()=>map(sel):title)};$('sx').onclick=()=>{FX.btn();seBack()};$('sx').innerHTML=MI('back')+'<span>뒤로</span>';
 $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
 
 /* 손가락 누르기: 휴대폰은 다른 손가락이 화면에 닿아 있으면 버튼에 click을 보내지 않는다. 그래서 기체를 움직이던 손가락을 둔 채로는 멈춤이나 능력 카드가 안 눌렸다.
