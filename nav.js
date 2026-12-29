@@ -10,7 +10,7 @@ const SEC={shop:{n:'상점',i:'bag',t:[['suit','의상','suit'],['gear','용 장
  ON=['ho','ug','wr','rc','cf','gc','sy'],$=i=>document.getElementById(i);
 let g,cur='home',ret=null,bar;
 const last={},sec=()=>cur.split('.')[0];
-// ret: 결과 화면이나 지도에서 들어왔을 때 돌아갈 곳. 없으면 뒤로 버튼을 숨기고 홈 버튼으로 돌아간다
+// ret: 결과 화면이나 지도에서 들어왔을 때 돌아갈 곳. 없으면 뒤로 버튼은 홈으로 간다
 function go(k,b){if(b)ret=b;if(k=='home'){ret=null;return g.home()}if(!k.includes('.'))k+='.'+(last[k]||SEC[k].t[0][0]);cur=k;g.to[k](out)}
 const out=()=>{const f=ret||g.home;ret=null;f()};
 // 화면이 그려질 때마다 HEAD가 부른다
@@ -18,7 +18,7 @@ function sub(k){cur=k;const[s,t]=cur.split('.');last[s]=t;paint();
  return`<nav class="nv">${SEC[s].t.map(([q,n,i])=>`<button data-nv="${s}.${q}" id="v-${q}" aria-pressed="${q==t}">${MI(i)}<span>${n}</span>${g.dot(s+'.'+q)?'<u></u>':''}</button>`).join('')}</nav>`}
 function paint(){if(!bar)return;const s=sec();for(const b of bar.children){const k=b.dataset.nv,on=k==s;b.setAttribute('aria-pressed',on);b.classList.toggle('nw',k!='home'&&SEC[k].t.some(q=>g.dot(k+'.'+q[0])))}}
 // 숨은 화면에 남은 탭은 지운다(같은 id가 둘이 되지 않게)
-function show(id){if(!bar)return;document.querySelectorAll('.o:not(.on) :is(.nv,.sb)').forEach(e=>e.remove());const on=ON.includes(id);bar.classList.toggle('on',on);if(id=='ho')cur='home';if(!on&&id!='se')ret=id=='en'||id=='mp'||id=='ti'?null:ret;$('w').classList.toggle('ret',!!ret);$('w').classList.toggle('nav',on);if(on)paint()}
+function show(id){if(!bar)return;document.querySelectorAll('.o:not(.on) :is(.nv,.sb)').forEach(e=>e.remove());const on=ON.includes(id);bar.classList.toggle('on',on);if(id=='ho')cur='home';if(!on&&id!='se')ret=id=='en'||id=='mp'||id=='ti'?null:ret;$('w').classList.toggle('nav',on);if(on)paint()}
 // 긴 휴대폰에서는 게임 화면 아래의 빈 곳에 메뉴를 놓고, 자리가 모자란 만큼만 화면을 줄인다(--nb)
 function fit(){if(!bar)return;const w=$('w'),r=w.getBoundingClientRect(),u=r.width/360,free=innerHeight-r.bottom,H=54*u;bar.style.cssText=`--u:${u}px;left:${r.left}px;width:${r.width}px;top:${Math.min(r.bottom,innerHeight-H)}px`;document.documentElement.style.setProperty('--nb',Math.max(0,H-free)+'px')}
 function init(o){g=o;bar=document.createElement('nav');bar.id='nb';bar.setAttribute('aria-label','메뉴');bar.innerHTML=Object.entries(SEC).map(([k,q])=>`<button data-nv="${k}" id="nb-${k}">${MI(q.i)}<span>${q.n}</span></button>`).join('');$('w').after(bar);
