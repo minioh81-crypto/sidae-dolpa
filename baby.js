@@ -8,14 +8,16 @@ const GD=[,{n:'일반',k:'#c3ccd6',need:10,m:1,sh:10,dr:150,lv:20},{n:'희귀',k
 // 보스를 이길 때 받는 조각: 스테이지의 단계(보통, 어려움, 악몽), 보스 다시 도전의 단계
 const DROP=[2,3,4],REDO=[1,2,3],XP=6;   // XP 남는 조각 하나를 먹이면 오르는 경험
 /* ========== 용 ========== r 등급, b 밑그림, tint 물들이는 색, hd 머리가 끝나는 높이, p 쏘는 간격(초), at 조각을 주는 보스 [장, 스테이지], qn 퀘스트로 받는 조각, ho 퀘스트, un [지금, 필요], sp 특별한 힘 */
-const BB={ember:{r:1,n:'불씨',b:'mir',tint:['#d8401c',.82],g:'f0',k:'#ffb04a',p:1.1,d:'불덩이를 쏴요',at:[1,5],qn:10,ho:'1-5 돌파하기',un:()=>[g.stars(1)[5]?1:0,1]},
- frost:{r:1,n:'서리',b:'seol',g:'ice',k:'#8fd8ff',p:1.2,d:'얼음 조각으로 적을 느리게 해요',at:[1,3],qn:10,ho:'7일 출석하기',un:()=>[h.D().at.n,7]},
- volt:{r:2,n:'번개',b:'mir',tint:['#e8b820',.85],g:'bolt',k:'#ffe25a',p:1.5,d:'가까운 적 둘에게 번개를 옮겨요',at:[1,8],qn:20,ho:'끝없는 비행 5번째 하늘 넘기',un:()=>[h.D().ed.w,5]},
- shade:{r:2,n:'그늘',b:'heuk',g:'psn',k:'#b6f05a',p:1.4,d:'독 방울로 계속 아프게 해요',at:[1,10],qn:20,ho:'동료 30명 구하기',un:()=>[g.X.tot('save'),30]},
- dusk:{r:3,n:'노을',b:'hong',g:'f1',k:'#ff8a4a',p:1.3,d:'불덩이가 터져 둘레의 적까지 태워요',at:[2,10],qn:15,ho:'악몽으로 보스 5종 다시 이기기',un:()=>[night(),5]},
- moon:{r:3,n:'은월',b:'baek',g:'ice',k:'#dcebff',p:1.2,d:'달빛 깃털을 쏴요',sp:()=>`${+cool('moon').toFixed(1)}초마다 달빛을 모아 필살기를 5% 채워 줘요`,at:[3,5],qn:15,ho:'모든 장에서 별 60개 모으기',un:()=>[g.starAll(),60]},
- night:{r:4,n:'밤별',b:'simy',g:'vio',k:'#c08aff',p:1.2,d:'어둠 구슬을 쏴요',sp:()=>`${+cool('night').toFixed(1)}초마다 검은 구멍을 열어 작은 적을 빨아들이고 아프게 해요`,at:[3,10],qn:20,ho:'악몽으로 보스 10종 다시 이기기',un:()=>[night(),10]},
- dawn:{r:4,n:'여명',b:'mir',a:5,hd:.08,tint:['#f0a020',.86],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
+// n 이름(고대 그리스어), me 이름의 뜻. 저장에는 ember 같은 열쇠만 쓰므로 이름은 바꿔도 된다
+const mean=q=>`고대 그리스어로 '${q.me}'`;
+const BB={ember:{r:1,n:'피로스',me:'불꽃처럼 붉은',b:'mir',tint:['#d8401c',.82],g:'f0',k:'#ffb04a',p:1.1,d:'불덩이를 쏴요',at:[1,5],qn:10,ho:'1-5 돌파하기',un:()=>[g.stars(1)[5]?1:0,1]},
+ frost:{r:1,n:'파고스',me:'서리와 얼음',b:'seol',g:'ice',k:'#8fd8ff',p:1.2,d:'얼음 조각으로 적을 느리게 해요',at:[1,3],qn:10,ho:'7일 출석하기',un:()=>[h.D().at.n,7]},
+ volt:{r:2,n:'아스트라페',me:'번개',b:'mir',tint:['#e8b820',.85],g:'bolt',k:'#ffe25a',p:1.5,d:'가까운 적 둘에게 번개를 옮겨요',at:[1,8],qn:20,ho:'끝없는 비행 5번째 하늘 넘기',un:()=>[h.D().ed.w,5]},
+ shade:{r:2,n:'스키아',me:'그림자',b:'heuk',g:'psn',k:'#b6f05a',p:1.4,d:'독 방울로 계속 아프게 해요',at:[1,10],qn:20,ho:'동료 30명 구하기',un:()=>[g.X.tot('save'),30]},
+ dusk:{r:3,n:'헤스페라',me:'저녁',b:'hong',g:'f1',k:'#ff8a4a',p:1.3,d:'불덩이가 터져 둘레의 적까지 태워요',at:[2,10],qn:15,ho:'악몽으로 보스 5종 다시 이기기',un:()=>[night(),5]},
+ moon:{r:3,n:'셀레네',me:'달',b:'baek',g:'ice',k:'#dcebff',p:1.2,d:'달빛 깃털을 쏴요',sp:()=>`${+cool('moon').toFixed(1)}초마다 달빛을 모아 필살기를 5% 채워 줘요`,at:[3,5],qn:15,ho:'모든 장에서 별 60개 모으기',un:()=>[g.starAll(),60]},
+ night:{r:4,n:'닉스',me:'밤',b:'simy',g:'vio',k:'#c08aff',p:1.2,d:'어둠 구슬을 쏴요',sp:()=>`${+cool('night').toFixed(1)}초마다 검은 구멍을 열어 작은 적을 빨아들이고 아프게 해요`,at:[3,10],qn:20,ho:'악몽으로 보스 10종 다시 이기기',un:()=>[night(),10]},
+ dawn:{r:4,n:'에오스',me:'새벽',b:'mir',a:5,hd:.08,tint:['#f0a020',.86],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
 const KS=Object.keys(BB),night=()=>Object.values(g.X.data.rm).filter(v=>v>2).length;
 const BMAX=10,bneed=l=>40*l,blv=k=>{let x=bb().x[k]||0,l=1;while(l<BMAX&&x>=bneed(l))x-=bneed(l++);return{l,x,n:bneed(l)}},has=k=>k in bb().x,bcount=()=>Object.keys(bb().x).length,
  bpow=k=>(.04+.005*blv(k).l)*GD[BB[k].r].m*(1+.08*g.sk('f')),bsize=k=>{const l=blv(k).l;return l<4?38:l<8?47:56},bage=k=>{const l=blv(k).l;return l<4?'갓 깬 용':l<8?'자란 용':'다 자란 용'},
@@ -61,7 +63,7 @@ const baby=()=>has(bb().on)?bb().on:'';
 function reset(){pet=null;if(!(g.ed>1))saved=0;if(baby())frames(baby())}
 function power(k,dt){const P=g.P;
  if(k=='moon'){pet.c=(pet.c??cool(k))-dt;if(pet.c<=0&&P.ultT<=0&&P.ult<100){pet.c=cool(k);P.ult=min(100,P.ult+5);g.fx.push({x:P.x,y:P.y,r:70,l:.8,g:G.ice,ring:'#dcebff'});for(let i=0;i<14;i++){const a=i/14*T;g.ps.push({x:pet.x,y:pet.y,vx:(P.x-pet.x)*1.9+cos(a)*40,vy:(P.y-pet.y)*1.9+sin(a)*40,l:.5,r:6,g:G.ice})}FX.heal()}}
- if(k=='dawn'&&!saved&&P.hp==1&&g.HP()>1){saved=1;P.hp++;g.fx.push({x:P.x,y:P.y,r:120,l:1,g:G.gold,ring:'#ffd86a'},{x:180,y:300,l:1.6,s:'여명이 하트를 채웠어요!'});FX.heal()}
+ if(k=='dawn'&&!saved&&P.hp==1&&g.HP()>1){saved=1;P.hp++;g.fx.push({x:P.x,y:P.y,r:120,l:1,g:G.gold,ring:'#ffd86a'},{x:180,y:300,l:1.6,s:'에오스가 하트를 채웠어요!'});FX.heal()}
  if(k=='night'){const o=pet.hole;if(o){o.t-=dt;for(const e of g.en)if(!e.dead&&e.y>0){const z=hypot(e.x-o.x,e.y-o.y);if(z<120){if(!g.heavy(e.k)){e.x+=(o.x-e.x)*dt*1.6;e.y+=(o.y-e.y)*dt*1.6}}if(z<85)g.hurtE(e,g.dps()*.22*dt,e.x,e.y,G.vio,0)}const b=g.boss;if(b&&b.md!='in'&&hypot(b.x-o.x,b.y-o.y)<110)g.hurtB(g.dps()*.22*dt,o.x,o.y,G.vio);
    if(o.t<=0)pet.hole=null}
   else{pet.c=(pet.c??5)-dt;if(pet.c<=0){const L=g.en.filter(e=>!e.dead&&e.y>60&&e.y<P.y-60),b=g.boss&&g.boss.md!='in'?g.boss:0,e=b||L[floor(R()*L.length)];if(e){pet.c=cool(k);pet.hole={x:max(50,min(310,e.x)),y:min(P.y-110,e.y+(b?70:0)),t:2.6};g.snd('roll',.7,.5)}else pet.c=.4}}}}
@@ -110,7 +112,7 @@ function scene(now){const v=$('hxc');if(!v||!hk)return;hraf=requestAnimationFram
   cup();const f=max(0,1-abs(brk-.18)/.34)*(calm?.3:1);if(f>0){x.globalAlpha=f;x.fillStyle='#fffaf0';x.fillRect(0,-oy-2,360,H/u+4);x.globalAlpha=1}
   if(brk>1.7&&!done){done=1;result(k)}}
  for(const p of bits){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=dt*(p.P?520:90);if(p.l<=0)continue;if(p.P){p.a+=p.w*dt;x.save();x.globalAlpha=min(1,p.l*1.6);x.translate(p.x,p.y);x.rotate(p.a);x.scale(.5,.5);x.translate(-p.cx,-p.cy);poly(x,p.P);x.closePath();x.clip();x.drawImage(egg(k),0,0,480,600);x.restore()}else lite(p.x,p.y,p.r*3,min(1,p.l*1.6))}bits=bits.filter(p=>p.l>0);x.globalAlpha=1}
-function result(k){const q=BB[k],o=$('hxr');$('hx').classList.add('ok');o.hidden=false;o.innerHTML=`<i class="gdg" style="--gk:${GD[q.r].k}">${GD[q.r].n}</i><b>${q.n}</b><p>${q.d}.${q.sp?`<br>${q.sp()}.`:''}</p><button class="go" id="hxg">${baby()==k?'함께 날자':'함께 날기'}</button>${baby()!=k?'<button class="s" id="hxn">둥지에 두기</button>':''}`;FX.win();
+function result(k){const q=BB[k],o=$('hxr');$('hx').classList.add('ok');o.hidden=false;o.innerHTML=`<i class="gdg" style="--gk:${GD[q.r].k}">${GD[q.r].n}</i><b>${q.n}</b><em class="me">${mean(q)}</em><p>${q.d}.${q.sp?`<br>${q.sp()}.`:''}</p><button class="go" id="hxg">${baby()==k?'함께 날자':'함께 날기'}</button>${baby()!=k?'<button class="s" id="hxn">둥지에 두기</button>':''}`;FX.win();
  $('hxg').onclick=()=>{g.btn();bb().on=k;g.save();end()};if($('hxn'))$('hxn').onclick=()=>{g.btn();end()};$('hxg').focus({preventScroll:true});const end=()=>{sel=k;$('hx').classList.remove('ok');shut()}}
 
 /* ========== 새끼 용 화면 (grow.js의 탭) ========== */
@@ -119,7 +121,7 @@ const life=Craft3D.ok&&Craft3D.life(),st=(k,q)=>`${q.at[0]}-${q.at[1]}`;
 const how=(k,q)=>{const[a,b]=q.un(),d=bb().q[k],[c0,n]=q.at,open=g.reach(c0,n);return`<div class="cd bh"><canvas id="bq" width="120" height="120"></canvas><section><b>${st(k,q)} ${g.boss1(c0,n)}</b><small>이길 때마다 조각 ${DROP[0]}~${DROP[2]}개<br>보스 다시 도전은 ${REDO[0]}~${REDO[2]}개</small></section><button class="go" id="g-bgo" data-bgo="${k}" ${open?'':WHY('앞 스테이지를 먼저 돌파해 주세요','아직 갈 수 없는 보스예요')}>도전하기</button></div>
  <div class="cd tx${d?' dn':''}"><section><b>${q.ho}</b><s class="xb"><i style="width:${d?100:min(1,a/b)*100}%"></i></s><small>${d?'퀘스트를 끝냈어요':`조각 ${q.qn}개를 한꺼번에 받아요`}</small></section><b>${d?'완료':`${min(a,b)}/${b}`}</b></div>`};
 const UI=()=>{const k=sel||KS.find(full)||baby()||'ember',q=BB[k],o=has(k),v=o?blv(k):null,n=need(k),s=sh(k),D=GD[q.r],on=k==baby();sel=k;
- return`<div class="gs"><canvas id="bv" role="img" aria-label="${o?'새끼 용 '+q.n:q.n+'의 알'}"></canvas><div class="nm"><i class="gdg" style="--gk:${D.k}">${D.n}</i><b>${q.n}${o?'':'의 알'}</b></div></div>
+ return`<div class="gs"><canvas id="bv" role="img" aria-label="${o?'새끼 용 '+q.n:q.n+'의 알'}"></canvas><div class="nm"><i class="gdg" style="--gk:${D.k}">${D.n}</i><b>${q.n}${o?'':'의 알'}</b><em class="me">${mean(q)}</em></div></div>
  <div class="bb b8">${KS.map(i=>`<button id="g-b${i}" data-bb="${i}" aria-pressed="${i==k}" class="${has(i)?'':'no'}" style="--gk:${GD[BB[i].r].k}" aria-label="${GD[BB[i].r].n} ${BB[i].n}${has(i)?'':' 알'}"><canvas width="110" height="110" data-ic="${i}"></canvas><span>${has(i)?BB[i].n:full(i)?'깨우기':`${min(sh(i),need(i))}/${need(i)}`}</span>${i==baby()?'<u>함께</u>':full(i)?'<u class="rd">!</u>':''}</button>`).join('')}</div>
  <div class="sc" id="g-sc" tabindex="0">${o?`<div class="cd by"><i class="lb">${v.l}</i><section><b>${bage(k)}</b><s class="xb"><i style="width:${v.l<BMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<BMAX?`경험 ${v.x}/${v.n} · 함께 날면 쌓여요`:'다 자랐어요'}</small></section><button class="go" id="g-bon" data-bon="${k}">${on?'쉬게 하기':'함께 날기'}</button><p class="vs"><span>${q.d}</span><b class="nx">공격력의 ${(bpow(k)*100).toFixed(1)}%</b></p>${q.sp?`<p class="vs"><span class="spc">${q.sp()}</span></p>`:''}</div>
  <div class="cd br"><section><b>남는 조각 ${s}개</b><small>${s>=n?`같은 알 ${floor(s/n)}개를 만들 만큼 있어요`:`${st(k,q)} 보스를 이기면 또 나와요`}</small></section><button class="s" id="g-bfd" data-bfd="${k}" ${v.l>=BMAX?WHY('이미 다 자랐어요','더 자라지 않아요'):s?'':WHY('남는 조각이 없어요','조각이 있어야 해요')}>먹이기<em>경험 +${s*XP}</em></button><button class="s" id="g-bss" data-bss="${k}" ${s?'':WHY('남는 조각이 없어요','조각이 있어야 해요')}>팔기<em>${CO}${num(s*D.sh)}</em></button></div>
@@ -132,8 +134,8 @@ function paint(){const v=$('bv');if(!v||!$('ug').classList.contains('on'))return
 function paint1(v){if(v!=$('bv')||!$('ug').classList.contains('on'))return;requestAnimationFrame(()=>paint1(v));icons();if(hk)return;const b=v.getBoundingClientRect(),z=min(2,devicePixelRatio||1),w=round(b.width*z),h=round(b.height*z);if(!h)return;if(v.width!=w||v.height!=h){v.width=w;v.height=h}
  const x=v.getContext('2d'),t=performance.now()/1000,k=sel,q=BB[k],o=has(k),L=G[q.g];x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);const fr=min(1,sh(k)/need(k)),gl=o?.4:.15+.3*fr+(fr>=1?.12*sin(t*4):0);
  x.globalAlpha=gl;x.globalCompositeOperation='lighter';x.drawImage(L,w/2-h*.6,-h*.1,h*1.2,h*1.2);x.globalAlpha=1;x.globalCompositeOperation='source-over';
- if(!o){if(!egg(k))return;const e=h*.96,n=e*.8,y=h*.985,r=fr>=1?max(0,sin(t*2.1))**6*.06*sin(t*34):.012*sin(t*1.1);x.fillStyle='#000a';x.beginPath();x.ellipse(w/2,y-h*.075,n*.33,h*.035,0,0,T);x.fill();x.save();x.translate(w/2,y);x.rotate(r);x.drawImage(eggArt(k,fr,fr>=1?1+.5*(sin(t*2)>0):0,.7+.3*sin(t*5)),-n/2,-e,n,e);x.restore()}
- else if(pics(k)){const s=h*1.32*(bsize(k)/56*.3+.7);if(Craft3D.ok)x.drawImage(Craft3D.render(model(k),{...life(t,{calm:1,beat:4}),roll:.3*sin(t*.8),pitch:-.15}),w/2-s/2,h*.5-s/2,s,s);else{const f=frames(k);x.drawImage(f[floor(t*12)%12],w/2-s/2,h/2-s/2,s,s)}}}
+ if(!o){if(!egg(k))return;const e=h*.9,n=e*.8,y=h*.985,r=fr>=1?max(0,sin(t*2.1))**6*.06*sin(t*34):.012*sin(t*1.1);x.fillStyle='#000a';x.beginPath();x.ellipse(w/2,y-h*.075,n*.33,h*.035,0,0,T);x.fill();x.save();x.translate(w/2,y);x.rotate(r);x.drawImage(eggArt(k,fr,fr>=1?1+.5*(sin(t*2)>0):0,.7+.3*sin(t*5)),-n/2,-e,n,e);x.restore()}
+ else if(pics(k)){const s=h*1.32*(bsize(k)/56*.3+.7);if(Craft3D.ok){const i=Craft3D.render(model(k),{...life(t,{calm:1,beat:4}),roll:.3*sin(t*.8),pitch:-.15});CAST(x,i,w/2,h*.5,s);x.drawImage(i,w/2-s/2,h*.5-s/2,s,s)}else{const f=frames(k);x.drawImage(f[floor(t*12)%12],w/2-s/2,h/2-s/2,s,s)}}}
 function click(d){if(d.bb){sel=d.bb;ask='';if($('g-sc'))$('g-sc').scrollTop=0}else if(d.bon){bb().on=d.bon==baby()?'':d.bon;ask='';g.save();FX.swap()}else if(d.bht)hatch(d.bht);else if(d.bak)ask=d.bak;else if(d.bno)ask='';
  else if(d.bfd){const k=d.bfd,n=sh(k),a=blv(k).l;if(!n||a>=BMAX)return true;let u=0;while(u<n&&blv(k).l<BMAX){bb().x[k]+=XP;u++}bb().s[k]=n-u;g.save();FX.power();const l=blv(k).l;h.toast(`조각 ${u}개를 먹였어요`,l>a?`${BB[k].n} ${l}레벨!`:`경험 +${u*XP}`)}
  else if(d.bss){const k=d.bss,p=sh(k)*GD[BB[k].r].sh;if(!p)return true;bb().s[k]=0;g.pay(p);h.toast('남는 조각을 팔았어요',`금화 +${num(p)}`)}
