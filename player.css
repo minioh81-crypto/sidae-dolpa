@@ -18,7 +18,7 @@
 #se #sl{gap:calc(var(--u)*5)}#se #sl>div{min-height:calc(var(--u)*46)}
 /* 고른 주인공 표시: 선택됨(.pkd), 아직 안 고른 주인공(.pkn), 고른 순간의 빛(.hit, 단추에 .hot이 붙을 때 한 번) */
 .pkd,.pkn{font:700 .72em/1 "Noto Sans KR",sans-serif;white-space:nowrap}.pkd{display:inline-flex;align-items:center;justify-content:center;gap:.3em;color:#2a1808;background:linear-gradient(#ffe9b0,#e8b04c);text-shadow:none}.pkd svg{width:1.05em;height:1.05em;fill:none;stroke:#2a1808;stroke-width:2.4}
-.hit{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;text-decoration:none;background:linear-gradient(105deg,#0000 30%,var(--k,#ffcf6b) 44%,#fff 50%,var(--k,#ffcf6b) 56%,#0000 70%) 130% 0/300% 100% no-repeat;mix-blend-mode:screen}
+s.hit{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;text-decoration:none;background:linear-gradient(105deg,#0000 30%,var(--k,#ffcf6b) 44%,#fff 50%,var(--k,#ffcf6b) 56%,#0000 70%) 130% 0/300% 100% no-repeat;mix-blend-mode:screen}
 .hot>.hit{animation:hit .6s ease-out}@keyframes hit{0%{opacity:1;background-position:130% 0}70%{opacity:1}100%{opacity:0;background-position:-30% 0}}
 @keyframes hop{0%{transform:scale(.93)}45%{transform:scale(1.06)}100%{transform:none}}@keyframes stamp{0%{transform:scale(1.9);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:none}}
 #ug .wh button{position:relative}#ug .wh .pkd,#ug .wh .pkn{position:absolute;z-index:1;left:0;right:0;top:calc(var(--u)*52);height:calc(var(--u)*18);display:flex;align-items:center;justify-content:center}#ug .wh .pkn{color:#d9cdb4;background:#0b0d14c4}
