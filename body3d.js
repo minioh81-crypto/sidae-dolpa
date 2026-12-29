@@ -122,7 +122,7 @@ const hang=({x,z,d},w,add)=>add(w.c,[x,-d,z]);
 /* ========== 3D 모형 ========== Tripo로 만든 모형(img/<이름>.m3d, tools/make_model.py). 점마다 뼈 네 개의 무게가 있고, 옷자락(c)은 자세의 coat를 따라 흐른다. 끝의 in개는 옷자락 밑의 속 다리라 서 있을 때는 그리지 않는다. build와 같은 꼴을 돌려준다 */
 function model(buf,tex){const hl=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),A=(k,T)=>new T(buf,4+hl+h.at[k][0],h.at[k][1]/T.BYTES_PER_ELEMENT),n=h.n,p=A('p',Int16Array),u=A('u',Uint16Array),nn=A('n',Int8Array),P0=new Float32Array(n*3),UV=new Float32Array(n*2),v=new Float32Array((n+300)*12);
  for(let i=0;i<n;i++){for(let k=0;k<3;k++)P0[i*3+k]=p[i*3+k]/32;UV[i*2]=u[i*2]/65535;UV[i*2+1]=u[i*2+1]/65535}
- const m={h,n,P0,UV,nn,b:A('b',Uint8Array),w:A('w',Uint8Array),c:A('c',Uint8Array),v,e:A('e',Uint16Array),l:A('l',Uint16Array)},B={m,tex,tw:2048,th:2048,T:{hip:372}};m.s=h.in?m.e.subarray(0,m.e.length-h.in):m.e;m.re=m.e;m.rl=m.l;
+ const m={h,n,P0,UV,nn,b:A('b',Uint8Array),w:A('w',Uint8Array),c:A('c',Uint8Array),v,e:A('e',Uint16Array),l:A('l',Uint16Array)},B={m,tex,tw:2048,th:2048,T:{hip:372}};m.s=h.in?m.e.subarray(0,m.e.length-h.in):m.e;m.re=m.e;m.rl=m.l;if(h.at.h)m.hid=A('h',Uint16Array).subarray(0,h.nh);
  // 앉으면 지나치게 늘어나는 면(다리와 옷자락 사이)은 탈 때 그리지 않는다
  const q=skin(B,ridePose({lean:.8})).v,len=(a,b,A,s)=>hypot(A[a*s]-A[b*s],A[a*s+1]-A[b*s+1],A[a*s+2]-A[b*s+2]),cut=E=>{const o=[];for(let i=0;i<E.length;i+=3){const t=[E[i],E[i+1],E[i+2]];if(!t.some((a,k)=>{const b=t[(k+1)%3],l=len(a,b,q,12);return l>22&&l>3.2*len(a,b,P0,3)}))o.push(...t)}const r=new Uint16Array(o.length+1500);r.set(o);r.n=o.length;return r};m.re=cut(m.e);m.rl=cut(m.l);return B}
 const PAR={hips:null,chest:'hips',head:'chest',upL:'chest',upR:'chest',foL:'upL',foR:'upR',thL:'hips',thR:'hips',caL:'thL',caR:'thR',ftL:'caL',ftR:'caR'};
@@ -133,11 +133,33 @@ function skin(B,P){const{m}=B,{h,P0,nn,b,w,c,v,UV}=m,n=P.lod?h.nl:m.n,J=h.joints
  const root={c:[0,0,0],q:Q.hips};
  for(let i=0;i<n;i++){const x=P0[i*3],y=P0[i*3+1],z=P0[i*3+2],a=nn[i*3]/127,d=nn[i*3+1]/127,f=nn[i*3+2]/127;let X=0,Y=0,Z=0,A=0,D=0,F=0;for(let k=0;k<4;k++){const g=w[i*4+k]/255;if(!g)continue;const o=b[i*4+k]*12;X+=g*(M[o]*x+M[o+1]*y+M[o+2]*z+M[o+3]);Y+=g*(M[o+4]*x+M[o+5]*y+M[o+6]*z+M[o+7]);Z+=g*(M[o+8]*x+M[o+9]*y+M[o+10]*z+M[o+11]);A+=g*(M[o]*a+M[o+1]*d+M[o+2]*f);D+=g*(M[o+4]*a+M[o+5]*d+M[o+6]*f);F+=g*(M[o+8]*a+M[o+9]*d+M[o+10]*f)}
   const s=c[i]/255;if(s>.02&&P.coat&&P.fly){const e=max(0,20-y),u=min(1,e/310),l=cl(x/lerp(66,137,Math.pow(u,.8)),-1.25,1.25),o=P.coat({x,z,u,a:l,d:e},root,add,rot),k=1.2,ny=d*cos(k)-f*sin(k),nz=d*sin(k)+f*cos(k);X=lerp(X,o[0]+a*2,s);Y=lerp(Y,o[1]+ny*2,s);Z=lerp(Z,o[2]+nz*2,s);A=lerp(A,a,s);D=lerp(D,ny,s);F=lerp(F,nz,s)}
-  const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
+  const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=h.kd||5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
  const hand={};for(const s of['L','R'])hand[s]=add(C['fo'+s],rot(Q['fo'+s],h.hand[s].map((a,i)=>a-J['fo'+s][i])));
- const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.s;return{V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
+ const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.s;return{chest:{c:C.chest,q:Q.chest,j:J.chest},V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
+/* 장비를 입은 사람: 처음 옷 모형(b)에 장비 모형(tools/make_armor.py)을 겹치고, 장비에 가린 몸은 그리지 않는다. cape는 망토 그림({tex}), up은 등에서 띄우는 높이 */
+function dress(b,parts,cape,up){const{m}=b,off=new Uint8Array(m.n);for(const q of parts){const a=q.m.h.at.h;if(a)for(const i of q.m.hid)off[i]=1}
+ const cut=E=>{const o=[],n=E.n??E.length;for(let i=0;i+2<n;i+=3)if(!(off[E[i]]&&off[E[i+1]]&&off[E[i+2]]))o.push(E[i],E[i+1],E[i+2]);const r=new Uint16Array(o.length+1500);r.set(o);r.n=o.length;return r},e=cut(m.e),l=cut(m.l);
+ return{...b,gl:null,src:b,m:{...m,e,l,s:e,re:cut(m.re),rl:cut(m.rl)},parts,cape,back:cape&&backOf([m,...parts.map(q=>q.m)],up)}}
+// 등의 굴곡: 높이마다 등이 가장 튀어나온 z. 망토가 몸을 뚫지 않게 한다
+const BY=i=>212-i*12;function backOf(L,up){const o=[];for(let i=0;i<32;i++)o.push(0);for(const m of L)for(let i=0;i<m.n;i++){const x=m.P0[i*3],y=m.P0[i*3+1],z=m.P0[i*3+2],k=round((212-y)/12);if(k>=0&&k<32&&abs(x)<54&&y<200)o[k]=min(o[k],z)}for(let r=0;r<8;r++)for(let i=1;i<31;i++)o[i]=min(o[i],(o[i-1]+o[i+1])/2);return o.map((z,i)=>z-up)}
+/* 망토: 어깨에 매달린 천. 등을 따라 내려오다가 바람이 부는 쪽으로 서서히 휘고, 물결이 어깨에서 끝으로 흘러가며 커진다.
+ o는 skin의 결과, P는 자세(fly 1 탄 모습, 0 선 모습). 바깥 면은 그림의 왼쪽 절반, 안쪽 면은 오른쪽 절반(wear.js의 capeOf) */
+function cape(B,o,P){const{c,q,j}=o.chest,t=P.t||0,fly=P.fly||0,lod=P.lod,nx=lod?10:22,ny=lod?14:30,N=nx+1,R=v=>rot(q,v),D=R([0,-1,0]),O=R([0,0,-1]),X=R([1,0,0]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],w=fly?[0,-.16+.05*sin(t*1.7),-1]:[.03*sin(t*.9),-1,-.07-.03*sin(t*1.3)],
+ ph=Math.atan2(dot(w,O),dot(w,D)),L=fly?318:330,back=B.back,J=B.m.h.joints,sw=abs(J.upR[0])*.86,ty=J.upR[1]+15,M=[];
+ const bk=y=>{const k=cl((212-y)/12,0,30.99),i=k|0;return lerp(back[i],back[i+1],k-i)},z0=min(bk(176),bk(160),bk(144));
+ for(let i=0;i<=ny;i++){const s=i/ny;let a=0,b=0;                                    // a 등을 따라 내려간 거리, b 등에서 떨어진 거리
+  for(let k=0;k<i*2;k++){const u=(k+.5)/2/ny,f=ph*sm(-.05,fly?.62:.4,u);a+=cos(f)*L/ny/2;b+=sin(f)*L/ny/2}
+  const f=ph*sm(-.05,fly?.62:.4,s),lim=z0-bk(ty-a);b=max(b,lim*(1-sm(fly?.35:.9,fly?.7:1,s)));
+  const W=lerp(sw,fly?sw*1.62:sw*1.36,Math.pow(s,.8)),A=(fly?25:5)*Math.pow(s,1.25),nd=-sin(f),no=cos(f);
+  for(let k=0;k<=nx;k++){const e=k/nx*2-1,g=fly?t*7.4:t*1.7,wave=A*(sin(g-s*7.2+e*.9)+.42*sin(g*1.63-s*11+e*2.3)*s)+(fly?9*s*s*e*e*sin(g*1.3-s*8+e*4):0),fold=(fly?4.2:5.5)*Math.pow(s,.6)*sin(e*8.6+.6*sin(t*1.1+s*2)),h=wave+fold,
+   x=e*W+(P.sway||0)*150*s*s+(fly?6*sin(t*3.1-s*4)*s:0),dn=a+h*nd+(1-e*e)*7*(1-s),up=b+h*no;
+   const top=[0,0,0].map((_,n)=>[0,ty,z0+(9+e*e*34)*(1-sm(0,.34,s))][n]-j[n]),T=add(c,R(top));M.push([0,1,2].map(n=>T[n]+X[n]*x+D[n]*dn+O[n]*up))}}
+ const v=[],E=[];for(const sd of[1,-1]){const b0=v.length/12;for(let i=0;i<=ny;i++)for(let k=0;k<=nx;k++){const p=M[i*N+k],a=M[i*N+max(0,k-1)],b=M[i*N+min(nx,k+1)],c1=M[max(0,i-1)*N+k],d=M[min(ny,i+1)*N+k],x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],y=[c1[0]-d[0],c1[1]-d[1],c1[2]-d[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]].map(z=>-z*sd),l=hypot(...n)||1,
+   s=i/ny,e=k/nx*2-1,hw=37+25*Math.pow(s,.8)-2.5*sin(s*PI),t0=-4+12*(1-e*e);v.push(p[0]+n[0]/l,p[1]+n[1]/l,p[2]+n[2]/l,n[0]/l,n[1]/l,n[2]/l,(70-e*hw)/280+(sd<0?.5:0),(14+lerp(t0+.6,151,s))/176,0,0,0,5)}
+  for(let i=0;i<ny;i++)for(let k=0;k<nx;k++){const a=b0+i*N+k;E.push(a,a+1,a+N,a+1,a+N+1,a+N)}}
+ return{v,e:E}}
 /* 안장에 탄 자세. lean 앞으로 숙인 정도, t 시각, sway 옆으로 흔들림 */
-function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,fly:1,skirt:qx(lean*.35),hips:mul(qz(sway*.3),qx(lean*.72)),chest:mul(qz(sway*.6),qx(lean+.1+br)),head:mul(qz(sway*.3),qx(lean*.52-.05+br))};
+function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,sway,fly:1,skirt:qx(lean*.35),hips:mul(qz(sway*.3),qx(lean*.72)),chest:mul(qz(sway*.6),qx(lean+.1+br)),head:mul(qz(sway*.3),qx(lean*.52-.05+br))};
  for(const[s,m]of[['L',-1],['R',1]]){o['th'+s]=mul(qz(m*.72),qx(-.78));o['ca'+s]=mul(qz(m*.16),qx(.5));o['ft'+s]=mul(qz(m*.16),qx(.05));
   o['up'+s]=mul(qz(m*.2),qx(lean*.8));o['fo'+s]=mul(qy(-m*.45),qx(-1.05))}
  // 옷자락은 안장 뒤로 흘러 용의 등을 덮는다
@@ -147,4 +169,4 @@ function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,fly:1,sk
 function rein(o,s,to){const a=o.hand[s],v=o.V?[]:o.v,e=o.V?[]:o.e,n=10,m=6,b0=o.V?o.nv:v.length/12;for(let i=0;i<=n;i++){const t=i/n,c=[0,1,2].map(k=>lerp(a[k],to[k],t));c[1]-=sin(t*PI)*14;for(let j=0;j<m;j++){const g=j/m*PI*2,x=cos(g),y=sin(g);v.push(c[0]+x*4.5,c[1]+y*4.5,c[2],x,y,0,0,0,.62,.36,.16,6)}}
  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=b0+i*m+j,q=b0+i*m+(j+1)%m;e.push(k,q,k+m,q,q+m,k+m)}
  if(o.V){for(let i=0;i<v.length;i+=12)v[i+11]=6;o.V.set(v,o.nv*12);o.E.set(e,o.ne);o.nv+=v.length/12;o.ne+=e.length}}
-return{make,model,build,rein,W,H,ridePose,standPose:(t=0)=>({coat:hang,t,upL:qx(.1),upR:qx(.1),foL:qx(-.16),foR:qx(-.16)}),TYPE}})();
+return{make,model,build,dress,cape,rein,W,H,ridePose,standPose:(t=0)=>({coat:hang,t,upL:qx(.1),upR:qx(.1),foL:qx(-.16),foR:qx(-.16)}),TYPE}})();
