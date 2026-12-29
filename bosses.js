@@ -91,8 +91,11 @@ const M=[,[
  ['되살아난 포대',[one('s4','#60e0b0',.7,140,{sp:.6}),...orb('s4',{c:'#60e0b0',a:.7},46,2,96,1)],'hold',{g:G.wind}],
  ['어둠 요격기',[one('s2','#40206a',.8,166,{k:.35,sw:.05}),eye('#ff50c0',-4)],'roam',{g:G.vio}],
  ['심연의 사도',[one('s4','#a01060',.75,136,{k:.2,sp:-.5}),...orb('s1',{c:'#c02080',a:.75},50,3,96,.9),eye('#ff60c0',0,36)],'eight',{g:G.vio}]]];
-M.forEach((l,ch)=>l.forEach(([n,p,mv,o],i)=>{B[`m${ch}_${i+1}`]={n,p,mv,pt:['sig','sig2'],w:220,r:46,y:150,gp:[[0,48]],hp:[1000,1300,1600,1900,2200,2450,2650,2850,3050,3300][i]*(ch>1?1.1:1),m:i+1,...o}}));
-const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:b.m?12+b.m:20+ +k[1]*3,ug:b.m?15:30,hv:1,mid:1,half:!!b.m,sb:1,sea:b.sea,n:b.n}}
+// 중간 보스 난이도: MR 공격과 기술을 쓰는 빠르기(1이 기본, 작을수록 쉬움), MH 체력. 장마다 스테이지 1~10 순서. 같은 스테이지의 마지막 보스보다 쉽고 스테이지마다 고르게 어려워지게 맞춘 값
+const MR=[,[.6,.85,.9,1,1.1,.5,.65,.65,.85,.65],[.6,.6,1.25,.7,.6,.75,1.2,1,.5,.5],[.7,.9,1.05,.85,.5,.8,1.05,.8,.85,.85]],
+ MH=[,[1500,1600,1750,1900,2000,2150,2250,2350,2450,2600],[1600,1700,1850,2000,2100,2250,2400,2500,2650,2800],[1700,1800,1950,2050,2150,2300,2400,2500,2600,2650]];
+M.forEach((l,ch)=>l.forEach(([n,p,mv,o],i)=>{B[`m${ch}_${i+1}`]={n,p,mv,pt:i<3?['sig']:['sig','sig2'],w:220,r:46,y:150,gp:[[0,48]],hp:MH[ch][i],q:MR[ch][i],m:i+1,...o}}));
+const DEF={};for(const k in B){const b=B[k];DEF[k]={i:b.p[0].i,hp:b.hp,w:b.w,r:b.r,hw:b.hw,hh:b.hh,s:4000,g:b.m?12+b.m:20+ +k[1]*3,ug:b.m?15:30,hv:1,mid:1,half:!!b.m,q:b.q,sb:1,sea:b.sea,n:b.n}}
 
 /* ========== 그림: 조각에 색을 입혀 두고 매번 움직여 그린다 ========== */
 const pic={};
@@ -163,7 +166,7 @@ function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g
  else{if(!(e.wt>0)){e.wt=1.5;e.wx=cl(P.x+(R()-.5)*150,70,290);e.wy=120+R()*80}e.wt-=d*s;x=e.wx;y=e.wy}
  const lim=b.hw?max(20,180-b.hw):110;x=cl(x,180-lim,180+lim);
  if(e.bm<=0){const ox=e.x;e.x+=(x-e.x)*min(1,d*2.6);e.a=lerp(e.a,cl(-(e.x-ox)/max(d,.001)/420,-.3,.3),min(1,dt*6))}e.y+=(y-e.y)*min(1,d*2);
- if(e.cd<0&&e.y>60&&!P.out){const L=b.pt;e.cd=A[next(e,L)](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)*(b.m&&g.N<3?1.2:1)}}}
+ if(e.cd<0&&e.y>60&&!P.out){const L=b.pt;e.cd=A[next(e,L)](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)/(b.q||1)}}}
 // 같은 공격을 잇달아 쓰지 않게 순서를 섞는다
 const next=(e,L)=>{let k;do k=L[floor(R()*L.length)];while(k==e.lk&&L.length>1);return e.lk=k};
 const AI={};for(const k in B)AI[k]=brain(k);
