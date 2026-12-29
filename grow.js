@@ -25,7 +25,7 @@ KIND={mir:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 
  모두 끝까지 올려도 공격력은 예전 최대치(1.8배)를 넘지 않게 맞췄다: 1.5 x 1.075 x 1.11
  capOf: 그 단계에서 금화만으로 올릴 수 있는 레벨, needOf: 승급에 필요한 레벨 */
 FXT={h:l=>`필살기가 ${l*2}% 빨리 차요`,a:l=>`공격력 +${l*2.5}%`,w:l=>`회피를 ${l}% 빨리 다시 써요`,t:l=>`금화 +${l*2}%, 멀리서도 주워요`,b:l=>`하트 ${3+floor(l/6)}개, 맞아도 화력 유지 ${l*2.5}%`},
-cost=(k,l)=>k=='a'?11+floor(7.5*l):7+floor(5.5*l),upCost=r=>r*100,capOf=r=>[10,13,16,18,20][r-1],needOf=r=>r*4;
+cost=(k,l)=>Math.round((k=='a'?11+floor(7.5*l):7+floor(5.5*l))*g.vil.off(0)),upCost=r=>r*100,capOf=r=>[10,13,16,18,20][r-1],needOf=r=>r*4;
 const kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);if(o.p&&!o.v)for(const q of KEY)o.p[q]*=2;o.v=2;   // 예전 10레벨 기록은 20레벨 기준으로 옮긴다
  o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k]/2;
 
@@ -40,7 +40,7 @@ let pl={};
 const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
  plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,title=w=>PILOT[w].t[TL.filter(n=>plv(w).l>=n).length];
 // 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
-function xp(n){const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=TL.find(q=>q>b);g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,next:[g.honor.gained(a,b),nx?`${nx}레벨이 되면 새 이름을 얻어요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
+function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=TL.find(q=>q>b);g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,next:[g.honor.gained(a,b),nx?`${nx}레벨이 되면 새 이름을 얻어요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
@@ -53,7 +53,7 @@ const setOf=(w,k)=>SET[w][k]||SET[w]['@'+CR[k].set]||['새로운 짝','ult'],tie
  sp=k=>{const n=tier();return n>1&&setOf(g.who,g.cr)[1]==k?SP[k][1][n-2]/100:0};
 
 /* ========== 게임에 주는 값 ========== */
-const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+sp('ult')+g.wear.bonus('ult'),hearts:()=>floor(lv('b')/3),keep:()=>lv('b')*.05,dodge:()=>1-lv('w')*.02-sp('dodge')-g.wear.bonus('dodge'),gold:()=>1+lv('t')*.04+sk('d')*.02+sp('gold')+g.wear.bonus('gold'),pull:()=>(74+lv('t')*4)*(1+g.wear.bonus('pull')),
+const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+sp('ult')+g.wear.bonus('ult'),hearts:()=>floor(lv('b')/3),keep:()=>lv('b')*.05,dodge:()=>1-lv('w')*.02-sp('dodge')-g.wear.bonus('dodge'),gold:()=>1+lv('t')*.04+sk('d')*.02+sp('gold')+g.wear.bonus('gold')+g.vil.plus(6)-1,pull:()=>(74+lv('t')*4)*(1+g.wear.bonus('pull')),
  blast:()=>g.who=='haram'?1+sk('b')*.06+sp('blast'):1,blastD:()=>g.who=='haram'?1+sk('b')*.1:1,shield:()=>g.who=='ara'?11*(1-sk('b')*.06-sp('shield')-g.wear.bonus('guard')-(g.wear.match()=='sera'?.1:0)):11,counter:()=>g.who=='ara'?1+sk('c')*.3:1,start:()=>g.who=='haram'?sk('c')*10:0,
  shard:()=>1+sk('b')*.12,shardR:()=>80*(1+sk('b')*.08),cold:()=>sk('c')*.06,bolt:()=>1+sk('b')*.12,bolts:()=>3+sk('c')};
 
@@ -64,7 +64,7 @@ const stats=()=>{const p=v=>v<.0005?'0%':`+${+(v*100).toFixed(1)}%`,m=v=>v<.0005
  ['맞아도 화력 유지','m','#1fa87a',p(val.keep()),[q(K.b,val.keep(),U)]],
  ['필살기 충전','h',HEX.h,p(val.ult()-1),[q(K.h,lv('h')*.04,U),q('단짝',sp('ult'),D),q('의상',w('ult'),S)]],
  ['회피 재사용 시간','w',HEX.w,m(1-val.dodge()),[q(K.w,lv('w')*.02,U,m),q('단짝',sp('dodge'),D,m),q('의상',w('dodge'),S,m)]],
- ['금화 획득','t',HEX.t,p(val.gold()-1),[q(K.t,lv('t')*.04,U),q('행운',sk('d')*.02,P),q('단짝',sp('gold'),D),q('의상',w('gold'),S)]]]};
+ ['금화 획득','t',HEX.t,p(val.gold()-1),[q(K.t,lv('t')*.04,U),q('행운',sk('d')*.02,P),q('단짝',sp('gold'),D),q('의상',w('gold'),S),q('마을 건물',g.vil.plus(6)-1,'home')]]]};
 
 /* ========== 저장 ========== 예전 공용 강화에 쓴 금화는 모두 돌려준다 */
 const OLD={a:l=>40+l*45,h:l=>120+l*220,u:l=>60+l*70,g:l=>50+l*60};
