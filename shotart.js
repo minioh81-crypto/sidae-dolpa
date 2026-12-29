@@ -39,7 +39,7 @@ const D={
  ap:b=>{const q=born(b),a=ang(b),f=fade(b);at(bow(),b.x,b.y,28,22,a,.8*f,.62+.2*q,.35+.55*q);over();at(shell(),b.x,b.y,8,20,a,f,.92);glow()},
  pel:b=>{const f=fade(b,4),u=1-b.l/b.L;at(tracer('p',GRN),b.x,b.y,6,9,b.a,f,1.15-.25*u,.35+.65*born(b)-.3*u);put(G.wind,b.x,b.y,8-3*u,.45*f)},
  spin:b=>{const f=fade(b);at(tracer('s',RED),b.x,b.y,6,9,b.a,f,1.05,.75);put(G.f1,b.x,b.y,10,.45*f)},
- ray:b=>{const f=fade(b),w=b.w;at(lance('c',['#1aa0ff','#5fdcff']),b.x,b.y,13,24,0,f,.62*w,.34+.6*born(b));put(G.white,b.x,b.y-13,5*w,.8*f)},
+ ray:b=>{const f=fade(b),w=b.q||b.w;at(lance('c',['#1aa0ff','#5fdcff']),b.x,b.y,13,24,0,f,.62*w,.34+.6*born(b));put(G.white,b.x,b.y-13,5*w,.8*f)},
  sb:b=>{const f=fade(b);at(star(),b.x,b.y,15,15,ang(b),f,.8,.5+.4*born(b));put(G.gold,b.x,b.y,10+3*sin(g.t*40+b.x),.45*f)},
  twin:b=>{const f=fade(b),w=b.w;at(lance('v',['#7a2aff','#c07aff']),b.x,b.y,13,24,b.a,f,.62*w,.3+.55*born(b));for(let i=0;i<2;i++){const d=16+i*15+((g.t*90)%15),o=(1-d/48)*f;at(chev(),b.x-sin(b.a)*d,b.y+cos(b.a)*d,10,5,b.a,o*.9,.62*w*(1-i*.15))}},
  wind:b=>{const f=min(1,b.l*2),q=.5+.5*born(b),s=.62*q,X=sin(b.a),Y=cos(b.a);for(let i=3;i;i--)at(cres(),b.x-X*i*8,b.y+Y*i*8,42,12,b.a,(.36-i*.08)*f,s*(1-i*.13),s*(1-i*.05));at(cres(),b.x,b.y,42,12,b.a+.05*sin(g.t*22+b.x),f,s)}};

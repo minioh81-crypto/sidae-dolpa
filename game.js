@@ -371,7 +371,7 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
  for(const b of fb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;if(b.y<-20-UP||b.x<-20||b.x>W+20){b.l=0;continue}
   if(b.k=='fire'&&R()<.8)ps.push({x:b.x+(R()-.5)*8,y:b.y+8,vx:(R()-.5)*30,vy:-90,l:.26+R()*.12,r:b.r*1.35,g:R()<.5?G.f1:G.f2});
   if(b.k=='mist'){b.r=min(b.r+34*dt,40);b.vy*=1-dt*.7}
-  for(const e of en){if(e.dead||b.hit?.has?.(e)||!near(e,b.x,b.y,b.r*.8))continue;if(b.k=='ice'){if(b.fz)chill(e,e.big);else{e.slow=max(e.slow||0,1.3);e.fz=0}}if(b.k=='mist')poison(e,1);if(!/^(c|pet|pk)$/.test(b.k))HR.hit(e,b.d);if(!e.dead)hurtE(e,b.d*(b.k=='fire'?.78:1),b.x,b.y-6,b.g,b.k=='wind'?1.8:1);
+  for(const e of en){if(e.dead||b.hit?.has?.(e)||!near(e,b.x,b.y,b.r*.8))continue;if(b.k=='ice'){if(b.fz)chill(e,e.big);else{e.slow=max(e.slow||0,1.3);e.fz=0}}if(b.k=='mist')poison(e,1);if(!/^(c|pet|pk)$/.test(b.k))HR.hit(e,b.d);if(!e.dead)hurtE(e,b.d*(b.k=='fire'?.78:1),b.x,b.y-6,b.g,b.k=='wind'?1.8:b.kb||1);
    if(b.k=='fire'){ps.push({x:b.x,y:b.y-6,vx:0,vy:0,l:.2,r:26+P.lv*2,g:G.f1});for(const o of en)if(o!=e&&!o.dead&&hypot(o.x-b.x,o.y-b.y)<34+DEF[o.k].r)o.boom=(o.boom||0)+b.d*.4}
    b.on?.(b);if(b.sx)for(const o of en)if(o!=e&&!o.dead&&hypot(o.x-b.x,o.y-b.y)<b.sr+DEF[o.k].r)o.boom=(o.boom||0)+b.d*b.sx;
    if(b.p>1){b.p--;b.hit.add(e)}else{b.l=0;break}}
