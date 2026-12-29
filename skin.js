@@ -11,3 +11,7 @@ function icon(n,x,y,z,a,b){c.save();c.translate(x,y);c.scale(z,z);c.lineCap='rou
 const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.lineTo(x+w,y+h/2);c.lineTo(x+w-r,y+h);c.lineTo(x+r,y+h);c.lineTo(x,y+h/2);c.closePath()};
 function bar(x,y,w,h,q,a,b,m){const g=c.createLinearGradient(0,y-3,0,y+h+3);g.addColorStop(0,'#fff6d8');g.addColorStop(.35,m);g.addColorStop(1,'#3a2a18');c.fillStyle='#0008';rr(x-4,y-1,w+8,h+6,5);c.fill();c.fillStyle=g;rr(x-4,y-3,w+8,h+6,5);c.fill();c.fillStyle='#0d0f13';rr(x-1,y-.5,w+2,h+1,3);c.fill();if(q>0){c.save();rr(x-1,y-.5,w+2,h+1,3);c.clip();const f=c.createLinearGradient(0,y,0,y+h);f.addColorStop(0,'#fff');f.addColorStop(.3,a);f.addColorStop(1,b);c.fillStyle=f;c.fillRect(x,y,w*q,h);c.restore()}}
 return{loads,wear,plate,icon,bar,get col(){return C[cur]},get font(){return FN[cur]||''}}};
+
+/* 지금은 쓸 수 없는 버튼: 회색으로 두되 disabled로 막지 않고 까닭(data-why)을 적어 둔다. 누르면 game.js가 까닭을 알려 준다 */
+const WHY=(t,s)=>`aria-disabled="true" data-why="${t}|${s}"`,
+ SHORT=(have,need)=>have<need?WHY(`지금 금화 ${have.toLocaleString('en-US')}개`,`금화가 ${(need-have).toLocaleString('en-US')}개 모자라요`):'';
