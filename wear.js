@@ -126,6 +126,8 @@ function man(k=g.cr,r=g.rank,who=g.who,on=data.p[who]){if(CR[k].jet)return null;
  const K=m.top.k,S=.0015,sad=data.d.sad,y0=-(g.spot(k,r,'b')[1]+(sad?.004:-.01))*2,up=sad?.055:.012;let j=0;while(j<K.ny&&K.Y(j)>y0)j++;const z0=K.zc(j)+K.dep(j)+up+38*S,rl=o.roll||0,p=BODY.build(b,{lod,...BODY.ridePose({lean:(sad?.8:.95)-.5*min(1,abs(sin(rl))),t:now/1000,sway:-.12*sin(rl)})}),hy=-(g.spot(k,r,'h')[1]+.045)*2;
  for(const[s,q]of[['L',1],['R',-1]]){const e=Craft3D.bend([q*.07,hy,.06],z);BODY.rein(p,s,[-e[0]/S,(e[2]-z0)/S,(e[1]-y0)/S])}
  return b.mesh=Craft3D.man(b,p,(a,h,c)=>[-a*S,y0+c*S,z0+h*S],(a,h,c)=>[-a,c,h])}}
+// 어두운 배경에서도 다리와 장화가 보이게 몸 뒤에 은은한 빛을 비춘다
+function glow(c,h){c.save();c.translate(0,h*.14);c.scale(.62,1);const q=c.createRadialGradient(0,0,0,0,0,h*.4);q.addColorStop(0,'rgba(214,224,246,.8)');q.addColorStop(.55,'rgba(196,208,236,.45)');q.addColorStop(1,'rgba(190,204,235,0)');c.fillStyle=q;c.fillRect(-h,-h*.4,h*2,h*.8);c.restore()}
 // 서 있는 사람을 ang만큼 돌려 h 높이로 그린다(가운데가 0). 그림이 없으면 false
 function standing(c,w,id,ang,h){const b=bodyOf(w,{suit:id});if(!b)return false;const S=1/300,now=performance.now();if(b.key!='stand'||!b.m&&now-b.at>30){b.key='stand';b.at=now;b.mesh=Craft3D.man(b,BODY.build(b,BODY.standPose(now/1000)),(x,y,z)=>[x*S,(y-20)*S,z*S],(x,y,z)=>[x,y,z])}const z=h*1.32;c.drawImage(Craft3D.render({man:b.mesh},{roll:ang}),-z/2,-z/2,z,z);return true}
 // 의상의 빛은 입체 사람 위에 겹쳐 그린다
@@ -188,10 +190,10 @@ function ico(o,id){if(SLOT.p[IT[id].s]||!Craft3D.ok)return icon(o,id);const k=vk
 let lp=0,pc=0;
 function tick(n){if(n-lp<min(120,pc*2)){raf=requestAnimationFrame(tick);return}lp=n;const q=performance.now();paint();pc+=(performance.now()-q-pc)*.2}
 function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;const bb=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(bb.width*z),H=Math.round(bb.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
- const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,tl=d.tail?1:0,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*(tl?.8:.94)/as),w=base*lerp(1,2.15,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*(tl?.46:.5)+(q.cy[g.art(r,k)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=tab!='d'?vw:g.who;
+ const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,tl=d.tail?1:0,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*(tl?.8:.94)/as),w=base*lerp(1,1.8,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*(tl?.46:.5)+(q.cy[g.art(r,k)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=tab!='d'?vw:g.who;
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
  const sd=stand();if(sd&&look!='r'){turn();const f=suitIm(vw,'f',sd),k=suitIm(vw,'b',sd),h=H*.97,si=look=='b'?k:f;
-  if(si){const w=h*si.naturalWidth/si.naturalHeight,a=IT[sd].a;c.save();c.translate(x,H*.5);c.save();c.translate(0,h*.462);c.scale(1,.13);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.arc(0,0,w*.36,0,T);c.fill();c.restore();if(a)aura(c,a,h*.8,0);
+  if(si){const w=h*si.naturalWidth/si.naturalHeight,a=IT[sd].a;c.save();c.translate(x,H*.5);glow(c,h);c.save();c.translate(0,h*.462);c.scale(1,.13);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.arc(0,0,w*.36,0,T);c.fill();c.restore();if(a)aura(c,a,h*.8,0);
    if(!standing(c,vw,sd,ang,h)){c.scale(max(.05,Math.abs(cos(ang))),1);c.drawImage(si,-w/2,-h/2,w,h)}
    if(a)aura(c,a,h*.8,1);c.restore()}raf=requestAnimationFrame(tick);return}
  if(plain()&&look!='r'){const i=I[vw];if(i?.naturalWidth){const u=min(W*.98/i.naturalWidth,H*.9/i.naturalHeight),w=i.naturalWidth*u,h=i.naturalHeight*u;c.drawImage(i,x-w/2+R*W*.03,H-h,w,h)}raf=requestAnimationFrame(tick);return}

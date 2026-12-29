@@ -136,9 +136,9 @@ function skin(B,P){const{m}=B,{h,P0,nn,b,w,c,v,UV}=m,n=P.lod?h.nl:m.n,J=h.joints
   const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
  const hand={};for(const s of['L','R'])hand[s]=add(C['fo'+s],rot(Q['fo'+s],h.hand[s].map((a,i)=>a-J['fo'+s][i])));
  const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.s;return{V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
-/* 안장에 탄 자세. lean 앞으로 숙인 정도, t 시각, sway 옆으로 흔들림 */
+/* 안장에 탄 자세. 다리는 용의 옆구리 바깥으로 벌리고 종아리를 뒤로 접어, 위에서 볼 때 몸통과 날개에 묻히지 않게 한다. lean 앞으로 숙인 정도, t 시각, sway 옆으로 흔들림 */
 function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,fly:1,skirt:qx(lean*.35),hips:mul(qz(sway*.3),qx(lean*.72)),chest:mul(qz(sway*.6),qx(lean+.1+br)),head:mul(qz(sway*.3),qx(lean*.52-.05+br))};
- for(const[s,m]of[['L',-1],['R',1]]){o['th'+s]=mul(qz(m*.72),qx(-.78));o['ca'+s]=mul(qz(m*.16),qx(.5));o['ft'+s]=mul(qz(m*.16),qx(.05));
+ for(const[s,m]of[['L',-1],['R',1]]){o['th'+s]=mul(qz(m*1.1),qx(-.86));o['ca'+s]=mul(qz(m*.44),qx(1.38));o['ft'+s]=mul(qz(m*.44),qx(1.5));
   o['up'+s]=mul(qz(m*.2),qx(lean*.8));o['fo'+s]=mul(qy(-m*.45),qx(-1.05))}
  // 옷자락은 안장 뒤로 흘러 용의 등을 덮는다
  o.coat=({x,z,u,d,a},w,add,rot)=>{const f=sm(0,.35,u),k=lerp(lean*.5,1.28,f),L=d*.82,b=add(w.c,rot(w.q,[x*.0,0,0])),wv=sin(t*4.4-u*5+a*2)*7*u;return[b[0]+x*lerp(1,1.02,u)+sway*20*u,b[1]-cos(k)*L*.62-6+wv-abs(a)*abs(a)*46*sm(0,.4,u)+sin(k)*sqrt1(a)*4,b[2]-sin(k)*L-(38)*sqrt1(a)*(1-f*.7)]};
