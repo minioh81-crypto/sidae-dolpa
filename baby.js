@@ -15,7 +15,7 @@ const BB={ember:{r:1,n:'불씨',b:'mir',tint:['#d8401c',.82],g:'f0',k:'#ffb04a',
  dusk:{r:3,n:'노을',b:'hong',g:'f1',k:'#ff8a4a',p:1.3,d:'불덩이가 터져 둘레의 적까지 태워요',at:[2,10],qn:15,ho:'악몽으로 보스 5종 다시 이기기',un:()=>[night(),5]},
  moon:{r:3,n:'은월',b:'baek',g:'ice',k:'#dcebff',p:1.2,d:'달빛 깃털을 쏴요',sp:()=>`${+cool('moon').toFixed(1)}초마다 달빛을 모아 필살기를 5% 채워 줘요`,at:[3,5],qn:15,ho:'모든 장에서 별 60개 모으기',un:()=>[g.starAll(),60]},
  night:{r:4,n:'밤별',b:'simy',g:'vio',k:'#c08aff',p:1.2,d:'어둠 구슬을 쏴요',sp:()=>`${+cool('night').toFixed(1)}초마다 검은 구멍을 열어 작은 적을 빨아들이고 아프게 해요`,at:[3,10],qn:20,ho:'악몽으로 보스 10종 다시 이기기',un:()=>[night(),10]},
- dawn:{r:4,n:'여명',b:'mir',a:5,tint:['#ffc040',.55],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
+ dawn:{r:4,n:'여명',b:'mir',a:5,tint:['#f0a020',.86],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
 const KS=Object.keys(BB),night=()=>Object.values(g.X.data.rm).filter(v=>v>2).length;
 const BMAX=10,bneed=l=>40*l,blv=k=>{let x=bb().x[k]||0,l=1;while(l<BMAX&&x>=bneed(l))x-=bneed(l++);return{l,x,n:bneed(l)}},has=k=>k in bb().x,bcount=()=>Object.keys(bb().x).length,
  bpow=k=>(.04+.005*blv(k).l)*GD[BB[k].r].m*(1+.08*g.sk('f')),bsize=k=>{const l=blv(k).l;return l<4?38:l<8?47:56},bage=k=>{const l=blv(k).l;return l<4?'갓 깬 용':l<8?'자란 용':'다 자란 용'},
