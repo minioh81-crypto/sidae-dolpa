@@ -21,7 +21,7 @@ def big(V,E,least=500):                                     # 작은 조각을 �
 TO={'haram_dark':(1,262,45),'haram_fire':(-3,266,52),'haram_sera':(3,264,49),'haram_abys':(-2,261,48),'haram_emp':(-2,260,51),'ure_emp':(-13,258,45),
  'ara_hero':(2.7,245.5,44),'haram_hero':(4,258,48),'ure_hero':(3,244.5,49.5),
  'ara_dark':(0,265,45),'ara_fire':(1,266,50),'ara_sera':(-1,267,45),'ara_abys':(1,267,50),'ara_emp':(4,259,46),'seorin_emp':(0,252,48)}
-SKIN={'haram':(.75,.575,.5),'ara':(.75,.575,.51),'seorin':(.77,.62,.57),'ure':(.75,.575,.5)} # 꾸민 얼굴의 살빛
+SKIN={'haram':(.75,.575,.5),'ara':(.785,.62,.555),'seorin':(.77,.62,.57),'ure':(.75,.575,.5)} # 꾸민 얼굴의 살빛
 BIG={'ara_hero':1.06,'haram_hero':1.12,'ure_hero':1.12} # 전투복은 머리를 이만큼 크게 붙인다
 BODY={'seorin':'ara','ure':'haram'}
 def head(who,V,C):
@@ -86,6 +86,13 @@ def drape(V1,M,BV,BE,chin): # 앞으로 늘어진 땋은 머리를 가슴 앞에
         if m.sum()<4:d.append(d[-1] if d else 0);continue
         x0,x1=V1[m,0].min()+3,V1[m,0].max()-3;n=(abs(q[:,1]-v)<5)&(q[:,0]>x0)&(q[:,0]<x1);d.append(np.percentile(q[n,2],96)+2-np.percentile(V1[m,2],14) if n.any() else 0)
     d=np.clip(d,-14,60);d=np.convolve(np.pad(d,2,'edge'),np.ones(5)/5,'valid');f=np.clip((chin+10-y)/26,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f)
+def lay(V1,M,BV,BE,chin): # 등 뒤로 늘어진 묶은 머리가 등과 옷깃에 묻히지 않게 뒤로 민다
+    b=M==2;y=V1[:,1];q=BV[np.unique(BE)];q=q[q[:,2]<0];Y=np.arange(y[b].min()-4,chin+20,4);d=[]
+    for v in Y:
+        m=b&(abs(y-v)<5)
+        if m.sum()<4:d.append(d[-1] if d else 0);continue
+        n=(abs(q[:,1]-v)<5)&(q[:,0]>V1[m,0].min()+4)&(q[:,0]<V1[m,0].max()-4);d.append(np.percentile(q[n,2],4)-1-np.percentile(V1[m,2],80) if n.any() else 0)
+    d=np.clip(d,-45,6);d=np.convolve(np.pad(d,3,'edge'),np.ones(7)/7,'valid');f=np.clip((chin+15-y)/30,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f);return d
 def near(V,U,E,m,s=1.5): # 점 m의 자리(질감 위)
     im=Image.new('L',(2048,2048));d=ImageDraw.Draw(im)
     for t in E[m[E].all(1)]:d.polygon([tuple(q) for q in U[t]*2047],fill=255,outline=255)
@@ -128,6 +135,8 @@ if __name__=='__main__':
         if who in('haram','ure') and suit in('fire','sera','abys'):hid=(HV[:,1]<(11 if suit=='abys' else 3))&(HV[:,2]<-38)&(HC[:,0]-HC[:,2]<.12);F=F[~hid[F].any(1)] # 높은 옷깃을 뚫는 뒷머리를 뺀다
         if who in('haram','ure') and suit in('dark','emp'): # 잠긴 옷깃 안에 들어가게 목 아래를 가늘게
             k=np.interp(HV[:,1],[-36,-4],[.6,1])[:,None]*(HC[:,0]-HC[:,2]>.1)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-47*(1-k)]
+        if who in('ara','seorin') and suit!='hero': # 목걸이와 옷깃 안에 들어가게
+            k=np.interp(HV[:,1],[-24,6],[.5 if suit in('fire','abys') else .72,1])[:,None]*(HC[:,0]-HC[:,2]>.08)[:,None]*(HV[:,2]<-20)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-45*(1-k)]
         if suit=='hero':k=np.interp(HV[:,1],[-30,0],[.6 if who=='ara' else .74,1])[:,None]*(HC[:,0]-HC[:,2]>.1)[:,None];k=np.where(k==0,1,k);HV=HV*np.c_[k,k*0+1,k]+np.c_[k*0,k*0,-44*(1-k)] # 목은 옷깃 안으로
         bn=name if suit in('emp','hero') else BODY.get(who,who)+'_'+suit;BV,BU,BE,BT,BC=load(f'{src}/{bn}');BE=body(who,suit,BV,BC,BE)
         # 살빛은 새 얼굴에 맞춘다
@@ -136,7 +145,7 @@ if __name__=='__main__':
         if suit=='hero': # 남아 있는 목의 살빛을 새 얼굴에 맞춘다
             m=(BV[:,1]>196)&(abs(BV[:,0]-3)<32)&(BV[:,2]>-24)&(BV[:,2]<40);q=BC[m&(BC[:,0]-BC[:,2]>.1)&(BC[:,0]>.33)&(BC[:,0]<1.9*BC[:,1])];a=np.percentile(q,60,axis=0);k=near(BV,BU,BE,m);r_=BT/255.;sk=np.clip((r_[...,0]-r_[...,2]-.07)/.06,0,1)*np.clip((r_[...,0]-.2)/.12,0,1)*np.clip((2.-r_[...,0]/np.maximum(r_[...,1],.02))/.25,0,1);k=k*sk[...,None]*(who!='ara');BT=(np.clip(r_*(1-k)+r_*(hs*.9/a)*k,0,1)*255).astype(np.uint8);print(name,'목',a.round(2))
         t=np.array(TO[bn],float);V1=HV*BIG.get(name,1)+t
-        if(M==2).any():drape(V1,M,BV,BE,t[1])
+        if(M==2).any():(lay if who=='ara' else drape)(V1,M,BV,BE,t[1])
         BU,U1,T,k=pack(BU,BE,BT,HU,F,HT)
         # 두 목 사이를 잇는 살색 기둥
         fem=who in('ara','seorin');r0,r1=(15,15) if fem else (13,13);cz=t[2]-(44 if fem else 47);i=np.flatnonzero((M==1)&(HV[:,2]>-60)&(HV[:,1]<-2));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-(30 if fem else 40),t[1]+(14 if fem else 0)
