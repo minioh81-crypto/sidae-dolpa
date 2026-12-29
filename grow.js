@@ -48,7 +48,7 @@ const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
  job=w=>{const p=pilot(w);p.j=p.j||[null,null,null,null];return p.j},jopen=w=>[1,2,3,4].filter(i=>plv(w).l>=GRADE[i][1]).length,jrow=(w,b)=>JROW(w,b??job(w)[0]??0),
  // 아직 안 고른 가장 낮은 줄. 없으면 -1
  jwait=w=>job(w).slice(0,jopen(w)).indexOf(null),
- jobs=(w=g.who)=>{const j=job(w),n=jopen(w),r=j[0]==null?[]:jrow(w);return{lv:plv(w).l,keys:r.flatMap((q,i)=>i<n&&j[i]!=null?[q[j[i]][0]]:[])}},
+ jobs=(w=g.who)=>{const j=job(w),n=jopen(w),r=j[0]==null?[]:jrow(w);return{lv:plv(w).l,m:pilot(w).m??null,keys:r.flatMap((q,i)=>i<n&&j[i]!=null?[q[j[i]][0]]:[])}},
  jname=w=>{const j=job(w),n=jopen(w);return!n||j[0]==null?'':jrow(w)[n>2&&j[2]!=null?2:0][n>2&&j[2]!=null?j[2]:j[0]][2]},
  title=w=>{const l=plv(w).l,G=GRADE.filter(q=>q[1]<=l).pop()[0];return l<5?PILOT[w].t:`${G} ${jname(w)||HERO[w].t}`};
 // 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
