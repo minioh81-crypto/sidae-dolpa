@@ -31,4 +31,4 @@ const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot')
 $('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
 $('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,level,scene:SC,get n(){return HM[g.era].n},get arena(){return HM[g.era].at[5][0]}}};
+return{open,draw,on,level,scene:SC,get n(){return HM[g.era].n},spot:(i,c=g.era)=>HM[c].at[i][0]}};
