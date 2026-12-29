@@ -59,7 +59,7 @@ function take(k){const P=g.P,up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;
 /* 날아가서 고르기: 전투를 멈추지 않는다. 구슬 세 개가 천천히 내려오고 0.35초 대고 있으면 골라진다. 하나를 고르면 나머지는 사라진다.
  스쳐 지나가거나 회피하는 동안에는 골라지지 않는다. 모두 놓치면 경험은 그대로 남아 6초 뒤에 다시 온다. 적이 많으면 최대 8초까지 기다렸다 나온다 */
 const busy=()=>g.en.filter(e=>!e.dead&&e.y>0&&e.y<520).length>3;
-function send(){const up=deal();if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-i*8,h:0,o:1,p:PK[k].i.p}));orbs.t=0;FX.power()}
+function send(){const up=deal();if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-g.gx.up-i*8,h:0,o:1,p:PK[k].i.p}));orbs.t=0;FX.power()}
 function orbTick(dt){const P=g.P;if(!orbs)return;orbs.t+=dt;let got=null,near=null,m=36;
  for(const o of orbs){if(orbs.end){o.o-=dt*(o.got?2.2:3.5);if(!o.got)o.y+=dt*30;continue}o.y+=dt*(o.y<165?210:36);const d=hypot(o.x-P.x,o.y-P.y);if(d<m&&P.dodge<=0){m=d;near=o}}
  if(orbs.end){if(orbs.every(o=>o.o<=0))orbs=null;return}
