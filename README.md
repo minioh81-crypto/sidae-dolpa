@@ -162,6 +162,7 @@
 - `plus.js`, `plus.css`: 능력 고르기, 어려움 단계, 끝없는 비행, 새끼 용, 출석, 축하 창과 알림
 - `ch3.js`: 3장 스테이지, 적, 방어 정거장, 심연의 눈, 샛별 무기와 아이템. 장을 더할 때는 이 파일처럼 `info`와 `kit`을 만들고 `game.js`의 `CX`에 넣습니다
 - `patterns.js`: 보스마다 하나뿐인 총알 모양(`LOOK`), 기본 공격(`SIG`), 특수 기술(`SKL`). 새 보스는 세 표에 한 줄씩 새로 만들고, 다른 보스 것을 다시 쓰지 않습니다
+- `tools/make_water.py`: 물안개 쌍뱀의 물 그림 `img/water.webp`를 만듭니다(numpy, scipy). 자리 값은 `patterns.js`의 `water`와 맞춥니다
 - `skills.js`: 기술을 시작하고 끝내는 틀, 화면 효과, 강해진 하급 적
 - `arms.js`: 더한 기체 일곱 대의 무기, 이지스의 방패, 혜성의 분신
 - `sets.js`: 의상과 세트인 기체 아홉 대(`CSET`, `setCrafts`)와 무기 아홉 가지. 다섯 단계 그림이 모두 있고(`five`), 그림은 `tools/cut_set_crafts.py`로 오립니다

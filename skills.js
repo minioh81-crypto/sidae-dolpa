@@ -57,7 +57,7 @@ function missiles(){for(const b of g.eb){if(b.hm==null||b.p)continue;const on=b.
 function over(){missiles();BK.draw(c);const s=cur;
  if(s&&s.t<1.7){const a=min(1,s.t*6,(1.7-s.t)*4);tx(s.nm+'!',180,250,26,'#ffd0f0','center',a);if(s.tip)tx(s.tip,180,276,14,'#fff4dc','center',a)}}
 // 얼음이나 공포가 기체를 덮은 모습
-function onCraft(){const P=g.P,q=P.slw>0?'#70d870':P.rvs>0?'#ff70d0':0;if(q){c.globalAlpha=.8;c.strokeStyle=q;c.lineWidth=3;for(const m of[0,PI]){c.beginPath();c.arc(P.x,P.y,40,g.t*5*(P.rvs>0?-1:1)+m,g.t*5*(P.rvs>0?-1:1)+m+2);c.stroke()}c.globalAlpha=1}if(!(P.stun>0))return;const r=34*g.scale();c.save();c.translate(P.x+sin(g.t*50)*1.5,P.y);
+function onCraft(){const P=g.P,wh=P.slw>0&&P.slk;if(wh)BK.pool(c,P.x,P.y,42*g.scale(),min(.6,P.slw));const q=P.slw>0&&!wh?'#70d870':P.rvs>0?'#ff70d0':0;if(q){c.globalAlpha=.8;c.strokeStyle=q;c.lineWidth=3;for(const m of[0,PI]){c.beginPath();c.arc(P.x,P.y,40,g.t*5*(P.rvs>0?-1:1)+m,g.t*5*(P.rvs>0?-1:1)+m+2);c.stroke()}c.globalAlpha=1}if(!(P.stun>0))return;const r=34*g.scale();c.save();c.translate(P.x+sin(g.t*50)*1.5,P.y);
  if(P.stk=='ice'){c.globalAlpha=.62;c.fillStyle='#bfeaff';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let i=0;i<8;i++){const a=i*T/8+.2,q=r*(i%2?1.05:1.35);c[i?'lineTo':'moveTo'](cos(a)*q,sin(a)*q)}c.closePath();c.fill();c.stroke();c.globalAlpha=.8;c.beginPath();c.moveTo(-r*.5,-r*.6);c.lineTo(-r*.1,-r*.1);c.lineTo(-r*.35,r*.4);c.stroke()}
  else{c.globalCompositeOperation='lighter';put(G.vio,0,0,r*2,.8);c.globalCompositeOperation='source-over';tx('!',0,-r-8,30,'#e8c0ff','center')}c.restore();c.globalAlpha=1}
 return{reset,tick,under,over,onCraft,elite,aura,shake,get cur(){return cur},set cur(v){cur=v},begin,BK}};
