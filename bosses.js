@@ -128,7 +128,7 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;
   if(b.sp>0){b.sp-=dt;if(b.sp<=0){b.dead=1;for(let i=0;i<7;i++)shoot(b.x,b.y,i*T/7+b.x,112,'bo');FX.shot()}}}
  if(!on||!g.en.some(e=>B[e.k]&&!e.dead)){hz=[];return}
  for(const h of hz){h.t+=dt;if(h.t<h.T)continue;if(!h.z){h.z=1;if(h.o){burst(h.x,h.y,h.r*1.15,14,G.f1);FX.boom(0);g.shake=max(g.shake,6)}else{h.hold>.3?snd('ult',.6,.9):FX.zap();g.flash=max(g.flash,.2);g.shake=max(g.shake,9)}}
-  if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:abs(P.x-h.x)<h.w*.42&&P.y>(h.e?h.e.y+30:0))g.hurtP();if(h.o||h.t>h.T+h.hold||h.e?.dead)h.dead=1}
+  if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:abs(P.x-h.x)<h.w*.42&&P.y>(h.e?h.e.y+30:0))g.hurtP(h.o?'bomb':h.hold>.3?'line':'bolt');if(h.o||h.t>h.T+h.hold||h.e?.dead)h.dead=1}
  hz=hz.filter(h=>!h.dead)}
 function over(){for(const h of hz){const k=h.t/h.T;if(h.o){c.globalAlpha=.24+.2*k;c.fillStyle='#ff2a3a';c.beginPath();c.arc(h.x,h.y,h.r*min(1,k),0,T);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff5a5a';c.lineWidth=2.4;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.globalAlpha=1}
   else if(k<1)lane(h.x,h.w);else{const y=h.e?(AV().ports(h.e).find(q=>q.k=='m')?.y??h.e.y+50):-10-g.up,w=h.w*.5*(1+.1*sin(g.t*60));c.globalCompositeOperation='lighter';for(const[q,s]of h.gold?[[1.7,'rgba(255,200,60,.3)'],[1,'rgba(255,230,120,.6)'],[.45,'#fff']]:[[1.7,'rgba(255,70,40,.3)'],[1,'rgba(255,140,90,.6)'],[.45,'#fff']]){c.globalAlpha=1;c.fillStyle=s;c.fillRect(h.x-w*q,y,w*2*q,H-y+10)}c.globalCompositeOperation='source-over'}}}

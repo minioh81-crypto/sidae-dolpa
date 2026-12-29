@@ -73,7 +73,7 @@ function tick(dt){const P=g.P,s=ST[g.N],on=g.S=='play'&&!P.out;P.clone=max(0,(P.
   else if(s.w=='well'){fw=6.4;well(P.x+(P.x<180?80:-80),P.y-70-R()*60)}else fw=9}}
  for(const h of hz){h.t+=dt;if(h.e?.dead||h.e&&h.e.hp<=0){h.dead=1;continue}const live=h.t>=h.T;if(h.k=='s')h.a+=h.va*dt*(live?1:.25);if(h.k=='w'){const u=min(1,h.t/h.T);if(on){const q=pull(P,h.x,h.y,h.p*2.2*u,dt);if(q){P.tx=cl(P.tx+q[0],22,W-22);P.ty=cl(P.ty+q[1],90,H-46)}}for(const b of g.eb){const q=pull(b,h.x,h.y,120*u,dt,170);if(q){b.x+=q[0];b.y+=q[1]}}}
   if(!live)continue;if(!h.z){h.z=1;if(h.k=='m'){burst(h.x,h.y,h.r*1.15,14,G.vio);FX.boom(0);g.shake=max(g.shake,6)}else if(h.k!='w'){snd('ult',.45,1.5);g.shake=max(g.shake,7);g.flash=max(g.flash,.12)}}
-  if(on)if(h.k=='h'?abs(P.y-h.y)<h.w*.42:h.k=='m'?hypot(P.x-h.x,P.y-h.y)<h.r:h.k=='w'?hypot(P.x-h.x,P.y-h.y)<17:onRay(h,P.x,P.y))g.hurtP();
+  if(on)if(h.k=='h'?abs(P.y-h.y)<h.w*.42:h.k=='m'?hypot(P.x-h.x,P.y-h.y)<h.r:h.k=='w'?hypot(P.x-h.x,P.y-h.y)<17:onRay(h,P.x,P.y))g.hurtP(h.k=='m'?'bomb':h.k=='w'?'well':'line');
   if(h.k=='m'||h.t>h.T+h.hold)h.dead=1}
  hz=hz.filter(h=>!h.dead)}
 const onRay=(h,x,y)=>{const a=x-h.e.x,b=y-h.e.y;if(hypot(a,b)<h.r0)return false;for(let i=0;i<h.n;i++){const q=h.a+i*T/h.n,u=a*cos(q)+b*sin(q);if(u>0&&abs(b*cos(q)-a*sin(q))<h.w*.42+2)return true}return false};
@@ -137,8 +137,8 @@ function bossTick(b,dt){const P=g.P;b.t+=dt;b.mt+=dt;b.f=max(0,b.f-dt);for(const
  if(b.md=='in'){const u=min(1,b.mt/3.6);b.y=-190-g.up+(1-(1-u)**3)*(350+g.up);if(u>=1){b.md='fight';b.mt=0;b.w0=b.t;b.atk=.8;snd('roar',.9,.75);g.shake=14}}
  else if(b.md=='rage'){b.x+=(180-b.x)*dt*2;if(b.mt>1.4){b.md='fight';b.mt=0;b.w0=b.t;b.atk=.3}}
  else{const w=b.t-b.w0;b.x+=(180+sin(w*.7)*(b.ph==2?52:38)-b.x)*min(1,dt*2);b.y+=(162+sin(w*1.2)*14-b.y)*min(1,dt*2);b.atk-=dt*g.BS;if(b.atk<=0&&!b.beam&&!P.out){const L=ATK[b.ph];b.atk=L[b.sp++%L.length](b)}
-  const m=b.beam;if(m){m.t+=dt;if(m.t<1.1){if(!m.s){m.s=1;FX.dive()}}else{if(!m.z){m.z=1;snd('ult',.8,.7);g.shake=14;g.flash=.25}m.x+=cl(P.x-m.x,-46,46)*dt;g.shake=max(g.shake,4);if(abs(P.x-m.x)<27&&P.y>b.y+50)g.hurtP();if(m.t>2.6)b.beam=null}}}
- b.a=sin(b.t*.8)*.03;if(b.md!='in'){const x=abs(P.x-b.x),y=P.y-b.y;if(hypot(x,y)<48||x<128&&y>-64&&y<8)g.hurtP()}}
+  const m=b.beam;if(m){m.t+=dt;if(m.t<1.1){if(!m.s){m.s=1;FX.dive()}}else{if(!m.z){m.z=1;snd('ult',.8,.7);g.shake=14;g.flash=.25}m.x+=cl(P.x-m.x,-46,46)*dt;g.shake=max(g.shake,4);if(abs(P.x-m.x)<27&&P.y>b.y+50)g.hurtP('beam');if(m.t>2.6)b.beam=null}}}
+ b.a=sin(b.t*.8)*.03;if(b.md!='in'){const x=abs(P.x-b.x),y=P.y-b.y;if(hypot(x,y)<48||x<128&&y>-64&&y<8)g.hurtP('body',b)}}
 const near=(b,x,y,r)=>b.sh.find(s=>{if(s.hp<=0)return false;const p=at(b,s);return hypot(p.x-x,p.y-y)<19+r});
 function hit(x,y,r){const b=g.boss;if(!b||b.md=='in'||b.hp<=0)return 0;if(near(b,x,y,r))return 1;const X=abs(x-b.x),Y=y-b.y,k=b.op>.5?1:.4;if(hypot(X,Y)<34+r)return k*1.5;if(X<140+r&&Y>-70&&Y<16+r||X<40+r&&Y<88+r&&Y>-90)return k;return 0}
 function hurt(b,d,x,y){const s=near(b,x,y,10);if(!s)return;b.hp=min(b.mx,b.hp+d*.5);s.hp-=d;s.f=.05;if(s.hp<=0){const p=at(b,s),n=b.sh.filter(o=>o.hp>0).length;burst(p.x,p.y,90,32,G.vio);snd('big',1,.9);FX.boom(1);g.shake=15;g.flash=.25;g.slow=max(g.slow,.3);g.hs=.1;coins(p.x,p.y,10);drop(p.x,p.y,n%2?g.food('pearl'):g.food('peach'));g.fx.push({x:cl(p.x,90,270),y:p.y+56,l:1.25,s:n?'시대의 파편 파괴!':'눈이 감기지 않는다!'})}}

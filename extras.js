@@ -1,13 +1,13 @@
-// 오래 즐길 거리: 일일 임무, 보스 재도전, 업적과 칭호, 도감. 출석은 plus.js에 있다.
+// 오래 즐길 거리: 일일 임무, 주간 임무, 보스 재도전, 업적과 칭호, 도감. 출석은 plus.js에 있다.
 // game.js가 EXTRAS(g)로 불러 쓴다. 기록은 저장 칸 x에 들어간다.
 const EXTRAS=g=>{
 const $=i=>document.getElementById(i),{min,max,floor}=Math;
 
 /* ========== 기록 ==========
  셈 이름: kill 격파, coin 금화, graze 회피로 흘린 총알, ult 필살기, clear 돌파, boss 보스, neat 피격 2번 이하 돌파, orb 무기 얻기, combo 연속 격파(가장 높은 값), save 구출, pick 고른 능력 */
-let D={tot:{},cdx:{},ach:{},day:'',dn:{},got:{},all:0,rm:{},ttl:'',tr:''};
+let D={tot:{},cdx:{},ach:{},day:'',dn:{},got:{},all:0,wk:'',wn:{},wg:{},wa:0,wo:0,rm:{},ttl:'',tr:''};
 const load=o=>{D={...D,...o};today();reach(true)};
-const add=(k,n=1)=>{today();if(k=='combo'){D.tot.combo=max(D.tot.combo||0,n);D.dn.combo=max(D.dn.combo||0,n)}else{D.tot[k]=(D.tot[k]||0)+n;D.dn[k]=(D.dn[k]||0)+n}reach(false,k)};
+const add=(k,n=1)=>{today();week(k,n);if(k=='combo'){D.tot.combo=max(D.tot.combo||0,n);D.dn.combo=max(D.dn.combo||0,n)}else{D.tot[k]=(D.tot[k]||0)+n;D.dn[k]=(D.dn[k]||0)+n}reach(false,k)};
 const kill=(k,boss)=>{D.cdx[k]=(D.cdx[k]||0)+1;add('kill');if(boss)add('boss')};
 
 /* ========== 일일 임무: 날짜로 셋을 고른다. 자정(기기 시간)에 바뀐다 ========== */
@@ -15,7 +15,18 @@ const POOL=[[['kill',80,'적 80마리 격파',60],['kill',150,'적 150마리 격
  [['graze',25,'회피로 총알 25개 흘리기',70],['ult',3,'필살기 3번 쓰기',60],['orb',4,'새 무기 4번 얻기',60],['combo',25,'연속 격파 25번 이어 가기',70],['pick',8,'출격 중 능력 8번 고르기',60]],
  [['boss',1,'보스 1번 쓰러뜨리기',90],['neat',1,'피격 2번 이하로 돌파',90],['neat',2,'피격 2번 이하로 2번 돌파',120],['boss',2,'보스 2번 쓰러뜨리기',130]]],ALL=100;
 const dayKey=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
-function today(){const k=dayKey();if(D.day!=k){D.day=k;D.dn={};D.got={};D.all=0}}
+/* ========== 주간 임무 ==========  월요일 자정에 바뀐다. 넷을 모두 끝내면 큰 보상(금화 WG, 알 조각 WE). dq 오늘 임무 모두 끝내기
+ 못 받고 지나간 보상은 wo에 [금화, 알 조각]으로 두었다가 임무 화면을 열 때 준다 */
+const WPOOL=[[['kill',700,'적 700마리 격파',200],['clear',12,'스테이지 12번 돌파',200],['coin',1500,'금화 1,500개 모으기',200]],
+ [['graze',150,'회피로 총알 150개 흘리기',200],['ult',20,'필살기 20번 쓰기',200],['save',15,'동료 15명 구하기',200]],
+ [['boss',8,'보스 8번 쓰러뜨리기',250],['neat',6,'피격 2번 이하로 6번 돌파',250],['combo',60,'연속 격파 60번 이어 가기',250]],
+ [['dq',3,'오늘 임무 모두 끝내기를 3일 하기',250],['dq',4,'오늘 임무 모두 끝내기를 4일 하기',300]]],WG=800,WE=10;
+const wkKey=()=>{const d=new Date;d.setDate(d.getDate()-(d.getDay()+6)%7);return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')},wkLeft=()=>7-(new Date().getDay()+6)%7;
+const weekly=()=>{let h=11;for(const ch of D.wk)h=(h*33+ch.charCodeAt(0))>>>0;return WPOOL.map((p,i)=>p[floor(h/7**i)%p.length])},wdone=()=>weekly().filter(([k,n])=>(D.wn[k]||0)>=n).length;
+function week(k,n){const was=D.wn[k]||0,v=D.wn[k]=k=='combo'?max(was,n):was+n;for(const[q,m,t]of weekly())if(q==k&&was<m&&v>=m)g.toast(wdone()>3?'주간 임무를 모두 끝냈어요':'주간 임무 완료',t)}
+function newWeek(){const k=wkKey();if(D.wk==k)return;if(D.wk){const o=D.wo||[0,0];weekly().forEach(([q,n,,p],i)=>{if((D.wn[q]||0)>=n&&!D.wg[i])o[0]+=p});if(wdone()>3&&!D.wa){o[0]+=WG;o[1]+=WE}D.wo=o[0]?o:0}D.wk=k;D.wn={};D.wg={};D.wa=0}
+const late=()=>{if(!D.wo)return;const[a,n]=D.wo,p=more(a);D.wo=0;if(n)g.egg().give(g.egg().aim().k,n);g.pay(p);g.toast('지난주 보상',`금화 ${num(p)}개${n?`와 알 조각 ${n}개`:''}를 받았어요`)};
+function today(){newWeek();const k=dayKey();if(D.day!=k){D.day=k;D.dn={};D.got={};D.all=0}}
 const quests=()=>{let h=7;for(const ch of D.day)h=(h*31+ch.charCodeAt(0))>>>0;return POOL.map((p,i)=>p[floor(h/5**i)%p.length])};
 
 /* ========== 업적 ========== */
@@ -41,13 +52,14 @@ const BOOK=[['1장 고대의 하늘',[['e1','석상 박쥐','떼로 몰려와요
  ['2장 1945년의 바다',[['z1','전투기','편대로 와서 두 발씩 쏴요.'],['z5','급강하 폭격기','사이렌이 울리면 내리꽂혀요.'],['z2','쌍발 전투기','빠른 총알을 이어서 쏴요.'],['ze','금빛 보급기','잡으면 무기를 떨어뜨려요.'],['z4','구축함','바다 위에서 포탑을 돌려 쏴요. 부딪히지는 않아요.'],['z3','중폭격기','폭탄과 부채꼴 총알을 번갈아 써요.'],['c1','붉은 편대장','빠르게 이어 쏘니 계속 움직여요.',1],['c2','검은 급강하 폭격기','붉은 원에서 벗어나요. 곧장 내리꽂히기도 해요.',1],['c3','쌍둥이 구축함','어뢰 사이의 빈길로 지나가요.',1],['c4','대공포 바지선','붉은 원과 네 방향 총알을 함께 써요.',1],['wship','철갑 전함','옆구리의 포를 차례로 쏴요.',1],['c6','노을의 중폭격기','폭탄이 줄지어 떨어져요. 빈 줄로 들어가요.',1],['c7','폭풍 추적기','따라다니며 벼락을 불러요.',1],['c8','유령 순양함','사라졌다가 나타나 어뢰를 보내요.',1],['c9','검은 머스탱','돌진과 멈췄다 날아오는 총알을 조심해요.',1],['fort','하늘 요새','엔진을 먼저 부수면 수월해요.',1]]],
  ['3장 별들의 바다',[['s1','정찰 드론','흔들리며 내려와 한 발씩 쏴요.'],['s5','자폭 드론','붉게 빛난 뒤 곧장 날아와 터져요.'],['s2','요격기','빛줄기처럼 이어 쏘니 옆으로 비켜서요.'],['se','금빛 수송선','잡으면 무기를 떨어뜨려요.'],['s4','궤도 포대','돌면서 소용돌이처럼 쏴요. 총알을 따라 함께 돌아요.'],['s3','순양함','휘는 총알과 갈라지는 총알을 섞어 써요.'],['rk','운석','쏘면 부서져요. 금화가 들어 있어요.'],['d1','정찰 대장기','드론 떼를 불러요. 부채꼴 사이로 비켜서요.',1],['d2','위성 사냥꾼','둘레를 도는 드론에서도 총알이 나와요.',1],['d3','소행성 분쇄기','운석을 쏟아 내요. 부수면서 길을 만들어요.',1],['d4','붉은 쌍둥이 요격기','둘이 번갈아 쏘다가 사라졌다 나타나요.',1],['stn','방어 정거장','도는 광선을 따라 같은 방향으로 움직여요.',1],['d6','태양로 전함','가로로 뻗는 붉은 줄을 보면 위아래로 피해요.',1],['d7','중력 엔진','소용돌이가 끌어당겨요. 반대쪽으로 버텨요.',1],['d8','유령 기함','총알 벽의 빈틈과 추적탄을 함께 조심해요.',1],['d9','그림자 샛별','도는 광선 뒤에 돌진이 이어져요.',1],['abyss','심연의 눈','도는 파편을 부수면 눈이 감기지 않아요.',1]]]];
 for(const[,l]of BOOK)for(const q of l)if(BOSSKIT.TIPS[q[0]])q[2]=BOSSKIT.TIPS[q[0]];
+for(const[,l]of BOOK)for(const q of l)if(['imugi','fort','abyss'].includes(q[0]))q[2]+=' '+FINAL.TEXT;
 g.mids.forEach(([k,n,c,i])=>BOOK[c-1][1].push([k,n,`${c}-${i} 중간 보스. ${BOSSKIT.TIPS[k]} ${LOOT.TEXT}`,1]));
 
 /* ========== 화면 ========== */
 const thumb=k=>{const v=document.createElement('canvas');v.width=v.height=150;const i=g.pic(k),w=i&&(i.naturalWidth||i.width),y=i&&(i.naturalHeight||i.height);if(w){const z=140/max(w,y);v.getContext('2d').drawImage(i,75-w*z/2,75-y*z/2,w*z,y*z)}return v};
 let tab='q',back=null;
-// 한눈에 보기(#xg, tidy.css): 위는 작은 칸, 아래는 고른 칸의 설명. V: 화면마다 고른 칸(a 업적 탭, -1이면 받을 것이 있는 탭, b 도감 장, k 도감 적, r 게임장 탭, c 재도전 장, n 재도전 보스)
-const V={a:-1,b:0,k:'',r:'m',c:0,n:0};
+// 한눈에 보기(#xg, tidy.css): 위는 작은 칸, 아래는 고른 칸의 설명. V: 화면마다 고른 칸(a 업적 탭, -1이면 받을 것이 있는 탭, q 임무(0 오늘, 1 이번 주), b 도감 장, k 도감 적, r 게임장 탭, c 재도전 장, n 재도전 보스)
+const V={a:-1,b:0,k:'',r:'m',c:0,n:0,q:0};
 // 업적의 그림 글자, 탭마다 일곱 가지
 const AI={clear:'up',kill:'a',boss:'helm',graze:'w',combo:'fl',ult:'h',neat:'m',perf:'arm',star:'star',hstar:'peak',night:'moon',wave:'sm',save:'b',pick:'grid',lvl:'bars',four:'p',craft:'c',fleet:'jet',baby:'e',day:'gift',coin:'t'},
  AG=[['전투',['kill','boss','graze','combo','ult','neat','perf']],['여정',['clear','star','hstar','night','wave','save','pick']],['모으기',['lvl','four','craft','fleet','baby','day','coin']]];
@@ -55,15 +67,15 @@ const bar=(v,n)=>`<s><i style="width:${min(1,v/n)*100}%"></i></s>`,num=n=>n.toLo
 const row=(id,t,d,v,n,p,got,al=t)=>`<div class="${got?'dn':''}"><b>${t}</b><p>${d?d+' · ':''}${num(min(v,n))}/${num(n)}</p>${bar(v,n)}<button data-get="${id}" id="x-${id}" ${got||v<n?'disabled':''} aria-label="${al} 보상 ${p} ${got?'받음':v<n?'아직':'받기'}">${got?'받음':v<n?p:p+' 받기'}</button></div>`;
 // 업적 건물의 단계만큼 보상이 는다
 const more=p=>Math.round(p*g.vil.plus(2));
-const list=()=>{today();const q=quests();return{q:q.map(([k,n,t,p],i)=>({id:'q'+i,t,v:D.dn[k]||0,n,p:more(p),got:!!D.got[i]})),all:{id:'all',t:'오늘 임무 모두 끝내기',v:q.filter(([k,n])=>(D.dn[k]||0)>=n).length,n:3,p:more(ALL),got:!!D.all},a:ACH.map((q,i)=>{const z=tier(q),j=min(2,z),[k,t,d,n,p]=q;return{id:'a'+i,t:t+`<span class="md">${[0,1,2].map(m=>`<u class="${m<z?'m'+m:''}"></u>`).join('')}</span>`,al:t+' '+TN[j],d:d+['',' · 날개 빛 받기',' · 칭호 받기'][j],v:have(k),n:n[j],p:more(p[j]),got:z>2,key:k+n[j],tt:q[5]}})}};
+const list=()=>{today();const q=quests();return{q:q.map(([k,n,t,p],i)=>({id:'q'+i,t,v:D.dn[k]||0,n,p:more(p),got:!!D.got[i]})),w:weekly().map(([k,n,t,p],i)=>({id:'w'+i,t,v:D.wn[k]||0,n,p:more(p),got:!!D.wg[i]})),wa:{id:'wa',t:'이번 주 큰 보상',v:wdone(),n:4,p:more(WG),got:!!D.wa},all:{id:'all',t:'오늘 임무 모두 끝내기',v:q.filter(([k,n])=>(D.dn[k]||0)>=n).length,n:3,p:more(ALL),got:!!D.all},a:ACH.map((q,i)=>{const z=tier(q),j=min(2,z),[k,t,d,n,p]=q;return{id:'a'+i,t:t+`<span class="md">${[0,1,2].map(m=>`<u class="${m<z?'m'+m:''}"></u>`).join('')}</span>`,al:t+' '+TN[j],d:d+['',' · 날개 빛 받기',' · 칭호 받기'][j],v:have(k),n:n[j],p:more(p[j]),got:z>2,key:k+n[j],tt:q[5]}})}};
 // 받을 수 있는 임무와 업적 보상을 한 번에 받는다. t 임무(q) 또는 업적(a) 탭. 업적은 여러 단계를 함께 받는다. 출석은 따로 받는다
 let newT=[];const told=()=>{if(newT.length)g.toast(`새 날개 빛${newT.length>1?` ${newT.length}개`:''}`,newT[0]+(newT.length>1?' 등':''));newT=[]};
-const mark=o=>{if(o.id=='all')D.all=1;else if(o.key){D.ach[o.key]=1;const k=ACH[+o.id.slice(1)][0];if(tier(ACH[+o.id.slice(1)])==2){D.tr=D.tr||k;newT.push(g.hon().TRAIL[k][0])}}else D.got[o.id[1]]=1;return o.p},claimAll=t=>{let p=0,n=0;for(let a;(a=pend(t)).length&&n<200;)for(const o of a){p+=mark(o);n++}return[n,p]},
- pend=t=>{const l=list();return(t=='q'?[...l.q,l.all]:l.a).filter(o=>!o.got&&o.v>=o.n)};
-const items=()=>{const l=list();return[...l.q,l.all,...l.a]};
-const ready=()=>items().filter(o=>!o.got&&o.v>=o.n).length+(g.due()?1:0);
-function open(b,t){back=b;V.a=-1;if(t)tab=t;g.show('rc');draw()}
-const dot=t=>{const l=list();return(t=='q'?[...l.q,l.all]:t=='a'?l.a:[]).some(o=>!o.got&&o.v>=o.n)||t=='t'&&g.due()};
+const mark=o=>{if(o.id=='all'){D.all=1;add('dq')}else if(o.id=='wa'){const e=g.egg().aim();D.wa=e;g.egg().give(e.k,WE);g.toast(`${e.n}의 알 조각 ${WE}개`,'새끼 용 화면에서 볼 수 있어요')}else if(o.id[0]=='w')D.wg[o.id[1]]=1;else if(o.key){D.ach[o.key]=1;const k=ACH[+o.id.slice(1)][0];if(tier(ACH[+o.id.slice(1)])==2){D.tr=D.tr||k;newT.push(g.hon().TRAIL[k][0])}}else D.got[o.id[1]]=1;return o.p},claimAll=t=>{let p=0,n=0;for(let a;(a=pend(t)).length&&n<200;)for(const o of a){p+=mark(o);n++}return[n,p]},
+ pend=t=>{const l=list();return(t=='q'?[...l.q,l.all]:t=='w'?[...l.w,l.wa]:l.a).filter(o=>!o.got&&o.v>=o.n)};
+const items=()=>{const l=list();return[...l.q,l.all,...l.w,l.wa,...l.a]};
+const ready=()=>items().filter(o=>!o.got&&o.v>=o.n).length+(g.due()?1:0)+(D.wo?1:0);
+function open(b,t){back=b;V.a=-1;if(t)tab=t;today();late();V.q=pend('w').length&&!pend('q').length?1:0;g.show('rc');draw()}
+const dot=t=>{const l=list();return(t=='q'?[...l.q,l.all,...l.w,l.wa]:t=='a'?l.a:[]).some(o=>!o.got&&o.v>=o.n)||t=='t'&&g.due()};
 const tabs=(k,a,v)=>`<nav class="gt3">${a.map(([q,n,e,d])=>`<button data-gt="${k},${q}" id="x-t${k}${q}" aria-pressed="${q==v}">${n}${e?`<em>${e}</em>`:''}${d?'<u></u>':''}</button>`).join('')}</nav>`;
 // 업적: 맨 위에 받을 보상, 아래는 탭마다 일곱 줄. 특별 탭에는 주인공 레벨 보상과 날개 빛
 function achUI(l){const at=k=>ACH.findIndex(q=>q[0]==k),due=q=>q.some(k=>{const o=l.a[at(k)];return!o.got&&o.v>=o.n}),N=claimN();if(V.a<0)V.a=max(0,AG.findIndex(q=>due(q[1])));
@@ -82,14 +94,15 @@ function bookUI(L){const a=BOOK[V.b][1],ok=x=>D.cdx[x[0]];if(!a.some(x=>x[0]==V.
 function bossUI(L,nav){const ch=V.c+1,won=n=>g.won(ch,n),bt=(c,n)=>D.rm[c+'-'+n]||0;if(!V.n||!won(V.n)){V.n=0;for(let n=10;n;n--)if(won(n)&&(!V.n||bt(ch,n)<3))V.n=n}
  const n=V.n,id=ch+'-'+n,b=bt(ch,n);L.innerHTML=nav+tabs('c',[1,2,3].map(c=>{let w=0,t=0;for(let i=1;i<11;i++)if(g.won(c,i)){t+=3;w+=bt(c,i)}return[c-1,c+'장',t?`${w}/${t}`:'잠김']}),V.c)+`<div class="gg g5 gb">${Array.from({length:10},(_,i)=>i+1).map(i=>`<button class="bc ${won(i)?'':'no'}" ${won(i)?`data-bn="${i}"`:WHY(`${ch}-${i}을 먼저 돌파해 주세요`,'아직 만나지 못한 보스예요')} id="x-n${i}" aria-pressed="${i==n}" data-n="${i}" aria-label="${ch}-${i} ${won(i)?g.name(i,ch):'잠김'}"><b>${ch}-${i}</b><span>${[0,1,2].map(j=>`<i class="${j<bt(ch,i)?'f'+j:''}"></i>`).join('')}</span></button>`).join('')}</div>`+(n?`<div class="cd gd bd rb"><section><b>${id} ${g.name(n,ch)}</b><small>${BOSSKIT.TIPS[g.boss(ch,n)]||'이긴 단계는 금빛으로 표시돼요.'}</small></section><p>${RM.map((m,i)=>`<button class="go ${i<b?'ok':''}" data-run="${ch},${n},${i+1}" ${i>b?WHY(`${RM[i-1].n}을 먼저 이겨 주세요`,'아직 잠겨 있어요'):''}>${m.n}<i>${CO}${i<b?m.p:m.f}</i></button>`).join('')}</p></div>`:'<div class="cd gd"><section><b>아직 비어 있어요</b><small>스테이지를 돌파하면 그 보스와 다시 싸울 수 있어요.</small></section></div>');
  L.querySelectorAll('[data-n]').forEach(e=>e.prepend(thumb(g.boss(ch,+e.dataset.n))));if(n)L.querySelector('.bd').prepend(thumb(g.boss(ch,n)))}
-function draw(){const l=list(),gr=tab=='a'||tab=='b'||tab=='r'&&V.r=='b',nav=tab=='r'?tabs('r',[['m','미니 게임'],['b','보스 다시 도전']],V.r):'';
+function draw(){const l=list(),gr=tab=='a'||tab=='b'||tab=='r'&&V.r=='b',nav=tab=='r'?tabs('r',[['m','미니 게임'],['b','보스 다시 도전']],V.r):tab=='q'?tabs('q',[[0,'오늘','',pend('q').length],[1,'이번 주',`${l.wa.v}/4`,pend('w').length]],V.q):'';
  $('rc').innerHTML=`${tab=='r'?BAR(g.arena(),num(g.gold)):HEAD('log.'+tab,num(g.gold))}${gr?`<section id="xg" class="${tab}"></section>`:nav+`<section id="xl" class="${tab}" tabindex="0"></section>`}`;
  if(gr){const L=$('xg');tab=='a'?L.innerHTML=achUI(l):tab=='b'?bookUI(L):bossUI(L,nav);return}
  const L=$('xl');
  if(tab=='r'){const e=g.endless();L.innerHTML=g.mini().rows()+`<h3>끝없는 비행</h3><div class="ew"><section><b>몇 번째 하늘까지 갈까요?</b><p>${!e.on?'1-3을 돌파하면 열려요':e.w?`최고 ${e.w}번째 하늘 · ${num(e.s)}점`:'아직 기록이 없어요'}</p></section><button data-ed="1" id="x-ed" ${e.on?'':'disabled'}>출격</button></div>`;g.mini().thumbs(L)}
  else if(tab=='t')L.innerHTML=g.attUI()+`<p class="nt">지금까지 ${g.day()}일 함께했어요. 7일을 채우면 새끼 용의 알을 받아요.</p><button data-att="1" id="x-att" ${g.due()?'':'disabled'}>${g.due()?'오늘 선물 받기':'오늘은 받았어요'}</button>`;
+ else if(V.q){const o=l.wa,e=D.wa||g.egg().aim(),r=!o.got&&o.v>=4;L.innerHTML=`<div class="wk ${o.got?'dn':r?'on':''}"><b>이번 주 큰 보상</b><p>금화 ${num(o.p)}개와 ${e.n}의 알 조각 ${WE}개</p><span class="wp">${[0,1,2,3].map(i=>`<u class="${i<o.v?'on':''}"></u>`).join('')}</span><button data-get="wa" id="x-wa" ${o.got||!r?'disabled':''}>${o.got?'받음':r?'받기':o.v+'/4'}</button></div>`+l.w.map(o=>row(o.id,o.t,'',o.v,o.n,o.p,o.got)).join('')+`<p class="nt">넷을 모두 끝내면 큰 보상을 받아요. ${wkLeft()}일 남았어요.</p>`;L.querySelector('.wk').prepend(g.egg().shard(e.k))}
  else L.innerHTML=(pend('q').length>1?`<button data-every="1" id="x-every">모두 받기</button>`:'')+[...l.q,l.all].map(o=>row(o.id,o.t,o.d,o.v,o.n,o.p,o.got,o.al)).join('')+'<p class="nt">임무는 매일 자정에 새로 바뀌어요.</p>'}
 $('rc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;g.btn();
  if(b.dataset.back)return back();const u=b.dataset;if(u.gt||u.bk||u.bn){if(u.gt){const[k,v]=u.gt.split(',');V[k]=k=='r'?v:+v;if(k=='c')V.n=0}else if(u.bk)V.k=u.bk;else V.n=+u.bn;draw();$(b.id)?.focus({preventScroll:true});return}if(b.dataset.lvs){g.pop({now:1,h:'레벨 보상',p:g.hon().rows(),b:'닫기'});return}if(b.dataset.trl){const a=[...trails(),''];D.tr=a[(a.indexOf(D.tr)+1)%a.length];g.save();draw();$(b.id)?.focus({preventScroll:true});return}if(b.dataset.every){const[n,p]=claimAll(tab);g.pay(p);draw();g.toast(`보상 ${n}개`,`금화 ${num(p)}개를 받았어요`);told();return}if(b.dataset.ttl){D.ttl=D.ttl==b.dataset.ttl?'':b.dataset.ttl;g.save();draw();$(b.id)?.focus({preventScroll:true});return}if(b.dataset.att){g.claim();draw();return}if(b.dataset.mg)return g.play(b.dataset.mg);if(b.dataset.ed)return g.edGo();if(b.dataset.run)return g.run(...b.dataset.run.split(',').map(Number));
  const o=items().find(o=>o.id==b.dataset.get);if(!o||o.got||o.v<o.n)return;g.pay(mark(o));told();draw();$(b.id)?.focus({preventScroll:true})};
-return{thumb,RM,beat,load,add,kill,open,dot,ready,check,ACH,day:dayKey,tot:k=>D.tot[k]||0,get ttl(){return titles().includes(D.ttl)?D.ttl:''},get data(){return D}}};
+return{about:k=>BOOK.flatMap(q=>q[1]).find(q=>q[0]==k),thumb,RM,beat,load,add,kill,open,dot,ready,check,ACH,day:dayKey,tot:k=>D.tot[k]||0,get ttl(){return titles().includes(D.ttl)?D.ttl:''},get data(){return D}}};
