@@ -1,6 +1,6 @@
-# 전투 아이템과 무기 아이콘, 무기가 담긴 상자 그림을 Blender로 만든다 (크레딧 0).
+# 전투 아이템과 무기 아이콘, 무기 보급지 그림을 Blender로 만든다 (크레딧 0).
 # 쓰는 법: pip install bpy pillow numpy 뒤에  python3 tools/make_items.py [icons|drops] [이름 ...]
-# 결과: img/items.webp(아이콘 모음, 자리는 items.js의 SHEET 순서), img/drops.webp(물건 3, 빛 3, 틀 없는 무기)
+# 결과: img/icons.webp(아이콘 모음, 자리는 items.js의 SHEET 순서), img/supply.webp(보급지 3, 틀 없는 무기)
 import bpy,math,os,re,sys
 from math import sin,cos,pi
 from PIL import Image
@@ -219,116 +219,132 @@ def _dhol(g):
     ball((0,0,.35),.24,mat('#020004',0,.1,0,1),g)
     for i in range(5):orbit(g,.33+i*.075,.03,('#ffffff','#e0b0ff','#b05aff','#8a3aff','#5a1ac0')[i],(.75,-.35,0),2.4-i*.3)
 
-# ========== 먹는 아이템: 패 없이 물건 그대로 ==========
+# ========== 먹는 아이템: 용도가 바로 보이는 물건. 어느 기체든 같은 효과는 같은 그림이다 ==========
+# 전투의 배경과 적은 모두 바로 위에서 본 그림이다. 여기 그림도 기울이지 않는다(기울이면 배경에서 붕 떠 보인다)
+def rough_mat(a,b,scale=3,rough=.85,metal=0,bump=.5):
+    m=bpy.data.materials.new('r');m.use_nodes=True;T=m.node_tree;B=T.nodes['Principled BSDF'];n=T.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=9;n.inputs['Roughness'].default_value=.7
+    co=T.nodes.new('ShaderNodeTexCoord');T.links.new(co.outputs['Object'],n.inputs['Vector']);r=T.nodes.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.36;r.color_ramp.elements[1].position=.64;r.color_ramp.elements[0].color=lin(a);r.color_ramp.elements[1].color=lin(b)
+    T.links.new(n.outputs[0],r.inputs[0]);T.links.new(r.outputs[0],B.inputs['Base Color']);u=T.nodes.new('ShaderNodeBump');u.inputs['Strength'].default_value=bump;u.inputs['Distance'].default_value=.12;T.links.new(n.outputs[0],u.inputs['Height']);T.links.new(u.outputs[0],B.inputs['Normal']);B.inputs['Roughness'].default_value=rough;B.inputs['Metallic'].default_value=metal;return m
+RM={}
+def R_(*a,**k):
+    q=(a,tuple(k.items()))
+    if q not in RM:RM[q]=rough_mat(*a,**k)
+    return RM[q]
 It={}
 def it(f):It[f.__name__[1:]]=f;return f
-TILT=lambda:grp(-.42,.3)
+st=lambda:R_('#59626a','#a9b2b8',5,.38,.9,.12)      # 닳은 강철
+go=lambda:R_('#8a5c1c','#e8b650',5,.32,1,.1)        # 닳은 금
+dk=lambda:R_('#14171c','#30363f',5,.5,.7,.15)
+def bullet(x,y,s,rot=0,z=.2):shell(None,x,y,s,'#c8542a',rot,z)
+UP='M20,3 L36,20 H27 V37 H13 V20 H4Z'
 @it
-def _pearl():   # 여의주: 금빛 용 발톱이 푸른 구슬을 쥐고 있다
-    g=grp(-.1,.15);ball((0,.16,0),.62,mat('#2a8cff',.1,.04,.45,1),g);ball((-.1,.28,.42),.24,mat('#d8f4ff',0,.1,1.2),g);G=gold()
-    for x in(-.62,-.22,.22,.62):
-        z=.42 if abs(x)<.4 else .1;tube([(x*.35,-.86,0),(x*.95,-.62,z),(x*1.12,-.2,z+.26),(x*.95,.14,z+.3)],.12,G,g,[1.1,1.15,.9,.1])
-    lathe([(.34,-.98),(.38,-.9),(.24,-.76),(.1,-.62)],G,g);ring((0,-.8,0),.27,.05,mat('#e0402a',.2,.2),g,(pi/2,0,0))
+def _power():   # 화력 상승: 위를 향한 굵은 화살표 안에 총알
+    plate(UP,go(),.12,.08,0,None,1.02);plate(UP,mat('#c81e10',.1,.3,.35,1),.1,.05,.12,None,.8,(0,-.0));bullet(0,-.1,1.08,0,.42)
 @it
-def _peach():
-    g=grp(-.15,.1);lathe([(.01,.50),(.16,.60),(.36,.58),(.56,.40),(.65,.12),(.62,-.18),(.48,-.48),(.26,-.72),(.08,-.88),(.01,-.95)],mat('#ff7f86',0,.38,.08,.4),g);ball((-.2,.06,.42),(.26,.34,.2),mat('#ffb6a4',0,.45,.1,.3),g);tube([(0,.56,.2),(.09,.3,.58),(.1,-.1,.64),(.05,-.5,.46),(0,-.86,.1)],.022,mat('#c8304e',0,.5),g);tube([(0,.5,.1),(.02,.7,.1),(.12,.88,.1)],.05,mat('#6a4020',0,.6),g)
-    for a,s,c in((-.95,.62,'#3fae4e'),(.75,.75,'#58c85c')):plate('M20,38 Q6,26 20,2 Q34,26 20,38Z',mat(c,0,.35),.02,.03,.25,g,s,(.38*(-1 if a>0 else 1)*1.0+.02,.62),a)
+def _heal():
+    H='M20,37 C4,25 2,17 4,11 C7,3 16,3 20,11 C24,3 33,3 36,11 C38,17 36,25 20,37Z'
+    plate(H,st(),.12,.09,0,None,1.02);plate(H,mat('#e01830',.05,.18,.35,1),.12,.2,.1,None,.84,(0,.01));w=mat('#ffffff',0,.3,.5);plate('M16,10 H24 V16 H30 V24 H24 V30 H16 V24 H10 V16 H16Z',w,.08,.04,.42,None,.78,(0,.08))
 @it
-def _cake():   # 꿀떡 꼬치: 꿀을 두른 세 알
-    g=grp(-.2,.15,-.62);tube([(0,-1.05,0),(0,.98,0)],.055,mat('#b87a3a',0,.6),g)
-    for y,c in((.52,'#ff8aa8'),(-.04,'#fff6e4'),(-.6,'#7cc85a')):ball((0,y,0),(.38,.31,.38),mat(c,0,.3,.05,.9),g)
-    h=mat('#f09a14',0,.06,.25,1)
-    for y in(.62,.06,-.5):ball((-.02,y,.12),(.33,.24,.33),h,g);ball((.14,y-.24,.27),(.07,.15,.07),h,g)
+def _magnet():
+    B='M4,4 H14 V20 C14,28 26,28 26,20 V4 H36 V21 C36,41 4,41 4,21Z'
+    plate(B,mat('#d01a14',.25,.3,.12,1),.16,.09,0,None,1.0,(0,-.1));
+    for s in(-1,1):plate([[(s*.55-.26,.5),(s*.55+.26,.5),(s*.55+.26,.86),(s*.55-.26,.86)]],st(),.19,.05,.0,None,1,(0,-.1))
+    ring((0,.4,.1),.17,.05,go());ball((0,.4,.1),(.17,.17,.07),mat('#ffc83a',1,.25,.2))
+    for s in(-1,1):tube([(s*.42,.98,.1),(s*.3,.8,.1),(s*.38,.62,.1)][:2],.035,mat('#ffe27a',0,.4,3))
 @it
-def _ginseng():
-    g=grp(-.15,.15);m=mat('#e8b868',0,.5,.05,.2);tube([(0,.36,0),(0,.1,0),(0,-.2,0),(0,-.42,0)],.27,m,g,[.75,1.1,1,.7])
-    for p in(((-.06,-.3,0),(-.2,-.62,.05),(-.34,-.98,.05)),((.06,-.3,0),(.2,-.6,.05),(.42,-.92,.05)),((-.2,.12,0),(-.5,-.05,.1),(-.7,-.36,.1)),((.2,.12,0),(.5,-.0,.1),(.72,-.26,.1))):tube(p,.13,m,g,[1.1,.8,.12])
-    for y in(.2,.02,-.16):ring((0,y,0),.27,.014,mat('#a8752c',0,.6),g,(pi/2,0,0))
-    for a in(-1.25,-.62,0,.62,1.25):plate('M20,38 Q9,22 20,2 Q31,22 20,38Z',mat('#46b04e' if abs(a)!=.62 else '#6cd060',0,.35),.02,.03,.05+.1*(abs(a)<.1),g,.4,(-sin(a)*.42,.38+cos(a)*.34),a)
-    for x,y in((-.12,.62),(.12,.62),(0,.76),(0,.55)):ball((x,y,.3),.095,mat('#f02a3a',0,.15,.3,1),g)
+def _shield():
+    S='M20,2 Q28,8 36,8 Q37,29 20,39 Q3,29 4,8 Q12,8 20,2Z'
+    plate(S,st(),.12,.1,0,None,1.02);plate(S,mat('#1a62d8',.35,.25,.3,1),.12,.09,.1,None,.8);plate('M20,2 Q28,8 36,8 Q37,29 20,39Z',mat('#4a9aff',.35,.25,.35,1),.1,.05,.14,None,.72,(.0,.0));plate(star and [star(4,.36,.13)],mat('#f4fbff',.1,.25,.9),.06,.03,.38)
 @it
-def _moon():   # 달떡: 방패처럼 두른 월병
-    g=TILT();b=mat('#f0b458',0,.4,.05,.6);R=[(r:=.8+.07*cos(i*2*pi/120*12))and(r*cos(i*2*pi/120),r*sin(i*2*pi/120)) for i in range(120)];plate([R],b,.2,.1,0,g);d=mat('#a86420',0,.4)
-    ring((0,0,.3),.62,.04,d,g)
-    for i in range(6):a=i*pi/3+pi/6;ball((.33*cos(a),.33*sin(a),.28),(.19,.12,.09),mat('#ffd894',0,.35,.05,.6),g,(0,0,a))
-    ball((0,0,.3),.13,mat('#e0402a',0,.25,.2,1),g)
-def pin(g,c):  # 2장 공통: 강철 상자
-    plate([[(-.7,-.6),(.7,-.6),(.7,.5),(-.7,.5)]],mat(c,.3,.4),.3,.06,-.1,g)
+def _big():     # 거대 변신: 가운데 용머리 모양 대신 커지는 기체와 네 방향 화살표
+    for i in range(4):
+        a=pi/4+i*pi/2;plate('M20,2 L36,19 H26 V34 H14 V19 H4Z',mat('#ffc62a',.6,.25,.5),.1,.05,.25,None,.32,(cos(a)*1.08,sin(a)*1.08),a-pi/2)
 @it
-def _ammo():
-    g=TILT();pin(g,'#4a6a3a')
-    for x in(-.44,-.15,.15,.44):shell(g,x,.32,.86,z=.12)
-    plate([[(-.76,-.66),(.76,-.66),(.76,.12),(-.76,.12)]],mat('#5a7c46',.3,.38),.1,.05,.3,g);plate([star(5,.26,.11)],mat('#ffe08a',.8,.25),.02,.02,.46,g,1,(0,-.27))
-    for x in(-.6,.6):
-        for y in(-.52,-.02):ball((x,y,.46),.045,steel(),g)
+def _rapid():   # 연사: 회전 탄창과 도는 화살표
+    plate([ngon(48,.62)],dk(),.14,.06,0);
+    for i in range(6):
+        a=i*pi/3;o=ball((cos(a)*.38,sin(a)*.38,.2),(.15,.15,.1),brass());ball((cos(a)*.38,sin(a)*.38,.3),(.06,.06,.04),mat('#a03a1a',.8,.3))
+    ball((0,0,.2),(.13,.13,.1),st())
+    m=mat('#ffd21a',.2,.3,.9)
+    for k in(0,pi):
+        n=16;a0=k+.35;a1=k+2.55;q=[(cos(a0+(a1-a0)*i/n)*.95,sin(a0+(a1-a0)*i/n)*.95) for i in range(n+1)]+[(cos(a1-(a1-a0)*i/n)*.75,sin(a1-(a1-a0)*i/n)*.75) for i in range(n+1)];plate([q],m,.08,.03,.1)
+        c=(cos(a1)*.85,sin(a1)*.85);t=a1+pi/2;plate([[(cos(t)*.38,sin(t)*.38),(cos(t+2.0)*.3,sin(t+2.0)*.3),(cos(t-2.0)*.3,sin(t-2.0)*.3)][::1]],m,.09,.03,.12,None,1,c)
 @it
-def _tool():
-    g=TILT();plate([[(-.8,-.62),(.8,-.62),(.8,.34),(-.8,.34)]],mat('#f2f0ea',.1,.3),.28,.08,0,g);plate([[(-.8,.02),(.8,.02),(.8,.12),(-.8,.12)]],mat('#d8302a',.1,.3),.3,.06,0,g);tube([(-.32,.36,0),(-.32,.72,0),(.32,.72,0),(.32,.36,0)],.07,steel(),g)
-    plate([[(-.11,-.44),(.11,-.44),(.11,-.24),(.31,-.24),(.31,-.02),(.11,-.02),(.11,.18),(-.11,.18),(-.11,-.02),(-.31,-.02),(-.31,-.24),(-.11,-.24)]],mat('#e8281e',0,.2,.4,1),.05,.03,.4,g)
-@it
-def _fuel():
-    g=TILT();r=mat('#d8341e',.25,.3);plate([[(-.62,-.8),(.62,-.8),(.62,.36),(.34,.62),(-.62,.62)]],r,.24,.09,0,g);tube([(-.42,.62,0),(-.42,.88,0),(.1,.88,0),(.1,.62,0)],.075,r,g);lathe([(.13,-.14),(.13,.14)],steel(),g,(.58,.66,0),(0,0,-.75))
-    plate([[(-.46,-.62),(-.38,-.62),(.46,.2),(.46,.3),(.38,.3),(-.46,-.52)]],mat('#a01c10',.2,.3),.02,.02,.31,g);flame(g,'#ffb02a','#fff2a8',.4,.36,(-.02,-.1),.6)
-@it
-def _raid():
-    g=grp(-.3,.2,.5);b=mat('#58666e',.6,.32);lathe([(.01,-.96),(.2,-.84),(.4,-.42),(.4,.08),(.22,.5),(.17,.62)],b,g);lathe([(.405,-.34),(.405,-.18)],mat('#ffcf3a',.1,.3),g);lathe([(.01,-.965),(.205,-.85),(.27,-.72)],mat('#e0382a',.1,.3),g)
-    for a in range(4):h=grp(0,a*pi/2+.5,0,(0,0,0),1,g);plate([[(.1,.42),(.46,.72),(.46,.98),(.1,.88)]],mat('#7a8890',.6,.3),.02,.02,0,h)
-@it
-def _cell():
-    g=grp(-.2,.3);s=mat('#d0dae2',.9,.25);lathe([(.5,-.9),(.54,-.86),(.54,-.62),(.44,-.58)],s,g);lathe([(.44,.58),(.54,.62),(.54,.86),(.5,.9)],s,g);lathe([(.24,.88),(.24,1.02)],gold(),g);lathe([(.42,-.6),(.42,.6)],mat('#16c8f0',0,.08,1.0,1),g);bolt(g,.46,'#ffffff',.42)
-    for a in(.9,2.5,-2.4):tube([(.5*cos(a),-.62,.5*sin(a)),(.5*cos(a),.62,.5*sin(a))],.05,s,g)
-@it
-def _bot():
-    g=grp(-.12,.2);w_=mat('#f4f8fa',.1,.2,0,1);ball((0,.26,0),(.62,.5,.5),w_,g);ball((0,.24,.2),(.48,.32,.38),mat('#0a2830',.2,.08,0,1),g)
-    for x in(-.19,.19):ball((x,.26,.54),(.085,.12,.05),mat('#5affe0',0,.2,4),g)
-    ball((0,-.5,0),(.4,.36,.36),w_,g);tube([(0,.7,0),(0,.96,0)],.035,steel(),g);ball((0,.98,0),.09,mat('#3cff9a',0,.2,3),g)
-    for a in(-1,1):tube([(a*.38,-.36,0),(a*.66,-.46,.1),(a*.72,-.74,.2)],.1,mat('#a8b8c4',.8,.25),g)
-    plate([[(-.07,-.7),(.07,-.7),(.07,-.57),(.2,-.57),(.2,-.43),(.07,-.43),(.07,-.3),(-.07,-.3),(-.07,-.43),(-.2,-.43),(-.2,-.57),(-.07,-.57)]],mat('#1ed870',0,.2,1),.02,.02,.37,g)
+def _strike():    # 폭격 지원: 조준경 안의 폭탄, 위에서 본 모습
+    r=mat('#ff3a22',.1,.35,1.2);ring((0,0,-.1),.86,.055,r)
+    for i in range(4):a=i*pi/2;plate([[(-.04,.66),(.04,.66),(.04,1.0),(-.04,1.0)]],r,.05,.015,-.08,None,1,(0,0),a)
+    g=grp(0,0,-pi/4,(0,0,.3),1.05);lathe([(.05,-.62),(.12,-.5),(.27,-.15),(.31,.1),(.28,.34),(.16,.54),(.01,.62)],dk(),g);lathe([(.30,.0),(.325,.03),(.325,.15),(.30,.18)],mat('#ffc21a',.2,.35,.3),g);lathe([(.2,.5),(.12,.58),(.01,.63)],mat('#d8281a',.2,.3,.2),g)
+    for q in range(4):h=grp(0,q*pi/2+pi/4,0,(0,0,0),1,g);plate([[(.05,-.3),(.3,-.62),(.3,-.84),(.05,-.7)]],st(),.02,.015,0,h)
 @it
 def _hole():
-    g=grp(-.2,.2,.3);ball((0,0,0),.4,mat('#030006',0,.08,0,1),g)
-    for i,c in enumerate(('#fff0d0','#ffc06a','#ff7ad0','#a04aff','#5a2ae0')):ring((0,0,0),.52+i*.1,.045,mat(c,0,.3,2.2-i*.25),g,(1.18,0,0))
+    n=5
+    for k in range(n):
+        for c,w,o in(('#7a3aff',.13,0),('#ff9ae8',.05,.12)):
+            pts=[(cos(k*2*pi/n+t*2.5+o)*(.98-.62*t),sin(k*2*pi/n+t*2.5+o)*(.98-.62*t),.05+o) for t in[i/9 for i in range(10)]];tube(pts,w,mat(c,.1,.3,1.6 if o else .9),None,[.15+.95*min(1,i/4) for i in range(10)])
+    ball((0,0,.1),(.42,.42,.25),mat('#020106',.0,.6,0,0));ring((0,0,.2),.42,.045,mat('#ffe6b0',0,.3,3))
 @it
-def _clone():
-    g=grp(-.35,.0);S='M20,1 L24,15 L38,29 L25,27 L20,35 L15,27 L2,29 L16,15Z'
-    for x in(-.5,.5):plate(S,mat('#38c8ff',.2,.2,1,1,.75),.05,.05,-.2,g,.56,(x,-.18))
-    plate(S,mat('#f0f4f8',.5,.22),.1,.07,.05,g,.8,(0,.06));ball((0,.2,.24),(.09,.2,.1),mat('#18b8e8',.1,.08,.8,1),g)
-ORDER=['fire','ice','bolt','wind','frost','mist','gun','ap','rocket','shot','laser','plasma','photon','sat','swal','bomb','spin','ward','twin','drak','hfla','hbom','hpla','clig','cmis','clas','ddrk','dneb','dhol','pearl','peach','cake','ginseng','moon','ammo','tool','fuel','raid','cell','bot','hole','clone','doom']
+def _coin():
+    go=lambda:R_('#f0a828','#ffe88a',5,.4,.35,.05)
+    plate([ngon(56,1.0)],go(),.1,.06,0);ring((0,0,.16),.84,.07,go());plate([[(-.3,-.3),(.3,-.3),(.3,.3),(-.3,.3)]],mat('#5a3408',.4,.6),.02,.02,.17);
+    for i in range(4):a=i*pi/2;plate([[(-.07,.44),(.07,.44),(.07,.66),(-.07,.66)]],go(),.06,.02,.14,None,1,(0,0),a)
+def craft(k,z,ghost=0):   # img의 기체 그림. ghost면 하늘빛 분신
+    q=Image.open(f'{HERE}/{k}.webp').convert('RGBA');q.thumbnail((z,z),Image.LANCZOS)
+    if ghost:A=q.getchannel('A').point(lambda v:int(v*.85));q=Image.blend(Image.new('RGBA',q.size,(70,215,255,0)),q,.6);q.putalpha(A)
+    return q
+def _big(f):S=Image.open(f).convert('RGBA');q=craft('mir1',129);S.alpha_composite(q,(84-q.width//2,84-q.height//2));S.save(f)
+def _clone(f):
+    S=Image.new('RGBA',(168,168));q=craft('star1',112);g=craft('star1',88,1);S.alpha_composite(g,(2,63));S.alpha_composite(g,(166-g.width,63));S.alpha_composite(q,(84-q.width//2,18));S.save(f)
 
-# ========== 무기가 담긴 시대의 물건: 1장 보물 상자, 2장 보급 상자, 3장 에너지 캡슐 ==========
-# c는 안에서 나오는 빛. 흰빛과 검은빛으로 두 번 그려 그 차이를 빛 그림으로 쓰고, 게임(items.js)이 무기 색을 입힌다
-def worn(col,metal,rough,k=.5,scale=7):
-    key=('worn',col)
-    if key in MATS:return MATS[key]
-    m=mat(col,metal,rough,0,.15);T=m.node_tree;b=T.nodes['Principled BSDF'];n=T.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=8
-    r=T.nodes.new('ShaderNodeValToRGB');c=lin(col);r.color_ramp.elements[0].position=.35;r.color_ramp.elements[0].color=(c[0]*.25,c[1]*.22,c[2]*.2,1);r.color_ramp.elements[1].position=.62;r.color_ramp.elements[1].color=c
-    T.links.new(n.outputs[0],r.inputs[0]);T.links.new(r.outputs[0],b.inputs['Base Color']);u=T.nodes.new('ShaderNodeBump');u.inputs['Strength'].default_value=k;u.inputs['Distance'].default_value=.06;T.links.new(n.outputs[0],u.inputs['Height']);T.links.new(u.outputs[0],b.inputs['Normal'])
-    del MATS[(col,metal,rough,0,.15,1)];MATS[key]=m;return m
-def box(x0,x1,y0,y1,z,d,m,g,bev=.04):plate([[(x0,y0),(x1,y0),(x1,y1),(x0,y1)]],m,d,bev,z,g)
-def chest(c):
-    g=grp(-.75,.25,.12);w=worn('#5a2c14',0,.6);G=worn('#c08a30',1,.35,.3,11)
-    for a,b,e,f in((-.85,.85,-.55,-.4),(-.85,.85,.4,.55),(-.85,-.7,-.5,.5),(.7,.85,-.5,.5)):box(a,b,e,f,0,.42,w,g)
-    box(-.75,.75,-.45,.45,-.35,.05,w,g);box(-.7,.7,-.4,.4,.12,.03,mat(c,0,.3,4),g)
-    for x in(-.62,0,.62):box(x-.07,x+.07,-.6,-.55,0,.44,G,g);box(x-.07,x+.07,.55,.6,0,.44,G,g)
-    for y in(-.58,.58):box(-.88,.88,y-.03,y+.03,.4,.05,G,g);box(-.88,.88,y-.03,y+.03,-.38,.05,G,g)
-    for x in(-.88,.88):box(x-.03,x+.03,-.56,.56,.4,.05,G,g)
-    h=grp(-1.15,0,0,(0,.6,.42),1,g)
-    box(-.86,.86,.0,1.0,.1,.13,w,h);[box(x-.07,x+.07,-.02,1.03,.12,.17,G,h) for x in(-.62,0,.62)];box(-.88,.88,.95,1.05,.1,.16,G,h);ball((0,1.0,.3),.14,mat('#c02018',.1,.1,.6,1),h)
-    ball((0,-.62,.1),(.14,.05,.17),G,g)
-def crate(c):
-    g=grp(-.6,.3,-.12);o=worn('#4a5630',.1,.6);s=worn('#7c8894',1,.4,.3,11)
-    box(-.8,.8,-.62,.62,0,.45,o,g,.05)
-    for y in(-.36,.0,.36):box(-.76,.76,y-.012,y+.012,.49,.01,mat('#14180e',0,.8),g,.004)
-    for x in(-.52,.52):box(x-.07,x+.07,-.68,.68,0,.52,s,g)
-    for x in(-.52,.52):
-        for y in(-.5,.5):ball((x,y,.57),.04,s,g)
-    for x in(-.9,.9):tube([(x*.92,-.2,.1),(x*1.06,-.2,.1),(x*1.06,.2,.1),(x*.92,.2,.1)],.045,s,g)
-    ring((0,0,.52),.3,.035,mat('#e6dfc4',0,.6),g);plate([star(5,.24,.1)],mat('#e6dfc4',0,.6),.01,.01,.52,g)
-    for a in(-1,1):box(a*.3-.06 if a<0 else .24,a*.3+.06 if a>0 else -.24,-.62,-.56,.5,.02,mat(c,0,.3,5),g,.01)
-def pod(c):
-    g=grp(-.45,.35,.5);d=worn('#3a424c',.9,.35,.25,10);w=worn('#c8d2da',.7,.3,.15,9)
-    lathe([(.1,-1.0),(.34,-.96),(.46,-.8),(.48,-.58),(.4,-.54)],d,g);lathe([(.4,.54),(.48,.58),(.46,.8),(.34,.96),(.1,1.0)],d,g);lathe([(.36,-.56),(.36,.56)],mat(c,0,.12,1.6,1),g);lathe([(.485,-.76),(.485,-.66)],mat(c,0,.3,5),g);lathe([(.485,.66),(.485,.76)],mat(c,0,.3,5),g)
-    for i in range(5):a=i*2*pi/5+.5;tube([(.43*cos(a),-.6,.43*sin(a)),(.43*cos(a),.6,.43*sin(a))],.055,w,g)
+ORDER=['fire','ice','bolt','wind','frost','mist','gun','ap','rocket','shot','laser','plasma','photon','sat','swal','bomb','spin','ward','twin','drak','hfla','hbom','hpla','clig','cmis','clas','ddrk','dneb','dhol','power','heal','magnet','shield','big','rapid','strike','hole','clone','coin','doom']
+
+# ========== 무기 보급지: 1장 바위 제단, 2장 바다 뗏목, 3장 보급 위성. 배경에 놓인 것처럼 바로 위에서 본 그림 ==========
+from mathutils import noise,Vector
+import random
+def O(m):o=bpy.context.object;o.data.materials.clear();o.data.materials.append(m);return o
+def slab(x,y,z,a,b,c,m,rot=0,bev=.03):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z),rotation=(0,0,rot));o=O(m);o.scale=(a,b,c);bpy.ops.object.transform_apply(location=False,rotation=False);d=o.modifiers.new('b','BEVEL');d.width=bev;d.segments=2;return o
+def cyl(x,y,z,r,h,m,n=48,bev=.03,rot=(0,0,0)):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=h,vertices=n,location=(x,y,z),rotation=rot);o=O(m);d=o.modifiers.new('b','BEVEL');d.width=bev;d.segments=2;d.limit_method='ANGLE';return o
+def rock(r,h,m,seed,z=0,x=0,y=0,flat=.75):   # 위가 평평한 바위
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=1,location=(x,y,z));o=O(m);s=Vector((seed,seed*2,0))
+    for v in o.data.vertices:
+        p=v.co.copy();n=noise.fractal(p*1.6+s,1,2,6)*.34+noise.ridged_multi_fractal(p*2.4+s,1,2,5,1,2)*.09;v.co=p*(1+n);v.co.x*=r;v.co.y*=r;v.co.z=min(v.co.z*h,h*flat+n*.12)
+    return o
+def ch1():
+    st=R_('#3b3934','#827a68',2.4);mo=R_('#26311c','#5c6434',5,.95);cut=R_('#5e584c','#a0957e',6,.8,0,.3);br=mat('#8a6a34',1,.42)
+    rock(1.55,1.1,st,3.3,-.2);rock(.8,.8,st,8.1,-.6,1.3,-1.05);rock(.7,.7,st,5.7,-.7,-1.35,.95)
+    cyl(0,0,.78,1.02,.22,cut,8,.05);cyl(0,0,.92,.8,.16,cut,40,.04);ring((0,0,1.0),.7,.035,br);ring((0,0,.9),.93,.03,br)
+    for i in range(8):a=i*pi/4+.39;slab(cos(a)*.86,sin(a)*.86,.95,.2,.15,.3,cut,a)
+    for i in range(4):a=i*pi/2;cyl(cos(a)*1.02,sin(a)*1.02,1.0,.1,.5,br,16)
+    random.seed(4)
+    for i in range(46):
+        a=random.random()*6.28;d=1.12+random.random()*.55;rock(.09+random.random()*.17,.12,mo,i*1.7,.72-(d-1.1)*.7,cos(a)*d,sin(a)*d,.9)
+def ch2():
+    wd=R_('#3a2c1e','#7a6244',4,.8);fe=R_('#4a5358','#7e898c',5,.5,.7,.25);ru=R_('#5a3320','#7a5238',5,.75,.4);rb=mat('#22262a',0,.7);ol=R_('#3a4228','#5c6440',4,.7)
+    for s in(-1,1):   # 양옆 부력통
+        for y in(-1.05,0,1.05):cyl(s*.92,y,.12,.33,.96,ru if y else fe,28,.05,(pi/2,0,0));
+        for y in(-1.55,-.52,.52,1.55):cyl(s*.92,y,.12,.36,.06,fe,28,.01,(pi/2,0,0))
+    for i in range(9):slab(0,-1.36+i*.34,.42,1.9,.3,.1,wd,random.Random(i).uniform(-.012,.012),.02)
+    for s in(-1,1):slab(s*.74,0,.52,.12,3.0,.1,fe)
+    cyl(0,0,.55,.8,.14,fe,8,.04);cyl(0,0,.62,.62,.12,mat('#2a3034',.7,.45),40)
+    for i in range(8):a=i*pi/4+.39;cyl(cos(a)*.71,sin(a)*.71,.66,.05,.06,mat('#a08a58',1,.4),12,.01)
+    for x,y in((-.62,1.12),(.58,-1.16)):slab(x,y,.62,.42,.36,.3,ol,.1);slab(x,y,.78,.44,.06,.03,fe,.1)
+    for s in(-1,1):
+        for y in(-1.5,1.5):cyl(s*.5,y,.6,.07,.3,fe,16)
+    ring((.55,1.2,.55),.16,.05,mat('#c4b48c',0,.9));ring((-.55,-1.2,.55),.16,.05,mat('#c4b48c',0,.9))
+def ch3():
+    fe=R_('#30343c','#5e6670',5,.42,.85,.2);dk=R_('#17191f','#33373f',5,.5,.8,.2);pn=mat('#16243f',.6,.25);go=mat('#a07a3c',1,.4);cy=mat('#6fd8ff',0,.4,2.2)
+    for s in(-1,1):
+        slab(s*.95,0,.1,.7,.1,.1,fe)
+        for y in(-.42,.42):
+            slab(s*1.72,y,.1,.98,.74,.05,go,0,.02)
+            for i in range(3):
+                for j in range(2):slab(s*1.72+(i-1)*.31,y+(j-.5)*.34,.14,.28,.31,.03,pn,0,.01)
+    cyl(0,0,.1,.98,.3,dk,12,.06);cyl(0,0,.24,.82,.2,fe,12,.04);cyl(0,0,.34,.62,.12,dk,40)
+    for i in range(6):
+        a=i*pi/3+pi/6;slab(cos(a)*.86,sin(a)*.86,.3,.34,.2,.22,fe,a);slab(cos(a)*.92,sin(a)*.92,.42,.13,.05,.03,cy,a,.005)
+    for s in(-1,1):cyl(0,s*1.16,.1,.16,.5,fe,20,.03,(pi/2,0,0));slab(0,s*1.45,.1,.05,.3,.05,go)
+    ring((0,0,.42),.72,.02,go)
 if __name__=='__main__':
     a=sys.argv[1:] or['icons','drops'];only=[x for x in a[1:] if x!='drops']
     if a[0]=='icons':
@@ -336,22 +352,20 @@ if __name__=='__main__':
         for k in ORDER:
             f=f'{OUT}/{k}.png'
             if only and k not in only: continue
-            reset(Z,Z,2.3);(W.get(k)or It[k])();shot(f)
+            if k=='clone':_clone(f);continue
+            RM.clear();reset(Z,Z,2.3 if k in W else 2.35,.55 if k in W else .42);(W.get(k)or It[k])();shot(f)
+            if k=='big':_big(f)
         if only and not all(os.path.exists(f'{OUT}/{k}.png') for k in ORDER):   # 몇 개만 다시 그릴 때는 나머지를 지금 모음에서 가져온다
-            old=Image.open(f'{HERE}/items.webp').convert('RGBA')
+            old=Image.open(f'{HERE}/icons.webp').convert('RGBA')
             for i,k in enumerate(ORDER):
                 if not os.path.exists(f'{OUT}/{k}.png'):old.crop((i%7*Z,i//7*Z,i%7*Z+Z,i//7*Z+Z)).save(f'{OUT}/{k}.png')
         if all(os.path.exists(f'{OUT}/{k}.png') for k in ORDER):
             S=Image.new('RGBA',(Z*7,Z*-(-len(ORDER)//7)))
             for i,k in enumerate(ORDER):S.paste(Image.open(f'{OUT}/{k}.png'),(i%7*Z,i//7*Z))
-            S.save(f'{HERE}/items.webp',quality=88,method=6)
+            S.save(f'{HERE}/icons.webp',quality=88,method=6)
     if 'drops' in a:
-        from PIL import ImageChops
-        ws=[k for k in ORDER if k in W];Q,Y=200,110;S=Image.new('RGBA',(Y*12,Q+Y*((len(ws)+11)//12)))
-        for i,f in enumerate((chest,crate,pod)):
-            P=[]
-            for j,c in enumerate(('#000000','#ffffff')):reset(Q,Q,2.5,.42);f(c);shot(f'{OUT}/d{i}{j}.png');P.append(Image.open(f'{OUT}/d{i}{j}.png').convert('RGBA'))
-            L=ImageChops.subtract(P[1].convert('RGB'),P[0].convert('RGB')).convert('L');M=Image.new('RGBA',(Q,Q),(255,255,255,0));M.putalpha(L);S.paste(P[0],(i*Q,0));S.paste(M,(600+i*Q,0))
-        badge=lambda *a,**k:grp(-.3,.22)
+        ws=[k for k in ORDER if k in W];Q,Y=330,110;S=Image.new('RGBA',(Y*12,Q+Y*((len(ws)+11)//12)))
+        for i,(f,z,b) in enumerate(((ch1,5,.34),(ch2,4,.4),(ch3,4.7,.4))):RM.clear();reset(Q,Q,z,b);f();shot(f'{OUT}/p{i}.png');S.paste(Image.open(f'{OUT}/p{i}.png'),(i*Q,0))
+        badge=lambda *a,**k:grp()
         for i,k in enumerate(ws):reset(Y,Y,1.9,.45);W[k]();shot(f'{OUT}/y_{k}.png');S.paste(Image.open(f'{OUT}/y_{k}.png'),(i%12*Y,Q+i//12*Y))
-        S.save(f'{HERE}/drops.webp',quality=90,method=6)
+        S.save(f'{HERE}/supply.webp',quality=90,method=6)
