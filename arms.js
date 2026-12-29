@@ -6,10 +6,10 @@ const WARD=16,arm=(k,x,y,a,v,d,o)=>g.fb.push({k,x,y,vx:sin(a)*v,vy:-cos(a)*v,a,d
 
 /* ========== 무기 ========== 세기는 다른 무기와 같은 기준이다. 저절로 맞거나 여럿을 맞히는 것은 .85쯤, 가까이 가야 하는 것은 더 세다 */
 const WP={
- swal:{n:'폭풍 로켓',d:'작고 빠른 로켓이 적을 쫓아가요',g:'ice',k:'#cfe6ff',f(x,y,L,D){const P=g.P,n=L<4?2:3;P.shot+=.11;P.br=!P.br;for(let i=0;i<n;i++){const o=i-(n-1)/2;arm('swal',x+o*13*g.scale(),y+abs(o)*8,o*.55+(P.br?.1:-.1),640,D*.11*.84/n,{r:7,l:1.3,L:1.3,g:G.ice})}if(gate('w',.1))tone(1500+R()*300,2500,.06,'triangle',.05)}},
- bomb:{n:'벼락 폭탄',d:'느리지만 크게 터져 벼락이 튀어요',g:'bolt',k:'#ffe25a',f(x,y,L,D){const P=g.P,n=L<4?1:2;P.shot+=.6;for(let i=0;i<n;i++){const o=i-(n-1)/2;arm('bomb',x+o*30,y,o*.1,330,D*.6*.88/n,{r:13+L,l:2.2,L:2.2,g:G.bolt,sx:.6,sr:66+L*5,on:boom})}if(gate('w',.2)){tone(260,70,.24,'triangle',.22);noise(.18,900,200,.2)}}},
+ swal:{n:'폭풍 로켓',d:'작고 빠른 로켓이 적을 쫓아가요',g:'ice',k:'#cfe6ff',f(x,y,L,D){const P=g.P,n=L<3?2:L<4?3:4;P.shot+=.11;P.br=!P.br;for(let i=0;i<n;i++){const o=i-(n-1)/2;arm('swal',x+o*13*g.scale(),y+abs(o)*8,o*.55+(P.br?.1:-.1),640,D*.11*.84/n,{kb:(L<4?2:3)/n,r:7,l:1.3,L:1.3,g:G.ice})}if(gate('w',.1))tone(1500+R()*300,2500,.06,'triangle',.05)}},
+ bomb:{n:'벼락 폭탄',d:'느리지만 크게 터져 벼락이 튀어요',g:'bolt',k:'#ffe25a',f(x,y,L,D){const P=g.P,n=L<3?1:L<5?2:3;P.shot+=.6;for(let i=0;i<n;i++){const o=i-(n-1)/2;arm('bomb',x+o*30,y+abs(o)*8,o*.1,330,D*.6*.88/n,{kb:(L<4?1:2)/n,r:13+L,l:2.2,L:2.2,g:G.bolt,sx:.6,sr:66+L*5,on:boom})}if(gate('w',.2)){tone(260,70,.24,'triangle',.22);noise(.18,900,200,.2)}}},
  spin:{n:'소용돌이 기총',d:'세 줄기 총알이 휘돌아 가까울수록 세요',g:'f1',k:'#ff9a6a',f(x,y,L,D){const P=g.P;P.shot+=.07;P.sp=(P.sp||0)+.52;for(let i=0;i<3;i++){const w=sin(P.sp+i*T/3);arm('spin',x+w*(9+L)*g.scale(),y+4+i*3,w*(.2+L*.012),720,D*.07*1.36/3,{s:i,r:7,l:.6,L:.6,g:G.f0})}if(gate('w',.07)){noise(.05,2200,500,.16);tone(190,80,.04,'square',.04)}}},
- ward:{n:'되쏘기 포',d:'방패가 한 번 대신 맞고 되쏴요',g:'wind',k:'#9dffd0',f(x,y,L,D){const P=g.P,n=2+floor(L/2);P.shot+=.18;for(let i=0;i<n;i++){const o=i-(n-1)/2;arm('ward',x+o*13*g.scale(),y+abs(o)*8,o*.035,700,D*.18*.88/n,{r:9,l:1,L:1,g:G.wind,p:2,hit:new Set})}if(gate('w',.12))tone(620,1100,.09,'triangle',.08)}},
+ ward:{n:'되쏘기 포',d:'방패가 한 번 대신 맞고 되쏴요',g:'wind',k:'#9dffd0',f(x,y,L,D){const P=g.P,n=[2,3,3,4,5][L-1];P.shot+=.18;for(let i=0;i<n;i++){const o=i-(n-1)/2;arm('ward',x+o*13*g.scale(),y+abs(o)*8,o*.035,700,D*.18*.88/n,{kb:(2+floor(L/2))/n,r:9,l:1,L:1,g:G.wind,p:2,hit:new Set})}if(gate('w',.12))tone(620,1100,.09,'triangle',.08)}},
  twin:{n:'분신 광선',d:'분신 둘이 따라다니며 함께 쏴요',g:'vio',k:'#d79bff',f(x,y,L,D){const P=g.P,w=.8+L*.12;P.shot+=.1;const N=max(1,L-2);for(const[a,b,q]of[...Array.from({length:N},(_,i)=>{const o=i-(N-1)/2;return[x+o*11,y+abs(o)*10,.44/N]}),...twins().map(p=>[p[0],p[1]-12,.22])])arm('twin',a,b,abs(P.x-a)<16?0:cl((P.x-a)/290,-.2,.2),940,D*.1*q,{kb:3/(N+2),r:7+w*2,l:.9,L:.9,w,g:G.vio,p:99,hit:new Set});if(gate('w',.12)){tone(1700,700,.09,'sawtooth',.03);tone(880,1320,.1,'sine',.05)}}},
  drak:{n:'뱃머리 거포',d:'뱃머리가 빛을 뿜고 옆 포가 함께 쏴요',g:'cyan',k:'#7fe9ff',f(x,y,L,D){const P=g.P;P.shot+=.09;P.bn=((P.bn||0)+1)%4;arm('drak',x+(R()-.5)*5,y,(R()-.5)*.07,600,D*.09*.8,{r:11+L,l:.72,L:.72,g:G.cyan,p:2,hit:new Set});
   if(!P.bn){const n=L<3?1:2,s=g.scale();for(const m of[-1,1])for(let i=0;i<n;i++)arm('side',P.x+m*20*s,P.y+(i*16-4)*s,m*(.24+i*.3),760,D*.36*.42/(n*2),{r:7,l:1,L:1,g:G.gold})}if(gate('w',.09)){noise(.1,900,300,.16);tone(130,80,.09,'sawtooth',.05)}}},
@@ -30,8 +30,7 @@ function block(){const P=g.P;if(P.wp!='ward'||P.wc>0)return false;P.wc=WARD;P.in
 function tick(dt){const P=g.P,s=g.scale();if(P.wc>0){P.wc-=dt;if(P.wc<=0&&P.wp=='ward')FX.ready()}
  twins().forEach((p,i)=>{const m=i?1:-1,k=1-Math.exp(-dt*(9-i*2));p[0]+=(P.x+m*(26*s+14)-p[0])*k;p[1]+=(P.y+16-p[1])*k});
  for(const b of g.fb){
-  if(b.k=='swal'){const q=b.l<b.L-.1&&g.target(b.x,b.y);if(q){let a=atan2(q.x-b.x,b.y-q.y)-b.a;while(a>PI)a-=T;while(a<-PI)a+=T;b.a+=cl(a,-dt*8,dt*8);b.vx=sin(b.a)*700;b.vy=-cos(b.a)*700}}
-  else if(b.k=='bomb'&&R()<.5)g.ps.push({x:b.x+(R()-.5)*8,y:b.y+12,vx:0,vy:60,l:.3,r:6,g:G.bolt})}}
+  if(b.k=='swal'){const q=b.l<b.L-.1&&g.target(b.x,b.y);if(q){let a=atan2(q.x-b.x,b.y-q.y)-b.a;while(a>PI)a-=T;while(a<-PI)a+=T;b.a+=cl(a,-dt*8,dt*8);b.vx=sin(b.a)*700;b.vy=-cos(b.a)*700}}}}
 
 /* ========== 그리기 ========== (빛을 더하는 방식으로 시작한다) */
 const turn=(b,f)=>{c.save();c.translate(b.x,b.y);c.rotate(b.a);f();c.restore()},shape=(k,p)=>{c.fillStyle=k;c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](...q));c.fill()};
