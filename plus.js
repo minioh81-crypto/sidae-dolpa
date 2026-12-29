@@ -126,6 +126,8 @@ function hatch(){for(const k in BB)if(!has(k)){const[a,b]=BB[k].un();if(a<b)cont
 function onMap(){g.X.check();hatch();if(due()&&!Q.some(q=>q.at))pop({at:1,h:'오늘의 출석',p:attUI()+`빠진 날이 있어도 이어서 받아요.`,b:`금화 ${GIFT[D.at.n%7]} 받기`,f:()=>{claim();g.redraw()}});later(250)}
 let tq=[],tb=0;
 function toast(t,s){tq.push([t,s]);if(!tb)nextToast()}
+// 못 쓰는 버튼을 누른 까닭은 기다리지 않고 바로 보여 준다
+let wt=0;function why(t,s){const o=$('ts');if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);o.innerHTML=`<i>${t}</i><b>${s}</b>`;o.classList.add('on');wt=setTimeout(()=>{if(!tb)o.classList.remove('on')},2200)}
 function nextToast(){const q=tq.shift(),o=$('ts');if(!q){tb=0;return}tb=1;o.innerHTML=`<i>${q[0]}</i><b>${q[1]}</b>`;o.classList.add('on');FX.star(1);setTimeout(()=>{o.classList.remove('on');setTimeout(nextToast,350)},2400)}
 
 /* ========== 새끼 용 화면 (grow.js의 탭) ========== */
@@ -142,4 +144,4 @@ function babyPaint(){const v=$('bv');if(!v||!$('ug').classList.contains('on'))re
 function babyClick(d){if(d.bb)sel=d.bb;else if(d.bon){D.bb.on=d.bon==baby()?'':d.bon;g.save();g.FX.swap()}else return false;return true}
 // 함께 난 만큼 자란다. 자라면 결과 화면에 넣을 말을 돌려준다
 function petXp(n){const k=baby();if(!k)return'';const a=blv(k).l;D.bb.x[k]+=n;const b=blv(k).l;return b>a?`<br>${BB[k].n} ${b}레벨!${b==4||b==8?' 몸이 커졌어요!':''}`:''}
-return{get rs(){return rs},DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get rs(){return rs},get data(){return D}}};
+return{get rs(){return rs},DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,why,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get rs(){return rs},get data(){return D}}};
