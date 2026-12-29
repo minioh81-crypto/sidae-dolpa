@@ -51,8 +51,8 @@ def haze(y,z,h,col,a,w=260,x0=0):
     tc=N.new('ShaderNodeTexCoord');sp=N.new('ShaderNodeSeparateXYZ');K.new(tc.outputs['Generated'],sp.inputs[0]);r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements;e[0].position=0;e[0].color=(0,0,0,1);e[1].position=1;e[1].color=(0,0,0,1);q=e.new(.35);q.color=(1,1,1,1);K.new(sp.outputs[1],r.inputs[0])
     n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=.035;n.inputs['Detail'].default_value=5;g=N.new('ShaderNodeNewGeometry');K.new(g.outputs['Position'],n.inputs['Vector']);M=N.new('ShaderNodeMath');M.operation='MULTIPLY';K.new(r.outputs[0],M.inputs[0]);K.new(n.outputs[0],M.inputs[1]);M2=N.new('ShaderNodeMath');M2.operation='MULTIPLY';M2.inputs[1].default_value=a*2;K.new(M.outputs[0],M2.inputs[0]);K.new(M2.outputs[0],b.inputs['Alpha'])
     o=plane(x0,y,z,w,h,m,pi/2);o.visible_shadow=False;o.visible_diffuse=False
-def bits(X,Y,rz=0,sc=1): # 이 안에서 만든 것들을 한꺼번에 옮기고 돌린다:  k=bits(...); 만들기; k()
-    from mathutils import Matrix;k=set(D.objects);M=Matrix.Translation((X,Y,0))@Matrix.Rotation(rz,4,'Z')@Matrix.Scale(sc,4)
+def bits(X,Y,rz=0,sc=1,Z=0): # 이 안에서 만든 것들을 한꺼번에 옮기고 돌린다:  k=bits(...); 만들기; k()
+    from mathutils import Matrix;k=set(D.objects);M=Matrix.Translation((X,Y,Z))@Matrix.Rotation(rz,4,'Z')@Matrix.Scale(sc,4)
     def done():
         for o in set(D.objects)-k:o.matrix_basis=M@o.matrix_basis
     return done
@@ -135,15 +135,15 @@ def snowrock(c='1f1f29',c2='5b5a66',lo=.58,hi=.76):
     rk=mat(c,c2,.95,0,.14,1.0);T=rk.node_tree;N=T.nodes;K=T.links;bs=N['Principled BSDF'];old=bs.inputs['Base Color'].links[0].from_socket;ge=N.new('ShaderNodeNewGeometry');sp=N.new('ShaderNodeSeparateXYZ');K.new(ge.outputs['Normal'],sp.inputs[0]);rp=N.new('ShaderNodeValToRGB');rp.color_ramp.elements[0].position=lo;rp.color_ramp.elements[1].position=hi;K.new(sp.outputs[2],rp.inputs[0]);mx=N.new('ShaderNodeMixRGB');K.new(rp.outputs[0],mx.inputs[0]);K.new(old,mx.inputs[1]);mx.inputs[2].default_value=(.50,.58,.78,1);K.new(mx.outputs[0],bs.inputs['Base Color']);return rk
 def castle_town():
     G=LV-1
-    world((.17,.20,.40),.85);sun(4.6,(1,.62,.32),(64,-52,0));sun(1.5,(.40,.55,1),(-46,34,0))
+    world((.17,.20,.40),.85);sun(4.3,(1,.70,.44),(58,-56,0));sun(1.6,(.45,.58,1),(-46,34,0))
     stn=grime(brick('8d8678','c9bfa8',.42,.62,1.8));std=grime(brick('4a4650','77727a',.35,.7,1.7));rck=grime(brick('5c554c','8d8270',.35,.95,1.6,.95,0,1),2.5,.4)
     blu=tile('1b3358','3f70a8');red_=tile('5c1c1c','a8402f');vio=tile('2c1d52','6a4aa8');grn=tile('17403c','3a8274');gld=grime(mat('c98a2e','ffdc8a',.28,1,4,.05),.8,.3)
     pla=grime(mat('a8926e','dcc9a4',.9,0,1.6,.35));tim=grime(mat('2e1c12','5f3e28',.8,0,2.5,.5),.8,.35);pav=grime(brick('8a8070','b8ac94',.38,.8,1.5,.85,1,.6),1.4,0);gry=mat('2f4020','4e6130',.95,0,1.6,.9)
-    win=mat('ffc23a',emit=2.4);mag=mat('8a55ff',emit=4);cyn=mat('35c6ff',emit=2.2);fir=mat('ffa81e',emit=5);clo=mat('8a1a20','b8342c',.8,0,2,.2);clb=mat('1d3d78','3563a8',.8,0,2,.2);tre=mat('132a22','2f5238',.95,0,1.4,.5);bon=grime(mat('b8a987','eadfc2',.6,0,2,.4),1,.3);snd=mat('a07a48','caa066',.95,0,1.2,.4)
+    win=mat('ffb63a',emit=1.5);mag=mat('8a55ff',emit=4);cyn=mat('35c6ff',emit=2.2);fir=mat('ffa81e',emit=5);clo=mat('8a1a20','b8342c',.8,0,2,.2);clb=mat('1d3d78','3563a8',.8,0,2,.2);tre=mat('132a22','2f5238',.95,0,1.4,.5);bon=grime(mat('b8a987','eadfc2',.6,0,2,.4),1,.3);snd=mat('a07a48','caa066',.95,0,1.2,.4)
     # 땅: 돌 언덕 위의 평평한 마을
     h=lambda x,y:1.3*noise.fractal(Vector((x*.05,y*.05,0)),1,2,4)*min(1,max(0,(math.hypot(x*.95,y-8)-27)/14))*max(0,min(1,(y+4)/10))
     grid(170,170,lambda u,v:(u*120,v*130+90,h(u*120,v*130+90)-.05),grime(gry,3,0))
-    P=at(188,382)
+    P=at(196,420)
     def road(a,b,w=3): # 두 점을 잇는 휜 돌길
         (x,y),(X,Y)=a,b;n=16;dx,dy=X-x,Y-y;L=math.hypot(dx,dy);q=[];c=.10*L*(1 if dx*dy>0 else -1)
         for i in range(n+1):t=i/n;s=c*sin(pi*t);q.append((x+dx*t-dy/L*s,y+dy*t+dx/L*s))
@@ -151,22 +151,21 @@ def castle_town():
         for i in range(n+1):A=q[max(0,i-1)];B=q[min(n,i+1)];d=math.dist(A,B);nx,ny=-(B[1]-A[1])/d*w/2,(B[0]-A[0])/d*w/2;j=1;l.append((q[i][0]+nx*j,q[i][1]+ny*j));r.append((q[i][0]-nx*j,q[i][1]-ny*j))
         bz_[0]+=.003;poly(l+r[::-1],bz_[0]+.03,pav)
         for e in(l,r):tube([[(a,b,.06,.16) for a,b in e]],std,1)
-    cyl(*P,-.3,7.4,.42,pav,v=72);tor(*P,.1,7.4,.2,std)
-    C=at(108,330);M=at(306,336);B=at(70,428);H=at(296,432);A=at(184,492)
-    for q,w in((C,4.6),(M,2.8),(B,3),(H,3),(A,3.2)):road(q,P,w)
-    road(at(170,660),(A[0]-1,A[1]-4),3.6)
+    cyl(P[0],P[1],-.3,9.6,.42,pav,v=72).scale=(1.15,.95,1);cyl(P[0],P[1],-.3,4.6,.5,std,v=64);cyl(P[0],P[1],-.3,4.3,.56,pav,v=64)
+    CZ=4.2;C=at(146,326,CZ);M=at(310,356);B=at(60,424);H=at(304,446);A=at(92,490)
+    for q,w in((M,2.2),(B,2.4),(H,2.4),((A[0]+4,A[1]),2.4)):road(q,P,w)
+    road(at(206,680),P,4.2)
     # ===== 뒤쪽 산과 큰 둥지 =====
     rk=snowrock()
     crag(-70,190,70,78,7.7,rk);crag(100,200,62,80,12.3,rk);crag(20,230,80,104,5.2,rk)
     haze(118,2,40,(.36,.36,.60),.6);haze(160,14,50,(.32,.34,.60),.35)
-    nz=15;nx,ny=at(246,196,nz);W=18
-    crg=grime(mat('2a2730','6f6870',.95,0,.35,1.0),4,.35)
+    k=bits(*at(284,160,21),0,.70,-2);nz=33;nx,ny=0,0;W=18
+    crg=snowrock('2a2730','6f6870',.72,.88)
     def cf(u,v):
         x,y=u*46,v*36;d=math.hypot(x,y*1.25)/W;a=math.atan2(y,x);q=noise.ridged_multi_fractal(Vector((u*4.2+3,v*4.2,1.7)),.9,2.1,8,1,2);e=1.12+.16*noise.noise(Vector((cos(a)*2.2,sin(a)*2.2,4)))+.07*noise.noise(Vector((cos(a)*7,sin(a)*7,9)))
-        t=max(0,(d-e)/1.25);z=nz-2.2+.5*q if t<=0 else nz-1.5-(nz+4)*min(1,t**.55)*(1.05-.12*q)+2.6*(q-1)*min(1,t*6)
+        t=max(0,(d-e)/1.5);z=nz-2.2+.5*q if t<=0 else nz-1.5-(nz+4)*min(1,t**.72)*(1.05-.12*q)+4.2*(q-1)*min(1,t*4)
         bk=max(0,sin(a))*max(0,1-abs(d-1.55)/.6);return(nx+x,ny+y,z+bk*(9+9*q*max(0,noise.noise(Vector((cos(a)*3.1,2,1)))+.45)))
     grid(330,330,cf,crg)
-    for i in range(46):a=R(0,2*pi);d=R(1.12,1.75)*W;o=ball(nx+cos(a)*d,ny+sin(a)*d*.8,nz-2-(d/W-1.1)*13+R(-1,1),R(1.2,3.2),crg,(1,R(.7,1),R(.9,1.7)),0,1);[setattr(p,'use_smooth',False) for p in o.data.polygons];o.rotation_euler=(R(0,3),R(0,3),R(0,3))
     # 둥지: 굵은 통나무와 가지를 엮은 큰 바구니
     tw=[grime(mat('2a1a10','6b4526',.9,0,1.2,.8),1.2,.4),grime(mat('4a3018','946a3c',.9,0,1.2,.8),1.2,.4)]
     for wi,m in enumerate(tw):
@@ -179,17 +178,21 @@ def castle_town():
     for a,l,s in[(2.75,17,1),(2.05,21,1),(1.05,21,-1),(.35,17,-1),(3.45,11,1),(-.32,11,-1)][:[2,4,6,6][G]]:
         x0,y0=nx+cos(a)*W*1.12,ny+sin(a)*W*.92;tube([[(x0+cos(a)*3.6*sin(t/9*pi*.8)-cos(a)*(t/9)**2.2*l*.62,y0+sin(a)*2.6*sin(t/9*pi*.8)-sin(a)*(t/9)**2.2*l*.3,nz-3+l*(t/9)*1.05,2.0*(1-t/9)**.75+.05) for t in range(10)]],bon,4)
     for a in(-2.35,-.79):
-        x0,y0=nx+cos(a)*W*1.12,ny+sin(a)*W*.95;lathe(x0,y0,nz-2,[(1.7,0),(1.1,1.4),(.8,4.2),(2.0,5.2),(2.1,5.7),(.2,5.7)],std,14);flame(x0,y0,nz+3.6,1.7,fir);lamp(x0,y0-2.5,nz+6,9000,(1,.45,.15),1.4)
+        x0,y0=nx+cos(a)*W*1.12,ny+sin(a)*W*.95;lathe(x0,y0,nz-2,[(1.7,0),(1.1,1.4),(.8,4.2),(2.0,5.2),(2.1,5.7),(.2,5.7)],std,14);flame(x0,y0,nz+3.6,1.7,fir);lamp(x0,y0-2.5,nz+6,4000,(1,.45,.15),1.4)
     if G>0:
         for i in range([0,4,6,8][G]):a=pi*1.18+i*pi*.64/7;ball(nx+cos(a)*W*.66,ny+sin(a)*W*.5,nz+2.2,1.5,mat(['1f6b4a','2a5a9a','7a2a6a','9a5a1a'][i%4],['7fe0a8','a8dcff','e08ad0','ffd27a'][i%4],.3,0,.6,.2,0),(.85,.85,1.2),0,3)
-    lamp(nx,ny-10,nz+17,52000,(1,.62,.32),3);lamp(nx-6,ny+26,nz+26,70000,(.5,.6,1),4)
-    # 산으로 오르는 계단과 횃불
-    a=(*at(212,336),0);b=(nx-7,ny-W*.93,nz-2.4);n=34;rz=math.atan2(b[1]-a[1],b[0]-a[0])-pi/2
-    for i in range(n+1):t=i/n;p=[a[k]+(b[k]-a[k])*t for k in range(3)];box(p[0],p[1],p[2]-6,4.2,1.1,6.3,stn,rz,.06);[box(p[0]+q*cos(rz)*2.4,p[1]+q*sin(rz)*2.4,p[2]-6,.6,1.1,7.0,std,rz,.05) for q in(-1,1)]
-    for t in(.02,.34,.67,.98):
-        for q in(-1,1):x,y,z=a[0]+(b[0]-a[0])*t+q*cos(rz)*2.5,a[1]+(b[1]-a[1])*t+q*sin(rz)*2.5,a[2]+(b[2]-a[2])*t;box(x,y,z-5,1.1,1.1,6.7,stn,rz,.08);flame(x,y,z+1.7,.55,fir);lamp(x,y-.8,z+2.6,260,(1,.55,.2),.3)
+    lamp(nx,ny-12,nz+17,22000,(1,.62,.32),3);lamp(nx-6,ny+26,nz+26,34000,(.5,.6,1),4)
+    k()
     # ===== 성(업적) =====
-    k=bits(C[0],C[1]+3,.10,.86)
+    CS=1.0
+    def hill(u,v):
+        x,y=u*30,v*26;d=math.hypot(x/17.5,y/14.5);q=noise.ridged_multi_fractal(Vector((u*4+7,v*4,3)),.9,2.1,7,1,2);e=1+.10*noise.noise(Vector((x*.16,y*.16,5)));z=CZ if d<e else CZ-(CZ+1.5)*min(1,((d-e)/.30)**.7)*(1.1-.12*q)+1.3*(q-1)*min(1,(d-e)*9);return(C[0]+x,C[1]+8+y,z-.05)
+    grid(260,260,hill,grime(mat('2c2927','8a7f6e',.95,0,.8,1.0),2.2,.5))
+    rp=[C[0]-1,C[1]-5.8];n=13 # 광장에서 성문까지 넓은 계단
+    for i in range(n+1):t=i/n;x=rp[0]+(P[0]-3-rp[0])*t*.55;y=rp[1]-t*8.6;z=CZ*(1-t);box(x,y,z-3,6.6+t*1.2,.95,3.06,pav,0,.05);[box(x+q*(3.7+t*.6),y,z-3,.7,1.0,3.75,stn,0,.05) for q in(-1,1)]
+    for q in(-1,1):
+        for t,zz in((0,CZ),(1,0)):x=rp[0]+(P[0]-3-rp[0])*t*.55+q*(3.7+t*.6);y=rp[1]-t*8.6;box(x,y,zz-2,1.3,1.3,3.6,stn,0,.08);flame(x,y,zz+1.7,.5,fir);lamp(x,y-.8,zz+2.6,240,(1,.55,.2),.3)
+    k=bits(C[0],C[1]+3,.06,CS,CZ-1.3)
     for i in range(4):box(0,-1.6-i*.5+6.5,-.2,27-i*0,17.5-i*.0,1.9-i*.42,rck,0,.08) if i==0 else box(0,-3.3-i*.55,0,8,1.4,1.75-i*.42,pav,0,.04)
     z=1.7
     box(0,0,z,20,2.0,6.6,stn,0,.08);cren(0,-.7,z+6.6,20,stn);[box(q*10,6,z,2,13,6.2,stn,0,.08) for q in(-1,1)];[cren(q*10,6,z+6.2,13,stn,None,pi/2) for q in(-1,1)]
@@ -208,9 +211,9 @@ def castle_town():
     if G>2:rtower(0,13.5,2.7,21.5,stn,gld,gld,win,blu,9,clo,3,z)
     # 문 위의 금빛 날개 문장
     for s in(-1,1):tube([[(s*.2,-2.45,z+6.0+j*.32,.14),(s*(1.1-.1*j),-2.5,z+6.5+j*.36,.16),(s*(2.1-.28*j),-2.45,z+7.0+j*.3,.03)] for j in range(4)],gld,2)
-    ball(0,-2.5,z+6.7,.55,gld,(.8,.5,1.1));k();lamp(C[0],C[1]-4,4.5,900,(1,.62,.3),.6);lamp(C[0]-5,C[1]+3.4,3.2,260,(1,.6,.3),.4);lamp(C[0]+6,C[1]+3.6,3.2,260,(1,.6,.3),.4)
+    ball(0,-2.5,z+6.7,.55,gld,(.8,.5,1.1));k();lamp(C[0],C[1]-4,CZ+4.5,900,(1,.62,.3),.6);[lamp(C[0]+q*7,C[1]-.5,CZ+3,300,(1,.6,.3),.4) for q in(-1,1)]
     # ===== 마탑 =====
-    k=bits(M[0],M[1]+2.6);cyl(0,0,-.1,4.6,.9,rck,4.1,9);cyl(0,0,.8,3.5,.5,std,3.3,9)
+    k=bits(M[0],M[1]+2.6,0,.74);cyl(0,0,-.1,4.6,.9,rck,4.1,9);cyl(0,0,.8,3.5,.5,std,3.3,9)
     lathe(0,0,1.2,[(3.0,0),(2.7,.8),(2.05,3),(1.75,7),(1.7,10.5),(2.0,11.6),(3.0,12.6),(3.1,13.2),(2.9,13.3)],stn,9);[lathe(0,0,1.2+q,[(rr,0),(rr+.25,.1),(rr+.25,.45),(rr,.55)],gld if G>1 else std,18) for q,rr in((3.0,2.1),(7.6,1.75),(12.3,2.85))]
     for i in range(9):a=i*2*pi/9;tube([[(cos(a)*1.8,sin(a)*1.8,11.4,.12),(cos(a)*2.7,sin(a)*2.7,12.2,.14),(cos(a)*3.1,sin(a)*3.1,13.6,.1)]],std,1);box(cos(a)*2.9,sin(a)*2.9,14.4,.5,.3,.8,stn,a+pi/2,.04)
     cyl(0,0,14.4,2.0,2.6,stn,1.9,9);[arch(sin(a)*2.0,-cos(a)*2.0,14.7,.8,1.9,mag,std,a) for a in(-.75,0,.75)];spire(0,0,17,2.3,7.6+G*.6,vio,gld,1.38)
@@ -219,9 +222,9 @@ def castle_town():
     if G>0:rtower(2.9,.6,1.05,6.4,stn,std,gld,mag,vio,4.4,None,1,4.6);lathe(2.9,.6,2.6,[(.05,0),(.5,.7),(1.1,2.1)],std,16)
     for rr,t,ro in((3.9,.11,(.45,.25,0)),(4.5,.08,(-.5,.35,0)))[:1+(G>1)]:tor(0,0,21,rr,t,gld,ro)
     for i in range([3,5,7,9][G]):a=R(-3.0,-.1);q=R(3.9,5.0);x,y=cos(a)*q,sin(a)*q;lathe(x,y,-.1,[(.42,0),(.5,.5+R(0,.6)),(.02,1.5+R(0,1.4))],mag,6,6,.45,R(0,3)).rotation_euler=(R(-.3,.3),R(-.3,.3),0)
-    k();lamp(M[0],M[1]-3.4,3,1500,(.55,.35,1),.6);lamp(M[0]-1,M[1]-1,18,1400,(.6,.4,1),.6)
+    k();lamp(M[0],M[1]-3.4,3,1500,(.55,.35,1),.6);lamp(M[0]-1,M[1]-1,13.5,900,(.6,.4,1),.6)
     # ===== 대장간 =====
-    k=bits(B[0],B[1]+2.2,.16);box(0,.2,-.1,11.6,8.6,.6,rck,0,.08);hall(8.6,6.4,4.2,4.4,stn,red_,gld,tim,.6,.5)
+    k=bits(B[0],B[1]+2.2,.22,.74);box(0,.2,-.1,11.6,8.6,.6,rck,0,.08);hall(8.6,6.4,4.2,4.4,stn,red_,gld,tim,.6,.5)
     [box(q*4.3,-3.2,.5,.55,.55,4.4,tim,0,.05) for q in(-1,1)];tube([[(-4.3,-3.3,4.7,.2),(4.3,-3.3,4.7,.2)],[(-2.2,-3.3,4.8,.14),(-1.1,-3.3,7.2,.14)],[(2.2,-3.3,4.8,.14),(1.1,-3.3,7.2,.14)]],tim,1)
     arch(-1.4,-3.22,.5,3.2,3.4,fir,std,0,.2,1);[box(-1.4+i*.9,-3.42,.5,.16,.12,2.4,mat('17120f',rough=.6),0,0) for i in(-1,0,1)];arch(2.4,-3.22,.5,1.4,2.7,tim,std,0,.2);arch(0,-3.24,5.5,.9,1.6,win,tim)
     # 굴뚝
@@ -230,9 +233,9 @@ def castle_town():
     # 모루와 큰 망치 간판
     irn=grime(mat('30343c','78808c',.35,.95,3,.2),.8,.5);cyl(-3.9,-5.6,-.05,.75,1.1,tim,.68,14);box(-3.9,-5.6,1.05,1.0,.7,.35,irn,.2,.05);box(-3.9,-5.6,1.4,2.0,.85,.5,irn,.2,.09);lathe(-3.0,-5.42,1.65,[(.02,-.0),(.2,0),(.2,.01)],irn,8)
     box(4.6,-4.5,-.05,2.4,1.1,1.0,tim,.1,.05);[tube([[(3.9+i*.5,-4.4,.9,.07),(3.8+i*.52,-3.8,3.1,.05)]],irn,1) for i in range(4)];[box(3.8+i*.52,-3.8,2.9,.5,.1,.5,irn,.4,.03) for i in range(0,4,2)]
-    tube([[(0,-4.0,8.6,.13),(0,-5.0,8.6,.13)]],tim,1);box(0,-4.9,6.7,.22,.22,1.9,tim,0,0,0,.5);box(-.55,-4.9,7.9,1.5,.7,.75,irn,0,.08,0,.5);k();lamp(B[0]-1.6,B[1]-3.0,2.0,1300,(1,.42,.12),.7)
+    tube([[(0,-4.0,8.6,.13),(0,-5.0,8.6,.13)]],tim,1);box(0,-4.9,6.7,.22,.22,1.9,tim,0,0,0,.5);box(-.55,-4.9,7.9,1.5,.7,.75,irn,0,.08,0,.5);k();lamp(B[0]-1.2,B[1]-2.2,1.6,600,(1,.42,.12),.7)
     # ===== 상점 =====
-    k=bits(H[0],H[1]+2.4,-.16);box(0,0,-.1,11.4,8.6,.6,rck,0,.08);box(0,.2,.5,8.2,6.0,3.4,stn,0,.07);box(0,.0,3.8,9.2,6.8,.4,tim,0,.05);k2=bits(0,.1);hall(8.8,6.4,3.2,4.6,pla,grn,gld,tim,.6,4.1);k2()
+    k=bits(H[0],H[1]+2.4,-.22,.74);box(0,0,-.1,11.4,8.6,.6,rck,0,.08);box(0,.2,.5,8.2,6.0,3.4,stn,0,.07);box(0,.0,3.8,9.2,6.8,.4,tim,0,.05);k2=bits(0,.1);hall(8.8,6.4,3.2,4.6,pla,grn,gld,tim,.6,4.1);k2()
     for i in(-4.4,-1.5,1.5,4.4):box(i,-3.2,4.2,.3,.25,3.2,tim,0,.03)
     tube([[(-4.4,-3.3,5.9,.13),(4.4,-3.3,5.9,.13)],[(-4.2,-3.3,4.4,.1),(-1.7,-3.3,7.2,.1)],[(4.2,-3.3,4.4,.1),(1.7,-3.3,7.2,.1)],[(-2.6,-3.3,7.5,.13),(0,-3.3,11.2,.13)],[(2.6,-3.3,7.5,.13),(0,-3.3,11.2,.13)]],tim,1);[arch(i,-3.12,5.0,.95,1.8,win,tim) for i in(-2.9,0,2.9)];arch(0,-3.12,8.0,.9,1.6,win,tim)
     [arch(i,-2.82,.9,2.0,2.4,win,tim,0,.2,.8) for i in(-2.6,2.6)];arch(0,-2.82,.5,1.4,2.8,tim,std,0,.2)
@@ -244,15 +247,15 @@ def castle_town():
     [cyl(q,-3.6+j,-.05,.5,1.2,tim,.45,14) for q,j in((5.4,0),(6.2,.8),(-5.6,.2))];box(5.8,-5.2,-.05,1.2,1.2,1.1,tim,.4,.05)
     tube([[(4.6,-3.3,6.2,.1),(6.0,-3.9,6.2,.1)]],tim,1);cyl(5.9,-3.9,4.55,.85,.2,gld,None,28,0,(pi/2,0,.2));cyl(5.9,-4.05,4.6,.55,.1,win,None,24,0,(pi/2,0,.2))
     if G>1:rtower(-4.6,2.4,1.3,9,pla,tim,gld,win,grn,4.6,clb,1,.4)
-    cyl(2.6,1.6,8,.5,3.4,rck,.45,10);k();lamp(H[0],H[1]-3.6,2.0,900,(1,.72,.40),.7)
+    cyl(2.6,1.6,8,.5,3.4,rck,.45,10);k();lamp(H[0],H[1]-2.6,1.6,450,(1,.72,.40),.7)
     # ===== 소원의 샘(뽑기) =====
-    k=bits(*P);lathe(0,0,.1,[(4.3,0),(4.3,.5),(4.0,.55),(4.0,1.0),(4.25,1.15),(4.25,1.45),(3.7,1.45),(3.6,1.0)],stn,8);cyl(0,0,.9,3.75,.12,cyn,None,40);lathe(0,0,.8,[(1.2,0),(.7,.8),(.6,1.9),(1.9,2.6),(2.0,2.9),(1.7,2.9),(1.6,2.7)],stn,20);cyl(0,0,3.45,1.65,.1,cyn,None,32);lathe(0,0,3.4,[(.7,0),(.4,.6),(.35,1.3),(.9,1.6)],gld,16)
+    k=bits(*P,0,.66);lathe(0,0,.1,[(4.3,0),(4.3,.5),(4.0,.55),(4.0,1.0),(4.25,1.15),(4.25,1.45),(3.7,1.45),(3.6,1.0)],stn,8);cyl(0,0,.9,3.75,.12,cyn,None,40);lathe(0,0,.8,[(1.2,0),(.7,.8),(.6,1.9),(1.9,2.6),(2.0,2.9),(1.7,2.9),(1.6,2.7)],stn,20);cyl(0,0,3.45,1.65,.1,cyn,None,32);lathe(0,0,3.4,[(.7,0),(.4,.6),(.35,1.3),(.9,1.6)],gld,16)
     lathe(0,0,5.0,[(.05,0),(.95,1.3),(.8,1.9),(.02,3.9)],mat('4fd0ff',emit=3),6)
     for s in(-1,1):tube([[(s*.4,0,4.7+j*.15,.13),(s*(1.7-.1*j),.0,5.3+j*.5,.16),(s*(2.7-.3*j),0,6.8+j*.45,.02)] for j in range(4)],gld,2)
     for i in range(8):a=i*pi/4+pi/8;tube([[(cos(a)*(1.8+j*.28),sin(a)*(1.8+j*.28),3.5-(j/5)**2*2.5,.07) for j in range(6)]],cyn,1);x,y=cos(a)*4.1,sin(a)*4.1;lathe(x,y,1.4,[(.3,0),(.2,.3),(.35,.6),(.05,1.0)],gld,10)
-    k();lamp(P[0],P[1]-2.4,5.5,1500,(.35,.8,1),.6);lamp(P[0],P[1]-5.2,1.6,500,(.35,.8,1),.6)
+    k();lamp(P[0],P[1]-1.8,4,600,(.35,.8,1),.6);lamp(P[0],P[1]-3.6,1.2,260,(.35,.8,1),.6)
     # ===== 경기장(게임장) =====
-    k=bits(*A,0,.86);ra,rb=7.4,5.4;n=22
+    k=bits(*A,0,.66);ra,rb=7.4,5.4;n=22
     cyl(0,0,-.05,ra-.9,.2,snd,None,56).scale=(1,rb/ra,1)
     for lv in range([1,2,2,2][G]):
         for i in range(n):
@@ -265,7 +268,15 @@ def castle_town():
     for q in(-1,1):rtower(q*2.0,-5.5,.95,tp+1.4,stn,gld if G>1 else std,gld,win,red_,3,clo,1);
     for i in range([2,4,6,6][G]):a=[.5,2.64,0,pi,1.1,2.04][i];flag(cos(a)*7.2,sin(a)*5.2,tp,3.6,clo if i%2 else clb,gld,2.0)
     for s in(-1,1):tube([[(s*2.2*(1-j/6),.2,.25+3.2*j/6,.13*(1-j/8)) for j in range(7)]],irn,2);box(s*1.75,.2,.55,.9,.2,.18,gld,0,.03,0,s*.95)
-    k();lamp(A[0],A[1]-.6,4,1100,(1,.66,.32),.7)
+    k();lamp(A[0],A[1]-.6,3.2,600,(1,.66,.32),.7)
+    # ===== 마을을 감싼 성벽 =====
+    def wall(ps,ht=3.4,tr=1.25):
+        ps=[at(*q) for q in ps]
+        for (x,y),(X,Y) in zip(ps,ps[1:]):
+            L=math.dist((x,y),(X,Y));rz=math.atan2(Y-y,X-x);u,v=(x+X)/2,(y+Y)/2;box(u,v,-.2,L,1.5,ht,stn,rz,.06);cren(u,v,ht-.2,L,stn,None,rz,.5,1.3);box(u,v,ht-.75,L,1.75,.28,std,rz,.03)
+        for x,y in ps:rtower(x,y,tr,ht+1.7,stn,std,gld,win,blu,3.4,None,1)
+    wall([(262,338),(322,330),(392,352)]);wall([(34,338),(-24,366)])
+    wall([(-30,562),(56,592),(150,604)],2.6);wall([(262,604),(340,588),(396,560)],2.6)
     # ===== 정리된 숲, 가로등, 사람 조금 =====
     keep=[(*C,17),(*M,8),(*B,9.5),(*H,9.5),(*A,11),(*P,11),(C[0],C[1]+14,17)]
     for q,cnt,x0 in((0,[70,90,110,120][G],0),):
@@ -276,6 +287,11 @@ def castle_town():
             if any(math.dist((x,y),(a,b))<r+s for a,b,r in keep) or abs(sx-190)<62 and y<16 or 190<sx<320 and y>12 and y<84 or y<2 and 26<sx<336:continue
             pine(x,y,h(x,y)-.1,s,tre,tim);n+=1
     for sx,sy in((140,372),(236,372),(134,424),(246,424),(150,346),(258,352))[:[2,4,6,6][G]]:x,y=at(sx,sy);lathe(x,y,0,[(.4,0),(.15,.4),(.1,2.6),(.3,2.8)],std,10);ball(x,y,3.1,.34,win);lamp(x,y-.5,3.2,170,(1,.68,.36),.3)
+    # 언덕 아래의 바위
+    for i in range(46):
+        a=R(pi,2*pi);k_=R(1.12,1.32);x,y=C[0]+cos(a)*17.5*k_,C[1]+8+sin(a)*14.5*k_
+        if abs(x-rp[0]-2)<5.5:continue
+        o=ball(x,y,R(-.2,.8),R(.7,1.7),rck,(1,R(.7,1),R(.8,1.3)),0,1);o.rotation_euler=(R(0,3),R(0,3),R(0,3));[setattr(p,'use_smooth',False) for p in o.data.polygons]
     # 풀포기, 들꽃, 잔돌
     gp=[];fl=[mat(c,rough=.8) for c in('e8d9a0','c86a8a','7f9fe0')]
     for i in range(2600):
@@ -286,7 +302,7 @@ def castle_town():
         if i%40==0:o=ball(x,y,.05,R(.3,.8),rck,(1,R(.7,1),.7),0,1);o.rotation_euler=(R(0,3),0,R(0,3))
     tube(gp,mat('46592a','8a9a4c',.85,0,.6,0),0)
     ms=[mat(c,rough=.9) for c in('7a2f28','2f4f7a','8a7a3a','a08a6a')]
-    for i in range([6,10,14,18][G]):a=R(0,2*pi);q=R(5.3,8);folk(P[0]+cos(a)*q,P[1]+sin(a)*q,ms,1.15)
+    for i in range([3,5,7,8][G]):a=R(0,2*pi);q=R(4.6,8);folk(P[0]+cos(a)*q,P[1]+sin(a)*q,ms,1.15)
 def dome(x,y,r,m,z=0,s=1,seg=20): # 반구
     n=32;vs=[];fs=[]
     for j in range(seg//2+1):

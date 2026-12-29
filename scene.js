@@ -12,7 +12,7 @@ const AT=[[],
 {z:1.0,h:-2.45,rest:6,back:999,path:[[1.6,-1.3,-1.6,1.15],[2.7,-3.6,-5.4,2.6],[3.6,-7,-11,5],[4.4,-17,-6,10],[5.3,-24,26,16],[7,-14,66,22],[9.8,14,78,23],[12.1,20,60,19],[14.3,5,36,13.5],[16.3,-1.6,16,8.6],[18.1,-.6,4,3.4],[19.9,0,0,0]]},
 {z:1.35,h:-2.45,rest:6,back:78,path:[[1.8,0,.4,3.6],[3.4,-1,7,6.4],[5.5,1.5,34,13.5],[7.4,-5,74,24],[8.9,-13,100,33],[10.9,10,112,35],[13.2,28,86,28],[15.2,17,46,19],[17.2,6,18,10],[19,1.2,3.6,4.2],[20.8,0,0,0]]},
 // 마을 전체 화면의 길. o 쉬는 자리, s 크기 배수
-{z:17.6,o:[14.5,49.3],s:3.1,h:-2.6,rest:5,back:999,path:[[1.6,16,75.3,22.1],[4,-7.6,68.2,19.1],[6.5,-27.3,52.3,10.1],[9,-24.3,30.6,-6],[11.5,-2,29,-4.8],[14,24.6,45.8,3.8],[16.5,38.3,72.4,18.6],[19,29.7,85.6,26.9],[21,0,0,0]]},
+{z:22.6,o:[25.0,62.3],s:2.9,h:-2.6,rest:5,back:999,path:[[1.6,16,75.3,22.1],[4,-7.6,68.2,19.1],[6.5,-27.3,52.3,10.1],[9,-24.3,30.6,-6],[11.5,-2,29,-4.8],[14,24.6,45.8,3.8],[16.5,38.3,72.4,18.6],[19,29.7,85.6,26.9],[21,0,0,0]]},
 {z:2.6,o:[11,57],s:2.9,h:PI,rest:4,back:999,path:[[2,9.7,46.8,-0.8],[3.6,6.2,28.8,-0.8],[5,1.7,22.7,4.8],[6.6,-13.2,34.3,14.3],[8.6,-30.6,52.9,15.6],[11,-25,81.9,24.1],[13.6,11.7,90.4,27.5],[16,35.7,68.2,19.1],[18.4,24.3,36,4.4],[20.4,9.1,30.6,-1.6],[22.4,10.1,49.3,-0.2],[24.4,0,0,0]]},
 {z:17.4,o:[14.5,49.3],s:3.5,h:-2.5,rest:5,back:999,path:[[1.8,16,75.3,22.1],[4.2,-6.6,74.2,22.2],[6.8,-29.5,55.4,11.8],[9.4,-24.3,30.8,-5.7],[12,1,30.6,-1.6],[14.6,26.6,45,4.5],[17,38.3,73,19.8],[19.4,28.3,85.3,26.4],[21.4,0,0,0]]}];
 for(const a of AT)if(a.path){a.o=a.o||[0,0];a.p=[[0,...a.o,a.z],...a.path.map((p,i)=>i==a.path.length-1?[p[0],...a.o,a.z]:p)];a.T=a.p[a.p.length-1][0];
@@ -66,13 +66,13 @@ function craft(b,f){const a=AT[ch+tw*3],k=g.cr,r=g.rank,q=g.CR[k],art=g.art(r,k)
  c.drawImage(g.C3.render(md,{...P,pitch,px:G}),0,O,G,G,s.x-S/2,s.y-S/2,S,S);
  if(ch==1&&bolt){const l=lum(clock-bolt.t);if(l>.05){c.globalAlpha=l*.42;c.drawImage(g.C3.render(md,{...P,pitch,px:min(G,300),tint:[.78,.84,1,1]}),0,g.C3.cv.height-min(G,300),min(G,300),min(G,300),s.x-S/2,s.y-S/2,S,S);c.globalAlpha=1}}}
 /* 마을 전체 화면: 번개, 굴뚝 연기, 마법 빛, 탐조등, 오가는 우주선 */
-// RW 활주로: 광장 가운데와 격납고 쪽 방향, FLM 둥지로 오르는 계단의 불꽃
-const RW=[1.1,0.6,0.1298,0.9915],FLM=[[182,184],[205,215],[235,215],[203,248],[236,248]];
-const SMK=[,[[90,300,1],[37,331,.6]],[[104,330,.7]],[[42,322,.6],[68,318,.8],[93,322,.6]]];
+// RW 활주로: 광장 가운데와 격납고 쪽 방향, FLM 둥지와 성 계단의 불꽃
+const RW=[1.1,0.6,0.1298,0.9915],FLM=[[249,146],[338,146],[106,334],[162,331],[115,400]];
+const SMK=[,[[73,326,.9],[36,352,.6]],[[104,330,.7]],[[42,322,.6],[68,318,.8],[93,322,.6]]];
 function puff(f){for(const[x,y,k]of SMK[ch])for(let i=0;i<5;i++){const u=(clock*.16*(1.3-k*.3)+i/5+x*.01)%1;f.globalAlpha=.2*sin(u*PI);f.fillStyle='#c3c6d6';f.beginPath();f.arc(x+sin(u*5+x)*3+u*13*k,y-u*46*k,(2+u*8)*k,0,7);f.fill()}f.globalAlpha=1}
 function town(b,f){puff(f);const p=.5+.5*sin(clock*2.1);
  if(ch==1){if(!still.matches&&clock>nb){strike();nb=clock+4+R()*5}const t=bolt?clock-bolt.t:9,a=lum(t);if(a>.02)flash(b,t,a);
-  f.globalCompositeOperation='lighter';if(a>.02)glow(f,bolt.x,60,240,'#8fa0ff',a*.3);glow(f,320,236,26+p*5,'#9a86ff',.4);glow(f,190,350,28+p*6,'#6fe6ff',.42);glow(f,58,424,24+2*sin(clock*11),'#ff7a1e',.45);for(const[x,y]of FLM)glow(f,x,y,13+2*sin(clock*12+x),'#ff9a3a',.6);
+  f.globalCompositeOperation='lighter';if(a>.02)glow(f,bolt.x,60,240,'#8fa0ff',a*.3);glow(f,320,238,22+p*5,'#9a86ff',.4);glow(f,196,398,24+p*6,'#6fe6ff',.42);glow(f,54,414,16+2*sin(clock*11),'#ff7a1e',.45);for(const[x,y]of FLM)glow(f,x,y,13+2*sin(clock*12+x),'#ff9a3a',.6);
   for(let i=0;i<9;i++){const u=(clock*.22+i/9)%1;glow(f,190+sin(i*2.4+u*6)*(12+u*12),372-u*66,2.4,'#aef4ff',sin(u*PI)*.9)}f.globalCompositeOperation='source-over';
   if(!still.matches){f.strokeStyle='#1a1d2c';f.lineWidth=1.1;for(let i=0;i<5;i++){const u=((clock+i*1.3)%26)/22,x=-20+u*410,y=196-i*5+sin(clock*.7+i)*7,w=3+1.8*sin(clock*9+i*2);f.beginPath();f.moveTo(x-4,y-w*.6);f.quadraticCurveTo(x-1,y-1,x,y);f.quadraticCurveTo(x+1,y-1,x+4,y-w*.6);f.stroke()}}}
  else if(ch==2){b.globalCompositeOperation='lighter';for(const[x,y,w,o]of[[20,215,.4,0],[318,190,.33,2.4]]){const a=-PI/2+.5*sin(clock*w+o),q=b.createLinearGradient(x,y,x+cos(a)*300,y+sin(a)*300);q.addColorStop(0,'#fff2cc77');q.addColorStop(1,'#ffe9b800');b.fillStyle=q;b.beginPath();b.moveTo(x,y);b.lineTo(x+cos(a-.06)*300,y+sin(a-.06)*300);b.lineTo(x+cos(a+.06)*300,y+sin(a+.06)*300);b.fill()}b.globalCompositeOperation='source-over';
