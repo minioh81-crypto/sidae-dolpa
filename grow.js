@@ -1,7 +1,7 @@
 // 성장: 부위별 강화와 승급, 조종사 기량, 탑승 세트, 출격할 때 올라타는 장면.
 // game.js가 GROW(g)로 불러 쓴다. 기록은 own[기체].p(부위), own[기체].m(승급 재료), 저장 칸 pl(조종사)에 들어간다.
 const GROW=g=>{
-const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,abs}=Math,T=PI*2,{CR,G,Craft3D}=g,cl=(v,a,b)=>max(a,min(b,v)),num=n=>n.toLocaleString('en-US');
+const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,abs}=Math,T=PI*2,{CR,G,I,Craft3D}=g,cl=(v,a,b)=>max(a,min(b,v)),num=n=>n.toLocaleString('en-US');
 
 /* ========== 부위 ==========
  열쇠는 모든 기체가 같다: h 필살기, a 공격력, w 회피, t 금화, b 체력. 이름과 자리만 기체 종류(CR.kind)마다 다르다.
@@ -31,21 +31,28 @@ KIND={mir:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 
  capOf: 그 단계에서 금화만으로 올릴 수 있는 레벨, needOf: 승급에 필요한 레벨 */
 FXT={h:l=>`필살기가 ${l*2}% 빨리 차요`,a:l=>`공격력 +${l*2.5}%`,w:l=>`회피를 ${l}% 빨리 다시 써요`,t:l=>`금화 +${l*2}%, 멀리서도 주워요`,b:l=>`하트 ${3+floor(l/6)}개, 맞아도 화력 유지 ${l*2.5}%`},
 cost=(k,l)=>Math.round((k=='a'?11+floor(7.5*l):7+floor(5.5*l))*g.vil.off(0)),upCost=r=>r*100,capOf=r=>[10,13,16,18,20][r-1],needOf=r=>r*4;
-const kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);if(o.p&&!o.v)for(const q of KEY)o.p[q]*=2;o.v=2;   // 예전 10레벨 기록은 20레벨 기준으로 옮긴다
+const josa=(...a)=>g.josa(...a),kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);if(o.p&&!o.v)for(const q of KEY)o.p[q]*=2;o.v=2;   // 예전 10레벨 기록은 20레벨 기준으로 옮긴다
  o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k]/2;
 
 /* ========== 조종사 ========== 출격하면 경험을 얻고, 레벨이 오를 때마다 기량 점수 1점과 금화. 30레벨이면 기량을 모두 끝까지 올린다.
  공격력 상한을 지키려고 COM(모든 조종사 공통 기량)에는 공격력을 넣지 않는다 */
 const COM={d:['행운',l=>`금화 +${l*2}%`],e:['깨우침',l=>`출격 중 능력 경험 +${l*6}%`],f:['유대',l=>`새끼 용의 힘 +${l*8}%`],r:['구조술',l=>`동료 구하기가 ${l*12}% 쉬워지고 금화 ${l}개 더`]};
-const PILOT={haram:{n:'하람',t:['견습 비행사','하늘의 싸움꾼','시대의 돌격대장','불꽃의 에이스','폭풍을 부르는 자','시대를 뚫은 불꽃'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
- ara:{n:'아라',t:['견습 항법사','균열 추적자','시간의 수호자','푸른 별의 길잡이','균열을 닫는 자','영원의 항해사'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['방패술',l=>`방패가 ${l*6}% 빨리 다시 차요`],c:['반격술',l=>`방패 반격 피해 +${l*30}%`]}},
- seorin:{n:'서린',t:['견습 저격수','서리 사냥꾼','겨울의 주인','눈보라의 길잡이','하늘을 얼린 자','영원한 겨울'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['서릿발',l=>`얼음 조각 범위 +${l*8}%, 피해 +${l*12}%`],c:['차가운 눈',l=>`언 총알이 ${55+l*6}% 작아져요`]}},
- ure:{n:'우레',t:['견습 곡예사','구름 위의 무희','벼락의 주인공','번개를 타는 자','폭풍의 지휘자','하늘을 울린 자'],s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['벼락술',l=>`회피 벼락 피해 +${l*12}%`],c:['잔상',l=>`회피 벼락이 적 ${3+l}마리에게 떨어져요`]}}},PMAX=30,SMAX=k=>k in COM?5:3,TL=[4,8,14,20,30];
+const PILOT={haram:{n:'하람',t:'견습 비행사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
+ ara:{n:'아라',t:'견습 항법사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['방패술',l=>`방패가 ${l*6}% 빨리 다시 차요`],c:['반격술',l=>`방패 반격 피해 +${l*30}%`]}},
+ seorin:{n:'서린',t:'견습 저격수',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['서릿발',l=>`얼음 조각 범위 +${l*8}%, 피해 +${l*12}%`],c:['차가운 눈',l=>`언 총알이 ${55+l*6}% 작아져요`]}},
+ ure:{n:'우레',t:'견습 곡예사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['벼락술',l=>`회피 벼락 피해 +${l*12}%`],c:['잔상',l=>`회피 벼락이 적 ${3+l}마리에게 떨어져요`]}}},PMAX=30,SMAX=k=>k in COM?5:3;
 let pl={};
 const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
- plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,title=w=>PILOT[w].t[TL.filter(n=>plv(w).l>=n).length];
+ plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,
+ // 직업(jobs.js): j는 5, 10, 15, 20레벨에 고른 번호(안 고르면 null), jf는 바꾼 횟수
+ job=w=>{const p=pilot(w);p.j=p.j||[null,null,null,null];return p.j},jopen=w=>[1,2,3,4].filter(i=>plv(w).l>=GRADE[i][1]).length,jrow=(w,b)=>JROW(w,b??job(w)[0]??0),
+ // 아직 안 고른 가장 낮은 줄. 없으면 -1
+ jwait=w=>job(w).slice(0,jopen(w)).indexOf(null),
+ jobs=(w=g.who)=>{const j=job(w),n=jopen(w),r=j[0]==null?[]:jrow(w);return{lv:plv(w).l,keys:r.flatMap((q,i)=>i<n&&j[i]!=null?[q[j[i]][0]]:[])}},
+ jname=w=>{const j=job(w),n=jopen(w);return!n||j[0]==null?'':jrow(w)[n>2&&j[2]!=null?2:0][n>2&&j[2]!=null?j[2]:j[0]][2]},
+ title=w=>{const l=plv(w).l,G=GRADE.filter(q=>q[1]<=l).pop()[0];return l<5?PILOT[w].t:`${G} ${jname(w)||HERO[w].t}`};
 // 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
-function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=TL.find(q=>q>b);g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,next:[g.honor.gained(a,b),nx?`${nx}레벨이 되면 새 이름을 얻어요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
+function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=GRADE.find(q=>q[1]>b),up=GRADE.filter(q=>q[1]>a&&q[1]<=b).pop();g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,job:jwait(w)>=0?()=>promo(w,()=>g.redraw()):null,next:[up?`<b class="ck">${up[0]} 등급</b>이 되었어요!`:'',g.honor.gained(a,b),nx?`${nx[1]}레벨에 ${nx[0]} 등급이 돼요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
@@ -100,13 +107,13 @@ function aura(c,x,y,w,t,roll){const L=G[CR[g.cr].g],k=cos(roll||0);
 /* ========== 화면 ========== */
 const LF=Craft3D.ok&&Craft3D.life(),LB=Craft3D.ok&&Craft3D.life();   // 큰 그림과 탑승 장면의 움직임
 let tab='c',sel='a',back=null,seen=0,raf=0,spin=0,vs=0,grab=null,pops=[],cv,cx;
-const canUp=k=>{const o=own(k);return o.t<5&&o.m>0&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},dots=()=>({up:canUp(g.cr),pt:pts(g.who)>0}),ready=()=>canUp(g.cr)||pts(g.who)>0;
+const canUp=k=>{const o=own(k);return o.t<5&&o.m>0&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},dots=()=>({up:canUp(g.cr),pt:pts(g.who)>0,jb:jwait(g.who)>=0}),ready=()=>canUp(g.cr)||pts(g.who)>0;
 const list=()=>Object.keys(CR).filter(k=>CR[k].un());
 function open(b,t){back=b;if(t)tab=t;seen=0;g.show('ug');draw()}
 const pips=(n,m)=>`<s class="pp">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</s>`;
 function draw(){const k=g.cr;
- $('ug').dataset.t=tab;$('ug').innerHTML=`${HEAD({c:'craft.up',p:'hero.grow',s:'hero.duo',b:'craft.baby'}[tab],num(g.gold))}${tab=='c'?craftUI():tab=='p'?pilotUI():tab=='b'?g.plus.babyUI():setUI()}`;
- cancelAnimationFrame(raf);if(tab=='b')g.plus.babyPaint();if(tab=='c'){cv=$('gv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab){vs=(e.clientX-grab.x)*.012;spin+=vs;grab.x=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>grab=null;raf=requestAnimationFrame(paint)}}
+ $('ug').dataset.t=tab;$('ug').innerHTML=`${HEAD({c:'craft.up',p:'hero.grow',j:'hero.job',s:'hero.duo',b:'craft.baby'}[tab],num(g.gold))}${tab=='c'?craftUI():tab=='p'?pilotUI():tab=='j'?jobUI():tab=='b'?g.plus.babyUI():setUI()}`;
+ cancelAnimationFrame(raf);if(tab=='j')jobPaint();if(tab=='b')g.plus.babyPaint();if(tab=='c'){cv=$('gv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab){vs=(e.clientX-grab.x)*.012;spin+=vs;grab.x=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>grab=null;raf=requestAnimationFrame(paint)}}
 
 /* 기체 탭 */
 const PIN={h:[0,8],a:[0,96],w:[1,8],b:[1,84],t:[1,160]};       // [오른쪽인지, 위에서 거리]
@@ -133,7 +140,7 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
 /* 조종사 탭 */
 // 고른 주인공에게는 '선택됨', 나머지에는 '선택하기'가 붙는다. hot은 방금 고른 주인공(한 번만 번쩍인다)
 let hot='';
-const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
+const who2=(f=w=>plv(w).l+'레벨')=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${f(w)}</i></button>`).join('')}</div>`;
 const SKI={a:'a',b:'h',c:'h',d:'t',e:'m',f:'e',r:'b'};   // 기량의 그림 글자
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
  return`${who2()}<div class="cd lv"><i class="lb">${v.l}</i><section><b>${title(w)}</b><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<PMAX?`경험 ${v.x}/${v.n} · 출격하면 쌓여요`:'가장 높은 레벨이에요'}</small></section><span class="pt">기량 점수<b>${n}</b>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</span></div>
@@ -143,6 +150,26 @@ let skS='a';
 function skUI(w,s,n){const A={...PILOT[w].s,...COM},k=skS,cell=q=>{const l=s[q]||0;return`<button class="kc" data-ks="${q}" id="g-k${q}" aria-pressed="${q==k}" style="--q:${HEX[SKI[q]]||'#1fa87a'}">${MI(q=='z'?'p':SKI[q])}<b>${q=='z'?'특기':A[q][0]}</b>${q=='z'?'<small>타고난 힘</small>':pips(l,SMAX(q))}${q!='z'&&n>0&&l<SMAX(q)?'<u>+</u>':''}</button>`};let d;
  if(k=='z')d=`<div class="cd kd"><section><b>${PILOT[w].n}의 특기</b><p class="ha">${g.about(w)}</p></section></div>`;else{const[nm,f]=A[k],l=s[k]||0,m=SMAX(k);d=`<div class="cd sk kd" style="--q:${HEX[SKI[k]]||'#1fa87a'}"><i class="ib">${MI(SKI[k])}</i><section><b>${nm} <em>${l}/${m}</em></b><small>${l?`지금 ${f(l)}`:'아직 배우지 않았어요'}${l<m?`<br><em>다음 ${f(l+1)}</em>`:''}</small></section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}
  return`<h3 class="kh"><span>${PILOT[w].n}만의 능력</span></h3><div class="kg">${['z','a','b','c'].map(cell).join('')}</div><h3 class="kh"><span>모든 주인공 공통 능력</span></h3><div class="kg">${['d','e','f','r'].map(cell).join('')}</div>${d}`}
+
+/* 직업 탭: 한 줄에 두 갈래씩 네 줄. 누르면 아래에 설명이 나오고, 거기서 고르거나 바꾼다 */
+let jw='',js=null,jb=0;                                       // jw 지금 보는 주인공, js 보고 있는 칸 [줄, 번호], jb 보고 있는 직업
+const JI=k=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${JP[k]}"/></svg>`,JCOST=300;
+const jpic={},jim=n=>I[n]?.naturalWidth?I[n]:jpic[n]||(jpic[n]=Object.assign(new Image,{src:`img/${n}.webp`})),paintJob=(v,w,k,W,H)=>Promise.all(['e1','e2','sky1',JOB[w].cr].map(n=>{const i=jim(n);return i.complete?0:i.decode()})).then(()=>v.isConnected&&jobScene(v,w,k,jim,W,H)).catch(()=>{});
+function jobUI(){const w=g.who,j=job(w),n=jopen(w),J=JOB[w];if(jw!=w||!js){jw=w;jb=j[0]??0;const q=jwait(w),i=q<0?max(0,n-1):q;js=[i,j[i]??0]}if(js[0]&&j[0]!=null)jb=j[0];const R=JROW(w,jb),q=R[js[0]][js[1]],i=js[0],lk=i>=n,cur=j[i]==js[1],no=j[0]==null&&i>0,p=j[i]==null||!pilot(w).jf?0:JCOST;
+ return`${who2(k=>jwait(k)>=0?'<u></u>승급 가능':jname(k)||`${plv(k).l}레벨 견습`)}
+ <div class="jr" style="--k:${J.k};--p:${n*25}%">${R.map((r,i)=>{const o=i<n,c=z=>`<button class="ch ${o&&j[i]==z&&(!i||jb==j[0])?'on':''}" id="g-j${i}${z}" data-j="${i}${z}" aria-pressed="${js[0]==i&&js[1]==z}"><i>${JI(r[z][1])}</i><b>${r[z][2]}</b></button>`;return`<div class="rw ${o?'on':''} ${o&&j[i]==null?'wt':''}">${c(0)}<div class="m"><i><u>${GRADE[i+1][1]}</u></i><b>${GRADE[i+1][0]}</b></div>${c(1)}</div>`}).join('')}<div class="rw z ${plv(w).l>=30?'on':''}"><span>30 전설</span><span>고른 기술이 모두 더 세져요</span></div></div>
+ <div class="cd jd"><canvas data-k="${q[0]}"></canvas><section><b>${q[2]}</b><p>${q[3]}</p><button class="go" id="g-jok" data-jok="1" ${cur&&!lk?'disabled':lk?WHY(`${plv(w).l}레벨이에요`,`${GRADE[i+1][1]}레벨이 되면 고를 수 있어요`):no?WHY('직업이 먼저예요','맨 윗줄에서 직업을 먼저 골라 주세요'):SHORT(g.gold,p)}>${lk?`${GRADE[i+1][1]}레벨에 열려요`:cur?'고른 기술':j[i]==null?'고르기':`바꾸기<i>${p?CO+num(p):'처음은 무료'}</i>`}</button></section></div>`}
+const jobPaint=()=>{const v=$('ug').querySelector('.jd canvas');if(v)paintJob(v,g.who,v.dataset.k,150,121)};
+// i줄에서 z를 고른다. 직업을 바꾸면 그 직업에 딸린 10, 15레벨 기술은 다시 고른다
+function jobSet(w,i,z){const j=job(w),p=pilot(w);if(i>=jopen(w)||j[i]==z||i&&j[0]==null)return false;if(j[i]!=null){const c=p.jf?JCOST:0;if(g.gold<c)return false;g.gold-=c;p.jf=(p.jf||0)+1}j[i]=z;if(!i)j[1]=j[2]=null;js=null;g.save();g.FX.power();return true}
+/* 승급 화면(#jp): 안 고른 줄을 낮은 레벨부터 하나씩 보여 준다. 나중에 골라도 된다 */
+const ASK=['어떤 길로 갈까요?','어떤 기술을 익힐까요?','어떤 길로 나아갈까요?','어떤 비기를 익힐까요?'];
+function promo(w,done){const i=jwait(w),o=$('jp'),end=()=>{o.classList.remove('on');o.innerHTML='';done?.()};if(i<0){if(o.classList.contains('on')&&$('jp-ok'))g.plus.toast(GRADE[jopen(w)][0]+' 등급',josa(jname(w),'이','가')+' 되었어요');return end()}let z=0;const two=jrow(w)[i],[gr,lv]=GRADE[i+1];
+ o.style.setProperty('--k',JOB[w].k);o.innerHTML=`<img class="im" src="img/${i?w+'_q'+job(w)[0]:g.wear.face(w)}.webp${FV}" alt=""><h2>${gr} 등급!</h2><p>${PILOT[w].n} ${lv}레벨. ${ASK[i]}</p><div class="two">${two.map((q,n)=>`<button class="o2" id="jp-${n}" data-n="${n}"><canvas></canvas><i>${JI(q[1])}</i><b>${q[2]}</b><span>${q[3]}</span></button>`).join('')}</div><button class="go" id="jp-ok"></button><button class="lt" id="jp-no">나중에 고르기</button>`;
+ const see=n=>{z=n;if(!i){const m=o.querySelector('.im');m.src=`img/${w}_q${n}.webp${FV}`;m.style.animation='none';m.offsetWidth;m.style.animation=''}for(const b of o.querySelectorAll('.o2'))b.setAttribute('aria-pressed',b.dataset.n==n);$('jp-ok').textContent=two[n][2]+(i%2?' 익히기':' 되기')};see(0);o.classList.add('on');o.querySelectorAll('canvas').forEach((v,n)=>paintJob(v,w,two[n][0],160,140));
+ o.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.btn();if(b.dataset.n)return see(+b.dataset.n);if(b.id=='jp-ok'){jobSet(w,i,z);g.FX.win();return promo(w,done)}end()};$('jp-0').focus({preventScroll:true})}
+// 예전부터 레벨을 올려 둔 주인공: 마을에서 한 번 알려 준다
+const nudged=new Set;function nudge(){const w=g.who;if(jwait(w)<0||nudged.has(w))return;nudged.add(w);g.plus.pop({h:'직업을 고를 수 있어요',p:`${PILOT[w].n}의 레벨이 ${plv(w).l}이라 새 등급과 직업이 열렸어요.<br>직업마다 싸우는 방법이 달라져요.`,b:'고르러 가기',f:()=>promo(w,()=>g.redraw())});setTimeout(g.plus.pump,300)}
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
@@ -155,11 +182,13 @@ const suitUI=(w,k)=>{const s=CR[k].set,q=CSET[s];if(!q)return'';const on=g.wear.
 $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();
  if(d.back)return back();
  if(d.mv){if(tab=='p')g.choose(hot=nextHero(g.who,+d.mv));else{const a=list();g.pick(a[(a.indexOf(g.cr)+ +d.mv+a.length)%a.length]);seen=0}g.save()}
- else if(d.who)g.choose(hot=d.who);
+ else if(d.who){js=null;g.choose(hot=d.who)}
  else if(d.part)sel=d.part;else if(d.ks)skS=d.ks;
  else if(d.see){const r=+d.see,o=own(g.cr);seen=r;if(r<=o.t){o.r=r;g.pick(g.cr);g.save()}}
  else if(d.up){const o=own(g.cr),l=o.p[sel],p=cost(sel,l);if(l<capOf(o.t)&&g.gold>=p){g.gold-=p;o.p[sel]++;g.save();g.FX.power();pops.push({k:sel,t:performance.now()/1000})}}
  else if(d.sk){const s=pilot(g.who).s;if(pts(g.who)>0&&(s[d.sk]||0)<SMAX(d.sk)){s[d.sk]=(s[d.sk]||0)+1;g.save();g.FX.power()}}
+ else if(d.j){js=[+d.j[0],+d.j[1]];if(!js[0])jb=js[1]}
+ else if(d.jok){if(jobSet(g.who,...js)&&jwait(g.who)>=0){draw();return promo(g.who,draw)}}
  else if(d.rs){pilot(g.who).s={a:0,b:0,c:0};g.save()}
  else if(d.ev){const k=g.cr,o=own(k);if(!canUp(k))return;g.gold-=upCost(o.t);o.m--;return g.evolve(()=>{g.idle();open(back,'c')})}
  else g.plus.babyClick(d);
@@ -202,4 +231,4 @@ const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
 const seatAt=(k,m)=>g.sol.has(k)?(m.solid?m.o.at:g.sol.at(k,m.o.rk)).b[1]:kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
-return{stats,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
+return{jobs,jname,jwait,jobSet,job,promo,nudge,stats,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
