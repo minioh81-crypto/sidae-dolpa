@@ -3,8 +3,8 @@
 // 건물 순서는 home.js의 BD와 같다: 0 강화, 1 상점, 2 업적, 3 주인공, 4 뽑기, 5 게임장, 6 기체가 있는 곳
 const VILLAGE=g=>{
 const $=i=>document.getElementById(i),{min,max,round}=Math,num=n=>n.toLocaleString('en-US');
-// STAGE 그 장에서 돌파한 스테이지 수, COST 금화. 차례로 2, 3, 4단계로 오를 때
-const STAGE=[3,6,10],COST=[100,250,600];
+// STAGE 그 장에서 돌파한 스테이지 수, COST 금화. 차례로 2, 3, 4단계로 오를 때. 스테이지 한 판에 금화 500개쯤 번다(로봇으로 잰 값): 한 판, 두세 판, 여섯 판 몫
+const STAGE=[3,6,10],COST=[500,1200,3000];
 /* 건물마다: t 둘째 조건, u 단위, n 필요한 수(장마다 [2, 3, 4단계]), h 지금 값
    효과: v 한 단계의 힘. 세 마을에서 올린 단계를 모두 더한다(가장 많이 올리면 9단계 몫). e 글 */
 const Q=[
