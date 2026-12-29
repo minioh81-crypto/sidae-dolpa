@@ -18,3 +18,6 @@ const MI=(k,c='')=>`<svg class="mi ${c}" viewBox="0 0 24 24" aria-hidden="true">
  HEX={a:'#d98a4a',h:'#c9a45e',w:'#8fa9c4',t:'#d8b458',b:'#c2604e'},
  BAR=(t,gold,id='')=>`<div class="gh"><button class="bk" data-back="1" ${id?`id="${id}"`:''} aria-label="돌아가기">${MI('back')}</button><h2>${t}</h2><span class="au" aria-label="금화 ${gold}">${CO}${gold}</span></div>`,
  TURNER=(n,l,r)=>`<div class="nm"><button data-mv="-1" id="${l}" aria-label="이전">${MI('back')}</button><b>${n}</b><button data-mv="1" id="${r}" class="rv" aria-label="다음">${MI('back')}</button></div>`;
+
+// 위에서 본 기체 밑에 떨어지는 흐린 그림자(메뉴의 큰 미리 보기). 작게 그려 늘리므로 가볍다
+const CAST=(()=>{let o,x;return(c,im,X,Y,s)=>{if(!o){o=document.createElement('canvas');o.width=o.height=72;x=o.getContext('2d')}x.globalCompositeOperation='copy';x.drawImage(im,0,0,72,72);x.globalCompositeOperation='source-in';x.fillStyle='#04060c';x.fillRect(0,0,72,72);c.save();c.globalCompositeOperation='source-over';c.globalAlpha=.1;for(let i=0;i<9;i++)c.drawImage(o,X+s*(-.42+.012*(i%3)),Y+s*(-.35+.012*(i/3|0)),s*.92,s*.92);c.restore()}})();
