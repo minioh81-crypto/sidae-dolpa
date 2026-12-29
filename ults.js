@@ -29,7 +29,7 @@ const U={
  ice:{n:'천 개의 얼음 창',d:'얼음 창이 솟구쳐 화면을 꿰뚫어요',
   tick(dt,on){if(on)every(.045,'a',dt,n=>{const m=n%2?marks(4):[],q=m.length?m[floor(R()*m.length)]:null;u.L.push({x:q?cl(q.x+(R()-.5)*60,8,W-8):8+R()*(W-16),y:H+50,s:.8+R()*.7,h:new Set});if(gate('ul',.09))FX.ice()});
    for(const l of u.L){const y=l.y;l.y-=1150*dt;hit((X,Y,r)=>abs(X-l.x)<9+r*.8&&Y<y+20&&Y>l.y-60,.52,G.ice,{e:e=>chill(e,e.big),b:b=>b.slow=2,seen:l.h})}},
-  draw(){for(const l of u.L){const s=l.s;put(G.ice,l.x,l.y+20,46*s,.5);c.globalAlpha=.35;c.fillStyle='#7fd0ff';c.fillRect(l.x-3*s,l.y,6*s,130*s);c.globalAlpha=1;c.fillStyle='#e8faff';c.beginPath();c.moveTo(l.x,l.y-62*s);c.lineTo(l.x+11*s,l.y+4*s);c.lineTo(l.x,l.y+44*s);c.lineTo(l.x-11*s,l.y+4*s);c.fill()}}},
+  draw(){for(const l of u.L){const s=l.s;put(G.ice,l.x,l.y+20,46*s,.5);c.globalAlpha=.35;c.fillStyle='#7fd0ff';c.fillRect(l.x-3*s,l.y,6*s,130*s);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(G.spear,l.x-23*s,l.y-66*s,46*s,115*s);c.globalCompositeOperation='lighter'}}},
  frost:{n:'눈꽃 결계',d:'모두 얼린 뒤 한꺼번에 깨뜨려요',
   go(){FX.frz();tone(1800,300,1.2,'triangle',.12)},
   tick(dt,on){const hold=e=>{chill(e,e.big);if(!e.big)e.ice=max(e.ice||0,.4)},b=e=>e.slow=2;if(on&&u.t<1.8)every(.15,'a',dt,()=>hit((x,y)=>hypot(x-180,y-270)<u.t*900,.33,G.ice,{e:hold,b}));
