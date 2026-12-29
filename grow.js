@@ -58,7 +58,7 @@ const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult
  shard:()=>1+sk('b')*.12,shardR:()=>80*(1+sk('b')*.08),cold:()=>sk('c')*.06,bolt:()=>1+sk('b')*.12,bolts:()=>3+sk('c')};
 
 /* 능력치 화면(nav.js)에 보여 줄 줄: [이름, 그림, 색, 합계, [[어디서, 얼마, 가는 곳, 올렸는지]]] */
-const stats=()=>{const p=v=>v<.0005?'0%':`+${+(v*100).toFixed(1)}%`,m=v=>v<.0005?'0%':`-${+(v*100).toFixed(1)}%`,K=kd(g.cr).n,a=lv('a')*.05,b=TIER[tier()-1].a/100,r=(g.rank-1)*.16,q=(n,v,k,f=p)=>[n,f(v),k,v>0],U='craft.up',D='hero.duo',S='hero.suit',P='hero.grow',w=g.wear.bonus,s=lv('b');
+const stats=()=>{const p=v=>v<.0005?'0%':`+${+(v*100).toFixed(1)}%`,m=v=>v<.0005?'0%':`-${+(v*100).toFixed(1)}%`,K=kd(g.cr).n,a=lv('a')*.05,b=TIER[tier()-1].a/100,r=(g.rank-1)*.16,q=(n,v,k,f=p)=>[n,f(v),k,v>0],U='craft.up',D='hero.duo',S='shop.suit',P='hero.grow',w=g.wear.bonus,s=lv('b');
  return[['공격력','a',HEX.a,p(val.atk()*(1+r)-1),[q(K.a,a,U),q('모습 단계',r,U),q('사격술',sk('a')*.025,P),q('단짝',b,D)]],
  ['하트','b',HEX.b,`${3+val.hearts()}개`,[q(K.b,val.hearts(),U,v=>v?`+${v}개`:'0개')]],
  ['맞아도 화력 유지','m','#1fa87a',p(val.keep()),[q(K.b,val.keep(),U)]],
@@ -119,7 +119,7 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
  const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,w=min(W*.68,H*.98/as),x=W/2,y=H*.48+(q.cy[g.art(r,k)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';glow(x,y,w*(.62+.03*sin(t*2)),.16+r*.05);
- c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok)c.drawImage(Craft3D.render(g.model(k,r),{...(q.jet?{}:LF(t,{calm:1,beat:3,turn:cl(vs*9,-1,1)})),roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),tint:lock?[.02,.03,.05,.55]:null}),x-s/2,y-s/2,s,s);else{const i=g.I[k+g.art(r,k)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r,k)][0],w,h)}
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;const s=w*Craft3D.EXT,lock=r>o.t;if(Craft3D.ok){const i=Craft3D.render(g.model(k,r),{...(q.jet?{}:LF(t,{calm:1,beat:3,turn:cl(vs*9,-1,1)})),roll,pitch:-.12-.2*sin(roll)**2+.05*sin(t*1.3),tint:lock?[.02,.03,.05,.55]:null});CAST(c,i,x,y,s);c.drawImage(i,x-s/2,y-s/2,s,s)}else{const i=g.I[k+g.art(r,k)],h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w/2,y-h*q.cy[g.art(r,k)][0],w,h)}
  for(const p of KEY){const[a,d]=spot(k,r,p),R=PIN[p][0],side=R?1:-1,P=pin(p=='a'||p=='w'?abs(a)*side:p=='t'?a:0,d,cos(roll)),X=x+P.x*w,Y=y+P.y*w,on=p==sel,ex=R?W-W*.225:W*.225,ey=(PIN[p][1]+23)*b.width/336*z;
   c.globalCompositeOperation='source-over';c.globalAlpha=on?.95:.4;c.strokeStyle=LN(on);c.lineWidth=(on?2.4:1.2)*z;c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-side*W*.04,ey);c.lineTo(X,Y);c.stroke();c.globalCompositeOperation='lighter';const n=o.p[p];glow(X,Y,w*(.04+n*.0045)*(on?1.5+.3*sin(t*6):1),on?.95:n?.55:.2)}
  pops=pops.filter(p=>t-p.t<.9);for(const p of pops){const u=(t-p.t)/.9,[a0,d0]=spot(k,r,p.k),{x:a,y:d}=pin(a0,d0,cos(roll));glow(x+a*w,y+d*w,w*(.15+u*.5),1-u);c.globalAlpha=1-u;c.strokeStyle=q.k;c.lineWidth=5*z*(1-u);c.beginPath();c.arc(x+a*w,y+d*w,w*u*.5,0,T);c.stroke()}

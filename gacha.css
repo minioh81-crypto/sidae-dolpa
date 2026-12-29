@@ -21,3 +21,14 @@
 /* 게임장: 끝없는 비행 카드 */
 #xl.r .ew{grid-template-columns:1fr auto}#xl.r .ew button{flex:none;min-width:calc(var(--u)*88);height:calc(var(--u)*46);grid-row:1;grid-column:2}
 @media(prefers-reduced-motion:reduce){#gc.hit .gl,#gc.hit .gr>div{animation:none}}
+/* 장비 팔기: 겹친 것과 안 입은 것을 눌러서 고른다 */
+.gv{display:flex;gap:calc(var(--u)*7);align-self:flex-end}
+body[data-skin] #gc #gc-s{position:relative;height:calc(var(--u)*36);padding:0 .9em;font-size:1em;border-radius:0;color:var(--ct)!important;background:color-mix(in srgb,var(--bg) 80%,#0000)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ln) 55%,#0000)!important}
+#gc-s u{display:inline-block;min-width:1.5em;margin-left:.45em;padding:.2em .35em;border-radius:99px;font:700 .8em/1.1 var(--f);text-decoration:none;color:#fff;background:#c33a2c}
+#gc .gsl{height:100%;padding-top:calc(var(--u)*10)}.gsl h3{margin:0 0 calc(var(--u)*7);font:700 1.05em/1.2 var(--f);color:var(--lt)}.gsl .gsg+h3{margin-top:calc(var(--u)*14)}#gc .gsl .ge{margin:calc(var(--u)*50) 0;text-align:center}
+.gsg{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*7)}
+body[data-skin] #gc .gsg button{position:relative;min-width:0;height:auto;padding:calc(var(--u)*4) calc(var(--u)*2) 0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);border-radius:0;color:var(--tx)!important;text-shadow:none;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--q) 60%,#0000),color-mix(in srgb,var(--q) 24%,#0c0e16) 75%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--q) 80%,#fff)!important}
+body[data-skin] #gc .gsg button[aria-pressed=true]{box-shadow:inset 0 0 0 calc(var(--u)*2.5) #fff!important}.gsg button[aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;width:calc(var(--u)*18);height:calc(var(--u)*18);background:#fff;clip-path:polygon(0 0,100% 0,100% 100%)}
+.gsg canvas{width:86%;height:auto;aspect-ratio:5/4;object-fit:contain}.gsg span{display:flex;align-items:center;min-height:2.4em;font:700 .74em/1.2 "Noto Sans KR",sans-serif;text-align:center;word-break:keep-all}.gsg b{width:calc(100% + var(--u)*4);margin:0 calc(var(--u)*-2);font:700 .88em/calc(var(--u)*22) var(--f);background:#0009;color:var(--ct)}.gsg u{position:absolute;left:0;top:0;z-index:1;padding:.3em .5em;font:700 .74em/1 var(--f);text-decoration:none;color:#fff;background:#000b}
+/* 상점 장비 칸의 작은 팔기 버튼 */
+body[data-skin] #wr .it .wsl{display:inline-block;width:auto;height:calc(var(--u)*28);margin-left:.6em;padding:0 .8em;font:700 .68em/1 var(--f);vertical-align:.12em;border-radius:0;color:var(--ct)!important;text-shadow:none;background:color-mix(in srgb,var(--bg) 80%,#0000)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ln) 60%,#0000)!important}
