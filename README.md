@@ -162,7 +162,7 @@
 - `grow.js`, `grow.css`: 부위 강화와 승급(`KIND`, `FXT`), 조종사(`PILOT`), 탑승 세트(`SET`, `TIER`), 탑승 장면(`board`)
 - `wear.js`, `wear.css`: 상점과 옷장. 장비 표 `IT`, 세트 표 `SETS`(3, 5, 7개를 입으면 효과), 용 장비 `DRAW`(입체). 장비 그림 `img/g_*.webp`는 `tools/make_gear.py`로 만듭니다. 한 벌 의상(`suit`)은 몸까지 새로 그린 `img/<이름>_<s|j>_<의상>.webp`이고 `tools/cut_outfit.py`로 자릅니다. 그림이 있는 주인공만 `IT`의 `w`에 적습니다. 흑룡 비행복, 홍염의 흑룡, 천상의 세라핌, 심연의 지배자는 `tools/make_suits.py`가 보내 준 그림으로 만들고, 서 있는 큰 그림(`_f`, `_b`)도 있습니다. 황금 제국 예복의 서 있는 그림은 `tools/cut_stand.py`로 자릅니다. 한 벌의 효과는 `IT`의 `e`에 적습니다
 - `turn3d.js`: 옷장에서 한 벌을 돌려 보는 코드. 앞 그림과 뒤 그림으로 부풀린 입체를 만들어 돌린다(옆모습 그림은 없어 빨리 지나가게 함).
-- `heroes.js`: 주인공 표(`HERO`), 속성별 무기(`ELEM`), 특기, 서린과 우레의 대사, 고르는 화면. 얼굴 그림은 `tools/make_faces.py`가 원본(네 명이 한 장)에서 오리고, 서 있기, 타기, 뛰기 그림은 `tools/make_poses.cjs`가 3D 모형을 찍어 만듭니다. 3D 모형은 `tools/unpack_glb.mjs`, `tools/stitch_head.py`(의상에 주인공 머리 붙이기), `tools/make_model.py`, `tools/bare_legs.py`(아라와 서린의 네 의상) 차례로 만듭니다. 주인공을 더하는 법은 파일 맨 위에 있습니다
+- `heroes.js`: 주인공 표(`HERO`), 속성별 무기(`ELEM`), 특기, 서린과 우레의 대사, 고르는 화면. 얼굴 그림은 `tools/make_faces.py`가 원본(네 명이 한 장)에서 오리고, 서 있기, 타기, 뛰기 그림은 `tools/make_poses.cjs`가 3D 모형을 찍어 만듭니다. 3D 모형은 `tools/unpack_glb.mjs`, `tools/make_heads.py`(의상을 입을 때 쓰는 꾸민 머리 다듬기), `tools/stitch_head.py`(그 머리를 의상에 붙이기), `tools/make_model.py`, `tools/bare_legs.py`(아라와 서린의 네 의상) 차례로 만듭니다. 주인공을 더하는 법은 파일 맨 위에 있습니다
 - `items.js`: 아이템과 무기 아이콘, 강화 알림, 번개 줄기. 그림 `img/icons.webp`, `img/supply.webp`(보급지 셋과 무기)는 `tools/make_items.py`가 Blender로 만듭니다
 - `rescue.js`: 장마다 다른 구출
 - `plus.js`, `plus.css`: 능력 고르기, 어려움 단계, 끝없는 비행, 출석, 축하 창과 알림
