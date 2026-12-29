@@ -92,10 +92,10 @@ function ult(dt){const P=g.P;g.eb=g.eb.filter(b=>abs(b.x-P.x)>78||b.y>P.y+20);P.
 
 /* ========== 아이템 ========== */
 function eat(k,say){const P=g.P;
- if(k=='bot'){P.hp=min(g.HP(),P.hp+1);tone(900,1500,.06,'square',.05);tone(1200,1900,.06,'square',.05,.09);FX.heal();say('수리 로봇: 체력 회복')}
- else if(k=='cell'){P.lv=min(5,P.lv+1);P.score+=200;FX.power();say(P.lv>4?'에너지 셀: 화력 최대':'에너지 셀: 화력 상승')}
+ if(k=='bot'){P.hp=min(g.HP(),P.hp+1);tone(900,1500,.06,'square',.05);tone(1200,1900,.06,'square',.05,.09);FX.heal();say('체력 회복!')}
+ else if(k=='cell'){P.lv=min(5,P.lv+1);P.score+=200;FX.power();say(P.lv>4?'화력 최대!':'화력 상승!')}
  else if(k=='hole'){hole={x:P.x,y:max(170,P.y-170),t:0};snd('ult',.6,.6);tone(400,40,1.4,'sine',.25);say('블랙홀: 총알과 적을 빨아들여요')}
- else if(k=='clone'){P.clone=9;snd('evolve',.6,1.5);say('분신 장치: 두 분신이 함께 쏴요')}
+ else if(k=='clone'){P.clone=9;snd('evolve',.6,1.5);say('분신: 두 분신이 함께 쏴요')}
  else return false;return true}
 const lg=(x,a,b,d,e,k)=>{const q=x.createLinearGradient(a,b,d,e);k.forEach((v,i)=>q.addColorStop(i/(k.length-1),v));return q};
 const IC={
@@ -164,7 +164,7 @@ const EY=.487;                                               // abyss.webp에서
 /* ========== 그리기 ========== */
 const tile=(i,y,v)=>{const w=W+16,h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h;k<H;k+=h)c.drawImage(i,-8,k-1,w,h+2)};
 const SR=Array.from({length:70},(_,i)=>[(i*97.31)%W,(i*61.73)%(H+20),.5+(i*37%100)/70]);
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;tile(I.space,now,26*v);c.fillStyle=s.c;c.fillRect(-20,-20,W+40,H+40);
+function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;tile(I.space,now,26*v);c.fillStyle=s.c;c.fillRect(-20,-20,W+40,H+40);g.base();
  c.globalAlpha=1;for(const[x,y,z]of SR){const Y=(y+now*46*z*v)%(H+20)-10,l=z>1.6?7*v:z;c.fillStyle=z>1.6?'rgba(190,230,255,.55)':`rgba(230,240,255,${.35+.3*sin(now*2+x)})`;c.fillRect(x,Y,z*.8,l)}}
 function clouds(){for(const h of hz)if(h.k=='w'){const u=min(1,h.t/h.T,(h.T+h.hold-h.t)*3);spin(h.x,h.y,max(0,u))}}
 function spin(x,y,u){if(u<=0)return;c.globalCompositeOperation='lighter';put(G.vio,x,y,100*u,.55);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.scale(u,u);for(let i=0;i<5;i++){c.globalAlpha=.75-i*.12;c.strokeStyle=i%2?'#d88aff':'#7a4aff';c.lineWidth=3.4-i*.5;const r=22+i*15;c.beginPath();c.arc(0,0,r,g.t*(5-i*.7)+i,g.t*(5-i*.7)+i+4.1);c.stroke()}c.globalAlpha=1;c.fillStyle='#030108';c.beginPath();c.arc(0,0,17,0,T);c.fill();c.strokeStyle='#ffd9a0';c.lineWidth=1.8;c.stroke();c.restore();c.globalAlpha=1}
@@ -198,7 +198,7 @@ const LINES={intro:{haram:[['haram','와, 별이 발밑에도 있어! {n}, 이�
  end:{haram:[['boss','따뜻하구나… 잊고 있던 하늘의 빛이다. 고맙다, 어린 나여.'],['haram','들었지? 이제 미래의 미르도 우리랑 같이 나는 거야!'],['ara','시간이 다시 흐르기 시작했어. 고대도, 1945년도, 이 별들도.']],ara:[['boss','따뜻하구나… 잊고 있던 하늘의 빛이다. 고맙다, 어린 나여.'],['ara','시간이 다시 흐르기 시작했어. 고대도, 1945년도, 이 별들도.'],['haram','그럼 돌아가자! 미르가 배고프대!']]}};
 return{ST,WP,info:{title:'3장 별들의 바다',mid:'방어 정거장',boss:'심연의 눈',LINES,warn:'거대한 시선이 느껴진다',hm:1.1,bgm:'bgm3',bb:'boss3',pic:'abyss',midPic:'stn',craft:'star',
   xy:[0,[60,350],[150,374],[246,356],[306,296],[214,264],[122,286],[46,232],[104,168],[208,178],[284,92]]},
- kit:{coin:'dust',cn:'별가루',food:{pearl:'cell',peach:'bot'},sp:['hole','clone'],part:'별의 조각을',grow:'강해질'},
+ kit:{coin:'dust',cn:'금화',food:{pearl:'cell',peach:'bot'},sp:['hole','clone'],part:'별의 조각을',grow:'강해질'},
  ATK:{well(e,h){well(g.P.x+(g.P.x<180?80:-80),g.P.y-70);later(e,h?5:4,.55,i=>ring(e.x,e.y,12,108,i%2?'bo':'bv',i*.2));return 3},lines(e,h){hline(g.P.y);later(e,h?3:2,.5,()=>hline(210+R()*350));return h?2.3:2.5},spokes(e,h){spokes(e,{n:h?4:3,a:PI/2+PI/(h?4:3),va:(R()<.5?1:-1)*.38,hold:2.3,r0:30});return 3.7},
   rocks(e,h){later(e,h?9:7,.2,()=>add('rk',24+R()*312,-50,{vv:170+R()*90}));return 2.6}},
  DEF,KEY,AI,IC,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,drawB,over,escort,hz:()=>hz,get hole(){return hole}}};
