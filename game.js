@@ -292,8 +292,8 @@ function fire(dt){P.shot-=dt*(P.fuel>0?1.6:1)*PL.val.rate();const x=P.x,y=P.y-sc
  while(P.shot<=0){
   if(WP[P.wp].f){WP[P.wp].f(x,y,L,D);continue}
   if(P.wp=='fire'){P.shot+=.1;const n=L<3?1:L<5?2:3;for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*17,y,vx:o*46+(R()-.5)*26,vy:-560,d:D*.1/n,r:9+L*.9+rank*.6,l:1.1,L:1.1,k:'fire',g:G.f0})}FX.fire()}
-  else if(P.wp=='ice'){P.shot+=.15;const n=1+ceil(L/2);for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*15,y:y+abs(o)*9,vx:o*10,vy:-720,d:D*.15*.86/n,r:7,l:1,L:1,k:'ice',g:G.ice,p:3,hit:new Set})}FX.ice()}
-  else if(P.wp=='frost'){P.shot+=.15;const n=1+ceil(L/2);for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*17,y:y+abs(o)*9,vx:o*14,vy:-700,d:D*.15*.86/n,r:8,l:1,L:1,k:'ice',fz:1,g:G.ice,p:3,hit:new Set})}FX.ice()}
+  else if(P.wp=='ice'){P.shot+=.15;const n=[2,3,3,4,5][L-1];for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*15,y:y+abs(o)*9,vx:o*10,vy:-720,d:D*.15*.86/n,r:7,l:1,L:1,k:'ice',kb:(1+ceil(L/2))/n,g:G.ice,p:3,hit:new Set})}FX.ice()}
+  else if(P.wp=='frost'){P.shot+=.15;const n=[2,3,3,4,5][L-1];for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*17,y:y+abs(o)*9,vx:o*14,vy:-700,d:D*.15*.86/n,r:8,l:1,L:1,k:'ice',fz:1,kb:(1+ceil(L/2))/n,g:G.ice,p:3,hit:new Set})}FX.ice()}
   else if(P.wp=='mist'){P.shot+=.2;const n=L<3?1:L<5?2:3;for(let i=0;i<n;i++){const o=i-(n-1)/2;fb.push({x:x+o*26,y,vx:o*52+(R()-.5)*30,vy:-430,d:D*.2*.55/n,r:15+L,l:1.25,L:1.25,k:'mist',g:G.psn,p:99,hit:new Set,a:R()*T})}FX.mist()}
   else if(P.wp=='bolt'){P.shot+=.2;let a=null,m=1e9;const hit=[];for(const e of en)if(!e.dead&&e.y>-10-UP*.6&&e.y<P.y+30){const q=hypot(e.x-x,(e.y-y)*.8);if(q<m){m=q;a=e}}
    let px=x,py=y;if(boss){const q=hypot(boss.x-x,boss.y-y);if(q<m&&boss.md!='in'){a=null;boss.oy=10;hit.push(boss);hurtB(D*.2*.8,boss.x+(R()-.5)*30,boss.y+20,G.bolt);HR.hit(boss,D*.2*.8)}}
