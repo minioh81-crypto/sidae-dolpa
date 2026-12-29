@@ -295,7 +295,7 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
  const kx=(key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0),ky=(key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0);P.tx=cl(P.tx+kx*290*dt,22,W-22);P.ty=cl(P.ty+ky*290*dt,90,H-46);
  if(P.stun>0){P.tx=P.x;P.ty=P.y}const ox=P.x;P.x+=(P.tx-P.x)*min(1,dt*15);P.y+=(P.ty-P.y)*min(1,dt*(t<1.5?4:15));P.vx=lerp(P.vx,(P.x-ox)/max(dt,.001),min(1,dt*12));P.roll=lerp(P.roll,cl(P.vx/330,-1,1)*.72,min(1,dt*9));
  for(const k of['inv','cd','big','mag','fuel'])P[k]=max(0,P[k]-dt);P.rec=max(0,P.rec-dt*9);P.ct-=dt;if(P.ct<=0)P.combo=0;if(P.dodge>0)P.dodge=max(0,P.dodge-dt/(P.dk?.62:.8));if((who=='ara'||P.sc<1e8&&WR.match()=='sera')&&!P.sh){P.sc-=dt;if(P.sc<=0){P.sh=1;FX.ready()}}if(P.ult>=100&&!P.rd){P.rd=true;FX.ready()}
- const f=S=='play'&&P.dodge<=0&&t>1&&!P.out&&!(P.stun>0)&&!AK.m?.quiet;flame(f&&P.wp=='fire');if(f){fire(dt);P.rec=max(P.rec,.6)}C2.tick(dt);C3.tick(dt);AR.tick(dt);SC.tick(dt);SB.tick(dt);SK.tick(dt);IT.tick(dt);HR.tick(dt);HN.tick(dt);PL.tick(dt);if(S=='perk')return;if(AK.m){AK.step(dt);if(AK.m?.quiet)fb=[]}
+ const f=S=='play'&&P.dodge<=0&&t>1&&!P.out&&!(P.stun>0)&&!AK.m?.quiet;flame(f&&P.wp=='fire');if(f){fire(dt);P.rec=max(P.rec,.6)}C2.tick(dt);C3.tick(dt);AR.tick(dt);SC.tick(dt);SB.tick(dt);SK.tick(dt);IT.tick(dt);HR.tick(dt);HN.tick(dt);PL.tick(dt);if(AK.m){AK.step(dt);if(AK.m?.quiet)fb=[]}
  UL.tick(dt);
  // 등장과 끝
  pr=cl((wi/wv.length-.2)/.7,0,1);CM=CM0*(1-(.28-.014*N)*pr);
@@ -431,7 +431,7 @@ Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,SB.AI);Object.assign(SB.ATK,
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */
 Object.assign(GX,{base(){if(P&&!['title','load','map','board'].includes(S))IT.base()},drop,food,wpNow:()=>CR[cr].wp.indexOf(P.wp)});
 const PL=PLUS({gx:GX,craft:(k,r)=>model(k,r),get ps(){return ps},W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale,stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(HO.on())HO.draw();else if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
- get X(){return X},get P(){return P},get S(){return S},set S(v){S=v;if(v=='perk')flame(false)},get t(){return t},get ch(){return ch},get boss(){return S=='bossdie'?null:boss},get en(){return en},get fb(){return fb},get fx(){return fx},get wv(){return[wi,wv.length]},get half(){return!!half()},get ed(){return ed}});
+ get X(){return X},get P(){return P},get S(){return S},set S(v){S=v},get t(){return t},get ch(){return ch},get boss(){return S=='bossdie'?null:boss},get en(){return en},get fb(){return fb},get fx(){return fx},get wv(){return[wi,wv.length]},get half(){return!!half()},get ed(){return ed}});
 Object.assign(DEF,PL.RS.DEF);Object.assign(C2.AI,PL.RS.AI);
 let EP=null;
 
