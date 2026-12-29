@@ -108,7 +108,7 @@ const claim=()=>{if(!due())return;const p=GIFT[D.at.n%7];D.at={n:D.at.n+1,d:g.X.
 
 /* ========== 축하 창과 알림 ========== */
 let Q=[],up=null;
-const pop=o=>{Q.push(o)},calm=()=>['map','clear','over','title'].includes(g.S);
+const pop=o=>{Q.push(o);if(o.now)later(60)},calm=()=>['map','clear','over','title'].includes(g.S);
 function pump(){if(up||!Q.length||!calm())return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button></div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};$('px-ok').focus({preventScroll:true})}
 function close(){up=null;$('px').classList.remove('on')}
 const later=ms=>setTimeout(pump,ms);

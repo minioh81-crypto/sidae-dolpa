@@ -101,11 +101,13 @@
 
 ## 홈 화면
 
-모험을 시작하면 장마다 다른 홈이 열립니다. 1장은 용의 큰 둥지, 2장은 군부대 격납고, 3장은 우주 터미널입니다. 놓인 물건을 눌러 강화, 상점, 기록으로 가고, 가운데 기체를 눌러 기체를 바꾸고, 출격을 누르면 스테이지 지도가 열립니다.
+모험을 시작하면 장마다 다른 마을이 열립니다. 1장은 용의 성 마을, 2장은 산속 비밀 기지, 3장은 별의 도시입니다. 건물을 눌러 강화(대장간), 상점, 업적, 조종사 성장(마탑), 게임장(보스 재도전과 끝없는 비행), 뽑기로 갑니다. 뽑기(`gacha.js`)는 게임 금화만 쓰고 확률을 화면에 보여 줍니다. 뒤쪽의 둥지, 격납고, 정박장을 누르면 고른 기체가 있는 장면이 열리고, 거기서 기체를 바꿉니다. 출격을 누르면 스테이지 지도가 열립니다.
 
 그 장의 스테이지를 3개, 6개, 10개 돌파할 때마다 홈이 다음 단계로 커집니다(`home.js`의 `STEP`). 장소 이름과 버튼 자리는 `HM` 표에 있습니다. 움직이는 풍경과 기체(엎드리기, 날아올라 한 바퀴 돌기, 번개, 탐조등, 오가는 우주선)는 `scene.js`가 1초에 30번 그립니다.
 
-그림은 세 겹입니다. 하늘 `img/sky<장>.webp`는 `tools/make_sky.py`, 앞 풍경 `img/home<장><단계>.webp`와 번개 빛 `img/bolt<단계>.webp`는 `tools/make_home.py`(pip으로 받은 bpy)로 그리고 `tools/finish_home.py`로 저장합니다. `make_home.py`의 `CAM`과 `scene.js`의 카메라 값은 같아야 기체가 제자리에 앉습니다.
+마을 전체 그림 `img/town<장><단계>.webp`는 `tools/make_town.py`로 그리고 `tools/finish_town.py`로 다듬습니다. 뽑기 화면의 배경 `img/draw<장>.webp`는 같은 도구에 `crop`을 붙여 그립니다. 건물 자리는 `make_town.py`의 `at(화면 x, y)`와 `home.js`의 `HM`이 같아야 합니다.
+
+둥지 쪽 그림은 세 겹입니다. 하늘 `img/sky<장>.webp`는 `tools/make_sky.py`, 앞 풍경 `img/home<장><단계>.webp`는 1장 둥지는 `tools/make_nest.py`, 2장과 3장은 `tools/make_home.py`(pip으로 받은 bpy)로 그리고, 번개 빛 `img/bolt<단계>.webp`와 용보다 앞에 놓이는 둥지 앞쪽 `img/nest<단계>.webp`는 `make_nest.py`의 `flash`, `front`로 그려 `tools/finish_home.py`로 저장합니다. `make_home.py`의 `CAM`과 `scene.js`의 카메라 값은 같아야 기체가 제자리에 앉습니다.
 
 ## 상점과 옷장
 

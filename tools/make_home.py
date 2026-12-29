@@ -7,7 +7,7 @@ from mathutils import Vector,noise
 import os
 which,LV,out=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3];IMG=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../img/')
 SMP=int(sys.argv[4]) if len(sys.argv)>4 else 32; WID=int(sys.argv[5]) if len(sys.argv)>5 else 720
-FLASH='flash' in sys.argv;CAM=((0,-12.7,4.2),math.radians(11.3),424)
+CAM=((0,-12.7,4.2),math.radians(11.3),424)
 random.seed(7+which);R=random.uniform
 bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;D=bpy.data
 def link(o):S.collection.objects.link(o);return o
@@ -80,116 +80,6 @@ def coins(x,y,z,n,rad,m,h=.7):
         a=R(0,2*pi);r=rad*math.sqrt(R(0,1));zz=z+h*(1-r/rad)*R(.7,1)
         cyl(x+cos(a)*r,y+sin(a)*r,zz,.13,.035,m,v=16,bev=0,rot=(R(-.7,.7),R(-.7,.7),0))
 gold=mat('e8b04a','ffd98a',.25,1,6,.05)
-
-def nest():
-    world((.13,.16,.26),.8);sun(1.5,(.62,.72,1),(-48,18,0));sun(1.1,(1,.72,.5),(52,-38,0));sun(.5,(.6,.7,1),(30,40,0))
-    # 구름 바다와 큰 산
-    cl=mat('2b3142','6d7690',1,0,.09,1.0);bpy.ops.mesh.primitive_grid_add(x_subdivisions=160,y_subdivisions=160,size=1,location=(0,0,0));o=bpy.context.object
-    for v in o.data.vertices:
-        x,y=v.co.x*190,v.co.y*150+80;v.co=(x,y,-9+3.2*noise.fractal(Vector((x*.07,y*.07,2)),.9,2,6))
-    fin(o,cl,0,True)
-    rk=mat('1b1b22','4d4c55',.95,0,.35,1.0);nt=rk.node_tree;N=nt.nodes;Lk=nt.links;bs=N['Principled BSDF'];old=bs.inputs['Base Color'].links[0].from_socket
-    geo=N.new('ShaderNodeNewGeometry');sp=N.new('ShaderNodeSeparateXYZ');Lk.new(geo.outputs['Normal'],sp.inputs[0]);rp=N.new('ShaderNodeValToRGB');rp.color_ramp.elements[0].position=.62;rp.color_ramp.elements[1].position=.8;Lk.new(sp.outputs[2],rp.inputs[0]);mx=N.new('ShaderNodeMixRGB');Lk.new(rp.outputs[0],mx.inputs[0]);Lk.new(old,mx.inputs[1]);mx.inputs[2].default_value=(.42,.48,.62,1);Lk.new(mx.outputs[0],bs.inputs['Base Color'])
-    def mount(X,Y,w,h,seed,m=rk,res=230):
-        bpy.ops.mesh.primitive_grid_add(x_subdivisions=res,y_subdivisions=res,size=1,location=(0,0,0));o=bpy.context.object
-        for v in o.data.vertices:
-            x,y=v.co.x*2,v.co.y*2;d=math.hypot(x*(1+.25*noise.noise(Vector((x*2,y*2,seed)))),y);e=max(0,1-d);q=noise.ridged_multi_fractal(Vector((x*2.1+seed,y*2.1,seed)),.95,2.1,7,1,2)
-            v.co=(X+x*w,Y+y*w*.8,-10+h*(e**1.35)*(.62+.24*q)+h*.05*q*min(1,e*4))
-        return fin(o,m,0,True)
-    mount(3,74,46,46,3.1);mount(-34,92,34,30,7.7);mount(41,86,30,27,12.3);mount(-17,52,15,15,5.2);mount(27,48,13,12,9.4)
-    rock=mat('2e2c2b','6d655a',.9,0,1.1,.9);moss=mat('28331c','5d6b34',.95,0,3,.9)
-    # 절벽 꼭대기
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=170,y_subdivisions=210,size=1,location=(0,0,0));g=bpy.context.object
-    for v in g.data.vertices:
-        x,y=v.co.x*26,v.co.y*24-2.5;rr=math.hypot(x/9.6,(y+2.5)/8.6);e=1+.16*noise.noise(Vector((x*.5,y*.5,3)))+.07*noise.noise(Vector((x*1.7,y*1.7,8)))
-        z=.16*noise.fractal(Vector((x*.8,y*.8,0)),1,2,5)+.1*noise.noise(Vector((x*2.2,y*2.2,1)))
-        if rr>e:z-=min(14,((rr-e)*26)**.9)+.5*abs(noise.noise(Vector((x,y,5))))
-        v.co=(x,y,z)
-    fin(g,rock,0,True);q=mat('3a3f2a','5f5a4a',.95,0,1.7,.8)
-    for i in range(46):
-        a=R(0,2*pi);k=R(.9,1.02);ball(cos(a)*9.0*k,sin(a)*8.0*k-2.5,R(-.2,.1),R(.25,.75),rock,(1,R(.7,1.2),R(.6,1.1)),.55,3,i)
-    # 풀과 잔돌
-    gp=[]
-    for i in range([200,380,560,680][LV-1]):
-        a=R(0,2*pi);k=R(.35,1.0);x,y=cos(a)*9.2*k,sin(a)*8.2*k-2.5
-        if math.hypot(x,y)<4.6:continue
-        for j in range(6):
-            b=R(0,2*pi);h=R(.15,.42);gp.append([(x,y,-.05,.028),(x+cos(b)*.07,y+sin(b)*.07,h*.6,.02),(x+cos(b)*.2,y+sin(b)*.2,h,.004)])
-    tube(gp,mat('38451f','7d8a44',.8,0,2,.1),1)
-    for i in range(170):
-        a=R(0,2*pi);k=R(.35,1.0);x,y=cos(a)*9.2*k,sin(a)*8.2*k-2.5
-        if math.hypot(x,y)>4.5:ball(x,y,.0,R(.05,.2),rock,(1,R(.7,1.2),.7),.4,2,i)
-    for i in range(0):
-        x,y=0,0;cyl(x*.55+.1*sin(i),y,-.02,R(.28,.42),.12,mat('4a4640','857d70',.85,0,3,.7),None,7,.04,(0,0,R(0,3)),False)
-    # 둥지
-    ns=[.8,.91,1,1][LV-1]
-    ws=[mat('2c1d12','5a3e24',.85,0,5,.8),mat('4a3018','8a6236',.85,0,5,.8),mat('6e5230','b08a50',.8,0,6,.6)]
-    for wi,wm in enumerate(ws):
-        ps=[]
-        for i in range(int([260,220,130][wi]*[.42,.75,1,1][LV-1])):
-            t=R(0,2*pi);ph=R(-.5,pi+.3);rad=3.55*ns+.72*cos(ph)*R(.6,1.1);z=.25+[.4,.65,.85,1.0][LV-1]*max(-.2,sin(ph))*R(.5,1.1);ln=R(.35,1.0);dr=R(-.55,.55);dz=R(-.25,.45);th=[R(.07,.13),R(.05,.09),R(.025,.045)][wi];pts=[]
-            for j in range(9):
-                u=j/8-.5;a=t+u*ln;r=rad+u*dr+.05*sin(j*1.9+i);pts.append((cos(a)*r,sin(a)*r*1.0,z+u*dz+.04*cos(j*2.3+i),th*(1.1-1.0*abs(u))))
-            ps.append(pts)
-        tube(ps,wm)
-    ball(0,0,-.1,3.2*ns,mat('3a2c18','7d6234',.95,0,4,1),(1,1,.13),.12,5)
-    st=[]
-    for i in range(700):
-        a=R(0,2*pi);r=3.0*ns*math.sqrt(R(0,1));b=R(0,2*pi);l=R(.25,.6);x,y=cos(a)*r,sin(a)*r;z=.34*(1-(r/3.3)**2)+.05;st.append([(x,y,z,.012),(x+cos(b)*l/2,y+sin(b)*l/2,z+.07,.016),(x+cos(b)*l,y+sin(b)*l,z,.006)])
-    tube(st,mat('a07c3c','dcb869',.8,0,6,.2),1)
-    # 알
-    if LV>2:
-     for i,(x,y,c1,c2) in enumerate([(-2.35,-1.75,'1f6b3a','7fd08a'),(-1.75,-2.2,'5a8fb8','cfeaff'),(-2.5,-1.1,'3a2358','8a5ac0')]):
-        ball(x,y,.75,.36,mat(c1,c2,.3,0,7,.3),(.82,.82,1.12),0,4)
-    stn0=mat('4d4a45','857f74',.85,0,3,.6);red0=mat('6d1412','a52a1e',.8,0,9,.25)
-    # 화로 (강화)
-    X,Y=-4.9,3.5;dk=mat('1c1b1c','3a3532',.75,.2,4,.7);fire=mat('ff8410',emit=2.6)
-    cyl(X,Y,0,1.0,.35,rock,.9,10,.05);cyl(X,Y,.35,.45,.55,dk,.7,12,.04);cyl(X,Y,.9,.72,.4,dk,.98,24,.04);tor(X,Y,1.3,.97,.08,gold)
-    for i in range(34):
-        a=R(0,2*pi);r=.8*math.sqrt(R(0,1));ball(X+cos(a)*r,Y+sin(a)*r,1.24+R(0,.14),R(.09,.17),fire if i%3 else dk,(1,1,1),.5,2,i)
-    fl=mat('ffa826',emit=3)
-    for i in range(9):
-        a=R(0,2*pi);r=R(0,.42);h=R(.6,1.35);tube([[(X+cos(a)*r+.1*sin(j*1.4+i),Y+sin(a)*r+.1*cos(j*1.1+i),1.3+h*j/8,.14*(1-j/8)**.8+.002) for j in range(9)]],fl)
-    lamp(X,Y,2.6,300,(1,.45,.13),.5)
-    box(X+1.55,Y-.5,0,.5,.5,.5,ws[0],.3);box(X+1.55,Y-.5,.5,.42,.95,.25,dk,.3);cyl(X+1.72,Y+.02,.55,.14,.45,dk,.02,16,0,(-1.35,0,.3))
-    # 보물 천막 (상점)
-    X,Y=4.95,3.9;red=mat('6d1412','a52a1e',.8,0,9,.25)
-    if LV>1:
-     for dx,dy in((-1,-.75),(1,-.75),(-1,.75),(1,.75)):tube([[(X+dx,Y+dy,0,.07),(X+dx,Y+dy,1.9,.06)]],ws[1])
-    if LV>1:
-     bpy.ops.mesh.primitive_cone_add(vertices=4,radius1=1.9,radius2=.02,depth=.95,location=(X,Y+.1,2.3),rotation=(0,0,pi/4));fin(bpy.context.object,red,.03);bpy.context.object.scale=(1,.8,1)
-     tube([[(X,Y+.1,2.8,.05),(X+a*1.34,Y+.1+b*1.07,1.84,.05)] for a in(-1,1) for b in(-1,1)]+[[(X+a*1.34,Y+.1+b*1.07,1.84,.05),(X+c*1.34,Y+.1+d*1.07,1.84,.05)] for a,b,c,d in((-1,-1,1,-1),(-1,1,1,1),(-1,-1,-1,1),(1,-1,1,1))],gold)
-     ball(X,Y+.1,2.85,.14,gold);[ball(X+dx*1.3,Y+.1+dy*1.05,1.82,.09,gold) for dx in(-1,1) for dy in(-1,1)]
-    box(X-.1,Y-1.15,0,1.15,.7,.55,ws[1],.12,.05);box(X-.1,Y-1.15,.2,1.2,.74,.09,gold,.12,.02)
-    coins(X-.1,Y-1.15,.55,[14,40,70,90][LV-1],.45,gold,[.05,.2,.35,.5][LV-1])
-    if LV>1:coins(X+.75,Y-1.6,.0,[0,25,55,120][LV-1],[0,.45,.6,.85][LV-1],gold,[0,.2,.4,.7][LV-1])
-    if LV>2:coins(X-1.05,Y-1.65,0,[0,0,24,70][LV-1],.5,gold,.3)
-    lamp(X,Y-.6,1.5,110,(1,.72,.35),.25);ball(X-.85,Y-1.0,1.45,.13,mat('ffc060',emit=14))
-    if LV>2: # 등불과 소나무 화분, 깃발
-        for x,y in((-5.0,-1.2),(5.3,-.6),(-2.6,-4.9)):
-            box(x,y,-.05,.55,.55,.35,stn0,.2,.05);cyl(x,y,.3,.12,.55,stn0);box(x,y,.85,.42,.42,.36,mat('ff9a2c',emit=1.8),.2,.03);cyl(x,y,1.2,.46,.24,stn0,.06,4,.02,(0,0,pi/4+.2),False);lamp(x,y-.45,1.3,26,(1,.62,.28),.15)
-        for x,y in((-3.3,5.2),(3.1,5.2)):
-            tube([[(x,y,0,.06),(x,y,3.0,.05)]],ws[1]);ball(x,y,3.05,.12,gold);b=box(x+.36,y,1.35,.62,.03,1.55,red0,0,.01,radians(-8));box(x+.36,y-.03,1.3,.62,.03,.08,gold,0,0,radians(-8))
-    if LV>3: # 금빛으로 엮은 둥지, 용 기둥, 여의주
-        ps=[]
-        for i in range(64):
-            t=R(0,2*pi);ph=R(.2,pi-.2);rad=3.55+.78*cos(ph);z=.42+1.0*sin(ph);ln=R(.5,1.1);ps.append([(cos(t+(j/8-.5)*ln)*(rad+.06*sin(j+i)),sin(t+(j/8-.5)*ln)*(rad+.06*sin(j+i)),z+.05*cos(j*2+i),.05*(1.15-1.0*abs(j/8-.5)*2)) for j in range(9)])
-        tube(ps,gold)
-        for i in range(8):
-            t=i*pi/4+pi/8;x,y=cos(t)*3.65,sin(t)*3.65;ball(x,y,1.5,.2,mat(['ff5a3a','4ad0ff','7dff8a','c78aff'][i%4],emit=.8));tor(x,y,1.42,.22,.05,gold)
-        for x in(-1.9,1.9):
-            y=5.4;cyl(x,y,0,.5,.3,stn0,None,8,.05,smooth=False);cyl(x,y,.3,.27,2.5,stn0);tube([[(x+cos(j*.55)*.34,y+sin(j*.55)*.34,.35+j*.055,.09*(1-.5*j/42)) for j in range(43)]],gold);ball(x,y,3.0,.3,mat('ffb23a',emit=1.2));tor(x,y,2.82,.27,.06,gold);lamp(x,y-.6,3.3,60,(1,.75,.4),.3)
-    # 기록비
-    X,Y=2.75,-4.0;stn=mat('55524c','8b857a',.85,0,3,.7);glow=mat('ffb03a',emit=2.2)
-    box(X,Y,0,2.0,1.1,.3,stn,-.12,.08);box(X,Y+.12,.3,1.45,.42,2.0,stn,-.12,.12,radians(-10))
-    from mathutils import Matrix
-    import os
-    for j,(w,sz) in enumerate((('비',.62),('행',.62),('록',.62))):
-        cu=D.curves.new('t','FONT');cu.body=w;cu.size=sz;cu.extrude=.03;cu.align_x='CENTER';cu.align_y='CENTER'
-        p=os.environ.get('HOME_FONT','')and os.environ['HOME_FONT']+f'/font-{j}.ttf' # 비, 행, 록 글자가 든 글꼴
-        if p:cu.font=D.fonts.load(p)
-        cu.materials.append(glow);o=link(D.objects.new('t',cu));o.matrix_world=Matrix.Translation((X,Y+.12,1.3))@Matrix.Rotation(-.12,4,'Z')@Matrix.Rotation(radians(-10),4,'X')@Matrix.Translation((0,-.23,(1-j)*.6))@Matrix.Rotation(pi/2,4,'X')
-    lamp(X,Y-1,1.5,45,(1,.7,.3),.3);[ (cyl(X+dx,Y-.62,.3,.07,.22,mat('e8dcc0',rough=.5)),ball(X+dx,Y-.62,.6,.05,fl,(1,1,1.7))) for dx in(-.75,.8)]
 
 def hangar():
     world((.15,.17,.25),.75);sun(1.3,(.60,.70,1),(38,35,0));sun(1.2,(1,.62,.38),(-68,-28,0))
@@ -306,14 +196,6 @@ def hangar():
         for k in(-.32,.32):box(X+a+k*w*cos(rz),Y+b+k*w*sin(rz),z-.005,.08,w*.78+.05,h+.03,dk if z or a<0 else stl,rz,.01)
     for i in range([0,3,6,6][LV-1]):cyl(X-1.25+i*.17,Y-1.35-.02*i,0,.065,.38,gold,v=16);cyl(X-1.25+i*.17,Y-1.35-.02*i,.38,.065,.16,mat('a05a28','c87a3c',.3,1),.01,16,0)
     lamp(X-.2,Y-.6,2.6,120,(1,.78,.45),.2)
-    # 작전 칠판 (기록)
-    X,Y=2.95,-3.9;box(X,Y+.1,.45,1.9,.1,1.5,wood,-.18,.03,radians(-14));box(X,Y+.045,.55,1.7,.05,1.3,mat('c9b68a','e2d3a8',.9,0,2,.1),-.18,.01,radians(-14))
-    for s in(-.8,.8):box(X+s,Y+.15,0,.09,.09,1.2,wood,-.18)
-    pr=mat('c62d1e');pts=[(-.6,.2),(-.25,.55),(.1,.35),(.5,.85)]
-    tube([[(X+a*cos(-.18)+.0,Y-.04+a*sin(-.18)+(b-.6)*.25,.62+b*1.0,.022) for a,b in pts]],pr)
-    for a,b in pts:ball(X+a*cos(-.18),Y-.07+a*sin(-.18)+(b-.6)*.25,.62+b,.065,pr)
-    box(X,Y-.95,0,1.5,.55,.55,olive,-.18,.04);[ (cyl(X-.45+i*.42,Y-.98-.07*i,.55,.14,.03,gold,v=20),box(X-.45+i*.42,Y-.8-.07*i,.55,.11,.22,.02,[pr,mat('2f4f8a'),olive][i],-.18,0)) for i in range(3)]
-    lamp(X-.2,Y-1.1,2.6,85,(1,.8,.5),.2)
     # 천장 등
 
 def station():
@@ -390,13 +272,6 @@ def station():
     for a,b,z,w,rz,m in((-.45,.45,.08,1.15,0,wh),(.7,.5,.08,.95,.1,nv),(-.35,.5,.95,.85,.15,org),(.55,-.75,.08,.95,-.12,wh))[:LV+1]:
         h=w*.74;box(X+a,Y+b,z,w,w*.85,h,m,rz,.07);box(X+a,Y+b,z+h*.42,w+.03,w*.85+.03,.07,cy if m!=org else gd,rz,.01);box(X+a,Y+b,z+h,w*.5,w*.4,.04,gy,rz,.02)
     cyl(X-.65,Y-.75,.08,.42,.1,gy);ball(X-.65,Y-.75,.75,.25,mat('ffd070',emit=5),(1,1,1.3),0,1);lamp(X-.5,Y-1,1.5,55,(1,.8,.45),.2)
-    # 기록 홀로그램
-    X,Y=2.95,-3.9;cyl(X,Y,.08,.75,.28,gy,.6,8,.04,smooth=False);tor(X,Y,.36,.55,.04,cy)
-    h=mat('5ff0ff',emit=1.6);h.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.34;box(X,Y+.1,.75,1.75,.02,1.15,h,0,0,radians(-18))
-    L=mat('d6fbff',emit=5)
-    for i,w in enumerate((1.3,.95,1.15,.7)):box(X-.72+w/2,Y-.02+(1.62-i*.24-1.33)*.32,1.62-i*.24,w,.03,.07,L,0,0,radians(-18))
-    for i in range(3):ball(X-.45+i*.45,Y-.17,.86,.09,mat('ffd070',emit=4),(1,.4,1),0,1)
-    lamp(X,Y-.6,1.4,50,(.35,.9,1),.2)
     if LV>2:
         for s in(-1,1):
             for y in(-5.5,-1.5,6.4):tube([[(s*8.2,y,0,.09),(s*8.2,y,2.6,.05)]],wh);ball(s*8.2,y,2.7,.16,wb)
@@ -409,14 +284,7 @@ def station():
         for s in(-1,1):
             x=s*3.4;y=6.6;cyl(x,y,0,.34,.3,gy);cyl(x,y,.3,.16,1.5,gd,.1);ball(x,y,2.1,.32,mat('8ff2ff',emit=5));tor(x,y,2.1,.5,.04,gd,(.6,s*.4,0));lamp(x,y-.6,2.3,60,(.4,.9,1),.2)
 
-[nest,hangar,station][which-1]()
-if FLASH: # 번개 빛만: 다른 빛을 모두 끄고 산 뒤에서 비춘다
-    S.world.node_tree.nodes['Background'].inputs[1].default_value=0
-    for o in D.objects:
-        if o.type=='LIGHT':o.hide_render=True
-    for m in D.materials:
-        if m.node_tree and 'Principled BSDF' in m.node_tree.nodes:m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=0
-    sun(9,(.72,.80,1),(-62,-24,0));sun(3,(.6,.72,1),(-40,38,0))
+[None,hangar,station][which-1]() # 1장 둥지는 make_nest.py
 cam=D.cameras.new('cam');co=link(D.objects.new('cam',cam));S.camera=co;cam.clip_end=900;co.location=CAM[0];co.rotation_euler=(pi/2-CAM[1],0,0);cam.sensor_fit='HORIZONTAL';cam.angle=2*math.atan(180/CAM[2])
 S.render.film_transparent=True;S.render.image_settings.color_mode='RGBA'
 S.render.engine='CYCLES';c=S.cycles;c.samples=SMP;c.use_adaptive_sampling=True;c.use_denoising=True;c.max_bounces=5;c.transparent_max_bounces=8;c.sample_clamp_indirect=4
