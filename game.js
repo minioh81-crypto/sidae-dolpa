@@ -584,7 +584,7 @@ $('dfr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){df=+b
 $('mgo').onclick=()=>{audio();FX.btn();start(sel,0,1)};$('mu2').onclick=()=>{audio();FX.btn();shop()};$('hm').onclick=()=>{audio();FX.btn();home()};
 function shop(){S='map';NAV.go('craft.up')}
 /* ========== 뽑기 (gacha.js) ========== */
-const GC=GACHA({get vil(){return VL},I,wear:WR,FX,save,show:id=>show(id),btn(){audio();FX.btn()},get ch(){return at||ch},get gold(){return gold},set gold(v){gold=v},
+const GC=GACHA({get vil(){return VL},G,pic,snd,buzz:vib,whoosh(k){noise(.6,170,620,.1*k,'lowpass',1.2)},I,wear:WR,FX,save,show:id=>show(id),btn(){audio();FX.btn()},get ch(){return at||ch},get gold(){return gold},set gold(v){gold=v},
  shards:()=>[['heuk',1,frag],['byeo',2,frag2],['come',3,frag3]].map(([id,c,v])=>({id,n:CR[id].n,open:openC(c),v:min(NEED,v),max:NEED,add(){c==1?frag++:c==2?frag2++:frag3++}}))});
 /* ========== 홈 화면: 둥지, 격납고, 정거장 (home.js) ========== */
 const FN=FINAL({W,G,I,FX,snd,pic,boom:()=>vib(40),show:id=>show(id),pump:()=>PL.pump(),df:d=>PL.DF[d],gold(n){gold+=n},egg:{pick:n=>PL.BY.pick(n),give:(k,n)=>PL.BY.give(k,n),shard:k=>PL.BY.shard(k)},tick:GC,get flags(){return PL.data.fc}});
