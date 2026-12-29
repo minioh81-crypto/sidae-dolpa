@@ -48,7 +48,9 @@ const thumb=k=>{const v=document.createElement('canvas');v.width=v.height=150;co
 let tab='q',back=null;
 const bar=(v,n)=>`<s><i style="width:${min(1,v/n)*100}%"></i></s>`,num=n=>n.toLocaleString('en-US');
 const row=(id,t,d,v,n,p,got,al=t)=>`<div class="${got?'dn':''}"><b>${t}</b><p>${d?d+' · ':''}${num(min(v,n))}/${num(n)}</p>${bar(v,n)}<button data-get="${id}" id="x-${id}" ${got||v<n?'disabled':''} aria-label="${al} 보상 ${p} ${got?'받음':v<n?'아직':'받기'}">${got?'받음':v<n?p:p+' 받기'}</button></div>`;
-const list=()=>{today();const q=quests();return{q:q.map(([k,n,t,p],i)=>({id:'q'+i,t,v:D.dn[k]||0,n,p,got:!!D.got[i]})),all:{id:'all',t:'오늘 임무 모두 끝내기',v:q.filter(([k,n])=>(D.dn[k]||0)>=n).length,n:3,p:ALL,got:!!D.all},a:ACH.map((q,i)=>{const z=tier(q),j=min(2,z),[k,t,d,n,p]=q;return{id:'a'+i,t:t+`<span class="md">${[0,1,2].map(m=>`<u class="${m<z?'m'+m:''}"></u>`).join('')}</span>`,al:t+' '+TN[j],d:d+['',' · 날개 빛 받기',' · 칭호 받기'][j],v:have(k),n:n[j],p:p[j],got:z>2,key:k+n[j],tt:q[5]}})}};
+// 업적 건물의 단계만큼 보상이 는다
+const more=p=>Math.round(p*g.vil.plus(2));
+const list=()=>{today();const q=quests();return{q:q.map(([k,n,t,p],i)=>({id:'q'+i,t,v:D.dn[k]||0,n,p:more(p),got:!!D.got[i]})),all:{id:'all',t:'오늘 임무 모두 끝내기',v:q.filter(([k,n])=>(D.dn[k]||0)>=n).length,n:3,p:more(ALL),got:!!D.all},a:ACH.map((q,i)=>{const z=tier(q),j=min(2,z),[k,t,d,n,p]=q;return{id:'a'+i,t:t+`<span class="md">${[0,1,2].map(m=>`<u class="${m<z?'m'+m:''}"></u>`).join('')}</span>`,al:t+' '+TN[j],d:d+['',' · 날개 빛 받기',' · 칭호 받기'][j],v:have(k),n:n[j],p:more(p[j]),got:z>2,key:k+n[j],tt:q[5]}})}};
 // 받을 수 있는 임무와 업적 보상을 한 번에 받는다. t 임무(q) 또는 업적(a) 탭. 업적은 여러 단계를 함께 받는다. 출석은 따로 받는다
 let newT=[];const told=()=>{if(newT.length)g.toast(`새 날개 빛${newT.length>1?` ${newT.length}개`:''}`,newT[0]+(newT.length>1?' 등':''));newT=[]};
 const mark=o=>{if(o.id=='all')D.all=1;else if(o.key){D.ach[o.key]=1;const k=ACH[+o.id.slice(1)][0];if(tier(ACH[+o.id.slice(1)])==2){D.tr=D.tr||k;newT.push(g.hon().TRAIL[k][0])}}else D.got[o.id[1]]=1;return o.p},claimAll=t=>{let p=0,n=0;for(let a;(a=pend(t)).length&&n<200;)for(const o of a){p+=mark(o);n++}return[n,p]},

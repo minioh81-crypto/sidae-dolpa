@@ -9,7 +9,8 @@ const num=n=>floor(n).toLocaleString('en-US'),pic=n=>{const i=new Image;i.src='i
 const say=(s,x=180,y=250,l=1.5)=>g.fx.push({x,y,l,s});
 
 /* ========== 상금 ========== 놀이마다 하루 세 번까지 상금이 있다. 그 뒤에는 주운 금화만 받는다 */
-const PAID=3,PAY={run:40,ship:60,day:100},left=k=>{const d=g.day();if(D.w.d!=d)D.w={d};return(k=='day'?1:PAID)-(D.w[k]||0)},prize=k=>{if(left(k)<1)return 0;D.w[k]=(D.w[k]||0)+1;return PAY[k]};
+const pay=k=>Math.round(PAY[k]*g.vil.plus(5)); // 게임장 건물의 단계만큼 는다
+const PAID=3,PAY={run:40,ship:60,day:100},left=k=>{const d=g.day();if(D.w.d!=d)D.w={d};return(k=='day'?1:PAID)-(D.w[k]||0)},prize=k=>{if(left(k)<1)return 0;D.w[k]=(D.w[k]||0)+1;return pay(k)};
 
 /* ========== 오늘의 도전 ========== */
 const CRAFTS=['mir','seol','heuk','hawk','tri','swal','byeo','star','turt','kite','come','rag'];
@@ -105,7 +106,7 @@ function finish(ok){const P=g.P,k=m.k,s=P.score;let nw=0,h,p;const z=ok?prize(k)
 
 /* ========== 게임장 화면의 줄 ========== */
 const row=(k,b,p)=>`<div class="mg"><i class="mp" data-mp="${k}"></i><section><b>${b}</b><p>${p}</p></section><button data-mg="${k}" id="x-mg${k}">도전</button></div>`;
-function rows(){const q=today(),b=best();return`<h3>오늘의 도전</h3>${row('day',`${g.CR[q.cr].n} · ${q.ch}-${q.N} 하늘`,`${q.a[1]}, ${q.b[1]}<br>${b?`오늘 최고 ${num(b)}점`:'90초 점수 겨루기'}${left('day')>0?' · 상금 '+PAY.day:''}`)}
+function rows(){const q=today(),b=best();return`<h3>오늘의 도전</h3>${row('day',`${g.CR[q.cr].n} · ${q.ch}-${q.N} 하늘`,`${q.a[1]}, ${q.b[1]}<br>${b?`오늘 최고 ${num(b)}점`:'90초 점수 겨루기'}${left('day')>0?' · 상금 '+pay('day'):''}`)}
  <h3>미니 게임</h3>${row('run','협곡 질주',`쏘지 않고 1분 피하기<br>${D.run.s?`최고 ${num(D.run.s)}점`:'아직 기록이 없어요'}`)}${row('ship','보물선 추격',`30초 안에 보물선 부수기<br>${D.ship.n?`잡은 보물선 ${D.ship.n}척`:'아직 잡지 못했어요'}`)}`}
 function thumbs(box){for(const i of box.querySelectorAll('[data-mp]')){const k=i.dataset.mp,v=document.createElement('canvas'),x=v.getContext('2d');v.width=v.height=150;i.replaceWith(v);
  const fit=(im,w,h,X=75,Y=75)=>x.drawImage(im,X-w/2,Y-h/2,w,h);const go=()=>{if(k=='ship'){const a=I.ship;fit(a,140,140*a.naturalHeight/a.naturalWidth)}else if(k=='day'){const a=g.I[today().cr+g.art(3,today().cr)],w=a.naturalWidth,h=a.naturalHeight,z=136/max(w,h);fit(a,w*z,h*z)}else{const e=g.era-1;x.drawImage(I.wall,e*RW,0,RW,560,-52,0,105,245);x.save();x.translate(150,0);x.scale(-1,1);x.drawImage(I.wall,e*RW,300,RW,560,-52,0,105,245);x.restore();x.drawImage(I.rock,160,e*160,160,160,48,6,62,62);x.drawImage(I.rock,480,e*160,160,160,62,82,50,50)}};
