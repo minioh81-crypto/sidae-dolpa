@@ -15,7 +15,7 @@ const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d
  별(단계)을 다 채운 능력은 다음 고르기에 진화(색이 바뀐 카드, EV)가 꼭 한 번 나온다. 진화까지 고르면 더 나오지 않고 다른 능력이 그 자리에 나온다. P.pk 값이 m+1이면 진화한 것이다.
  총알을 지우거나 오래 무적이 되거나 무기 아이콘을 끌어당기는 능력은 넣지 않는다 */
 // 카드에서는 e(무엇이)와 v(n)(n단계의 값)으로 '지금 값 ▶ 고른 뒤 값'을 보여 준다
-const ic=(k,d,f='#fffaf0')=>({k,s:`<svg viewBox="4 4 32 32" aria-hidden="true"><path d="${d}" fill="${f}"/></svg>`});
+const ic=(k,d,f='#fffaf0')=>({k,d,f,s:`<svg viewBox="4 4 32 32" aria-hidden="true"><path d="${d}" fill="${f}"/></svg>`});
 const PK={
  atk:{n:'날카로운 힘',m:3,e:'공격력',v:n=>`+${n*6}%`,i:ic('#d8452a','M29,8 L31,11 L18,25 L21,28 L18,31 L14,27 L10,31 L8,29 L12,25 L8,21 L11,18 L14,21Z')},
  rate:{n:'빠른 손',m:3,e:'발사 속도',v:n=>`+${n*6}%`,i:ic('#e8902a','M12,30 L16,10 L20,30Z M21,26 L25,6 L29,26Z')},
@@ -57,11 +57,37 @@ const st=(m,n,x)=>`<s class="stq">${Array.from({length:m},(_,j)=>`<i class="${j<
  card=(k,i,v)=>{const q=PK[k],n=pk(k),o=q.m>8;return`<button data-i="${i}" id="cd-${i}" class="${v?'evo':''}" style="--q:${v?v.k:q.i.k}"><u class="im">${q.i.s}</u><span><b>${(v||q).n}</b>${o?'':st(q.m,n,1)}${v?`<em>진화</em><i>${v.d}</i>`:`${n||o?'':'<em>새 능력</em>'}<i>${q.e}</i><strong>${n||o||k=='crit'?`<small>${q.v(o?0:n)}</small><u></u>`:''}${q.v(o?1:n+1)}</strong>`}</span></button>`},
  // 아래 줄: 지금까지 고른 능력
  mine=()=>{const a=Object.keys(PK).filter(k=>PK[k].m<9&&pk(k));return a.length?`<div class="my"><i>지금 가진 능력</i><p>${a.map(k=>`<span class="${ev(k)?'evo':''}" style="--q:${ev(k)?EV[k].k:PK[k].i.k}"><u class="im">${PK[k].i.s}</u>${ev(k)?'<b>진화</b>':st(PK[k].m,pk(k))}</span>`).join('')}</p></div>`:''};
-let cards=[],at=0,gap=0;                                       // gap 카드가 잇달아 뜨지 않게 두는 사이
-function offer(){const P=g.P,a=Object.keys(PK).filter(k=>!ripe(k)&&!ev(k)&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));for(let i=a.length-1;i>0;i--){const j=floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const up=Object.keys(EV).filter(ripe)[0];cards=a.slice(0,3);if(up){cards.length=min(2,cards.length);cards.splice(floor(R()*(cards.length+1)),0,up)}P.xp-=need(P.xl);P.xl++;gap=4;if(!cards.length)return;
+let cards=[],at=0,gap=0,wait=0,orbs=null,fly=1;                                       // gap 카드가 잇달아 뜨지 않게 두는 사이
+// 고를 카드 세 장. 별을 다 채운 능력이 있으면 진화가 꼭 들어간다
+function deal(){const P=g.P,a=Object.keys(PK).filter(k=>!ripe(k)&&!ev(k)&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));for(let i=a.length-1;i>0;i--){const j=floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const up=Object.keys(EV).filter(ripe)[0];cards=a.slice(0,3);if(up){cards.length=min(2,cards.length);cards.splice(floor(R()*(cards.length+1)),0,up)}return up}
+function offer(){const P=g.P,up=deal();P.xp-=need(P.xl);P.xl++;gap=4;if(!cards.length)return;
  g.S='perk';at=performance.now();FX.power();const o=$('cd');o.innerHTML=`<h2>${up?'진화할 수 있어요!':'능력 고르기'}</h2><p>${up?`${PK[up].n}의 별을 다 채웠어요`:'하나를 고르면 이번 비행 동안 이어져요'}</p>${cards.map((k,i)=>card(k,i,k==up&&EV[k])).join('')}${mine()}`;
  o.classList.add('on','wait');$('pa').style.visibility='hidden';setTimeout(()=>o.classList.remove('wait'),450)}
-function choose(i){const k=cards[i],P=g.P;if(!k||g.S!='perk'||performance.now()-at<440)return;const up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;cut=.5;g.snd('ult',.7);g.fx.push({x:P.x,y:P.y,r:150,l:1.2,g:G.white,ring:EV[k].k})}if(k=='heal')P.hp=min(g.HP(),P.hp+1);if(k=='moon')P.sh=1;g.X.add('pick');FX.swap();hide();P.inv=max(P.inv,1.2);g.fx.push({x:P.x,y:P.y,r:90,l:1,g:G.gold,ring:'#ffe6a8'},{x:P.x,y:P.y-50,l:1.25,s:up?EV[k].n+'!':PK[k].n+'!'});g.S='play'}
+function choose(i){const k=cards[i],P=g.P;if(!k||g.S!='perk'||performance.now()-at<440)return;take(k);hide();P.inv=max(P.inv,1.2);g.S='play'}
+function take(k){const P=g.P,up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;cut=.5;g.snd('ult',.7);g.fx.push({x:P.x,y:P.y,r:150,l:1.2,g:G.white,ring:EV[k].k})}if(k=='heal')P.hp=min(g.HP(),P.hp+1);if(k=='moon')P.sh=1;g.X.add('pick');FX.swap();g.fx.push({x:P.x,y:P.y,r:90,l:1,g:G.gold,ring:'#ffe6a8'},{x:P.x,y:P.y-50,l:1.25,s:up?EV[k].n+'!':PK[k].n+'!'})}
+/* 날아가서 고르기: 전투를 멈추지 않는다. 구슬 세 개가 천천히 내려오고 0.35초 대고 있으면 골라진다. 하나를 고르면 나머지는 사라진다.
+ 스쳐 지나가거나 회피하는 동안에는 골라지지 않는다. 모두 놓치면 경험은 그대로 남아 6초 뒤에 다시 온다. 적이 많으면 최대 8초까지 기다렸다 나온다 */
+const SH={atk:'공격력',rate:'발사 속도',crit:'급소 확률',combo:'연속 격파 힘',last:'위기의 힘',spark:'불티',burst:'회피 총알',cd:'회피 시간',ult:'필살기 충전',skin:'버틸 확률',gold:'금화 확률',moon:'방패',heal:'하트'},
+ busy=()=>g.en.filter(e=>!e.dead&&e.y>0&&e.y<520).length>3;
+function send(){const up=deal();if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-i*8,h:0,o:1,p:new Path2D(PK[k].i.d)}));orbs.t=0;FX.power()}
+function orbTick(dt){const P=g.P;if(!orbs)return;orbs.t+=dt;let got=null,near=null,m=36;
+ for(const o of orbs){if(orbs.end){o.o-=dt*(o.got?2.2:3.5);if(!o.got)o.y+=dt*30;continue}o.y+=dt*(o.y<165?210:36);const d=hypot(o.x-P.x,o.y-P.y);if(d<m&&P.dodge<=0){m=d;near=o}}
+ if(orbs.end){if(orbs.every(o=>o.o<=0))orbs=null;return}
+ if(g.S!='play'||P.out){orbs.end=1;gap=2;return}
+ for(const o of orbs){o.h=max(0,min(1,o.h+(o==near?dt/.35:-dt*3)));if(o.h>=1)got=o}
+ if(got){got.got=1;orbs.end=1;P.xp-=need(P.xl);P.xl++;gap=4;take(got.k)}else if(orbs[0].y>620){orbs.end=1;gap=6}}
+function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const q=PK[o.k],v=o.up&&EV[o.k],k=v?v.k:q.i.k,r=(29+(o.got?(1-o.o)*22:0))*(1+.035*sin(orbs.t*4+o.x)),y=o.y,n=pk(o.k),big=q.m>8;
+  c.save();c.globalAlpha=max(0,o.o);c.translate(o.x,y);
+  if(v){c.globalCompositeOperation='lighter';put(G.gold,0,0,52+4*sin(orbs.t*6),.5*o.o);c.globalCompositeOperation='source-over';c.globalAlpha=max(0,o.o)}
+  const gr=c.createRadialGradient(0,-4,2,0,0,r);gr.addColorStop(0,k);gr.addColorStop(1,'#0b101c');c.beginPath();c.arc(0,0,r,0,T);c.fillStyle='#0b101c';c.fill();c.globalAlpha*=.75;c.fillStyle=gr;c.fill();c.globalAlpha=max(0,o.o);c.lineWidth=v?3:2;c.strokeStyle=v?'#ffd98a':k;c.stroke();
+  c.save();c.scale(1.35,1.35);c.translate(-20,-20);c.shadowColor=k;c.shadowBlur=10;c.fillStyle='#fff8ea';c.fill(o.p);c.restore();
+  if(o.h>0){c.beginPath();c.arc(0,0,r+5,-PI/2,-PI/2+T*o.h);c.lineWidth=4.5;c.strokeStyle='#fff';c.stroke()}
+  if(!o.got){c.globalAlpha=.62*o.o;c.fillStyle='#0b101c';c.beginPath();c.roundRect(-54,35,108,big?36:49,8);c.fill();c.restore();
+   say(v?v.n:q.n,o.x,y+49,13,v?'#ffe6a0':'#fff',o.o);say(v?'진화!':`${SH[o.k]} ${q.v(big?1:n+1)}`,o.x,y+65,12.5,v?'#8fe0ff':'#ffd98a',o.o);
+   if(!big)for(let j=0;j<q.m;j++)star(o.x+(j-(q.m-1)/2)*13,y+76,5.5,j<=n?'#e9b64c':'#ffffff38',o.o)}else c.restore()}
+ if(!orbs.end&&orbs.t<3.4&&orbs[0].y>120)say(orbs.some(o=>o.up)?'진화할 수 있어요!':'하나를 골라 날아가세요',180,orbs[0].y-42,15,'#fff4dc',min(1,3.4-orbs.t))}
+const say=(s,x,y,z,f,a)=>{c.globalAlpha=a;c.font=`700 ${z}px "Noto Sans KR","Noto Sans CJK KR",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#0b101c';c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1},
+ star=(x,y,r,f,a)=>{c.globalAlpha=a;c.beginPath();for(let i=0;i<10;i++){const q=i*PI/5-PI/2,z=i%2?r*.45:r;c.lineTo(x+cos(q)*z,y+sin(q)*z)}c.fillStyle=f;c.fill();c.globalAlpha=1};
 const hide=()=>{$('cd').classList.remove('on');$('pa').style.visibility=''};
 $('cd').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
 addEventListener('keydown',e=>{if(g.S=='perk'&&/^(Digit|Numpad)[123]$/.test(e.code)){e.preventDefault();choose(+e.code.slice(-1)-1)}});
@@ -97,13 +123,13 @@ const RS=RESCUE(g,g.gx),total=RS.total;
 
 /* ========== 한 프레임 ========== */
 let spt=0;
-function reset(){RS.reset();pet=null;spt=1;wind=storm=cut=0;hide();if(baby())frames(baby())}
+function reset(){RS.reset();pet=null;spt=1;wind=storm=cut=wait=0;orbs=null;hide();if(baby())frames(baby())}
 function tick(dt){const P=g.P;if(pet?.f>0)pet.f-=dt;petTick(dt);RS.tick(dt);
  const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,g:ev('spark')?G.ice:G.gold})}}
  wind=max(0,wind-dt);if(g.S=='play'&&!P.out&&!P.nx){storm=(storm+dt)%8;if(ev('atk')&&P.dodge<=0&&!(P.stun>0)&&g.t>1&&(cut-=dt)<0){cut=3;g.fb.push({x:P.x,y:P.y-34,vx:0,vy:-520,d:g.dps()*.3,r:44,l:1.6,L:1.6,k:'pk',cut:1,g:G.red,p:99,hit:new Set});g.snd('roll',.5,1.5)}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){if(b.fx=='frost'){e.slow=max(e.slow||0,1);e.fz=0}if(b.fx=='shade')g.poison(e,1),b.fx=0}}}
- gap-=dt;if(!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>1.5&&!g.boss?.beam)offer()}
-function draw(){RS.draw();petDraw();
+ gap-=dt;orbTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>1.5&&!g.boss?.beam){if(!fly)offer();else if((wait+=dt)>8||!busy()){wait=0;send()}}}
+function draw(){RS.draw();orbDraw();petDraw();
  for(const b of g.fb)if(b.cut&&b.l>0){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const[w,k]of[[15,'#c8201a88'],[8,'#ff7a3acc'],[2.6,'#fff2dc']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(b.x,b.y+34,54,PI*1.17,PI*1.83);c.stroke()}c.restore()}
  const P=g.P,a=P.nx||P.out||g.S!='play'?0:ev('rate')&&storm<3?['#ffa02a',min(1,3-storm)]:ev('cd')&&wind>0?['#3ae8a0',min(1,wind)]:0;   // 힘이 나는 동안 기체 둘레에 고리
  if(a){c.save();c.globalAlpha=.55*a[1];c.lineWidth=2.5;c.strokeStyle=a[0];for(let i=0;i<3;i++){const q=g.t*5+i*T/3;c.beginPath();c.arc(P.x,P.y,g.scale()*40+8,q,q+1.3);c.stroke()}c.restore()}}
@@ -149,4 +175,4 @@ function babyPaint(){const v=$('bv');if(!v||!$('ug').classList.contains('on'))re
 function babyClick(d){if(d.bb)sel=d.bb;else if(d.bon){D.bb.on=d.bon==baby()?'':d.bon;g.save();g.FX.swap()}else return false;return true}
 // 함께 난 만큼 자란다. 자라면 결과 화면에 넣을 말을 돌려준다
 function petXp(n){const k=baby();if(!k)return'';const a=blv(k).l;D.bb.x[k]+=n;const b=blv(k).l;return b>a?`<br>${BB[k].n} ${b}레벨!${b==4||b==8?' 몸이 커졌어요!':''}`:''}
-return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,why,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get data(){return D}}};
+return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,why,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,send,get orbs(){return orbs},set fly(v){fly=v},choose,need,PK,BB,frames,get cards(){return cards},get data(){return D}}};
