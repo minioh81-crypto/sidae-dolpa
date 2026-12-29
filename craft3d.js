@@ -178,7 +178,7 @@ function decks({J,Y,top,cone}){const[t,k,r,gn]=this.deck[this.rk<3?0:this.rk<5?1
 const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
  hawk:{lim:.17,cap:.11,thin:.16,nh:.5,sh:.16,dih:.07,zc:flat,up:v=>1+.3*hump(v,.44,.09),dn:()=>1,more:fin,fin:[.79,.97,.16]},
  star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]},
- tri:{lim:.12,cap:.09,thin:.2,nh:.85,nac:[.39,.07],sh:.45,dih:.06,zc:flat,up:v=>1+.35*hump(v,.3,.08),dn:()=>1,more:fins,fin:[.8,.98,.13,.39],st:[{},{},{},{nac:[.34,.1],up:v=>1+.35*hump(v,.42,.09),fin:[.78,.97,.15,.45]},{nac:[.33,.1],up:v=>1+.35*hump(v,.28,.09),fin:[.76,.92,.17,.45]}]},
+ tri:{lim:.2,cap:.12,thin:.2,nh:0,sh:.2,dih:.05,zc:flat,up:v=>1+.3*hump(v,.4,.1),dn:()=>1,more:fin,fin:[.76,.94,.17],st:[{},{lim:.17,fin:[.56,.74,.17]},{lim:.15,nac:[.16,.09],nh:.45,fin:[.6,.76,.16]},{lim:.14,nac:[.21,.1],nh:.5,fin:[.62,.78,.15]},{lim:.16,nac:[.25,.14],nh:.5,fin:[.62,.78,.15]}]},
  swal:{lim:.17,cap:.1,thin:.17,nh:.75,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.36,.1),dn:()=>1,more:fin,fin:[.8,.98,.15],fin5:[.6,.78,.13]},
  byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
  turt:{lim:.3,cap:.12,thin:.4,nh:0,sh:.3,dih:.03,zc:flat,up:()=>.55,dn:()=>.5,more:decks,dk:[[.36,.38,.42],[.52,.58,.64]],deck:[[.61,3,.085,[[0,.35],[0,.51]]],[.565,3,.1,[[0,.29],[0,.43],[0,.71]]],[.5,3,.09,[[0,.28],[0,.4],[0,.59],[0,.72]]]]},
