@@ -112,10 +112,11 @@ for k in range(3):np.add.at(N,F[:,k],fn)
 N/=np.maximum(1e-9,np.linalg.norm(N,axis=1,keepdims=True))
 # 속 다리: 옷자락이 날릴 때 그 밑이 비지 않게 바지색 기둥을 넣는다
 bn=np.array(B)[top[:,0]];vb,vw,vc,vn=top[W],wt[W],coat[W],N[W]
+ins=0
 if w0.any() and name not in('ure_emp','ara_emp'):
     n1=len(V);pv=[];pb=[];pw=[];pn=[];pu=[];pe=[]
     for s_ in'LR':
-        for a,b_,ra,rb,y0,y1,p0,p1 in(('th','ca',lr['th']-6,lr['ca']-7,.02,1,*((-130,-85) if name=='seorin_emp' else (-95,-25))),('ca','ft',lr['ca']-7,lr['ca']-11,0,.4,-235,-175)):
+        for a,b_,ra,rb,y0,y1,p0,p1 in(('th','ca',lr['th']-8,lr['ca']-9,.02,1,*((-130,-85) if name=='seorin_emp' else (-95,-25))),('ca','ft',lr['ca']-9,lr['ca']-13,0,.4,-235,-175)):
             m=(bn[W]==a+s_)&(vc<.05)&(V[:,1]<p1)&(V[:,1]>p0)&(V[:,2]>J[a+s_][2])&(abs(V[:,0]-(J[a+s_][0]+J[b_+s_][0])/2)<20);i=np.flatnonzero(m);cc=T[(UV[i,1]%1*2047).astype(int),(UV[i,0]%1*2047).astype(int)];uv=UV[i[abs(cc-np.percentile(cc,55 if suit=='sera' else 35,0)).sum(1).argmin()]]
             j0,j1=J[a+s_],J[b_+s_];k0=len(pv)
             for r_ in range(6):
@@ -124,14 +125,14 @@ if w0.any() and name not in('ure_emp','ara_emp'):
                     an=q_/14*2*np.pi;d=np.array([np.sin(an),0,np.cos(an)]);pv.append(c0+d*R0);pn.append(d);pu.append(uv);pb.append([B.index(a+s_),B.index('hips' if a=='th' else 'th'+s_),0,0]);pw.append([1-f,f,0,0])
             for r_ in range(5):
                 for q_ in range(14):k=k0+r_*14+q_;l=k0+r_*14+(q_+1)%14;pe+=[[k,l,k+14],[l,l+14,k+14]]
-    V=np.r_[V,pv];UV=np.r_[UV,pu];E=np.r_[E,np.array(pe)+n1];vb=np.r_[vb,pb];vw=np.r_[vw,pw];vn=np.r_[vn,pn];vc=np.r_[vc,np.zeros(len(pv))]
+    ins=len(pe)*3;V=np.r_[V,pv];UV=np.r_[UV,pu];E=np.r_[E,np.array(pe)+n1];vb=np.r_[vb,pb];vw=np.r_[vw,pw];vn=np.r_[vn,pn];vc=np.r_[vc,np.zeros(len(pv))]
 # 작을 때 쓰는 성긴 판
 Pf=V.astype(np.float32);lo=np.zeros(E.size,np.uint32);k=mo.simplify(lo,E.ravel().astype(np.uint32),Pf,target_index_count=9000*3,target_error=.05);lo=lo[:k]
 order=np.full(len(V),-1);u=[] # 성긴 판의 점을 앞에 모은다
 seen,first=np.unique(lo,return_index=True);seq=seen[np.argsort(first)];order[seq]=np.arange(len(seq));rest=np.flatnonzero(order<0);order[rest]=np.arange(len(seq),len(V));inv=np.argsort(order)
 q=lambda a,t:np.ascontiguousarray(a).astype(t).tobytes()
 buf=[('p',q(np.round(V[inv]*32),'<i2')),('n',q(np.round(vn[inv]*127),'i1')),('u',q(np.round(np.clip(UV[inv],0,1)*65535),'<u2')),('b',q(vb[inv],'u1')),('w',q(np.round(vw[inv]*255),'u1')),('c',q(np.round(vc[inv]*255),'u1')),('e',q(order[E].ravel(),'<u2')),('l',q(order[lo],'<u2'))]
-head={'n':len(V),'nl':len(seq),'bones':B,'joints':{k:[round(float(a),1) for a in v] for k,v in J.items()},'hand':{s:[round(float(a),1) for a in END['fo'+s]] for s in'LR'},'at':{}}
+head={'n':len(V),'nl':len(seq),'bones':B,'joints':{k:[round(float(a),1) for a in v] for k,v in J.items()},'hand':{s:[round(float(a),1) for a in END['fo'+s]] for s in'LR'},'at':{},'in':ins}
 off=0;body=b''
 for k,b in buf:
     b+=b'\0'*(-len(b)%4);head['at'][k]=[off,len(b)];off+=len(b);body+=b

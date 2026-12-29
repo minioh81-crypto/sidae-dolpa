@@ -119,10 +119,10 @@ function build(B,P){if(B.m)return skin(B,P);const{T}=B,lod=P.lod,NS=lod?12:22,v=
  out.v=v;out.e=e;return out}
 const sqrt1=a=>Math.sqrt(max(0,1-min(1,a*a)));
 const hang=({x,z,d},w,add)=>add(w.c,[x,-d,z]);
-/* ========== 3D 모형 ========== Tripo로 만든 모형(img/<이름>.m3d, tools/make_model.py). 점마다 뼈 네 개의 무게가 있고, 옷자락(c)은 자세의 coat를 따라 흐른다. build와 같은 꼴을 돌려준다 */
+/* ========== 3D 모형 ========== Tripo로 만든 모형(img/<이름>.m3d, tools/make_model.py). 점마다 뼈 네 개의 무게가 있고, 옷자락(c)은 자세의 coat를 따라 흐른다. 끝의 in개는 옷자락 밑의 속 다리라 서 있을 때는 그리지 않는다. build와 같은 꼴을 돌려준다 */
 function model(buf,tex){const hl=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),A=(k,T)=>new T(buf,4+hl+h.at[k][0],h.at[k][1]/T.BYTES_PER_ELEMENT),n=h.n,p=A('p',Int16Array),u=A('u',Uint16Array),nn=A('n',Int8Array),P0=new Float32Array(n*3),UV=new Float32Array(n*2),v=new Float32Array((n+300)*12);
  for(let i=0;i<n;i++){for(let k=0;k<3;k++)P0[i*3+k]=p[i*3+k]/32;UV[i*2]=u[i*2]/65535;UV[i*2+1]=u[i*2+1]/65535}
- const m={h,n,P0,UV,nn,b:A('b',Uint8Array),w:A('w',Uint8Array),c:A('c',Uint8Array),v,e:A('e',Uint16Array),l:A('l',Uint16Array)},B={m,tex,tw:2048,th:2048,T:{hip:372}};m.re=m.e;m.rl=m.l;
+ const m={h,n,P0,UV,nn,b:A('b',Uint8Array),w:A('w',Uint8Array),c:A('c',Uint8Array),v,e:A('e',Uint16Array),l:A('l',Uint16Array)},B={m,tex,tw:2048,th:2048,T:{hip:372}};m.s=h.in?m.e.subarray(0,m.e.length-h.in):m.e;m.re=m.e;m.rl=m.l;
  // 앉으면 지나치게 늘어나는 면(다리와 옷자락 사이)은 탈 때 그리지 않는다
  const q=skin(B,ridePose({lean:.8})).v,len=(a,b,A,s)=>hypot(A[a*s]-A[b*s],A[a*s+1]-A[b*s+1],A[a*s+2]-A[b*s+2]),cut=E=>{const o=[];for(let i=0;i<E.length;i+=3){const t=[E[i],E[i+1],E[i+2]];if(!t.some((a,k)=>{const b=t[(k+1)%3],l=len(a,b,q,12);return l>22&&l>3.2*len(a,b,P0,3)}))o.push(...t)}const r=new Uint16Array(o.length+1500);r.set(o);r.n=o.length;return r};m.re=cut(m.e);m.rl=cut(m.l);return B}
 const PAR={hips:null,chest:'hips',head:'chest',upL:'chest',upR:'chest',foL:'upL',foR:'upR',thL:'hips',thR:'hips',caL:'thL',caR:'thR',ftL:'caL',ftR:'caR'};
@@ -135,7 +135,7 @@ function skin(B,P){const{m}=B,{h,P0,nn,b,w,c,v,UV}=m,n=P.lod?h.nl:m.n,J=h.joints
   const s=c[i]/255;if(s>.02&&P.coat&&P.fly){const e=max(0,20-y),u=min(1,e/310),l=cl(x/lerp(66,137,Math.pow(u,.8)),-1.25,1.25),o=P.coat({x,z,u,a:l,d:e},root,add,rot),k=1.2,ny=d*cos(k)-f*sin(k),nz=d*sin(k)+f*cos(k);X=lerp(X,o[0]+a*2,s);Y=lerp(Y,o[1]+ny*2,s);Z=lerp(Z,o[2]+nz*2,s);A=lerp(A,a,s);D=lerp(D,ny,s);F=lerp(F,nz,s)}
   const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
  const hand={};for(const s of['L','R'])hand[s]=add(C['fo'+s],rot(Q['fo'+s],h.hand[s].map((a,i)=>a-J['fo'+s][i])));
- const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.e;return{V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
+ const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.s;return{V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
 /* 안장에 탄 자세. lean 앞으로 숙인 정도, t 시각, sway 옆으로 흔들림 */
 function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,fly:1,skirt:qx(lean*.35),hips:mul(qz(sway*.3),qx(lean*.72)),chest:mul(qz(sway*.6),qx(lean+.1+br)),head:mul(qz(sway*.3),qx(lean*.52-.05+br))};
  for(const[s,m]of[['L',-1],['R',1]]){o['th'+s]=mul(qz(m*.72),qx(-.78));o['ca'+s]=mul(qz(m*.16),qx(.5));o['ft'+s]=mul(qz(m*.16),qx(.05));
