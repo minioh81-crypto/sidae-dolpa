@@ -1,0 +1,4 @@
+import fs from'fs';import{MeshoptDecoder as D}from'meshoptimizer';await D.ready;
+const f=fs.readFileSync(process.argv[2]),n=f.readUInt32LE(12),j=JSON.parse(f.subarray(20,20+n)),bin=f.subarray(28+n);const out=process.argv[3];
+const bv=j.bufferViews.map((v,i)=>{const e=v.extensions?.EXT_meshopt_compression;if(!e)return bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);const o=new Uint8Array(e.count*e.byteStride);D.decodeGltfBuffer(o,e.count,e.byteStride,bin.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength),e.mode,e.filter);return o});
+const p=j.meshes[0].primitives[0],A=j.accessors,g=i=>bv[A[i].bufferView];fs.writeFileSync(out+'.pos',g(p.attributes.POSITION));fs.writeFileSync(out+'.uv',g(p.attributes.TEXCOORD_0));fs.writeFileSync(out+'.idx',g(p.indices));fs.writeFileSync(out+'.jpg',bv[j.images[0].bufferView]);console.log(j.nodes,A[p.attributes.POSITION].count)
