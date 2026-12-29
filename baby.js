@@ -7,7 +7,7 @@ const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,round,abs,hypot,
 const GD=[,{n:'일반',k:'#c3ccd6',need:10,m:1,sh:10,dr:150,lv:20},{n:'희귀',k:'#6fc4ff',need:20,m:1.15,sh:12,dr:350,lv:40},{n:'영웅',k:'#d08cff',need:35,m:1.3,sh:15,dr:800,lv:80},{n:'전설',k:'#ffc04a',need:60,m:1.5,sh:20,dr:1800,lv:150}];
 // 보스를 이길 때 받는 조각: 스테이지의 단계(보통, 어려움, 악몽), 보스 다시 도전의 단계
 const DROP=[2,3,4],REDO=[1,2,3],XP=6;   // XP 남는 조각 하나를 먹이면 오르는 경험
-/* ========== 용 ========== r 등급, b 밑그림, tint 물들이는 색, p 쏘는 간격(초), at 조각을 주는 보스 [장, 스테이지], qn 퀘스트로 받는 조각, ho 퀘스트, un [지금, 필요], sp 특별한 힘 */
+/* ========== 용 ========== r 등급, b 밑그림, tint 물들이는 색, hd 머리가 끝나는 높이, p 쏘는 간격(초), at 조각을 주는 보스 [장, 스테이지], qn 퀘스트로 받는 조각, ho 퀘스트, un [지금, 필요], sp 특별한 힘 */
 const BB={ember:{r:1,n:'불씨',b:'mir',tint:['#d8401c',.82],g:'f0',k:'#ffb04a',p:1.1,d:'불덩이를 쏴요',at:[1,5],qn:10,ho:'1-5 돌파하기',un:()=>[g.stars(1)[5]?1:0,1]},
  frost:{r:1,n:'서리',b:'seol',g:'ice',k:'#8fd8ff',p:1.2,d:'얼음 조각으로 적을 느리게 해요',at:[1,3],qn:10,ho:'7일 출석하기',un:()=>[h.D().at.n,7]},
  volt:{r:2,n:'번개',b:'mir',tint:['#e8b820',.85],g:'bolt',k:'#ffe25a',p:1.5,d:'가까운 적 둘에게 번개를 옮겨요',at:[1,8],qn:20,ho:'끝없는 비행 5번째 하늘 넘기',un:()=>[h.D().ed.w,5]},
@@ -15,7 +15,7 @@ const BB={ember:{r:1,n:'불씨',b:'mir',tint:['#d8401c',.82],g:'f0',k:'#ffb04a',
  dusk:{r:3,n:'노을',b:'hong',g:'f1',k:'#ff8a4a',p:1.3,d:'불덩이가 터져 둘레의 적까지 태워요',at:[2,10],qn:15,ho:'악몽으로 보스 5종 다시 이기기',un:()=>[night(),5]},
  moon:{r:3,n:'은월',b:'baek',g:'ice',k:'#dcebff',p:1.2,d:'달빛 깃털을 쏴요',sp:()=>`${+cool('moon').toFixed(1)}초마다 달빛을 모아 필살기를 5% 채워 줘요`,at:[3,5],qn:15,ho:'모든 장에서 별 60개 모으기',un:()=>[g.starAll(),60]},
  night:{r:4,n:'밤별',b:'simy',g:'vio',k:'#c08aff',p:1.2,d:'어둠 구슬을 쏴요',sp:()=>`${+cool('night').toFixed(1)}초마다 검은 구멍을 열어 작은 적을 빨아들이고 아프게 해요`,at:[3,10],qn:20,ho:'악몽으로 보스 10종 다시 이기기',un:()=>[night(),10]},
- dawn:{r:4,n:'여명',b:'mir',a:5,tint:['#f0a020',.86],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
+ dawn:{r:4,n:'여명',b:'mir',a:5,hd:.08,tint:['#f0a020',.86],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
 const KS=Object.keys(BB),night=()=>Object.values(g.X.data.rm).filter(v=>v>2).length;
 const BMAX=10,bneed=l=>40*l,blv=k=>{let x=bb().x[k]||0,l=1;while(l<BMAX&&x>=bneed(l))x-=bneed(l++);return{l,x,n:bneed(l)}},has=k=>k in bb().x,bcount=()=>Object.keys(bb().x).length,
  bpow=k=>(.04+.005*blv(k).l)*GD[BB[k].r].m*(1+.08*g.sk('f')),bsize=k=>{const l=blv(k).l;return l<4?38:l<8?47:56},bage=k=>{const l=blv(k).l;return l<4?'갓 깬 용':l<8?'자란 용':'다 자란 용'},
@@ -28,11 +28,11 @@ const IMG={},egg=k=>{const n='egg_'+k;if(!IMG[n]){IMG[n]=1;g.pic(n).then(i=>IMG[
 const pics=k=>{const n=key(k);if(I[n])return true;if(!IMG[n]){IMG[n]=1;g.pic(n).then(i=>{I[n]=I[n]||i})}return false};
 const MD={},FR={};
 // w 날개 끝 쪽 폭을 줄이고 머리를 키워 어린 용으로 만든다(그림은 있던 용 그림을 코드로 바꾼 것)
-function young(i,f){const w=320,h=round(w*i.naturalHeight/i.naturalWidth),o=document.createElement('canvas');o.width=o.naturalWidth=w;o.height=o.naturalHeight=h;const x=o.getContext('2d');
- for(let y=0;y<h;y++){const v=y/h,z=v<.2?1.6:v<.3?1.6-(v-.2)*7.6:.84,q=w*z;x.drawImage(i,0,v*i.naturalHeight,i.naturalWidth,i.naturalHeight/h,(w-q)/2,y,q,1.4)}
+function young(i,f,e=.2){const w=320,h=round(w*i.naturalHeight/i.naturalWidth),o=document.createElement('canvas');o.width=o.naturalWidth=w;o.height=o.naturalHeight=h;const x=o.getContext('2d');
+ for(let y=0;y<h;y++){const v=y/h,z=v<e?1.6:v<e+.1?1.6-(v-e)*7.6:.84,q=w*z;x.drawImage(i,0,v*i.naturalHeight,i.naturalWidth,i.naturalHeight/h,(w-q)/2,y,q,1.4)}
  if(f){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(o,0,0);x.globalCompositeOperation='color';x.globalAlpha=f[1];x.fillStyle=f[0];x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.globalAlpha=1;x.drawImage(m,0,0);x.globalCompositeOperation='source-over'}return o}
-const model=k=>{if(MD[k])return MD[k];const q=BB[k],C=g.CR[q.b],a=q.a||1,cy=C.cy[a],n=key(k);return MD[k]=Craft3D.make(young(I[n],q.tint),null,{...Craft3D.KIND[C.kind],rk:a,cy:cy[0],cyb:cy[1],ac:q.k,...(C.five?{hd:C.hd[0]}:{})})};
-const flat=k=>{const m=young(I[key(k)],BB[k].tint);return(x,s)=>{const w=s*2/3,z=w*m.height/m.width;x.drawImage(m,(s-w)/2,s/2-z/2,w,z)}};
+const model=k=>{if(MD[k])return MD[k];const q=BB[k],C=g.CR[q.b],a=q.a||1,cy=C.cy[a],n=key(k);return MD[k]=Craft3D.make(young(I[n],q.tint,q.hd),null,{...Craft3D.KIND[C.kind],rk:a,cy:cy[0],cyb:cy[1],ac:q.k,...(C.five?{hd:C.hd[0]}:{})})};
+const flat=k=>{const m=young(I[key(k)],BB[k].tint,BB[k].hd);return(x,s)=>{const w=s*2/3,z=w*m.height/m.width;x.drawImage(m,(s-w)/2,s/2-z/2,w,z)}};
 // 전투에서는 날갯짓 12장을 미리 그려 두고 돌려 쓴다(휴대폰 속도를 위해)
 const frames=k=>pics(k)?FR[k]=FR[k]||Array.from({length:12},(_,i)=>{const o=document.createElement('canvas');o.width=o.height=150;const x=o.getContext('2d'),a=i*T/12;if(Craft3D.ok)x.drawImage(Craft3D.render(model(k),{roll:0,pitch:-.05,flap:.42*sin(a)+.05,curl:.3*sin(a-1.1),neck:[0,.08*sin(a)],tail:[0,.16,a,0],leg:.2*sin(a),br:0}),0,0,150,150);else flat(k)(x,150);return o}):null;
 
