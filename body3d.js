@@ -130,9 +130,9 @@ function skin(B,P){const{m}=B,{h,P0,nn,b,w,c,v,UV}=m,n=P.lod?h.nl:m.n,J=h.joints
  for(const k of['hips','chest','head','upL','upR','foL','foR','thL','thR','caL','caR','ftL','ftR']){const f=PAR[k];Q[k]=P[k]||(k[0]=='f'&&k[1]=='o'?P['up'+k[2]]:k[0]=='f'?P['ca'+k[2]]:0)||I;C[k]=f?add(C[f],rot(Q[f],J[k].map((a,i)=>a-J[f][i]))):J[k]}
  // 뼈마다 3x4 행렬
  for(const k of h.bones){const q=Q[k],X=rot(q,[1,0,0]),Y=rot(q,[0,1,0]),Z=rot(q,[0,0,1]),j=J[k],r=rot(q,j),t=C[k];M.push(X[0],Y[0],Z[0],t[0]-r[0],X[1],Y[1],Z[1],t[1]-r[1],X[2],Y[2],Z[2],t[2]-r[2])}
- const root={c:[0,0,0],q:Q.hips};
+ const root={c:[0,0,0],q:Q.hips},ck=h.ck||2;   // ck 날리는 옷자락의 두께
  for(let i=0;i<n;i++){const x=P0[i*3],y=P0[i*3+1],z=P0[i*3+2],a=nn[i*3]/127,d=nn[i*3+1]/127,f=nn[i*3+2]/127;let X=0,Y=0,Z=0,A=0,D=0,F=0;for(let k=0;k<4;k++){const g=w[i*4+k]/255;if(!g)continue;const o=b[i*4+k]*12;X+=g*(M[o]*x+M[o+1]*y+M[o+2]*z+M[o+3]);Y+=g*(M[o+4]*x+M[o+5]*y+M[o+6]*z+M[o+7]);Z+=g*(M[o+8]*x+M[o+9]*y+M[o+10]*z+M[o+11]);A+=g*(M[o]*a+M[o+1]*d+M[o+2]*f);D+=g*(M[o+4]*a+M[o+5]*d+M[o+6]*f);F+=g*(M[o+8]*a+M[o+9]*d+M[o+10]*f)}
-  const s=c[i]/255;if(s>.02&&P.coat&&P.fly){const e=max(0,20-y),u=min(1,e/310),l=cl(x/lerp(66,137,Math.pow(u,.8)),-1.25,1.25),o=P.coat({x,z,u,a:l,d:e},root,add,rot),k=1.2,ny=d*cos(k)-f*sin(k),nz=d*sin(k)+f*cos(k);X=lerp(X,o[0]+a*2,s);Y=lerp(Y,o[1]+ny*2,s);Z=lerp(Z,o[2]+nz*2,s);A=lerp(A,a,s);D=lerp(D,ny,s);F=lerp(F,nz,s)}
+  const s=c[i]/255;if(s>.02&&P.coat&&P.fly){const e=max(0,20-y),u=min(1,e/310),l=cl(x/lerp(66,137,Math.pow(u,.8)),-1.25,1.25),o=P.coat({x,z,u,a:l,d:e},root,add,rot),k=1.2,ny=d*cos(k)-f*sin(k),nz=d*sin(k)+f*cos(k);X=lerp(X,o[0]+a*2,s);Y=lerp(Y,o[1]+ny*ck,s);Z=lerp(Z,o[2]+nz*ck,s);A=lerp(A,a,s);D=lerp(D,ny,s);F=lerp(F,nz,s)}
   const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=h.kd||5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
  const hand={};for(const s of['L','R'])hand[s]=add(C['fo'+s],rot(Q['fo'+s],h.hand[s].map((a,i)=>a-J['fo'+s][i])));
  const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.s;return{chest:{c:C.chest,q:Q.chest,j:J.chest},V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
