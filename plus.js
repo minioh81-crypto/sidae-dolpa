@@ -11,41 +11,62 @@ const DF=[{n:'보통',hm:1,r:1,v:1,bh:1,bs:1,g:1,x:1,k:'#ffcf4a'},{n:'어려움'
 const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d)=>!d||starsAt(ch,n,d-1)>2,
  setStar=(ch,n,d,s)=>{const o=D.hs[ch+'-'+n]=D.hs[ch+'-'+n]||[0,0];o[d-1]=max(o[d-1],s)},hstar=()=>Object.values(D.hs).reduce((a,o)=>a+o[0]+o[1],0);
 
-/* ========== 능력 ========== 한 번 출격하는 동안만 이어진다. m 가장 높은 단계, d 설명, ok 나오는 조건.
+/* ========== 능력 ========== 한 번 출격하는 동안만 이어진다. m 가장 높은 단계, ok 나오는 조건.
+ 별(단계)을 다 채운 능력은 다음 고르기에 진화(색이 바뀐 카드, EV)가 꼭 한 번 나온다. 진화까지 고르면 더 나오지 않고 다른 능력이 그 자리에 나온다. P.pk 값이 m+1이면 진화한 것이다.
  총알을 지우거나 오래 무적이 되거나 무기 아이콘을 끌어당기는 능력은 넣지 않는다 */
-const ic=(k,d,f='#fff4d8')=>cvs(40,40,x=>{const q=x.createRadialGradient(15,11,1,20,20,18);[['#fff',0],[k,.35],['#120d14',1]].forEach(([z,p])=>q.addColorStop(p,z));x.beginPath();x.arc(20,20,17,0,T);x.fillStyle=q;x.fill();x.lineWidth=2;x.strokeStyle='#e9c98a';x.stroke();Pa(x,d,f,'#1a0d08',1.5)},5);
+// 카드에서는 e(무엇이)와 v(n)(n단계의 값)으로 '지금 값 ▶ 고른 뒤 값'을 보여 준다
+const ic=(k,d,f='#fffaf0')=>({k,s:`<svg viewBox="4 4 32 32" aria-hidden="true"><path d="${d}" fill="${f}"/></svg>`});
 const PK={
- atk:{n:'날카로운 힘',m:3,d:()=>'공격력 +6%',i:ic('#d8452a','M29,8 L31,11 L18,25 L21,28 L18,31 L14,27 L10,31 L8,29 L12,25 L8,21 L11,18 L14,21Z')},
- rate:{n:'빠른 손',m:3,d:()=>'발사 속도 +6%',i:ic('#e8902a','M12,30 L16,10 L20,30Z M21,26 L25,6 L29,26Z')},
- crit:{n:'급소 찌르기',m:3,d:()=>'두 배 피해가 날 확률 +5%',i:ic('#c42a50','M20,7 L23,17 L33,20 L23,23 L20,33 L17,23 L7,20 L17,17Z')},
- combo:{n:'끊이지 않는 기세',m:2,d:()=>'연속 격파 15번부터 공격력 +8%',i:ic('#e05a1a','M20,6 C28,14 30,20 26,28 C23,34 15,33 13,28 C10,22 14,19 14,13 C17,15 20,12 20,6Z')},
- last:{n:'마지막 용기',m:2,d:()=>'하트가 1개일 때 공격력 +15%',i:ic('#a01830','M20,31 C6,22 9,10 16,11 Q19,12 20,15 Q21,12 24,11 C31,10 34,22 20,31Z','#ff7a86')},
- spark:{n:'쫓는 불티',m:3,d:n=>`적을 쫓아가는 불티 ${n}개`,i:ic('#e8b02a','M9,28 Q12,14 26,12 L24,7 L33,14 L25,20 L26,16 Q16,18 13,29Z')},
- burst:{n:'회피 폭발',m:3,d:n=>`회피할 때 사방으로 ${n*4+4}발을 쏴요`,i:ic('#3a8ad8','M20,6 L22,15 L30,10 L25,18 L34,20 L25,22 L30,30 L22,25 L20,34 L18,25 L10,30 L15,22 L6,20 L15,18 L10,10 L18,15Z')},
- cd:{n:'날랜 몸',m:3,d:()=>'회피를 8% 빨리 다시 써요',i:ic('#28a878','M10,14 H24 Q29,14 28,10 M8,20 H30 M10,26 H24 Q30,26 28,31 M24,8 L32,20 L24,32Z')},
- ult:{n:'끓는 피',m:3,d:()=>'필살기가 12% 빨리 차요',i:ic('#b08a1a','M22,6 L11,22 H18 L16,34 L29,17 H21Z')},
- skin:{n:'단단한 비늘',m:2,d:n=>`맞아도 ${n*10}% 확률로 버텨요`,i:ic('#5a7a98','M20,7 L31,11 Q31,26 20,33 Q9,26 9,11Z','#dfeaf4')},
- gold:{n:'보물 냄새',m:2,d:n=>`금화를 ${n*15}% 확률로 하나 더`,i:ic('#c8961a','M20,9 A11,11 0 1 0 20.1,9Z M16,16 H24 V24 H16Z','#ffd860')},
- moon:{n:'달빛 방패',m:9,d:()=>'방패를 하나 둘러요',ok:P=>!P.sh,i:ic('#2a78b0','M25,8 A13,13 0 1 0 32,25 A11,11 0 1 1 25,8Z','#ffe9a0')},
- heal:{n:'샘물 한 모금',m:9,d:()=>'하트 1개를 되찾아요',ok:P=>P.hp<g.HP(),i:ic('#c83a58','M17,9 H23 V17 H31 V23 H23 V31 H17 V23 H9 V17 H17Z')}};
-const pk=k=>g.P?.pk?.[k]||0,picks=()=>Object.values(g.P?.pk||{}).reduce((a,b)=>a+b,0);
+ atk:{n:'날카로운 힘',m:3,e:'공격력',v:n=>`+${n*6}%`,i:ic('#d8452a','M29,8 L31,11 L18,25 L21,28 L18,31 L14,27 L10,31 L8,29 L12,25 L8,21 L11,18 L14,21Z')},
+ rate:{n:'빠른 손',m:3,e:'발사 속도',v:n=>`+${n*6}%`,i:ic('#e8902a','M12,30 L16,10 L20,30Z M21,26 L25,6 L29,26Z')},
+ crit:{n:'급소 찌르기',m:3,e:'두 배 피해가 날 확률',v:n=>`${10+n*5}%`,i:ic('#c42a50','M20,7 L23,17 L33,20 L23,23 L20,33 L17,23 L7,20 L17,17Z')},
+ combo:{n:'끊이지 않는 기세',m:2,e:'연속 격파 15번부터 공격력',v:n=>`+${n*8}%`,i:ic('#e05a1a','M20,6 C28,14 30,20 26,28 C23,34 15,33 13,28 C10,22 14,19 14,13 C17,15 20,12 20,6Z')},
+ last:{n:'마지막 용기',m:2,e:'하트가 1개일 때 공격력',v:n=>`+${n*15}%`,i:ic('#a01830','M20,31 C6,22 9,10 16,11 Q19,12 20,15 Q21,12 24,11 C31,10 34,22 20,31Z','#ff7a86')},
+ spark:{n:'쫓는 불티',m:3,e:'적을 쫓아가는 불티',v:n=>n+'개',i:ic('#e8b02a','M9,28 Q12,14 26,12 L24,7 L33,14 L25,20 L26,16 Q16,18 13,29Z')},
+ burst:{n:'회피 폭발',m:3,e:'회피할 때 쏘는 총알',v:n=>(n&&n*4+4)+'발',i:ic('#3a8ad8','M20,6 L22,15 L30,10 L25,18 L34,20 L25,22 L30,30 L22,25 L20,34 L18,25 L10,30 L15,22 L6,20 L15,18 L10,10 L18,15Z')},
+ cd:{n:'날랜 몸',m:3,e:'회피를 다시 쓰는 시간',v:n=>n?`-${n*8}%`:'0%',i:ic('#28a878','M8,10 H14 L23,20 L14,30 H8 L16,20Z M19,10 H25 L34,20 L25,30 H19 L27,20Z')},
+ ult:{n:'끓는 피',m:3,e:'필살기가 차는 속도',v:n=>`+${n*12}%`,i:ic('#b08a1a','M22,6 L11,22 H18 L16,34 L29,17 H21Z')},
+ skin:{n:'단단한 비늘',m:2,e:'맞아도 버틸 확률',v:n=>n*10+'%',i:ic('#5a7a98','M20,7 L31,11 Q31,26 20,33 Q9,26 9,11Z','#dfeaf4')},
+ gold:{n:'보물 냄새',m:2,e:'금화를 하나 더 얻을 확률',v:n=>n*15+'%',i:ic('#c8961a','M20,9 A11,11 0 1 0 20.1,9Z M16,16 H24 V24 H16Z','#ffd860')},
+ moon:{n:'달빛 방패',m:9,e:'한 번 막아 주는 방패',v:n=>n?'1개':'없음',ok:P=>!P.sh,i:ic('#2a78b0','M25,8 A13,13 0 1 0 32,25 A11,11 0 1 1 25,8Z','#ffe9a0')},
+ heal:{n:'샘물 한 모금',m:9,e:'하트를 되찾아요',v:n=>g.P.hp+(n?1:0)+'개',ok:P=>P.hp<g.HP(),i:ic('#c83a58','M17,9 H23 V17 H31 V23 H23 V31 H17 V23 H9 V17 H17Z')}};
+// 진화: n 이름, d 설명, k 카드 색. 세기는 공격력으로 치면 8~12% 정도
+const EV={
+ atk:{n:'하늘 가르기',d:'3초마다 적을 뚫고 가는 커다란 칼바람을 날려요',k:'#ff5a3a'},
+ rate:{n:'폭풍의 손',d:'8초마다 3초 동안 발사 속도가 30% 빨라져요',k:'#ffa02a'},
+ crit:{n:'심장 찌르기',d:'급소 피해가 2배에서 2.5배로 커져요',k:'#ff4a86'},
+ combo:{n:'타오르는 기세',d:'연속 격파 15번부터 발사 속도도 12% 빨라져요',k:'#ff7a2a'},
+ last:{n:'꺼지지 않는 용기',d:'하트가 2개 남았을 때도 힘이 나요',k:'#ff5a6a'},
+ spark:{n:'푸른 불티',d:'불티가 푸르게 타오르고 60% 강해져요',k:'#4ac8ff'},
+ burst:{n:'별빛 폭발',d:'폭발이 적을 뚫고 지나가고 50% 강해져요',k:'#b07aff'},
+ cd:{n:'바람의 몸',d:'회피한 뒤 2초 동안 공격력이 20% 올라요',k:'#3ae8a0'},
+ ult:{n:'용암의 피',d:'필살기를 쓰면 바로 25%가 다시 차요',k:'#ffd23a'},
+ skin:{n:'금강 비늘',d:'맞아도 30% 확률로 버텨요',k:'#a8dcff'},
+ gold:{n:'황금의 손',d:'금화를 50% 확률로 하나 더 얻어요',k:'#ffe04a'}};
+const pk=k=>min(PK[k].m,g.P?.pk?.[k]||0),ev=k=>!!EV[k]&&(g.P?.pk?.[k]||0)>PK[k].m,ripe=k=>!!EV[k]&&g.P.pk[k]==PK[k].m,picks=()=>Object.values(g.P?.pk||{}).reduce((a,b)=>a+b,0);
 // 다음 능력까지 필요한 경험. 작은 적 1, 큰 적 4, 중간 보스 12
 const need=n=>17+n*7;
-const val={atk:()=>(1+.06*pk('atk')+(g.P.combo>14?.08*pk('combo'):0)+(g.P.hp==1?.15*pk('last'):0)),crit:()=>.05*pk('crit'),rate:()=>1+.06*pk('rate'),cd:()=>1-.08*pk('cd'),ult:()=>1+.12*pk('ult'),coin:()=>1+(R()<.15*pk('gold')?1:0),
+const val={atk:()=>(1+.06*pk('atk')+(g.P.combo>14?.08*pk('combo'):0)+(g.P.hp==1||g.P.hp==2&&ev('last')?.15*pk('last'):0)+(wind>0&&ev('cd')?.2:0)),big:()=>ev('crit')?2.5:2,again:()=>ev('ult')?25:0,crit:()=>.05*pk('crit'),rate:()=>1+.06*pk('rate')+(ev('rate')&&storm<3?.3:0)+(ev('combo')&&g.P.combo>14?.12:0),cd:()=>1-.08*pk('cd'),ult:()=>1+.12*pk('ult'),coin:()=>1+(R()<(ev('gold')?.5:.15*pk('gold'))?1:0),
  foe:()=>1+.045*min(16,picks())};                                // 능력을 고른 만큼 새로 나오는 적도 단단해진다
-function block(){const P=g.P;if(!(R()<.1*pk('skin')))return false;P.inv=.8;g.snd('shield',.6);g.fx.push({x:P.x,y:P.y-46,l:1,s:'버텼다!'},{x:P.x,y:P.y,r:60,l:1,g:G.white,ring:'#dfeaf4'});return true}
-function dodged(){const n=pk('burst'),P=g.P;if(n)for(let i=0;i<n*4+4;i++){const a=i*T/(n*4+4);g.fb.push({x:P.x,y:P.y,vx:cos(a)*430,vy:sin(a)*430,d:g.dps()*.12,r:7,l:.8,L:.8,k:'pk',g:G.cyan})}}
+function block(){const P=g.P;if(!(R()<(ev('skin')?.3:.1*pk('skin'))))return false;P.inv=.8;g.snd('shield',.6);g.fx.push({x:P.x,y:P.y-46,l:1,s:'버텼다!'},{x:P.x,y:P.y,r:60,l:1,g:G.white,ring:'#dfeaf4'});return true}
+let wind=0,storm=0,cut=0;                                       // wind 회피 뒤 힘이 나는 시간, storm 폭풍의 손 차례(0~8초), cut 다음 칼바람까지
+function dodged(){const n=pk('burst'),P=g.P,v=ev('burst');wind=2;if(n)for(let i=0;i<n*4+4;i++){const a=i*T/(n*4+4);g.fb.push({x:P.x,y:P.y,vx:cos(a)*430,vy:sin(a)*430,d:g.dps()*(v?.18:.12),r:7,l:.8,L:.8,k:'pk',g:v?G.vio:G.cyan,...v&&{p:4,hit:new Set}})}}
 function kill(e){const P=g.P;if(P.nx||e.xt)return;const d=g.DEF[e.k];P.xp+=(d.half?12:g.heavy(e.k)?4:1)*(1+.06*g.sk('e'))}
+// 별(단계) 그림. x는 이번에 새로 차는 별
+const st=(m,n,x)=>`<s class="stq">${Array.from({length:m},(_,j)=>`<i class="${j<n?'f':j==n&&x?'x':''}"></i>`).join('')}</s>`,
+ card=(k,i,v)=>{const q=PK[k],n=pk(k),o=q.m>8;return`<button data-i="${i}" id="cd-${i}" class="${v?'evo':''}" style="--q:${v?v.k:q.i.k}"><u class="im">${q.i.s}</u><span><b>${(v||q).n}</b>${o?'':st(q.m,n,1)}${v?`<em>진화</em><i>${v.d}</i>`:`${n||o?'':'<em>새 능력</em>'}<i>${q.e}</i><strong>${n||o||k=='crit'?`<small>${q.v(o?0:n)}</small><u></u>`:''}${q.v(o?1:n+1)}</strong>`}</span></button>`},
+ // 아래 줄: 지금까지 고른 능력
+ mine=()=>{const a=Object.keys(PK).filter(k=>PK[k].m<9&&pk(k));return a.length?`<div class="my"><i>지금 가진 능력</i><p>${a.map(k=>`<span class="${ev(k)?'evo':''}" style="--q:${ev(k)?EV[k].k:PK[k].i.k}"><u class="im">${PK[k].i.s}</u>${ev(k)?'<b>진화</b>':st(PK[k].m,pk(k))}</span>`).join('')}</p></div>`:''};
 let cards=[],at=0,gap=0;                                       // gap 카드가 잇달아 뜨지 않게 두는 사이
-function offer(){const P=g.P,a=Object.keys(PK).filter(k=>pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));for(let i=a.length-1;i>0;i--){const j=floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}cards=a.slice(0,3);P.xp-=need(P.xl);P.xl++;gap=4;if(!cards.length)return;
- g.S='perk';at=performance.now();FX.power();const o=$('cd');o.innerHTML=`<h2>능력 고르기</h2><p>이번 비행 동안 이어져요</p>${cards.map((k,i)=>{const q=PK[k],n=pk(k)+1;return`<button data-i="${i}" id="cd-${i}"><canvas width="120" height="120"></canvas><span><b>${q.n}</b><i>${q.d(n)}</i>${q.m<9?`<s class="pp">${Array.from({length:q.m},(_,j)=>`<i class="${j<n?'f':''}"></i>`).join('')}</s>`:''}</span></button>`}).join('')}`;
- o.querySelectorAll('canvas').forEach((v,i)=>v.getContext('2d').drawImage(PK[cards[i]].i,0,0,120,120));o.classList.add('on','wait');$('pa').style.visibility='hidden';setTimeout(()=>o.classList.remove('wait'),450)}
-function choose(i){const k=cards[i],P=g.P;if(!k||g.S!='perk'||performance.now()-at<440)return;cards=[];P.pk[k]=pk(k)+1;if(k=='heal')P.hp=min(g.HP(),P.hp+1);if(k=='moon')P.sh=1;g.X.add('pick');FX.swap();hide();P.inv=max(P.inv,1.2);g.fx.push({x:P.x,y:P.y,r:90,l:1,g:G.gold,ring:'#ffe6a8'},{x:P.x,y:P.y-50,l:1.25,s:PK[k].n+'!'});g.S='play'}
+function offer(){const P=g.P,a=Object.keys(PK).filter(k=>!ripe(k)&&!ev(k)&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));for(let i=a.length-1;i>0;i--){const j=floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const up=Object.keys(EV).filter(ripe)[0];cards=a.slice(0,3);if(up){cards.length=min(2,cards.length);cards.splice(floor(R()*(cards.length+1)),0,up)}P.xp-=need(P.xl);P.xl++;gap=4;if(!cards.length)return;
+ g.S='perk';at=performance.now();FX.power();const o=$('cd');o.innerHTML=`<h2>${up?'진화할 수 있어요!':'능력 고르기'}</h2><p>${up?`${PK[up].n}의 별을 다 채웠어요`:'하나를 고르면 이번 비행 동안 이어져요'}</p>${cards.map((k,i)=>card(k,i,k==up&&EV[k])).join('')}${mine()}`;
+ o.classList.add('on','wait');$('pa').style.visibility='hidden';setTimeout(()=>o.classList.remove('wait'),450)}
+function choose(i){const k=cards[i],P=g.P;if(!k||g.S!='perk'||performance.now()-at<440)return;const up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;cut=.5;g.snd('ult',.7);g.fx.push({x:P.x,y:P.y,r:150,l:1.2,g:G.white,ring:EV[k].k})}if(k=='heal')P.hp=min(g.HP(),P.hp+1);if(k=='moon')P.sh=1;g.X.add('pick');FX.swap();hide();P.inv=max(P.inv,1.2);g.fx.push({x:P.x,y:P.y,r:90,l:1,g:G.gold,ring:'#ffe6a8'},{x:P.x,y:P.y-50,l:1.25,s:up?EV[k].n+'!':PK[k].n+'!'});g.S='play'}
 const hide=()=>{$('cd').classList.remove('on');$('pa').style.visibility=''};
 $('cd').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
 addEventListener('keydown',e=>{if(g.S=='perk'&&/^(Digit|Numpad)[123]$/.test(e.code)){e.preventDefault();choose(+e.code.slice(-1)-1)}});
 // 멈춤 화면에 보여 줄 고른 능력
-const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<br><b class="ck">고른 능력</b> ${a.map(([k,n])=>PK[k].n+(PK[k].m<9&&n>1?' '+n:'')).join(', ')}`:''};
+const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<br><b class="ck">고른 능력</b> ${a.map(([k,n])=>ev(k)?`<b class="evo" style="color:${EV[k].k}">${EV[k].n}</b>`:PK[k].n+(PK[k].m<9&&n>1?' '+n:'')).join(', ')}`:''};
 
 /* ========== 새끼 용 ========== 함께 날며 쏜다. w 날개 끝 쪽 폭을 줄이고 머리를 키워 어린 용으로 만든다(그림은 있던 용 그림을 코드로 바꾼 것).
  p 쏘는 간격(초), un 알을 얻는 조건 [지금, 필요], ho 설명 */
@@ -76,12 +97,16 @@ const RS=RESCUE(g,g.gx),total=RS.total;
 
 /* ========== 한 프레임 ========== */
 let spt=0;
-function reset(){RS.reset();pet=null;spt=1;hide();if(baby())frames(baby())}
+function reset(){RS.reset();pet=null;spt=1;wind=storm=cut=0;hide();if(baby())frames(baby())}
 function tick(dt){const P=g.P;if(pet?.f>0)pet.f-=dt;petTick(dt);RS.tick(dt);
- const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*.085,r:7,l:2,L:2,k:'pk',ho:7,g:G.gold})}}
+ const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,g:ev('spark')?G.ice:G.gold})}}
+ wind=max(0,wind-dt);if(g.S=='play'&&!P.out&&!P.nx){storm=(storm+dt)%8;if(ev('atk')&&P.dodge<=0&&!(P.stun>0)&&g.t>1&&(cut-=dt)<0){cut=3;g.fb.push({x:P.x,y:P.y-34,vx:0,vy:-520,d:g.dps()*.3,r:44,l:1.6,L:1.6,k:'pk',cut:1,g:G.red,p:99,hit:new Set});g.snd('roll',.5,1.5)}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){if(b.fx=='frost'){e.slow=max(e.slow||0,1);e.fz=0}if(b.fx=='shade')g.poison(e,1),b.fx=0}}}
  gap-=dt;if(!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>1.5&&!g.boss?.beam)offer()}
-function draw(){RS.draw();petDraw()}
+function draw(){RS.draw();petDraw();
+ for(const b of g.fb)if(b.cut&&b.l>0){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const[w,k]of[[15,'#c8201a88'],[8,'#ff7a3acc'],[2.6,'#fff2dc']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(b.x,b.y+34,54,PI*1.17,PI*1.83);c.stroke()}c.restore()}
+ const P=g.P,a=P.nx||P.out||g.S!='play'?0:ev('rate')&&storm<3?['#ffa02a',min(1,3-storm)]:ev('cd')&&wind>0?['#3ae8a0',min(1,wind)]:0;   // 힘이 나는 동안 기체 둘레에 고리
+ if(a){c.save();c.globalAlpha=.55*a[1];c.lineWidth=2.5;c.strokeStyle=a[0];for(let i=0;i<3;i++){const q=g.t*5+i*T/3;c.beginPath();c.arc(P.x,P.y,g.scale()*40+8,q,q+1.3);c.stroke()}c.restore()}}
 function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
  if(g.ed)tx(g.ed+'번째 하늘',346,g.boss||g.half?128:104,14,'#ffe6a8','right',P.combo>4?0:.9)}
 
