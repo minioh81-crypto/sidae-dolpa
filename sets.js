@@ -6,7 +6,7 @@ const CSET={
  sera:{n:'천상의 세라핌',c:['baek','valk','sera'],k:'#ffe6a8',a:'holy',b:['#8a7650','#fff4dc','#8a7650'],m:{},t:'깨진 방패가 45초마다 다시 차요',ta:'방패가 10% 더 빨리 돌아와요'},
  abys:{n:'심연의 지배자',c:['simy','ecli','abys'],k:'#d79bff',a:'void',b:['#180a28','#6a4a98','#180a28'],m:{dodge:.08},t:'회피가 8% 더 빨리 돌아와요'}},SHIELD2=45;
 // 기체 표(game.js의 CR)에 들어갈 줄. has(세트): 의상을 샀고 그림도 받았는지. five: 다섯 단계 그림이 모두 있다
-function setCrafts(has){const o={},add=(s,i,k,n,wp,cy,d,ev)=>{o[k]={n,set:s,five:1,wp,cy,kind:['sdrg','sfig','ssip'][i],...(i?{jet:i+1}:{hd:[.1,.1,.11,.11,{hong:.13,baek:.18,simy:.15}[k]]}),g:{fire:'f1',sera:'gold',abys:'vio'}[s],k:CSET[s].k,un:()=>has(s),ho:()=>`상점에서 '${CSET[s].n}'<br>의상을 사면 함께 와요`,d,ev}},D=[.4,.4,.41,.41,.44],F=[.46,.46,.46,.46,.46],S=[.5,.5,.5,.5,.5];
+function setCrafts(has){const o={},add=(s,i,k,n,wp,cy,d,ev)=>{o[k]={n,set:s,five:1,wp,cy,kind:['sdrg','sfig','ssip'][i],...(i?{jet:i+1}:{}),g:{fire:'f1',sera:'gold',abys:'vio'}[s],k:CSET[s].k,un:()=>has(s),ho:()=>`상점에서 '${CSET[s].n}'<br>의상을 사면 함께 와요`,d,ev}},D=[.4,.4,.41,.41,.44],F=[.46,.46,.46,.46,.46],S=[.5,.5,.5,.5,.5];
  add('fire',0,'hong','홍염룡',['hfla','hbom','hpla','ice'],D,'불덩이가 굽이치며 날아가요',['날개 뼈에 황금 칼날이 돋았어요.','꼬리까지 붉은 보석을 두른 홍염룡이 됐어요.','허리에 날개 한 쌍이 더 돋았어요.','날개 여섯 장과 불타는 꼬리의 신룡이 됐어요.']);
  add('fire',1,'blaz','블레이즈',['hbom','hfla','hpla','ap'],F,'터진 자리에서 불씨가 튀어요',['날개에 기관총 네 문을 달았어요.','양 날개에 불타는 엔진을 달았어요.','날개 아래에 폭탄창 네 개를 달았어요.','용의 날개와 엔진 다섯 개의 폭격기가 됐어요.']);
  add('fire',2,'infe','인페르노',['hpla','hfla','hbom','laser'],S,'굵은 플라즈마가 꿰뚫어요',['추진기가 다섯 개로 늘었어요.','포신이 길어지고 날개가 넓어졌어요.','황금 갈고리 날개를 겹쳐 펼쳤어요.','가슴에 작은 태양을 품은 대형 전함이 됐어요.']);

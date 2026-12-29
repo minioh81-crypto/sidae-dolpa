@@ -112,10 +112,10 @@ const hex=s=>{const n=parseInt(s.slice(1),16);return[n>>16,n>>8&255,n&255].map(z
 /* 용에 더하는 입체: 등 가시, 뿔, 눈, 접은 다리와 발톱 */
 function dragon({J,Y,hw,top,zc,plate,cone,ny,avg}){const ac=hex(this.ac||'#ffd27a').map(z=>z*.85),dk=avg.map(z=>z*.8),lt=avg.map(z=>z*1.15);
  for(let i=0;i<17;i++){const f=.2+i*.042,j=J(f),j2=J(f+.045),s=.055*(1-.55*abs(i-5)/11);if(hw[j]<.02)continue;plate([[0,Y(j),top(j)-.012],[0,Y(j2),top(j2)-.012],[0,Y(j2)-.012,top(j2)+s]],[0,.5,1],()=>[.5,f],[...ac.map((z,k)=>lerp(z,avg[k],.25)),2])}
- const jh=J(this.hd||.13),y=Y(jh),r=hw[jh],zt=zc(jh);
+ // 뿔은 그림에 있으므로 눈만 더한다. hp: 코끝, 눈, 뿔 뿌리의 자리
+ const je=J((this.hp||[0,.08])[1]),re=hw[je],ze=zc(je);
  for(const m of[-1,1]){
-  cone([[m*r*.62,y,zt+r*.75],[m*r*1.0,y-.06,zt+r*1.35],[m*r*1.15,y-.14,zt+r*1.75],[m*r*.95,y-.2,zt+r*2.3]],[.024,.02,.013,.001],[dk,ac]);
-  const je=J((this.hd||.13)*.62),re=hw[je],ze=zc(je);cone([[m*re*.72,Y(je)+.017,ze+re*.5],[m*re*.92,Y(je),ze+re*.52],[m*re*.72,Y(je)-.02,ze+re*.56]],[.002,.013,.002],[[1,.82,.25]]);
+  cone([[m*re*.72,Y(je)+.017,ze+re*.5],[m*re*.92,Y(je),ze+re*.52],[m*re*.72,Y(je)-.02,ze+re*.56]],[.002,.013,.002],[[1,.82,.25]]);
   for(const[f,l]of[[.4,.8],[.62,1]]){const j=J(f),Y0=Y(j),w=max(.06,min(hw[j],.1)),z=zc(j)-w*.55;cone([[m*w*.6,Y0+.02,z],[m*w*.95,Y0-.05*l,z-.07*l],[m*w*.8,Y0+.0,z-.15*l],[m*w*.82,Y0+.05*l,z-.17*l]],[.045*l,.042*l,.022,.018],[dk,lt,dk,dk]);
    for(const k of[-1,0,1])cone([[m*w*.82+k*.013,Y0+.05*l,z-.17*l],[m*w*.82+k*.02,Y0+.085*l,z-.185*l]],[.008,.001],[ac])}}}
 // 전투기와 우주선에 더하는 입체: 곧추선 꼬리날개

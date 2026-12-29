@@ -55,24 +55,21 @@ let atlas;const tex=()=>atlas||(atlas=g.cvs(1024,1024,x=>{x.imageSmoothingQualit
 UV=(k,u,v)=>{const q=PG[k];return[(q[0]+1.5+u*(q[2]-3))/1024,(q[1]+1.5+v*(q[3]-3))/1024]},UB=(k,v0=0,v1=1)=>[...UV(k,0,v0),...UV(k,1,v1)];
 const DRAW={
  sad(b,id,sf){const m=id=='s2'?ST:GD,hi=id=='s1'?0:.015,W=.19,ball=(p,r,c)=>b.ball(p,r,c);
-  b.wrap(sf-.085,sf+.165,-1.42,1.42,A=>.012+RIDGE(A),UB(id,0,.75),4,14,18);                              // 깔개
-  const f0=sf-.055,f1=sf+.085,wd=u=>.62+.42*sm(.25,.85,u),top=u=>.026+(.05+hi)*exp(-(((u-1.02)/.17)**2))+(.045+hi*.6)*exp(-(((u+.02)/.13)**2));
-  b.wrap(f0,f1,0,wd,(A,u,s)=>.012+RIDGE(A)+top(u)*(1-Math.pow(abs(2*s-1),7))*(1-.25*(2*s-1)**2),UB(id,.76,.995),4,18,18);   // 앉는 자리
-  const rim=(f,u,r)=>b.cone(Array.from({length:17},(_,i)=>{const s=lerp(-1,1,i/16),A=s*wd(u);return b.pos(f,A,.014+RIDGE(A)+top(u)*(1-Math.pow(abs(s),7))*(1-.25*s*s))}),Array.from({length:17},(_,i)=>r*(.55+.45*sin(i/16*PI))),[m],3);
-  rim(f1,1,.014);rim(f0,0,.011);const p=b.pos(f0,0,.10+hi);b.cone([[p[0],p[1],p[2]-.03],[p[0],p[1]+.012,p[2]],[p[0],p[1]+.016,p[2]+.022],[p[0],p[1]+.018,p[2]+.034]],[.014,.011,.021,.004],[m],3,10);
+  b.wrap(sf-.085,sf+.14,-1.42,1.42,A=>.012+RIDGE(A),UB(id,0,.748),4,16,22);                              // 깔개
+  const f0=sf-.05,f1=sf+.07,wd=u=>(.54-.13*exp(-(((u-.36)/.2)**2))+.2*sm(.5,.95,u))*Math.sqrt(max(.12,1-Math.pow(abs(2*u-1),7))),
+  // 가운데는 도톰하고 옆으로 갈수록 몸에 붙는다
+  side=s=>Math.pow(max(0,1-(2*s-1)**2),.62),top=u=>.026+(.05+hi)*exp(-(((u-1.02)/.17)**2))+(.045+hi*.6)*exp(-(((u+.02)/.13)**2));
+  b.wrap(f0,f1,0,wd,(A,u,s)=>.012+RIDGE(A)+top(u)*side(s),UB(id,.76,.995),4,18,18);   // 앉는 자리
+  const rim=(f,u,r)=>b.cone(Array.from({length:17},(_,i)=>{const s=lerp(-1,1,i/16),A=s*wd(u);return b.pos(f,A,.014+RIDGE(A)+top(u)*side((s+1)/2))}),Array.from({length:17},(_,i)=>r*(.55+.45*sin(i/16*PI))),[m],3);
+  rim(lerp(f0,f1,.93),.93,.013);rim(lerp(f0,f1,.07),.07,.010);const p=b.pos(f0,0,.10+hi);b.cone([[p[0],p[1],p[2]-.03],[p[0],p[1]+.012,p[2]],[p[0],p[1]+.016,p[2]+.022],[p[0],p[1]+.018,p[2]+.034]],[.014,.011,.021,.004],[m],3,10);
   for(const s of[-1,1]){const a=b.pos(sf+.01,s*1.0,.03),c=b.pos(sf+.03,s*1.5,.035),y=c[1]-.03;b.cone([a,b.pos(sf+.02,s*1.28,.034),c],[.011,.011,.009],[LE],2);ball(b.pos(sf+.008,s*.98,.036),.014,m);
    b.cone(Array.from({length:11},(_,i)=>{const t=i/10*T;return[c[0]+s*.012,y+cos(t)*.036,c[2]-.012+sin(t)*.03]}),Array(11).fill(.0075),[m],3)}},
- helm(b,id,sf,hd){const gold=id=='h2',r=b.at(hd).r,y=b.Yf(hd),zt=b.at(hd).z,f1=hd*1.34;
-  // 그림의 눈 구멍(세로 0.465)이 늘 용의 눈(머리의 0.62)에 오게 한다
-  let f0=0;while(f0<hd*.4&&b.at(f0).r<r*.36)f0+=.002;const fe=hd*.62;b.wrap(u=>u<.465?lerp(f0,fe,u/.465):lerp(fe,f1,(u-.465)/.535),0,-1.62,1.62,(A,u)=>(id=='h0'?.008:.012+.008*u)+.6*RIDGE(A)*sm(.75,1,u),UB(id),4,18,20,.82);
-  if(id=='h0')return;
-  // 뿔에 씌운 쇠. 뿔과 같은 길을 따라간다(craft3d.js의 dragon)
-  for(const m of[-1,1]){const P=[[m*r*.62,y,zt+r*.75],[m*r,y-.06,zt+r*1.35],[m*r*1.15,y-.14,zt+r*1.75],[m*r*.95,y-.2,zt+r*2.3]],mix=(a,c,t)=>a.map((q,i)=>lerp(q,c[i],t));
-   if(gold){const e=[P[3][0]+m*.006,P[3][1]-.045,P[3][2]+.05],Q=[mix(P[0],P[1],.35),P[1],P[2],P[3],e],n=26,R=t=>t<.02?.022:lerp(.029,.001,Math.pow(t,1.25)),c=[],w=[];
-    // 부드럽게 휜 뿔에 고리를 새긴다
-    for(let i=0;i<=n;i++){const t=i/n*4,j=min(3,t|0),v=t-j,g0=Q[max(0,j-1)],g1=Q[j],g2=Q[j+1],g3=Q[min(4,j+2)];c.push(g1.map((q,a)=>.5*(2*q+(g2[a]-g0[a])*v+(2*g0[a]-5*q+4*g2[a]-g3[a])*v*v+(3*q-g0[a]-3*g2[a]+g3[a])*v*v*v)));w.push(R(i/n)*(i<20&&i%4==1?1.2:1))}
-    b.cone(c,w,w.map((_,i)=>i<20&&i%4==1?[.98,.80,.46]:GD),3,14)}
-   else{const c=mix(P[0],P[1],.3),d=mix(P[0],P[1],.62);b.cone([c,mix(c,d,.2),mix(c,d,.8),d],[.024,.033,.031,.022],[ST],3,12);b.cone([mix(c,d,.35),mix(c,d,.65)],[.0345,.0335],[GD],3,12)}}},
+ // hp: 그 용의 코끝, 눈, 뿔 뿌리의 자리(game.js의 HEADS). 그림의 세로 .45가 눈, .82가 뿔 뿌리에 온다
+ helm(b,id,sf,[n,e,h]){const gold=id=='h2',f1=e+(h-e)*1.5,f0=n+(e-n)*.22,F=v=>v<.45?lerp(f0,e,v/.45):lerp(e,f1,(v-.45)/.55),up=(A,u)=>(id=='h0'?.008:.013)+.6*RIDGE(A)*sm(.75,1,u);
+  b.wrap(F,0,-1.62,1.62,up,UB(id),4,22,24,.82);if(id=='h0')return;
+  // 눈썹 끝에서 뒤로 뻗은 뿔 장식과 정수리의 볏
+  const c=gold?GD:ST,L=gold?1.35:1,r=b.at(e).r;for(const m of[-1,1]){const p=b.pos(F(.62),m*(gold?1.02:.88),.012);b.cone([p,[p[0]+m*r*.22*L,p[1]-r*.35*L,p[2]+r*.16],[p[0]+m*r*.24*L,p[1]-r*.95*L,p[2]+r*.2]],[r*.17,r*.11,.001],[c,c,GD],3,10)}
+  for(const[v,k]of gold?[[.52,.5],[.66,.75],[.8,.55]]:[[.6,.5],[.78,.4]]){const p=b.pos(F(v),0,.012);b.cone([p,[0,p[1]-r*.2*k,p[2]+r*.35*k],[0,p[1]-r*.75*k,p[2]+r*.6*k]],[r*.16,r*.1,.001],[c,c,GD],3,8)}},
  wing(b,id){const N=30,X0=.27,X1=.95;for(const s of[-1,1]){let p=Array.from({length:N+1},(_,i)=>{const X=s*lerp(X0,X1,i/N);return[X,b.Yf(b.edge(X,0))]});
    for(let r=0;r<10;r++)p=p.map((q,i)=>i&&i<N?[q[0],(p[i-1][1]+2*q[1]+p[i+1][1])/4]:q);const L=[0];for(let i=1;i<=N;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
    const len=L[N],w=id=='w0'?.17:.2,M=6,ids=[];for(let i=0;i<=N;i++){const a=p[max(0,i-1)],c=p[min(N,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=-(c[1]-a[1])/l*s,ny=(c[0]-a[0])/l*s,k=w*(1.1-.35*i/N),f=b.edge(p[i][0],0);
@@ -89,7 +86,7 @@ const DRAW={
   for(const[h,n,o]of[[-.95,1,0],[-.5,6,0],[0,8,.4],[.52,6,.5]])for(let i=0;i<n;i++){const t=i/n*T+o,q=Math.sqrt(1-h*h),d=[cos(t)*q,h,sin(t)*q],P=l=>d.map((v,k)=>C[k]+v*l);b.cone([P(.058),P(.071),P(.076),P(.142)],[.02,.019,.0145,.001],[GD,GD,ST],3,10)}}};
 // 모형에 장비를 붙인다. 한 번 만든 조합은 모형에 남겨 다시 쓴다
 function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Object.keys(SLOT.d).map(s=>on[s]||'').join();m.gs=m.gs||{};if(key==',,,'){m.gear=null;return m}
- if(!m.gs[key])m.gs[key]=Craft3D.gear(m,tex(),q=>{const b=kit(q),sf=g.seatAt(k,m);for(const s in SLOT.d)if(on[s])DRAW[s](b,on[s],sf,m.o.hd||.13)});m.gear=m.gs[key];return m}
+ if(!m.gs[key])m.gs[key]=Craft3D.gear(m,tex(),q=>{const b=kit(q),sf=g.seatAt(k,m);for(const s in SLOT.d)if(on[s])DRAW[s](b,on[s],sf,m.o.hp||[.005,.08,.13])});m.gear=m.gs[key];return m}
 
 /* ========== 주인공 장비 ========== 자세: r 그냥 탐, s 안장에 앉음, j 뛰어오름
  n 목 아래 자리, s 어깨 반너비, a 기울기, h 머리 [x, y, 반너비, 반높이]. 그림 크기는 img/<이름>_<자세> */
