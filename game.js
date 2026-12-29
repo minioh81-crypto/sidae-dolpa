@@ -220,7 +220,9 @@ function build(n){const s=ST[n],out=[],sg=s.s.split('|').map(q=>q.trim().split('
 const LEVEL=[0,{h:[.8,1.4],v:[.9,1.13],r:[.7,1.15],b:[1.15,1.35],s:[.75,1.1],e:[0,.1]},{h:[1,1.7],v:[.96,1.18],r:[.82,1.2],b:[1.3,1.45],s:[.83,1.15],e:[.03,.11]},{h:[1.2,1.85],v:[1,1.2],r:[.9,1.22],b:[1.45,1.55],s:[.9,1.17],e:[.05,.12]}];
 // 유난히 어렵거나 쉬운 스테이지를 고르게 하는 값. 쏘는 빠르기, 보스 체력, 보스 공격 빠르기에 함께 곱한다
 const EVEN=[0,{5:.88,8:.86,9:.92},{1:1.04,3:1.12,6:.93,7:.9,8:1.18,9:.82,10:.9},{3:1.08,4:1.04,8:1.2,9:.95,10:1.04}];
-const DCD=1.7;                                           // 회피를 다시 쓸 때까지 걸리는 시간(초)
+// 회피를 다시 쓸 때까지 걸리는 시간(초). 강화, 의상, 세트, 능력, 직업 기술로 줄어도 회피를 쓴 뒤 DMIN초(P.ds로 센다)는 기다린다.
+// 무적(공중제비 0.8초, 회전 0.62초)이 끊임없이 이어지지 않게 하는 한계다. 조작 연습과 회피가 빨리 차는 게임장 규칙에는 없다
+const DCD=1.7,DMIN=1.1,dmin=()=>TR.on||AK.has('roll')?0:DMIN,dcd=()=>max(dmin(),DCD*GR.val.dodge()*PL.val.cd()*JB.cd());
 let RB={bh:1,bs:1},N=1,HM=1,VM=1,CM=1,BH=1,BS=1,EL=0;                      // HM 적 체력, VM 탄 속도, CM 쏘는 간격, BH 보스 체력, BS 보스 공격 속도
 
 /* ========== 상태 ========== */
@@ -229,7 +231,7 @@ let df=0,ed=0,ec=1;                                     // df 어려움 단계(0
 const HP=()=>AK.has('one')?2:AK.m?3:3+GR.val.hearts();
 let cp=null,hold=0,mw=0,pr=0,CM0=1;                                 // cp 다시 시작할 자리: {i 적 순서, n 구간, 중간 보스면 m, 보스면 b}. hold 중간 보스 때문에 적 순서가 멈춘 시간, pr 뒤로 갈수록 0에서 1로 커지는 압박(적 체력, 쏘는 빠르기, 강해진 적이 섞이는 비율)
 function reset(){TR.stop();YH.reset();cp=null;hold=mw=0;RB={bh:1,bs:1};t=0;wi=0;en=[];eb=[];fb=[];fx=[];it=[];ps=[];sh=[];nm=[];arc=[];boss=null;shake=0;flash=0;hs=0;slow=0;zoom=0;bolt=null;wx=3;{const d=AK.m?.k=='day',l=LEVEL[d?1:ch],y=d?1:EVEN[ch][N]||1,q=([a,b])=>a+(b-a)*(d?.5:(N-1)/9);HM=q(l.h);VM=q(l.v);CM=1/q(l.r)/y;BH=q(l.b)*y;BS=q(l.s)*y;EL=q(l.e)}{const q=ed?EP:PL.DF[rem?0:df];HM*=q.hm;VM*=q.v;CM/=q.r;BH*=q.bh;BS*=q.bs}if(AK.m){const q=AK.tune({v:VM,h:HM});VM=q.v;HM=q.h}C2.reset();C3.reset();SC.reset();SB.reset();AV.reset();SK.reset();IT.reset();LO.reset();HR.reset();UL.reset();JB.reset();HN.reset();CM0=CM;pr=0;wv=ed?build(N).filter(w=>w.at<27&&w.k!='|'&&!w.mb):AK.m?.wv?build(N).filter(w=>w.k!='|'&&!w.mb):AK.m?[{at:1e9,k:'e1',x:180}]:build(N);tot=wv.filter(w=>w.k!='|').length;
- P={x:180,y:760,tx:180,ty:500,vx:0,roll:0,hp:HP(),inv:2,sh:who=='ara'||WR.bonus('guard')?1:0,sc:0,shot:0,wp:CR[cr].wp[0],lv:N>8?3:N>5?2:1,ult:GR.val.start(),dodge:0,dk:0,cd:0,score:0,kill:0,kc:0,gr:0,ultT:0,rd:false,hitN:0,gold:0,big:0,mag:0,fuel:0,out:0,rec:0,combo:0,ct:0,pk:{},xp:0,xl:0,sv:0,sd:[],nx:rem||+!!AK.m};PL.reset()}
+ P={x:180,y:760,tx:180,ty:500,vx:0,roll:0,hp:HP(),inv:2,sh:who=='ara'||WR.bonus('guard')?1:0,sc:0,shot:0,wp:CR[cr].wp[0],lv:N>8?3:N>5?2:1,ult:GR.val.start(),dodge:0,dk:0,cd:0,ds:9,score:0,kill:0,kc:0,gr:0,ultT:0,rd:false,hitN:0,gold:0,big:0,mag:0,fuel:0,out:0,rec:0,combo:0,ct:0,pk:{},xp:0,xl:0,sv:0,sd:[],nx:rem||+!!AK.m};PL.reset()}
 
 /* ========== 조작 ========== */
 const key={};let drag=null,lastTap=null,mash=-1e9;const ptrs=new Map,steer=()=>S=='play'||S=='warn';   // ptrs: 화면에 닿아 있는 손가락, drag: 그중 기체를 움직이는 손가락
@@ -252,7 +254,7 @@ addEventListener('keydown',e=>{key[e.code]=1;if(S=='board'&&!e.repeat&&GR.bt>.25
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0;drag=null;ptrs.clear()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S=='play')pause();if(S!='load')save();AC?.suspend()}else if(!lay)AC?.resume()});
 // k가 없으면(회피 버튼, 스페이스바) 움직이던 방향을 따른다
-function dodge(k){if(S!='play'||P.dodge>0||P.cd>0)return P.dodge>0;if(P.stun>0)return SK.shake();P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=DCD*GR.val.dodge()*PL.val.cd()*JB.cd();PL.dodged();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8);HR.dodge();TR.on||JB.dodge();return true}
+function dodge(k){if(S!='play'||P.dodge>0||P.cd>0||P.ds<dmin())return P.dodge>0;if(P.stun>0)return SK.shake();P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=dcd();P.ds=0;PL.dodged();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8);HR.dodge();TR.on||JB.dodge();return true}
 function ult(){if(S!='play'||P.ult<100||P.ultT>0||AK.m?.quiet)return;P.ult=PL.val.again();P.rd=false;P.ultT=UL.TIME;UL.start();HN.ult();X.add('ult');GO.add('u');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[];return true}
 
 /* ========== 적 공격과 타격 ========== */
@@ -335,7 +337,7 @@ function hurtB(d,x,y,g){const b=boss;d=dmg(b,d,x,y,g);b.hp-=d;if(b.kind)CX[ch].h
 function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=max(0,zoom-dt*.25);const s=ST[N];
  const kx=(key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0),ky=(key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0);P.tx=cl(P.tx+kx*290*dt,22,W-22);P.ty=cl(P.ty+ky*290*dt,90,H-46);
  if(P.stun>0){P.tx=P.x;P.ty=P.y}const ox=P.x;P.x+=(P.tx-P.x)*min(1,dt*15);P.y+=(P.ty-P.y)*min(1,dt*(t<1.5?4:15));P.vx=lerp(P.vx,(P.x-ox)/max(dt,.001),min(1,dt*12));P.roll=lerp(P.roll,cl(P.vx/330,-1,1)*.72,min(1,dt*9));
- for(const k of['inv','cd','big','mag','fuel'])P[k]=max(0,P[k]-dt);P.rec=max(0,P.rec-dt*9);P.ct-=dt;if(P.ct<=0)P.combo=0;if(P.dodge>0)P.dodge=max(0,P.dodge-dt/(P.dk?.62:.8));if((who=='ara'||P.sc<1e8&&WR.match()=='sera')&&!P.sh){P.sc-=dt;if(P.sc<=0){P.sh=1;FX.ready()}}if(P.ult>=100&&!P.rd){P.rd=true;FX.ready()}
+ for(const k of['inv','cd','big','mag','fuel'])P[k]=max(0,P[k]-dt);P.ds+=dt;P.cd=max(P.cd,dmin()-P.ds);P.rec=max(0,P.rec-dt*9);P.ct-=dt;if(P.ct<=0)P.combo=0;if(P.dodge>0)P.dodge=max(0,P.dodge-dt/(P.dk?.62:.8));if((who=='ara'||P.sc<1e8&&WR.match()=='sera')&&!P.sh){P.sc-=dt;if(P.sc<=0){P.sh=1;FX.ready()}}if(P.ult>=100&&!P.rd){P.rd=true;FX.ready()}
  const f=S=='play'&&P.dodge<=0&&t>1&&!P.out&&!(P.stun>0)&&!AK.m?.quiet;flame(f&&P.wp=='fire');if(f){fire(dt);P.rec=max(P.rec,.6)}C2.tick(dt);C3.tick(dt);AR.tick(dt);SC.tick(dt);SB.tick(dt);SK.tick(dt);YH.tick(dt);IT.tick(dt);LO.tick(dt);HR.tick(dt);if(!TR.on)JB.tick(dt);HN.tick(dt);PL.tick(dt);if(AK.m){AK.step(dt);if(AK.m?.quiet)fb=[]}TR.tick(dt);
  UL.tick(dt);
  // 등장과 끝
@@ -509,7 +511,7 @@ Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,SB.AI);Object.assign(SB.ATK,
 
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */
 Object.assign(GX,{sky,base(){if(P&&!['title','load','map','board'].includes(S))IT.base()},drop,food,wpNow:()=>CR[cr].wp.indexOf(P.wp)});
-const PL=PLUS({faceIm:w=>WR.faceIm(w),gx:GX,pic:n=>pic(n),vib:n=>vib(n),starAll:()=>starAll(),boss1:(c,n)=>bossName(n,c),thumb:(c,n)=>X.thumb(stgs(c)[n].boss),reach:(c,n)=>openC(c)&&(n==1||stOf(c)[n-1]>0),hunt(c,n){c==ch?map(n):goCh(c,()=>map(n))},craft:(k,r)=>model(k,r),get ps(){return ps},W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale,stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(HO.on())HO.draw();else if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
+const PL=PLUS({cdMin:()=>dcd()<=dmin(),faceIm:w=>WR.faceIm(w),gx:GX,pic:n=>pic(n),vib:n=>vib(n),starAll:()=>starAll(),boss1:(c,n)=>bossName(n,c),thumb:(c,n)=>X.thumb(stgs(c)[n].boss),reach:(c,n)=>openC(c)&&(n==1||stOf(c)[n-1]>0),hunt(c,n){c==ch?map(n):goCh(c,()=>map(n))},craft:(k,r)=>model(k,r),get ps(){return ps},W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D,CR,DEF,HP,dps,hurtE,hurtB,coins,snd,poison,josa,arc:arcTo,heavy:k=>HEAVY(k),bar:(x,y,w,h,q,a,b)=>U.bar(x,y,w,h,q,a,b,U.col[2]),sk:k=>GR.sk(k),scale,stars:c=>stOf(c),save:()=>save(),pay(n){gold+=n;save();FX.power()},redraw(){if(HO.on())HO.draw();else if(S=='map'&&$('mp').classList.contains('on'))drawMap()},btn(){audio();FX.btn()},
  get X(){return X},get P(){return P},get S(){return S},set S(v){S=v},get t(){return t},get ch(){return ch},get boss(){return S=='bossdie'?null:boss},get en(){return en},get fb(){return fb},get fx(){return fx},get wv(){return[wi,wv.length]},get half(){return!!half()},get ed(){return ed}});
 Object.assign(DEF,PL.RS.DEF);Object.assign(C2.AI,PL.RS.AI);
 let EP=null;
