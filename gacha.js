@@ -26,7 +26,7 @@ function body(){if(odds)return`<div class="gt" tabindex="0"><table>${RT.map(q=>`
  if(!got)return`<p class="gi">${full()?'모든 장비와 조각을 다 모았어요!':NAME[g.ch][1]+'.'}</p>`;
  return`<div class="gr n${got.length}" aria-live="polite">${got.map((q,i)=>`<div class="k-${q.k}" style="--i:${i}"><em>${RK[q.k]}</em>${q.k=='g'?'<i class="gp"></i>':`<canvas width="150" height="120" data-j="${i}"></canvas>`}<b>${q.n}</b><small>${q.nw?(q.k=='f'?'새 기체!':'새 장비'):q.t||''}</small></div>`).join('')}</div>`}
 function draw(){const f=full();$('gc').className=$('gc').className.replace(/ ?(res|od)\b/g,'')+(got?' res':'')+(odds?' od':'');$('gc').style.setProperty('--gb',`url(img/draw${g.ch}.webp)`);$('gc').dataset.c=g.ch;
- $('gc').innerHTML=`<i class="gl"></i>${BAR(NAME[g.ch][0],num(g.gold),'gc-b')}<button id="gc-o" aria-pressed="${!!odds}">${odds?'닫기':'나올 확률'}</button><section>${body()}</section>
+ $('gc').innerHTML=`<i class="gl"></i>${HEAD('shop.luck',num(g.gold),'gc-b')}<button id="gc-o" aria-pressed="${!!odds}">${odds?'닫기':'나올 확률'}</button><section>${body()}</section>
  <p class="gn">${f?'더 뽑을 것이 없어서 문을 닫아 두었어요.':g.gold<ONE?`금화 ${ONE}개부터 뽑을 수 있어요.`:`전설 장비까지 많아도 ${PITY-D.p}번`}</p>
  <div class="gy"><button class="go" id="gc-1">한 번<i>${CO}${num(ONE)}</i></button><button class="go" id="gc-10">열 번<i>${CO}${num(TEN)}</i></button></div>`;
  for(const v of $('gc').querySelectorAll('canvas')){const q=got[v.dataset.j];if(q.k!='f')g.wear.icon(v,q.id);else{const i=g.I[q.id+'1'],k=min(130/i.naturalWidth,112/i.naturalHeight);v.getContext('2d').drawImage(i,75-i.naturalWidth*k/2,60-i.naturalHeight*k/2,i.naturalWidth*k,i.naturalHeight*k)}}btns()}
