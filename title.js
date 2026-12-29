@@ -1,7 +1,7 @@
 // 첫 화면: 팡팡 님이 그린 그림 한 장을 셰이더로 살아 움직이게 한다(숨, 날개, 눈빛, 구름, 번개, 불씨, 제목의 빛). 새 그림 파일은 쓰지 않는다.
 // 순서: 잠든 용(어두움, 0) → 첫 터치에 깨어나며 음악 시작(1) → '화면을 눌러 시작'을 누르면 다음 화면(2).
 // 휴대폰 브라우저는 첫 터치 전에 소리를 막는다. 소리가 이미 되는 기기나 소리를 꺼 둔 사람은 저절로 깨어난다(game.js의 intro).
-// 깨어나면 숨을 들이쉬고(0.55초) 브레스를 뿜는다: 붉은 용은 정면으로, 푸른 용은 보고 있는 오른쪽으로. 번쩍임 설정이 0이면 브레스를 하지 않는다.
+// 깨어나면 숨을 들이쉬고(0.55초) 브레스를 뿜는다: 붉은 용은 정면으로, 푸른 용은 보고 있는 오른쪽부터 온 화면으로. 번쩍임 설정이 0이면 브레스를 하지 않는다.
 // 그림을 바꾸면 PIC의 좌표(그림 너비, 높이를 1로 본 자리)와 tools/make_title.py의 BOX를 맞춘다.
 const TITLE=g=>{
 const $=id=>document.getElementById(id),k=Math.random()<.5?'red':'blue',el=$(k=='red'?'ia':'ib');
@@ -30,15 +30,14 @@ float sky(vec3 c){return smoothstep(.1,.34,max(c.b,c.r));}
 float bolts(vec2 u){return max(smoothstep(.42,.05,distance(q2(u),q2(vec2(.48,.2)))),smoothstep(.4,.05,distance(q2(u),q2(vec2(.9,.1)))));}
 const vec2 MO=vec2(.488,.424);const vec3 FL=vec3(.2,.5,1.);
 vec3 ramp(float h){return mix(vec3(.03,.01,.1),vec3(.2,.22,.88),smoothstep(.03,.4,h))+vec3(.1,.52,.12)*smoothstep(.34,.72,h)+vec3(.7,.26,.0)*smoothstep(.72,1.15,h);}
-// 옆: 벌린 입에서 오른쪽으로 뿜으며 위에서 아래로 훑는다. 끝으로 갈수록 넓게 퍼진다
-vec2 fire(vec2 o,vec3 c){float b=H-.55,a=mix(-.22,.42,smoothstep(.1,1.5,b)),die=smoothstep(1.5,2.5,b);vec2 p=q2(o-MO);
- float w0=f3(vec3(q2(o)*9.-vec2(b*5.,0.),b*1.5));p+=(vec2(w0,f3(vec3(q2(o)*9.+20.,b*1.5)))-.5)*.1*smoothstep(.02,.2,length(p));
- vec2 e=vec2(cos(a),sin(a));float x=dot(p,e),y=dot(p,vec2(-e.y,e.x)),l=max(x,0.),W=.013+l*(.5+.75*smoothstep(0.,.35,b))+l*l*.7,R=1.1*pow(clamp(b/.3,0.,1.),1.4),q=y/W,X=log(l+.06)*3.;
- float n=f3(vec3(X*1.7-b*9.,q*1.7+w0,b*1.6)),s=f3(vec3(X*1.9-b*13.,q*5.+n*2.5,b*2.+5.)),m=f3(vec3(p*24.-e*b*14.,b*3.));
- float ed=1.-smoothstep(.35,1.3,abs(q)+(n-.5)*1.5),on=smoothstep(0.,.02,x)*smoothstep(0.,.12,R*(.7+.6*n)-x);
- float t=smoothstep(.28,.72,n)*.5+(1.-abs(2.*s-1.))*.4+m*.24-.2;
- float h=on*(ed*(t+.12)+exp(-q*q*9.)*(.7*exp(-l*5.)+.12))-die*(.8-.4*w0);
- float k=mix(smoothstep(.12,.42,c.r),1.,smoothstep(.015,.075,x));return vec2(h*k,on*k*smoothstep(.0,.45,ed)*(1.-smoothstep(.35,1.,die+(.5-n)*.7)));}`}[k];
+// 옆에서 시작해 온 화면으로: 벌린 입에서 오른쪽으로 먼저 터지고, 곧바로 보는 사람 쪽으로 부풀어 화면을 덮는다
+vec2 fire(vec2 o,vec3 c){vec2 p=q2(o-MO),e=vec2(.985,.17);float r=length(p)+.0001,b=H-.55,die=smoothstep(1.55,2.75,b);vec2 v=p/r;float z=log(r+.05),to=.5+.5*dot(v,e),
+ R=1.9*pow(clamp(b/.42,0.,1.),1.5)*mix(.03+.97*pow(to,2.2),1.,smoothstep(.16,.62,b));
+ float w=f3(vec3(v*1.6,z*1.5-b*4.2)),n=f3(vec3(v*(2.6+w*1.4),z*2.6-b*7.+w*1.8)),s=f3(vec3(v*7.+w*2.2,z*2.2-b*9.5+n)),m=f3(vec3(p*11.+w*3.,b*3.)),d=f3(vec3(p*(30.-14.*min(r,1.))-v*b*20.+n*3.,b*4.));
+ float t=smoothstep(.3,.72,n)*.56+(d-.5)*.5*smoothstep(.05,.3,r)+(1.-abs(2.*s-1.))*.34*smoothstep(.02,.16,r)+m*.22-.22;
+ float front=smoothstep(0.,.3,R*(.55+.9*w)-r),y=dot(p,vec2(-e.y,e.x)),x=max(dot(p,e),0.),jet=exp(-y*y/(.0006+x*x*.16))*step(0.,dot(p,e))*exp(-x*2.2);
+ float h=front*(t+exp(-r*8.)*.8+exp(-r*2.6)*.2+jet*.55+.35*exp(-b*3.));h-=die*(.9-.5*w)+smoothstep(.0,.9,r)*.1;
+ return vec2(h,front*(1.-smoothstep(.35,1.,die+(.5-n)*.7)));}`}[k];
 // T 시간, A 깨어난 정도, H 깨어난 뒤 지난 시간, G 떠나는 정도, F 번쩍임 세기(설정), M 움직임 세기(설정), S 해상도
 const FS=`precision highp float;uniform sampler2D I;uniform vec2 S;uniform float T,A,H,G,F,M,B;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
