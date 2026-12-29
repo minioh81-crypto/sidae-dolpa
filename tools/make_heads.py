@@ -36,5 +36,7 @@ def clean(src,who):
     lit=ss(.06,.14,out[...,0]-out[...,2])*ss(.3,.42,out.max(2));out=np.clip(out,0,1);out=out*(1-lit[...,None])+out**LIFT*lit[...,None];sk=sk**LIFT
     j=np.clip(out*255,0,255).astype(np.uint8);o=f'{src}/{who}_head';own=np.where(braid&(y<2),2,1);u,i=np.unique(F,return_inverse=True)
     P[u].astype('<f4').tofile(o+'.pos');U[u].astype('<f4').tofile(o+'.uv');i.reshape(-1,3).astype('<u2').tofile(o+'.idx');own[u].astype('u1').tofile(o+'.own');Image.fromarray(j).save(o+'.jpg',quality=96);print(who,len(u),len(F),'크기',round(s,3),'살빛',sk.round(2),'땋은 머리',int((own[u]==2).sum()))
+    if who=='ara':
+        from young_face import young;young(o,o)
 if __name__=='__main__':
     for w in sys.argv[2:] or FACE:clean(sys.argv[1],w)
