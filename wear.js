@@ -30,7 +30,7 @@ match=()=>{const s=data.p[g.who]?.suit;return s&&CR[g.cr].set==s?s:''};
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*100))).join('<br>');
 let data;const fresh=()=>({o:{},d:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
 // 저장된 것 가운데 지금도 있는 장비만 읽는다
-function load(s){data=fresh();if(s){for(const i in s.o)if(IT[i])data.o[i]=1;const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,data.p[g.who]?.suit)}
+function load(s){data=fresh();if(s){for(const i in s.o)if(IT[i])data.o[i]=1;const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,data.p[g.who]?.suit);bodyOf(g.who,data.p[g.who])}
 // 한 벌 그림은 많아서 입거나 볼 때 받는다. 아직이면 undefined
 const SI={};function suitIm(w,m,id){if(!id)return;const k=w+'_'+m+'_'+id;let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1;if(cv?.isConnected)for(const c of $('wr').querySelectorAll('[data-ic]'))if(c.dataset.ic==id)icon(c,id)};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp`}return i.ok?i:undefined}
 
@@ -112,8 +112,22 @@ function pilot(c,i,w,m,q,h,on=data.p[w]){const u=suitIm(w,m=='j'?'j':'s',on?.sui
  c.drawImage(i,-q/2,-h/2,q,h);if(!on||!(on.cape||on.arm||on.head))return;const W=i.naturalWidth,H=i.naturalHeight,z=h/H,a=AT[w][m],t=performance.now()/1000;c.save();c.scale(z,z);c.translate(-W/2,-H/2);
  const lay=q=>c.drawImage(over(w,m,q,W,H+60),-40,-60,W+80,H+60);if(on.cape){if(on.arm)lay({arm:on.arm});const o=capeOf(on.cape),n=o?.naturalWidth?14:0,s=a.s/50,k=m=='j'?2.2:1;c.save();c.translate(...a.n);c.rotate(a.a);c.scale(s,s*(m=='j'?1.12:1));for(let j=0;j<n;j++){const u=j/n,b=u*u,y0=u*o.naturalHeight,hh=o.naturalHeight/n;c.drawImage(o,0,y0,o.naturalWidth,min(hh+1,o.naturalHeight-y0),-70*(1+b*.05*sin(t*5))+sin(t*6-u*5)*7*b*k,-14+u*176,140*(1+b*.1*sin(t*5)),176/n+.6)}c.restore()}
  if(on.arm||on.head)lay({arm:on.arm&&on.cape?on.arm+'_s':on.arm,head:on.head});c.restore()}
+/* ========== 입체 사람 ========== body3d.js가 만든 몸을 용에 태우거나 세운다. 그림을 아직 못 받았으면 null이고, 그때는 예전처럼 평면 그림을 쓴다 */
+const BD=new Map,BS={haram:[130,1.5,59,1.45],ara:[153,1.32,92,1.35],seorin:[147,1.32,91,1.35],ure:[116,1.5,56,1.45]};   // 원래 옷에 장비를 얹는 자리: 목 y, 크기, 머리 y, 크기
+function bodyOf(w,on={}){if(!Craft3D.ok)return null;const id=on.suit||'base',f=suitIm(w,'f',id),b=suitIm(w,'b',id);if(!f||!b)return null;const ge=on.suit?[]:[on.arm,on.head,on.cape],key=[w,id,...ge].join();let q=BD.get(key);if(q){BD.delete(key);BD.set(key,q);return q}
+ let B=b,F=f;const cp=!on.suit&&on.cape&&gim(on.cape);if(!on.suit&&(on.arm||on.head)){const[ny,ns,hy,hs]=BS[w],a=AT[w].s,dr=face=>x=>{x.drawImage(face?f:b,0,0,BODY.W,BODY.H);const one=(i,X,Y,kx,ky)=>{x.save();x.translate(X,Y);x.scale(kx,ky);put(x,i);x.restore()};if(on.arm)one(on.arm,170,ny,a.s/50*ns,a.s/50*ns);if(on.head&&!face)one(on.head,170,hy,a.h[2]/30*hs,a.h[3]/30*hs)};B=g.cvs(BODY.W,BODY.H,dr(0),1);F=g.cvs(BODY.W,BODY.H,dr(1),1)}
+ q=BODY.make(F,B,w,id,cp?.naturalWidth?cp:null);BD.set(key,q);if(BD.size>4){const[k,o]=BD.entries().next().value;Craft3D.free(o);BD.delete(k)}return q}
+// 용에 탄 사람: Craft3D.render의 man에 넣는다. 용이 바로 있을 때는 등이 보이게 숙이고, 기울면 허리를 세운다. 꼭짓점은 1초에 서른 번까지만 다시 계산한다
+function man(k=g.cr,r=g.rank,who=g.who,on=data.p[who]){if(CR[k].jet)return null;const b=bodyOf(who,on);if(!b)return null;return(m,z,o)=>{const now=performance.now(),lod=o.px&&o.px<400,key=k+r+!!data.d.sad+lod;if(b.key==key&&now-b.at<30)return b.mesh;b.key=key;b.at=now;
+ const K=m.top.k,S=.0015,sad=data.d.sad,y0=-(g.spot(k,r,'b')[1]+(sad?.004:-.01))*2,up=sad?.055:.012;let j=0;while(j<K.ny&&K.Y(j)>y0)j++;const z0=K.zc(j)+K.dep(j)+up+38*S,rl=o.roll||0,p=BODY.build(b,{lod,...BODY.ridePose({lean:(sad?.8:.95)-.5*min(1,abs(sin(rl))),t:now/1000,sway:-.12*sin(rl)})}),hy=-(g.spot(k,r,'h')[1]+.045)*2;
+ for(const[s,q]of[['L',1],['R',-1]]){const e=Craft3D.bend([q*.07,hy,.06],z);BODY.rein(p,s,[-e[0]/S,(e[2]-z0)/S,(e[1]-y0)/S])}
+ return b.mesh=Craft3D.man(b,p,(a,h,c)=>[-a*S,y0+c*S,z0+h*S],(a,h,c)=>[-a,c,h])}}
+// 서 있는 사람을 ang만큼 돌려 h 높이로 그린다(가운데가 0). 그림이 없으면 false
+function standing(c,w,id,ang,h){const b=bodyOf(w,{suit:id});if(!b)return false;const S=1/300,now=performance.now();if(b.key!='stand'||now-b.at>30){b.key='stand';b.at=now;b.mesh=Craft3D.man(b,BODY.build(b,BODY.standPose(now/1000)),(x,y,z)=>[x*S,(y-20)*S,z*S],(x,y,z)=>[x,y,z])}const z=h*1.32;c.drawImage(Craft3D.render({man:b.mesh},{roll:ang}),-z/2,-z/2,z,z);return true}
+// 의상의 빛은 입체 사람 위에 겹쳐 그린다
+function shine(c,x,y,w,roll,who=g.who,on=data.p[who],k=g.cr,r=g.rank){const a=IT[on?.suit]?.a;if(!a)return;c.save();c.translate(x+sin(roll)*w*.12,y+(g.spot(k,r,'b')[1]-.07)*w);aura(c,a,w*.32,1);c.restore()}
 // 안장에 앉은 조종사: 엉덩이를 안장에 붙이고 허리를 세운다. 용이 기울면 엉덩이를 축으로 함께 기운다. o: 옷장에서 미리 볼 때
-function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.rank,on=o.on||data.p[who],i=I[who+'_s'];if(!i?.naturalWidth)return;const s=w*.39,z=s/320,b=g.spot(k,r,'b')[1]+.035,h=g.spot(k,r,'h')[1],t=performance.now()/1000,lean=roll*.8,al=c.globalAlpha,X=x+sin(roll)*w*.085,Y=y+b*w,
+function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.rank,on=o.on||data.p[who],i=I[who+'_s'];if(Craft3D.ok&&Craft3D.rode())return shine(c,x,y,w,roll,who,on,k,r);if(!i?.naturalWidth)return;const s=w*.39,z=s/320,b=g.spot(k,r,'b')[1]+.035,h=g.spot(k,r,'h')[1],t=performance.now()/1000,lean=roll*.8,al=c.globalAlpha,X=x+sin(roll)*w*.085,Y=y+b*w,
  L=(a,d)=>[X+a*z*cos(lean)-d*z*sin(lean),Y+a*z*sin(lean)+d*z*cos(lean)];c.save();
  if(!o.pitch){c.globalAlpha=al*.35;c.fillStyle='#000';c.beginPath();c.ellipse(X,Y+s*.03,s*.27,s*.2,0,0,T);c.fill();c.globalAlpha=al;c.lineCap='round';
   for(const m of[-1,1]){const p=L(m*38,-88),q0=Craft3D.at([m*.07,-(h+.045)*2,.18]),e=[x+q0.x*w,y+q0.y*w];for(const[q,l]of[['#2a1408',.016],['#c98a4a',.009]]){c.strokeStyle=q;c.lineWidth=max(.8,w*l);c.beginPath();c.moveTo(...p);c.quadraticCurveTo((p[0]+e[0])/2+m*w*.03,(p[1]+e[1])/2,...e);c.stroke()}}}
@@ -144,16 +158,14 @@ function setUI(){const q=SETS[vs],n=inSet(q,vw),m=missing(q),c=cost(q),l=lvl(n);
 function face(){look='f';ang=spin=still=0;aim=null}
 // 원래 옷은 상반신 앞 그림을 보여 준다
 const plain=()=>tab=='p'&&slot.p=='suit'&&!pickd&&!(pickd!==''&&data.p[vw].suit)&&!['head','arm','cape'].some(k=>data.p[vw][k]);
-// 옆모습은 그림이 없어 흐리므로 빨리 지나가게 한다
-const shown=()=>ang-.35*sin(ang*2);
-function turn(){if(grab==null){if(aim!=null){ang+=(aim-ang)*.16;if(Math.abs(aim-ang)<.004){ang=aim;aim=null}}else{ang+=spin;spin*=.94;if(Math.abs(spin)<.004){spin=0;if(Math.abs(cos(ang))<.62||Math.abs(sin(ang))<.12)aim=Math.round(ang/Math.PI)*Math.PI}}}
+function turn(){if(grab==null){if(aim!=null){ang+=(aim-ang)*.16;if(Math.abs(aim-ang)<.004){ang=aim;aim=null}}else{ang+=spin;spin*=.94;if(Math.abs(spin)<.004)spin=0}}
  const n=cos(ang)<0?'b':'f';if(n!=look){look=n;for(const b of $('wr').querySelectorAll('[data-look]'))b.setAttribute('aria-pressed',b.dataset.look==n)}}
 // 서 있는 큰 그림이 있는 한 벌을 보고 있으면 그 이름
 const stand=()=>{const i=tab=='p'&&slot.p=='suit'&&(pickd||data.p[vw].suit);return i&&IT[i]?.f?i:''};
 function draw(){if(slot.p=='suit'&&!suits())slot.p='head';
  $('wr').innerHTML=`<div class="gh"><button data-mv="-1" id="w-l" aria-label="이전">‹</button><h2>${tab!='d'?HERO[vw].n:CR[vk].n}</h2><button data-mv="1" id="w-r" aria-label="다음">›</button><span class="au">금화 ${num(g.gold)}</span></div>
  <nav>${[['p','주인공'],['d','용'],['s','세트']].map(([k,n])=>`<button data-tab="${k}" id="w-t${k}" aria-pressed="${k==tab}">${n}</button>`).join('')}</nav>
- <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${stand()&&look!='r'&&!turned&&TURN.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()||plain()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].filter(([k])=>k!='b'||stand()).map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
+ <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${stand()&&look!='r'&&!turned&&Craft3D.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()||plain()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].filter(([k])=>k!='b'||stand()).map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}
  <button class="s" data-back="1">돌아가기</button>`;
  cancelAnimationFrame(raf);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wtn')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
@@ -166,13 +178,13 @@ function icon(o,id){const x=o.getContext('2d'),s=IT[id].s,W=o.width,H=o.height;i
 function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;const bb=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(bb.width*z),H=Math.round(bb.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,tl=d.tail?1:0,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*(tl?.8:.94)/as),w=base*lerp(1,2.15,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*(tl?.46:.5)+(q.cy[g.art(r,k)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,L=g.G[q.g],p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=tab!='d'?vw:g.who;
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';c.globalAlpha=.3;const gl=base*.75;c.drawImage(L,x-gl,H/2-gl,gl*2,gl*2);c.globalCompositeOperation='source-over';c.globalAlpha=1;
- const sd=stand();if(sd&&look!='r'){turn();const f=suitIm(vw,'f',sd),k=suitIm(vw,'b',sd),h=H*.97,A=shown(),flat=Math.abs(sin(A))<.03,si=look=='b'?k:f;
-  if(si){const w=h*si.naturalWidth/si.naturalHeight,a=IT[sd].a,q=1+.006*sin(t*1.8);c.save();c.translate(x,H*.5);c.save();c.translate(0,h*.462);c.scale(1,.13);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.arc(0,0,w*.36,0,T);c.fill();c.restore();if(a)aura(c,a,h*.8,0);
-   const m=TURN.ok&&f&&k&&(!flat||++still>25)&&TURN.make(vw+sd,f,k);if(flat||!m){if(!flat)c.scale(max(.05,Math.abs(cos(A))),1);c.drawImage(si,-w/2*q,-h/2,w*q,h)}else{const u=h/.985;c.drawImage(TURN.render(m,A,Math.round(min(u,1000))),-u*.36,-u/2,u*.72,u)}
+ const sd=stand();if(sd&&look!='r'){turn();const f=suitIm(vw,'f',sd),k=suitIm(vw,'b',sd),h=H*.97,si=look=='b'?k:f;
+  if(si){const w=h*si.naturalWidth/si.naturalHeight,a=IT[sd].a;c.save();c.translate(x,H*.5);c.save();c.translate(0,h*.462);c.scale(1,.13);c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.arc(0,0,w*.36,0,T);c.fill();c.restore();if(a)aura(c,a,h*.8,0);
+   if(!standing(c,vw,sd,ang,h)){c.scale(max(.05,Math.abs(cos(ang))),1);c.drawImage(si,-w/2,-h/2,w,h)}
    if(a)aura(c,a,h*.8,1);c.restore()}raf=requestAnimationFrame(paint);return}
  if(plain()&&look!='r'){const i=I[vw];if(i?.naturalWidth){const u=min(W*.98/i.naturalWidth,H*.9/i.naturalHeight),w=i.naturalWidth*u,h=i.naturalHeight*u;c.drawImage(i,x-w/2+R*W*.03,H-h,w,h)}raf=requestAnimationFrame(paint);return}
- if(Craft3D.ok){const s=w*Craft3D.EXT,m=fit(g.model(k,r),k,d);c.drawImage(Craft3D.render(m,{...LF(t,{calm:1,beat:3}),roll:R,pitch:-.05}),x-s/2,y-s/2,s,s);fit(m,k)}
- if(d.sad)ride(c,x,y,w,R,{who,k,r,on:p});else{const i=I[who+'_r'],h=w*.32;if(i?.naturalWidth){c.save();c.translate(x+sin(R)*w*.05,y+(b-.03)*w);c.rotate(R*.35);c.scale(cos(R),1);pilot(c,i,who,'r',h*i.naturalWidth/i.naturalHeight,h,p);c.restore()}}
+ if(Craft3D.ok){const s=w*Craft3D.EXT,m=fit(g.model(k,r),k,d);c.drawImage(Craft3D.render(m,{...LF(t,{calm:1,beat:3}),roll:R,pitch:-.05,man:man(k,r,who,p)}),x-s/2,y-s/2,s,s);fit(m,k)}
+ if(d.sad||Craft3D.ok&&Craft3D.rode())ride(c,x,y,w,R,{who,k,r,on:p});else{const i=I[who+'_r'],h=w*.32;if(i?.naturalWidth){c.save();c.translate(x+sin(R)*w*.05,y+(b-.03)*w);c.rotate(R*.35);c.scale(cos(R),1);pilot(c,i,who,'r',h*i.naturalWidth/i.naturalHeight,h,p);c.restore()}}
  raf=requestAnimationFrame(paint)}
 $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();note='';
  if(d.back){if(Craft3D.ok)Craft3D.size(720);return back()}
@@ -187,4 +199,4 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.go){const i=d.go,s=IT[i].s,on=worn();if(!data.o[i]){if(g.gold<IT[i].p)return;g.gold-=IT[i].p;data.o[i]=1;g.bought(i);if(s!='suit')tab=='p'&&delete on.suit;on[s]=i;g.FX.power();note='샀어요! 바로 착용했어요.'}else if(on[s]==i&&!cover(on,s)){delete on[s];pickd=''}else{if(tab=='p'&&s!='suit')delete on.suit;on[s]=i;g.FX.swap()}g.save()}
  draw();$(id)?.focus({preventScroll:true})};
 
-return{icon,has:i=>!!data.o[i],give(i){data.o[i]=1},match,bonus,SETS,load,fit,pilot,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{icon,has:i=>!!data.o[i],give(i){data.o[i]=1},match,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};

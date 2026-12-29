@@ -155,7 +155,7 @@ function body(c,w,m,s){const i=g.I[w+'_'+m];if(i?.naturalWidth){const h=s,q=h*i.
  c.restore()}
 // 안장 자리: 용은 등, 전투기와 우주선은 조종석
 const seat=()=>{const[a,b]=spot(g.cr,g.rank,CR[g.cr].jet?'h':'b');return[a,CR[g.cr].jet?b:b-.03]};
-function rider(c,x,y,w,roll,pitch=0){if(CR[g.cr].jet)return;if(g.wear.on.sad)return g.wear.ride(c,x,y,w,roll,{pitch});const[a,b]=seat();c.save();c.translate(x+a*w+sin(roll)*w*.05,y+b*w);c.rotate(roll*.35);c.scale(cos(roll),cos(pitch));body(c,g.who,'r',w*.32);c.restore()}
+function rider(c,x,y,w,roll,pitch=0){if(CR[g.cr].jet)return;if(g.wear.on.sad||Craft3D.ok&&Craft3D.rode())return g.wear.ride(c,x,y,w,roll,{pitch});const[a,b]=seat();c.save();c.translate(x+a*w+sin(roll)*w*.05,y+b*w);c.rotate(roll*.35);c.scale(cos(roll),cos(pitch));body(c,g.who,'r',w*.32);c.restore()}
 let bt=0,mark=0;const boardStart=()=>{bt=0;mark=0;g.FX.swap()};
 function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.jet,cue=(n,at,f)=>{if(mark==n&&t>=at){mark++;f()}},side=HERO[g.who].sd;
  cue(0,1.12,()=>g.FX.dodge());cue(1,2.05,()=>{g.FX.boom(0);g.FX.power()});cue(2,2.7,()=>jet?g.noise(.9,300,2600,.5):g.snd('roar',.7,1.25));cue(3,2.8,()=>g.FX.dive());
@@ -163,7 +163,7 @@ function board(c,dt){const t=bt+=dt,k=g.cr,q=CR[k],W=360,H=640,L=G[q.g],jet=q.je
  c.fillStyle='rgba(6,8,14,.42)';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';g.put(L,x,y,w*(.75+.04*sin(t*5)),.3);
  if(fly>0){c.strokeStyle=q.k;for(let i=0;i<26;i++){const X=(i*83.7)%W,Y=((i*131.3+t*1900)%(H+200))-100;c.globalAlpha=.5*fly;c.lineWidth=1+i%3;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-60-fly*130);c.stroke()}for(let i=0;i<4;i++)g.put(L,x+(i%2?1:-1)*(jet?w*.2:3),y+w*.5+i*26,w*.22,.6)}
  c.globalCompositeOperation='source-over';c.globalAlpha=1;const roll=.07*sin(t*2.2)*(1-fly);
- if(Craft3D.ok){const s=w*Craft3D.EXT;c.drawImage(Craft3D.render(g.model(k,g.rank),{...(jet?{}:LB(t,t>2.35?{beat:13,rush:fly>0?1:-.6,tuck:.6*fly}:{calm:1,beat:3.4,turn:t<2.05?side*.8*seg(t,.9,1.4):0})),roll,pitch:-.1-.25*pull}),x-s/2,y-s/2,s,s)}
+ if(Craft3D.ok){const s=w*Craft3D.EXT;c.drawImage(Craft3D.render(g.model(k,g.rank),{...(jet?{}:LB(t,t>2.35?{beat:13,rush:fly>0?1:-.6,tuck:.6*fly}:{calm:1,beat:3.4,turn:t<2.05?side*.8*seg(t,.9,1.4):0})),roll,pitch:-.1-.25*pull,man:t>=2.05?g.wear.man():null}),x-s/2,y-s/2,s,s)}
  const[sa,sb]=seat(),X=x+sa*w,Y=y+sb*w,j=seg(t,1.1,2.05),x0=-40;
  if(t>1.1&&j<1){const u=j,sz=lp(300,jet?46:w*.32,u);for(const o of[.1,.05,0]){const v=max(0,u-o);c.save();c.globalAlpha=o?.18:1;c.translate(lp(x0,X,v),lp(610,Y,v)-sin(v*PI)*190);c.rotate(.2*(1-u)-.35*u*u);body(c,g.who,'j',sz);c.restore()}}
  else if(j>=1&&!jet)rider(c,x,y,w,roll);
