@@ -35,7 +35,7 @@ const loads=[];
 // 의상과 세트인 기체(sets.js)의 그림은 의상을 산 세트만 받는다. 사면 바로 받고, 다 오면 기체가 열린다
 const got={},setPics=s=>CSET[s].c.flatMap(k=>[1,2,3,4,5].map(a=>k+a)),getSet=s=>got[s]||(got[s]=Promise.all(setPics(s).map(n=>pic(n).then(i=>{I[n]=i}))).then(()=>{got[s]=1}));
 // 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
-for(const n of SN)fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(n=='bossbgm'||n=='roar')pre(n)}).catch(()=>{});
+for(const n of SN)fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{});
 const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('sidae1',JSON.stringify({...store.get(),...o}))}catch{}}};
 
 /* ========== 설정 ========== sen 이동 감도(%), bg 음악, fx 효과음, shk 흔들림, fl 번쩍임(0 끔, 1 약하게, 2 보통), sw 버튼 좌우 바꾸기, brd 탑승 장면(0 끔, 1 처음만, 2 항상) */
@@ -51,7 +51,7 @@ function audio(){if(lay)return;if(AC){AC.resume();return}try{AC=new(window.Audio
  bus=AC.createDynamicsCompressor();bus.threshold.value=-16;bus.connect(AC.destination);mg=AC.createGain();mg.gain.value=.42*opt.bg/100;mg.connect(bus);sg=AC.createGain();sg.gain.value=.9*opt.fx/100;sg.connect(bus);
  nz=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;setMute(muted);
  for(const n in raw)B[n]||dec(n);AC.resume();if(want&&!cur)music(want,wantR)}
-// 첫 화면의 소리 둘은 누르기 전에 미리 풀어 두어 누르는 순간 바로 나온다
+// 첫 화면의 소리는 누르기 전에 미리 풀어 두어 누르는 순간 바로 나온다
 const pre=n=>{try{new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,44100).decodeAudioData(raw[n].slice(0),b=>{B[n]??=b},()=>{})?.catch?.(()=>{})}catch{}};
 const dec=n=>AC.decodeAudioData(raw[n].slice(0),b=>{B[n]=b;if(n==want)music(want,wantR)},()=>{}).catch(()=>{});
 let want=null,wantR=1,cur=null,lastS={},fl=null;
@@ -474,7 +474,8 @@ function title(){S='title';show('ti');$('hb').classList.remove('on');HO.draw();m
    음악은 1장 보스 곡을 조금 느리게 쓴다. 소리를 끈 사람은 터치 없이 깨어난다.
    audio()를 터치 전에 부르면 안 된다. 아이폰(사파리)은 터치 전에 켠 소리를 끝까지 막아 게임 전체가 조용해진다 */
 function intro(){show('in');TI.open();music('bossbgm',.92);setTimeout(()=>(muted||!opt.bg)&&wake(),900)}
-function wake(){if(!TI.wake())return false;snd('roar',.8,.8);if(LV[opt.fl])vib(40);return true}
+function wake(){if(!TI.wake())return false;if(!TI.on){snd('roar',.8,.8);return true}
+ if(AC){TITLE.sound(AC,sg,B,nz,TI.breath);mg.gain.setTargetAtTime(mg.gain.value*.3,AC.currentTime+.4,.08);setTimeout(vol,2400)}setTimeout(()=>vib([90,30,260]),540);return true}
 $('is').onclick=()=>{audio();if(!wake()&&TI.go(()=>ME.fresh()?title():home()))FX.btn()};
 addEventListener('click',e=>{if(TI.st>=0&&!$('w').contains(e.target))$('is').click()}); // 긴 휴대폰의 위아래 띠를 눌러도 된다
 /* 기체 고르기(pick.css): 위에는 고른 기체, 아래에는 용, 전투기, 우주선 순서로 모든 기체. see 살펴보는 기체(잠긴 기체도 볼 수 있다) */
