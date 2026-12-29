@@ -1,0 +1,17 @@
+/* 캐릭터 고르는 화면(#ti)의 내 이름, 진행, 캐릭터 레벨. 이름 적는 창(#nd) */
+#tc{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*3);top:calc(var(--u)*10)!important;left:calc(var(--u)*14)!important}
+#tnb{--b:none!important;display:flex;align-items:center;gap:calc(var(--u)*6);height:calc(var(--u)*36);padding:0;font-size:1.45em;color:var(--gold);text-shadow:0 0 calc(var(--u)*5) #000,0 calc(var(--u)*1) calc(var(--u)*2) #000}#tnb svg{width:calc(var(--u)*17);height:calc(var(--u)*17);filter:drop-shadow(0 0 2px #000)}#tnm{white-space:nowrap}#tnm.no{color:var(--ink)}
+#tpg{display:flex;flex-direction:column;gap:calc(var(--u)*3)}#tpg span,#tst{font:700 .74em/1.25 "Noto Sans KR",sans-serif;color:var(--ink);white-space:nowrap;text-shadow:0 0 calc(var(--u)*4) #000,0 0 calc(var(--u)*2) #000,0 1px 2px #000}#tpg .ok{color:var(--gold)}
+/* 고른 칸은 이름 아래에 '불꽃 조종사 10레벨'과 경험 막대, 나머지 칸은 이름 옆에 레벨 */
+#pk em{font:700 .95em/1 "Noto Sans KR",sans-serif;color:#fff1de;white-space:nowrap;text-shadow:0 0 calc(var(--u)*4) #000,0 calc(var(--u)*1) calc(var(--u)*2) #000}#pk [aria-pressed=true] em{color:var(--gold)}#pk [aria-pressed=true] i{display:inline-block;margin-right:calc(var(--u)*6)}
+#pk button:not([aria-pressed=true]) :is(i,s){display:none}#pk button:not([aria-pressed=true]) em{position:absolute;right:calc(100% + var(--u)*8);bottom:calc(var(--u)*5)}#pk .r:not([aria-pressed=true]) em{right:auto!important;left:calc(100% + var(--u)*8)}
+#pk s{display:block;width:calc(var(--u)*92);height:calc(var(--u)*5);margin:calc(var(--u)*6) 0 0 auto;border-radius:9px;background:#0b0c10;outline:1px solid #ffffff4d;overflow:hidden}#pk .r s{margin-left:0}#pk s u{display:block;height:100%;background:var(--k)}
+#cl button{position:relative}#cl button u{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*1);text-decoration:none;font:700 .72em/1.2 "Noto Sans KR",sans-serif;color:var(--ink);text-shadow:0 0 3px #000,0 0 2px #000,0 1px 2px #000}
+/* 휴대폰 자판이 아래에서 올라와도 가리지 않게 위쪽에 둔다 */
+#nd{z-index:9;background:#000c;padding-top:calc(var(--u)*70)}#ndf{position:relative;isolation:isolate;width:88%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*11);padding:calc(var(--u)*22) calc(var(--u)*18);background:#0d0c11;text-align:center}#ndf::before{content:"";position:absolute;inset:calc(var(--u)*-6);z-index:-1;background:var(--board) 0 0/100% 100% no-repeat;pointer-events:none}
+#ndf h2{margin:0;font:400 2em/1.1 var(--h);color:var(--gold)}#ndf p{margin:0;font-size:.95em;line-height:1.5;word-break:keep-all}
+/* 글씨가 16px보다 작으면 아이폰이 화면을 키운다 */
+#ndi{width:100%;height:calc(var(--u)*50);padding:0 .6em;border:1px solid var(--gold);border-radius:calc(var(--u)*5);background:#1b1a21;color:#fff;font:700 max(16px,1.35em)/1 "Noto Sans KR",sans-serif;text-align:center;user-select:text;-webkit-user-select:text;touch-action:manipulation}#ndi:focus{outline:2px solid var(--gold)}
+#ndf div{display:grid;grid-template-columns:1fr 1.7fr;gap:calc(var(--u)*10);width:100%}#ndf button{width:auto;height:calc(var(--u)*50);font-size:1.25em}#ndf .s{--b:var(--sub2)}
+/* 홈의 조종사 칸 맨 위에 내 이름 */
+#ho #lc{height:auto;top:calc(var(--u)*56)}#lc img{grid-row:1/5!important}#lc em{overflow:hidden;text-overflow:ellipsis;font:400 .86em/1.2 var(--h);color:var(--ink);white-space:nowrap;text-shadow:0 0 .3em #000,0 1px 2px #000}#lc em:empty{display:none}
