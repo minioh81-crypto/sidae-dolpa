@@ -1,0 +1,151 @@
+// 적과 보스를 살아 움직이게 한다. 그림 한 장을 그물로 나누고, 그림마다 정해 둔 관절(RIG)대로 날개, 꼬리, 머리, 발톱, 포신을 움직인다. 외부 라이브러리 없음.
+// 총알은 PORT에 적은 입, 총구, 보석 자리에서 나온다. 맞는 자리와 총알 길은 예전 그대로이고, 태어난 뒤 잠깐만 그림이 총구에서 제 길로 옮겨 온다.
+// game.js가 ALIVE(g)로 부른다: who(쏘는 적) → shot(새 총알) → step(자세) → prep(그리기 앞에 한 번에 그려 두기) → body, fire(붙이기)
+const ALIVE=g=>{
+const{sin,cos,PI,abs,min,max,hypot,atan2,exp,ceil,random:R}=Math,{T,G,I,c,put,cl,lerp}=g;
+const ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},sg=x=>x<0?-1:1;
+
+/* ========== 관절 ==========  자리는 그림 가운데가 0, 그림 너비가 1. o=[x,y,밝기]를 고쳐 쓴다
+ q 자세: t 시간, lk 나를 보는 고개, ch 쏘기 전에 힘 모으기 0~1, rc 쏜 뒤 반동 1~0, bk 옆으로 기울기 -1~1, dv 내리꽂기 0~1 */
+const turn=(o,px,py,a)=>{if(!a)return;const x=o[0]-px,y=o[1]-py,u=cos(a),v=sin(a);o[0]=px+x*u-y*v;o[1]=py+x*v+y*u};
+// 날갯짓: h 어깨 자리, f 각도, m 세기. 위로 올라온 날개는 크고 밝게, 내려간 날개는 작고 어둡게 보인다
+const wing=(o,h,yc,f,m)=>{if(m<=0)return;const s=sg(o[0]),d=max(0,abs(o[0])-h),z=sin(f)*m;o[0]+=s*(d*cos(f)*(1+.5*z*d)-d)*m;o[1]+=(o[1]-yc)*.55*z*d-z*d*.12;o[2]+=.42*z*min(1,d*4)};
+const plane=d=>(o,q)=>{const x=o[0],y=o[1]*d,r=q.bk*.75+.1*sin(q.t*1.9)+.02*sin(q.t*23),s=sin(r);o[0]=x*cos(r)*(1+.55*x*s);o[2]+=.75*x*s;o[1]+=d*(-abs(x)*abs(s)*.06-q.rc*.022+q.ch*.012);
+ const u=max(0,-y-.12);o[0]-=(q.bk*.5+.12*sin(q.t*2.3))*u*u*1.6};
+const retract=(o,l,r0,k)=>{const r=hypot(o[0],o[1])||1;for(const a of l){const u=o[0]*cos(a)+o[1]*sin(a),v=abs(o[1]*cos(a)-o[0]*sin(a)),m=ss(r0,r0+.06,u)*(1-ss(.09,.13,v));if(m){o[0]-=cos(a)*k*m;o[1]-=sin(a)*k*m;o[2]+=k*3*m}}};
+const RIG={
+ // 돌 박쥐용: 날개, 채찍 꼬리, 두리번거리는 머리, 앞발
+ e1(o,q){const x=o[0],y=o[1],X=abs(x),s=sg(x),w=q.t*(6.2+q.dv*8),claw=ss(.19,.25,y)*(1-ss(.2,.24,X));
+  wing(o,.1,.05,(.72-.4*q.dv)*sin(w-X*2.6)-q.ch*.35,ss(.09,.19,X)*(1-claw));if(q.dv)o[1]-=max(0,X-.12)*.75*q.dv*(1-claw),o[0]-=s*max(0,X-.12)*.25*q.dv;
+  const u=max(0,-.08-y)/.36;if(u&&X<.13){o[0]+=.12*u**1.4*sin(q.t*4.2-u*3.4)-q.bk*.16*u*u;o[1]+=.03*u*sin(q.t*2.1)}
+  const h=ss(.14,.27,y)*(1-ss(.115,.15,X));turn(o,0,.16,q.lk*.75*h);o[1]+=h*(q.rc*.055-q.ch*.06);
+  if(claw&&X>.1){const m=claw*ss(.1,.15,X);turn(o,s*.15,.2,-s*m*(.22*sin(q.t*3.1+s)+q.ch*.4-q.rc*.6))}o[1]+=.016*sin(w+.8)},
+ // 날개 뱀: 온몸이 물결치고, 쏠 때 머리를 뻗어 문다
+ e2(o,q){const x=o[0],y=o[1],X=abs(x),s=sg(x),up=1-ss(-.06,.02,y),wm=ss(.1,.16,X)*(1-up)+ss(.18,.26,X)*up,b=1-wm;
+  wing(o,.09,.12,.62*sin(q.t*5.4-X*2.4)-q.ch*.3,wm);
+  if(b){const u=max(0,.28-y);o[0]+=b*(.105*min(1,u*1.5)*sin(q.t*4.4+y*7.5)-q.bk*.12*u*u);
+   const h=ss(.2,.42,y)*b;turn(o,0,.24,q.lk*.85*h+.09*h*sin(q.t*4.4+2));o[1]+=h*(q.rc*.13-q.ch*.1);o[0]*=1+.16*h*q.rc;if(y>.6)o[0]+=.03*sin(q.t*26)*(y-.6)*8}},
+ // 돌사자: 무거운 돌날개, 번갈아 내딛는 발, 불꽃 꼬리, 방울, 고개
+ e3(o,q){const x=o[0],y=o[1],X=abs(x),s=sg(x);wing(o,.16,.0,.5*sin(q.t*3.2-X*1.6)-q.ch*.32,ss(.15,.22,X)*(1-ss(.17,.23,y)*(1-ss(.26,.32,X))));
+  const p=ss(.3,.4,y)*ss(.075,.11,X);if(p){o[1]+=p*(.045*sin(q.t*3.2+(s>0?0:PI))+q.rc*.03);o[0]+=s*p*.02*sin(q.t*1.6)}
+  const u=max(0,-.27-y)/.28;if(u)o[0]+=(.085*sin(q.t*5-u*3.2)-q.bk*.1)*u*(X<.12?1:0);
+  const h=(1-ss(.12,.24,hypot(x,(y-.18)*.9)));if(h){turn(o,0,.05,q.lk*.5*h);o[1]+=h*(q.rc*.045-q.ch*.05+.012*sin(q.t*1.6));o[0]*=1+h*.06*q.rc}
+  if(y>.38&&X<.07)turn(o,0,.38,.4*sin(q.t*4)*ss(.38,.44,y))},
+ // 신전 포탑: 쏠 때마다 포신이 뒤로 밀린다
+ e4(o,q){retract(o,[.675,PI-.675,PI+.85,-.85],.4,q.rc*.07);o[2]+=.05*sin(q.t*3)},
+ // 이무기 머리: 수염, 갈기, 벌어지는 입
+ bh(o,q){const x=o[0],y=o[1],X=abs(x),s=sg(x),w=ss(.18,.42,X)*ss(-.22,.15,y);if(w){o[0]+=w*(.075*sin(q.t*3.2+y*5+s)-q.bk*.1);o[1]+=w*.05*sin(q.t*2.6+s*1.3)}
+  const f=ss(.24,.34,X)*(1-ss(-.05,.12,y));o[0]+=s*f*(.035*sin(q.t*3.6+y*6)+q.ch*.05+q.rc*.03);
+  const j=ss(.38,.8,y),m=max(q.rc,q.ch*.7,.18+.18*sin(q.t*1.7));o[1]+=j*.1*m;o[0]*=1+.34*m*ss(.42,.72,y);if(y<-.05)o[0]*=1+.02*sin(q.t*2.2)},
+ // 낫 드론: 양쪽 낫이 집게처럼 벌어졌다 오므라든다
+ s1(o,q){const s=sg(o[0]),X=abs(o[0]),m=ss(.23,.32,X);turn(o,s*.25,-.02,s*m*(.17*sin(q.t*3.1)-q.ch*.38+q.rc*.42+q.dv*.35));if(!m)o[0]*=1+.025*sin(q.t*4+o[1]*7);o[1]-=q.rc*.03*(1-m);o[2]+=.5*q.bk*o[0]},
+ // 요격기: 긴 집게 날개, 뒤로 밀리는 쌍포
+ s2(o,q){const x=o[0],s=sg(x),X=abs(x),y=o[1],m=ss(.2,.3,X);turn(o,s*.24,-.08,s*m*(.1*sin(q.t*2.6)-q.ch*.24+q.rc*.22));const p=ss(.17,.24,y)*ss(.055,.07,X)*(1-ss(.12,.16,X));o[1]-=p*q.rc*.09;const r=q.bk*.7+.1*sin(q.t*1.8);o[0]*=cos(r)*(1+.4*o[0]*sin(r));o[2]+=.6*x*sin(r)},
+ // 순양함: 비늘 장갑이 숨 쉬고, 옆구리 포가 따로 움직인다
+ s3(o,q){const x=o[0],y=o[1],X=abs(x),s=sg(x),m=ss(.31,.35,X)*ss(-.24,-.16,y);o[1]+=m*(.03*sin(q.t*2+s)-q.rc*.1);o[0]+=s*m*(.012*sin(q.t*2.7)+q.ch*.03);if(!m){o[0]*=1+.045*sin(q.t*2.6-y*6)*ss(-.35,.1,y);turn(o,0,-.1,q.lk*.3*ss(0,.7,y))}o[2]+=.5*q.bk*x},
+ s4(o,q){retract(o,[0,PI],.36,q.rc*.07);o[2]+=.06*sin(q.t*4)},
+ stn(o,q){retract(o,[0,PI/2,PI,-PI/2],.41,q.rc*.05);o[2]+=.05*sin(q.t*3)},
+ // 심연의 눈: 네 날개가 엇갈려 일렁이고 꼬리와 턱이 움직인다
+ abyss(o,q){const x=o[0],y=o[1],X=abs(x),l=ss(-.05,.03,y),ta=(1-ss(-.14,-.06,y))*(1-ss(.165,.21,X)),m=ss(.08,.2,X)*(1-ta)*(1-ss(.08,.16,y)*(1-ss(.13,.18,X)));
+  wing(o,.08,l?.08:-.1,(.42+.1*l)*sin(q.t*2.7-X*3.2-l*1.5)-q.ch*.3,m);if(m)o[1]+=m*.02*sin(q.t*3.4+X*14);
+  if(ta){const u=(-.06-y)/.3;o[0]+=ta*(.085*sin(q.t*2.3-u*2.6)-q.bk*.08)*u}
+  const h=ss(.09,.2,y)*(1-ss(.1,.15,X));turn(o,0,.06,q.lk*.5*h);o[1]+=h*(q.rc*.035-q.ch*.03+.008*sin(q.t*2.7))},
+ z1:plane(1),z2:plane(1),z3:plane(1),fort:plane(1),bomber:plane(-1),
+ star5(o,q){const s=sg(o[0]),X=abs(o[0]),y=o[1],m=ss(.11,.2,X);turn(o,s*.1,.02,s*m*(y<-.03?-1:y>.1?1:0)*(.09*sin(q.t*2.4)+q.ch*.16-q.rc*.12));const r=q.bk*.7+.08*sin(q.t*1.9);o[0]*=cos(r)*(1+.4*o[0]*sin(r));o[2]+=.6*o[0]*sin(r)},
+ // 배: 파도에 좌우로 기운다
+ ship(o,q){const r=sin(q.t*1.3)*.34;o[0]*=1-.05*abs(r)+.12*o[0]*r;o[2]+=.5*o[0]*r},
+ wship(o,q){const r=sin(q.t*1.1)*.3;o[1]*=1-.05*abs(r);o[2]+=2.4*o[1]*r;o[1]+=.006*sin(q.t*1.6+o[0]*3)},
+ // 보물선: 붉은 돛날개
+ tship(o,q){const X=abs(o[0]);wing(o,.1,.05,.4*sin(q.t*3.4-X*2),ss(.1,.17,X))}};
+/* ========== 쏘는 자리 ==========  [x,y,갈래]: m 입, g 총구, o 보석(둥글게 퍼지는 탄). EYE 힘을 모을 때 빛나는 눈, PROP 프로펠러 [x,y,반지름], JET 엔진 불 [x,y,크기,위아래] */
+const both=(x,y,k)=>[[-x,y,k],[x,y,k]],PORT={e1:[[0,.41,'m']],e2:[[0,.57,'m']],e3:[[0,.3,'m'],[0,-.09,'o']],e4:[...both(.4,.32,'g'),[-.37,-.42,'g'],[.37,-.42,'g'],[0,-.08,'o']],bh:[[0,.66,'m'],[0,-.1,'o']],
+ s1:[[0,.13,'o']],s2:both(.09,.48,'g'),s3:[...both(.39,.47,'g'),[0,.78,'m'],[0,-.43,'o']],s4:[...both(.49,0,'g'),[0,0,'o']],stn:[...both(.49,0,'g'),[0,-.52,'g'],[0,.52,'g'],[0,0,'o']],abyss:[[0,.33,'m'],[0,-.01,'o']],
+ z1:both(.29,.19,'g'),z2:[[0,.43,'g'],...both(.35,.1,'g')],z3:[[0,.27,'g'],...both(.34,.1,'g'),[0,0,'o']],bomber:[[0,-.39,'g'],...both(.33,-.11,'g'),[0,-.05,'o']],star5:[[0,-.42,'g'],...both(.075,-.17,'g'),[0,.11,'o']]},
+ EYE={e1:both(.043,.34),e2:both(.056,.49),e3:both(.045,.25),bh:both(.14,.08)},
+ PROP={z1:[[0,.355,.17]],z2:[[-.2,.265,.1],[.2,.265,.1]],z3:[[-.265,.13,.06],[.265,.13,.06],[-.118,.175,.065],[.118,.175,.065]],bomber:[[-.178,-.25,.075],[.178,-.25,.075],[-.325,-.2,.065],[.325,-.2,.065]]},
+ JET={s2:[[-.105,-.6,.09,-1],[.105,-.6,.09,-1]],s3:[[-.12,-.8,.1,-1],[.12,-.8,.1,-1]],s1:[[-.12,-.36,.07,-1],[.12,-.36,.07,-1]],star5:[[-.09,.36,.06,1],[0,.37,.07,1],[.09,.36,.06,1]]};
+
+/* ========== 한 번에 그리는 큰 판 ==========  화면에 나온 조각을 모두 한 장(cv)에 그려 두고, 조각마다 제 칸을 잘라 붙인다 */
+const cv=document.createElement('canvas');cv.width=cv.height=1024;let gl=null,pg,vb,tex=new Map,ok=false;
+const MESH=[{x:18,y:20},{x:11,y:13}],FL=6,MAXP=90,va=new Float32Array(19*21*FL*MAXP);   // 큰 그림은 촘촘한 그물, 작은 적은 성긴 그물
+function init(){tex=new Map;gl=cv.getContext('webgl',{alpha:true,antialias:false,depth:false,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return false;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};pg=gl.createProgram();
+ gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec4 a;attribute vec2 b;varying vec2 u,k;void main(){u=a.zw;k=b;gl_Position=vec4(a.xy,0.,1.);}'));
+ gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec2 u,k;void main(){vec4 c=texture2D(t,u);gl_FragColor=vec4(mix(min(c.rgb*k.x,vec3(c.a)),vec3(c.a),k.y),c.a);}'));
+ gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return false;gl.useProgram(pg);const a=gl.getAttribLocation(pg,'a'),b=gl.getAttribLocation(pg,'b');
+ vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.enableVertexAttribArray(a);gl.enableVertexAttribArray(b);gl.vertexAttribPointer(a,4,gl.FLOAT,false,FL*4,0);gl.vertexAttribPointer(b,2,gl.FLOAT,false,FL*4,16);
+ const e=[];for(const m of MESH){m.at=e.length*2;for(let j=0;j<m.y;j++)for(let i=0;i<m.x;i++){const w=m.x+1,k=j*w+i;e.push(k,k+1,k+w,k+1,k+w+1,k+w)}m.n=e.length-m.at/2}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(e),gl.STATIC_DRAW);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);return true}
+ok=init();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',()=>{ok=init()});
+const texOf=(key,im)=>{let t=tex.get(key);if(t)return t;const w=im.naturalWidth||im.width,s=w>280?512:256,o=document.createElement('canvas');o.width=o.height=s;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,s,s);
+ t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o);gl.generateMipmap(gl.TEXTURE_2D);for(const[k,z]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,z);tex.set(key,t);return t};
+// 스테이지를 새로 시작할 때 쓰지 않는 그림을 비워 휴대폰 메모리를 아낀다
+function reset(){who=null;if(ok){for(const t of tex.values())gl.deleteTexture(t);cv.width=cv.height=1024}tex.clear()}
+const o=[0,0,1],PAD=.2;
+function flush(L,K){if(!ok||!L.length)return;if(L.length>MAXP)L.length=MAXP;
+ // 칸 나누기: 판이 모자라면 판을 키우고, 그래도 모자라면 조금 덜 촘촘하게 그린다
+ let s=min(K,2.6),W,H;L.sort((a,b)=>b.h-a.h);for(let n=0;n<14;n++){W=n?2048:1024;let x=0,y=0,r=0,fit=true;for(const q of L){const w=ceil(q.w*(1+PAD*2)*s)+2,h=ceil((q.h+q.w*PAD*2)*s)+2;if(w>W)fit=false;if(x+w>W){x=0;y+=r;r=0}q.X=x;q.Y=y;q.cw=w;q.ch=h;x+=w;r=max(r,h)}H=y+r;if(fit&&H<=2048)break;if(n)s*=.86}
+ W=max(W,cv.width);H=max(H<=1024?1024:2048,cv.height);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ let k=0;for(const q of L){const f=RIG[q.rig],as=q.h/q.w,mx=q.X+q.cw/2,my=q.Y+q.ch/2,z=q.w*s,m=q.m=MESH[q.w<90?1:0];q.at=k*4;for(let j=0;j<=m.y;j++)for(let i=0;i<=m.x;i++){const u=i/m.x,v=j/m.y;o[0]=u-.5;o[1]=(v-.5)*as;o[2]=1;f(o,q.q);
+   va[k++]=(mx+o[0]*z)/W*2-1;va[k++]=1-(my+o[1]*z)/H*2;va[k++]=u;va[k++]=v;va[k++]=cl(o[2],.45,1.5)*q.br;va[k++]=q.wh}q.s=s;q.on=true}
+ gl.bufferData(gl.ARRAY_BUFFER,va.subarray(0,k),gl.DYNAMIC_DRAW);const a=gl.getAttribLocation(pg,'a'),b=gl.getAttribLocation(pg,'b');
+ gl.enable(gl.SCISSOR_TEST);L.forEach(q=>{gl.scissor(q.X,H-q.Y-q.ch,q.cw,q.ch);gl.bindTexture(gl.TEXTURE_2D,texOf(q.key,q.im));gl.vertexAttribPointer(a,4,gl.FLOAT,false,FL*4,q.at);gl.vertexAttribPointer(b,2,gl.FLOAT,false,FL*4,q.at+16);gl.drawElements(gl.TRIANGLES,q.m.n,gl.UNSIGNED_SHORT,q.m.at)});gl.disable(gl.SCISSOR_TEST)}
+
+/* ========== 적마다의 자세 ========== */
+// 큰 보스(kind)는 k를 다른 셈에 쓰므로 표에서 찾지 않는다
+const df=e=>e.kind||!e.k?null:g.DEF[e.k];
+const st=e=>e.av||(e.av={t:R()*9,pt:e.t,px:e.x,bk:0,ch:0,dv:0,lk:{},k:{},fl:[],n:0}),SPIN=new Set(['e4','s4','stn']),SLOW=new Set(['e4','s4','rk','tp','sm']);
+// 조각 목록: [{i 번호, rig, w, h, x,y 몸 안의 자리, r 기울기, key, im}]. 스테이지 보스와 중간 보스는 bosses.js가, 나머지는 그림 한 장이 한 조각
+function list(e){if(e.kind=='abyss'){const im=g.abyssPic(e),w=372,h=w*im.height/im.width;return[{i:0,rig:'abyss',w,h,x:0,y:(.5-.487)*h,r:0,key:'ab'+e.ph,im}]}if(e.kind)return[];
+ if(!e.k)return[{i:0,rig:'bh',w:120,h:120*I.bh.naturalHeight/I.bh.naturalWidth,x:0,y:0,r:0,key:'bh',im:I.bh}];
+ const d=g.DEF[e.k];if(d.sb)return g.pieces(e);const im=g.SP[e.k];return im?[{i:0,rig:e.k=='tsp'?'tship':RIG[d.i]?d.i:'',w:d.w,h:d.w*im.height/im.width,x:0,y:0,r:0,key:e.k,im}]:[]}
+const rot=e=>{const d=df(e);return d?.sb&&d.sea?0:e.a||0};
+const pose=(e,p)=>{const s=st(e);return{t:s.t+(abs(p.x)>20?p.i*.9:0),lk:s.lk[p.i]||0,ch:s.ch,rc:s.k[p.i]||0,bk:s.bk,dv:s.dv}};
+// 그림 속 자리 → 화면 자리
+const world=(e,p,x,y,q)=>{o[0]=x;o[1]=y;o[2]=1;if(p.rig)RIG[p.rig](o,q);let a=o[0]*p.w,b=o[1]*p.w,u=cos(p.r),v=sin(p.r);const X=p.x+a*u-b*v,Y=p.y+a*v+b*u;u=cos(rot(e));v=sin(rot(e));return[e.x+X*u-Y*v,e.y+X*v+Y*u]};
+let frame=0;
+// 지금 이 적의 쏘는 자리들: {x,y,k 갈래,i 조각}
+function ports(e){const s=st(e);if(s.pf==frame&&s.po)return s.po;const l=[],add=(x,y,k,i,lit=1)=>l.push({x,y,k,i,lit,j:i*20+l.filter(q=>q.i==i).length});   // lit 힘을 모을 때 빛나는 자리
+ for(const p of list(e)){if(p.tu!=null){const a=rot(e)+p.r+PI/2,[x,y]=world(e,{...p,rig:''},0,0);add(x-cos(a)*p.h*.6,y-sin(a)*p.h*.6,'g',p.i)}else if(p.gem){const[x,y]=world(e,{...p,rig:''},0,0);add(x,y,'o',p.i)}
+  else if(PORT[p.rig]){const q=pose(e,p);for(const[x,y,k]of PORT[p.rig])add(...world(e,p,x,y,q),k,p.i,k!='g'||!SPIN.has(p.rig))}}
+ for(const[x,y,k,i]of g.extraPorts(e))add(x,y,k,i,!'eh'.includes(k));s.pf=frame;return s.po=l}
+
+/* ========== 쏘기 ========== */
+let who=null;const near=170;
+// 새 총알 b(방향 a): 가장 가까운 총구를 골라 불꽃을 내고, 그림만 총구에서 출발하게 한다. 똑같이 가까운 총구가 여럿이면 번갈아 쓴다
+function shot(b,a){let e=who;if(!e){e=g.boss;if(!e||hypot(e.x-b.x,e.y-b.y)>130)return}const s=st(e),l=ports(e);if(!l.length||b.y<-g.up-4)return;
+ let m=1e9,z=null;for(const p of l){const d=hypot(p.x-b.x,p.y-b.y);if(d<m){m=d;z=p}}if(m>near)return;const same=l.filter(p=>p.k==z.k&&hypot(p.x-b.x,p.y-b.y)<m+3);if(same.length>1)z=same[s.n++%same.length];
+ b.ox=z.x-b.x;b.oy=z.y-b.y;b.ag=0;b.gt=.14+m/600;s.k[z.i]=1;const j=z.j,f=s.fl.find(q=>q.j==j&&q.l>.6);if(f){if(abs(f.a-a)>.9)f.wd=1;return}s.fl.push({j,a,l:1,z:R()*T});if(s.fl.length>14)s.fl.shift()}
+const shift=(eb,m)=>{for(const b of eb)if(b.gt){const f=1-b.ag/b.gt;if(f<=0){b.gt=0;continue}b.x+=m*b.ox*f*f;b.y+=m*b.oy*f*f}};
+
+/* ========== 매 순간 ========== */
+function step(dt){frame++;who=null;const P=g.P,cur=g.cur();for(const b of g.eb)if(b.gt)b.ag+=dt;
+ for(const e of g.boss?[...g.en,g.boss]:g.en){const s=st(e),d=df(e),mid=!d||d.mid||e.k=='lion',td=g.S=='bossdie'?dt:cl(e.t-s.pt,0,.05);s.pt=e.t;s.t+=td*(e.rg||e.ph==2?1.3:1);
+  const vx=(e.x-s.px)/max(dt,.001);s.px=e.x;s.bk=lerp(s.bk,cl(vx/170,-1,1),min(1,dt*5));s.dv=lerp(s.dv,e.vx&&e.vy||e.ch>.8&&e.ch<9||e.md=='dive'?1:0,min(1,dt*9));
+  for(const k in s.k)s.k[k]=max(0,s.k[k]-dt*5.5);for(const f of s.fl)f.l-=dt*8;s.fl=s.fl.filter(f=>f.l>0);
+  // 쏘기까지 남은 시간을 읽어 힘을 모은다
+  let ch=0;if(cur&&cur.b==e)ch=cur.t<cur.w?cur.t/cur.w:0;else if(!(e.q||[]).length&&!(e.ice>0)){const tm=d?d.sb||e.k=='lion'?e.cd:e.sh:e.md=='fight'?e.atk:9,ld=mid?.55:.38;if(tm>0&&tm<ld&&e.y>(mid?60:4)&&(mid||e.y<400)&&!SLOW.has(e.k))ch=1-tm/ld;if(/^[ezs]5$/.test(e.k)&&!e.vx)ch=min(1,e.t/.7)}
+  s.ch=ch>s.ch?ch:max(ch,s.ch-dt*9);
+  for(const p of list(e))if(p.rig){const u=cos(rot(e)),v=sin(rot(e)),x=e.x+p.x*u-p.y*v,y=e.y+p.x*v+p.y*u;let a=atan2(-(P.x-x),P.y-y)-rot(e)-p.r;while(a>PI)a-=T;while(a<-PI)a+=T;if(abs(a)>2)a=0;s.lk[p.i]=lerp(s.lk[p.i]||0,cl(a,-.75,.75),min(1,td*5))}}}
+
+/* ========== 그리기 ========== */
+function prep(K){const L=[],top=-g.up-90;for(const e of g.boss?[...g.en,g.boss]:g.en){const s=st(e);s.c={};if(e.gone)continue;const d=df(e),hit=e.f>0,wh=hit&&d&&!d.sb?Math.min(1,e.f/.07)*(e.big?.28:.7):0,br=hit&&!d?1.35:1;
+  for(const p of list(e)){if(!p.rig||e.y+p.y+p.h<top||e.y+p.y-p.h>g.H+90)continue;const q={rig:p.rig,w:p.w,h:p.h,key:p.key,im:p.im,q:pose(e,p),wh,br};s.c[p.i]=q;L.push(q)}}flush(L,K)}
+// 조각 하나 붙이기. 지금 좌표의 가운데에 그린다. 못 그렸으면 false를 돌려주고, 부른 쪽이 예전처럼 그림을 그대로 그린다
+function body(e,i=0){const q=ok&&e.av?.c?.[i];if(!q?.on)return false;const al=c.globalAlpha,jet=JET[q.rig];
+ if(jet){c.globalCompositeOperation='lighter';for(const[x,y,r,m]of jet)for(let j=0;j<3;j++)put(q.rig=='star5'?G.cyan:G.vio,x*q.w,(y+m*j*r*.55)*q.w,r*q.w*(1.25-j*.3)*(.8+.35*sin(g.t*38+j*2+x*40)),.75*al);c.globalCompositeOperation='source-over';c.globalAlpha=al}
+ const w=q.cw/q.s,h=q.ch/q.s;c.drawImage(cv,q.X,q.Y,q.cw,q.ch,-w/2,-h/2,w,h);
+ for(const[x,y,r]of PROP[q.rig]||[]){o[0]=x;o[1]=y;o[2]=1;RIG[q.rig](o,q.q);const X=o[0]*q.w,Y=o[1]*q.w,z=r*q.w;c.globalAlpha=.26*al;c.fillStyle='#e8eef0';c.beginPath();c.ellipse(X,Y,z,z*.2,0,0,T);c.fill();c.globalAlpha=.7*al;c.fillStyle='#1c1410';const b=z*abs(sin(g.t*41+x*9));c.fillRect(X-b,Y-1,b*2,2)}
+ c.globalAlpha=al;return true}
+const back=(e,i)=>e.av?.k[i]||0;
+// 총구 불꽃과 힘 모으기 빛. 몸을 그린 뒤 화면 좌표에서 부른다
+function fire(e,al=1){const s=e.av;if(!s||!(s.ch>.02||s.fl.length))return;const l=ports(e),d=df(e),big=!d||d.hv,z=big?1.6:1,g0=g.glow(e),gl=g0==G.smoke||g0==G.white?G.f0:g0;c.save();c.globalCompositeOperation='lighter';
+ if(s.ch>.02){const k=s.ch;const done=[];for(const p of l){if(!p.lit||done.some(q=>hypot(q.x-p.x,q.y-p.y)<14))continue;done.push(p);put(gl,p.x,p.y,(5+13*k)*z*(1+.12*sin(g.t*46)),.85*k*al);put(G.white,p.x,p.y,(2+4*k)*z,k*al);
+   // 빛 알갱이가 총구로 모여든다
+   for(let j=0;j<4;j++){const u=(g.t*2.6+j/4)%1,a=j*2.4+p.x*.1,r=(1-u)*24*z;put(gl,p.x+cos(a)*r,p.y+sin(a)*r,2.6*z*(.5+u),k*u*al)}}
+  for(const p of list(e))if(EYE[p.rig]){const q=pose(e,p);for(const[x,y]of EYE[p.rig]){const[X,Y]=world(e,p,x,y,q);put(G.f1,X,Y,p.w*.07*k+2,.8*k*al)}}}
+ for(const f of s.fl){const p=l.find(q=>q.j==f.j);if(!p)continue;const q=f.l,r=(big?15:9)*(1.25-q*.35);put(gl,p.x,p.y,r*1.9,q*al);put(G.white,p.x,p.y,r*.75,q*al);
+  c.globalAlpha=q*al;c.fillStyle='#fff3c8';c.translate(p.x,p.y);const ray=(a,L,w)=>{c.rotate(a);c.beginPath();c.moveTo(0,-w);c.lineTo(L,0);c.lineTo(0,w);c.fill();c.rotate(-a)};
+  if(f.wd)for(let j=0;j<8;j++)ray(f.z+j*T/8,r*1.7,r*.16);else for(const[a,L]of[[0,2.6],[.5,1.4],[-.5,1.4]])ray(f.a+a,r*L*(.7+.5*q),r*.24);c.translate(-p.x,-p.y)}
+ c.restore();c.globalAlpha=1}
+return{reset,step,prep,body,fire,shot,shift,back,ports,RIG,get ok(){return ok},set ok(v){ok=v},cv,at:e=>{who=e},st}};
