@@ -153,17 +153,20 @@ function build(n){const s=ST[n],out=[],sg=s.s.split('|').map(q=>q.trim().split('
   else if(z=='|'){a+=1.4;out.push({at:a,k:'|'});g=1.8}
   a+=g*(1-n*.014)}
  return out.sort((x,y)=>x.at-y.at)}
-/* 장별 난이도: h 적 체력, v 탄 속도, r 쏘는 빠르기, b 보스 체력, s 보스 공격 빠르기. 뒤의 값은 스테이지가 하나 오를 때마다 더해지는 양 */
-const LEVEL=[0,{h:1.2,hn:.1,v:1.21,vn:.017,r:1.2,rn:.035,b:1.95,bn:.03,s:1.2,sn:.02},{h:1.3,hn:.12,v:1.24,vn:.014,r:1.22,rn:.03,b:1.9,bn:.04,s:1.2,sn:.02},{h:1.45,hn:.12,v:1.24,vn:.012,r:1.22,rn:.025,b:1.8,bn:.04,s:1.2,sn:.02}];
+/* 장별 난이도: [x-1의 값, x-10의 값]이고 그 사이는 스테이지마다 고르게 오른다.
+   h 적 체력, v 탄 속도, r 쏘는 빠르기, b 보스 체력, s 보스 공격 빠르기, e 붉은 적(강해진 하급 적)이 섞이는 비율 */
+const LEVEL=[0,{h:[.8,1.4],v:[.9,1.13],r:[.7,1.15],b:[1.15,1.35],s:[.75,1.1],e:[0,.1]},{h:[1,1.7],v:[.96,1.18],r:[.82,1.2],b:[1.3,1.45],s:[.83,1.15],e:[.03,.11]},{h:[1.2,1.85],v:[1,1.2],r:[.9,1.22],b:[1.45,1.55],s:[.9,1.17],e:[.05,.12]}];
+// 유난히 어렵거나 쉬운 스테이지를 고르게 하는 값. 쏘는 빠르기, 보스 체력, 보스 공격 빠르기에 함께 곱한다
+const EVEN=[0,{5:.88,8:.86,9:.92},{1:1.04,3:1.12,6:.93,7:.9,8:1.18,9:.82,10:.9},{3:1.08,4:1.04,8:1.2,9:.95,10:1.04}];
 const DCD=1.7;                                           // 회피를 다시 쓸 때까지 걸리는 시간(초)
-let RB={bh:1,bs:1},N=1,HM=1,VM=1,CM=1,BH=1,BS=1;                      // HM 적 체력, VM 탄 속도, CM 쏘는 간격, BH 보스 체력, BS 보스 공격 속도
+let RB={bh:1,bs:1},N=1,HM=1,VM=1,CM=1,BH=1,BS=1,EL=0;                      // HM 적 체력, VM 탄 속도, CM 쏘는 간격, BH 보스 체력, BS 보스 공격 속도
 
 /* ========== 상태 ========== */
 let S='load',t=0,P,en,eb,fb,fx,it,ps,sh,nm,arc,boss,shake,flash,wv,wi,hs=0,slow=0,zoom=0,want2=0,bolt,wx,tot,sayQ=null,after=null;
 let df=0,ed=0,ec=1;                                     // df 어려움 단계(0 보통), ed 끝없는 비행의 몇 번째 하늘인지(0이면 아님), ec 끝없는 비행에 들어오기 전의 장
 const HP=()=>3+GR.val.hearts();
 let cp=null,hold=0,mw=0,pr=0,CM0=1;                                 // cp 다시 시작할 자리: {i 적 순서, n 구간, 중간 보스면 m, 보스면 b}. hold 중간 보스 때문에 적 순서가 멈춘 시간, pr 뒤로 갈수록 0에서 1로 커지는 압박(적 체력, 쏘는 빠르기, 강해진 적이 섞이는 비율)
-function reset(){cp=null;hold=mw=0;RB={bh:1,bs:1};t=0;wi=0;en=[];eb=[];fb=[];fx=[];it=[];ps=[];sh=[];nm=[];arc=[];boss=null;shake=0;flash=0;hs=0;slow=0;zoom=0;bolt=null;wx=3;{const l=LEVEL[ch],n=N-1;HM=l.h+n*l.hn;VM=l.v+n*l.vn;CM=1/(l.r+n*l.rn);BH=l.b+n*l.bn;BS=l.s+n*l.sn;const q=ed?EP:PL.DF[rem?0:df];HM*=q.hm;VM*=q.v;CM/=q.r;BH*=q.bh;BS*=q.bs}C2.reset();C3.reset();SC.reset();SB.reset();SK.reset();IT.reset();HR.reset();UL.reset();CM0=CM;pr=0;wv=ed?build(N).filter(w=>w.at<27&&w.k!='|'&&!w.mb):build(N);tot=wv.filter(w=>w.k!='|').length;
+function reset(){cp=null;hold=mw=0;RB={bh:1,bs:1};t=0;wi=0;en=[];eb=[];fb=[];fx=[];it=[];ps=[];sh=[];nm=[];arc=[];boss=null;shake=0;flash=0;hs=0;slow=0;zoom=0;bolt=null;wx=3;{const l=LEVEL[ch],y=EVEN[ch][N]||1,q=([a,b])=>a+(b-a)*(N-1)/9;HM=q(l.h);VM=q(l.v);CM=1/q(l.r)/y;BH=q(l.b)*y;BS=q(l.s)*y;EL=q(l.e)}{const q=ed?EP:PL.DF[rem?0:df];HM*=q.hm;VM*=q.v;CM/=q.r;BH*=q.bh;BS*=q.bs}C2.reset();C3.reset();SC.reset();SB.reset();SK.reset();IT.reset();HR.reset();UL.reset();CM0=CM;pr=0;wv=ed?build(N).filter(w=>w.at<27&&w.k!='|'&&!w.mb):build(N);tot=wv.filter(w=>w.k!='|').length;
  P={x:180,y:760,tx:180,ty:500,vx:0,roll:0,hp:HP(),inv:2,sh:who=='ara'||WR.bonus('guard')?1:0,sc:0,shot:0,wp:CR[cr].wp[0],lv:N>8?3:N>5?2:1,ult:GR.val.start(),dodge:0,dk:0,cd:0,score:0,kill:0,kc:0,gr:0,ultT:0,rd:false,hitN:0,gold:0,big:0,mag:0,fuel:0,out:0,rec:0,combo:0,ct:0,pk:{},xp:0,xl:0,sv:0,sd:[],nx:rem};PL.reset()}
 
 /* ========== 조작 ========== */
@@ -278,7 +281,7 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
  if(S=='play'&&!P.out&&!boss){if(half())hold+=dt;else while(wi<wv.length&&wv[wi].at<=t-hold){const w=wv[wi],d=DEF[w.k];
    if(w.mb&&!clean()&&mw<6){mw+=dt;hold+=dt;break}wi++;     // 앞의 적이 물러난 뒤에 중간 보스가 나온다
    if(w.mb){cp={i:wi-1,n:cp?.n||1,m:1};snd('warn',.8);eb=[];en.push({k:w.k,x:180,x0:180,y:-130,hp:d.hp*BH*PL.val.foe(),mx:d.hp*BH*PL.val.foe(),t:0,f:0,a:0,big:1,sh:1});break}
-   if(w.k=='|'){cp={i:wi,n:(cp?.n||1)+1};FX.power();fx.push({x:180,y:250,l:1.6,s:cp.n+'구간'});drop(120,40,food('pearl'));if(P.hp<HP())drop(240,40,food('peach'));else if(cp.n%2)drop(240,40,special());continue}const el=!HEAVY(w.k)&&w.k!=(CX[ch].KEY?.e5||'e5')&&R()<pr*(.16-.007*N),q=d.hp*HM*(1+pr)*(el?2.4:1)*PL.val.foe();en.push({...w,y:w.y??d.y0??-60,hp:q,mx:q,el,t:0,f:0,x0:w.x,a:0,big:HEAVY(w.k),sh:(.5+R()*.8)*CM})}
+   if(w.k=='|'){cp={i:wi,n:(cp?.n||1)+1};FX.power();fx.push({x:180,y:250,l:1.6,s:cp.n+'구간'});drop(120,40,food('pearl'));if(P.hp<HP())drop(240,40,food('peach'));else if(cp.n%2)drop(240,40,special());continue}const el=!HEAVY(w.k)&&w.k!=(CX[ch].KEY?.e5||'e5')&&R()<pr*EL,q=d.hp*HM*(1+pr)*(el?2.4:1)*PL.val.foe();en.push({...w,y:w.y??d.y0??-60,hp:q,mx:q,el,t:0,f:0,x0:w.x,a:0,big:HEAVY(w.k),sh:(.5+R()*.8)*CM})}
   if(cur?.n==bgm()&&wi>wv.length*.6)music(bgm(),1.05+N*.006);
   if(wi>=wv.length&&clean()&&t>4){if(s.boss&&!P.bs){P.bs=1;cp={b:1,n:'보스'};S='warn';t=0;eb=[];music(null);snd('warn',1);flame(false);drag=null}else if(!s.boss)P.out=.01}}
  // 벼락
