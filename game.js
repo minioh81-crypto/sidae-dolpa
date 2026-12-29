@@ -524,12 +524,18 @@ $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
  addEventListener('pointerup',e=>{const q=dn.get(e.pointerId);dn.delete(e.pointerId);if(!q||hypot(e.clientX-q.x,e.clientY-q.y)>40)return;const b=btn(document.elementFromPoint(e.clientX,e.clientY));if(!b||b!=q.b&&!(b.id&&b.id==q.b.id))return;sent.push({t:performance.now(),x:e.clientX,y:e.clientY});b.click()},true);
  addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const n=performance.now();sent=sent.filter(q=>n-q.t<800);if(sent.some(q=>hypot(e.clientX-q.x,e.clientY-q.y)<30)){e.stopImmediatePropagation();e.preventDefault();audio()}},true)}
 
+// 흰 테두리(지금 고른 버튼 표시)는 키보드를 쓸 때만 보인다
+addEventListener('pointerdown',()=>document.body.classList.add('tap'),true);addEventListener('keydown',()=>document.body.classList.remove('tap'),true);
+
+// 못 쓰는 버튼(data-why)을 누르면 가만히 있지 않고 까닭을 알려 준다
+addEventListener('click',e=>{const b=e.target.closest?.('button[data-why]');if(!b)return;e.stopImmediatePropagation();audio();FX.btn();PL.why(...b.dataset.why.split('|'))},true);
+
 // 마우스로 누르다 조금 움직이면 브라우저가 그림 끌기를 시작해 클릭이 사라진다. 끌기를 막는다
 addEventListener('dragstart',e=>e.preventDefault());
 
 // 다음 프레임을 먼저 예약해서, 한 프레임이 실패해도 화면이 멈추지 않는다
 // 화면을 다 가리는 메뉴(COVER) 뒤에서는 전투 화면을 그리지 않아 버튼이 늦게 눌리지 않게 한다
-const COVER=['in','ti','ho'];let last=0;function loop(n){requestAnimationFrame(loop);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
+const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){requestAnimationFrame(loop);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
  if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on')))draw()}
 Promise.all(loads).then(()=>{const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);WR.load(s.wr);GC.load(s.gc);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();title();intro();if(s.m)setMute(true);requestAnimationFrame(loop)});
