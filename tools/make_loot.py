@@ -1,5 +1,5 @@
-# 중간 보스 보상 그림을 Blender로 만든다 (크레딧 0): 닫힌 보물 상자, 열린 보물 상자, 금화 주머니.
-# 쓰는 법: pip install bpy pillow 뒤에  python3 tools/make_loot.py   결과: img/loot.webp (한 칸 220, 왼쪽부터 loot.js의 순서)
+# 보스 보상 그림을 Blender로 만든다 (크레딧 0). loot: 닫힌 보물 상자, 열린 보물 상자, 금화 주머니. final: 마지막 보스의 닫힌 큰 상자, 열린 큰 상자, 뽑기권, 금화 더미
+# 쓰는 법: pip install bpy pillow 뒤에  python3 tools/make_loot.py [loot|final]   결과: img/loot.webp(한 칸 220, loot.js의 순서), img/final.webp(한 칸 420, final.js의 순서)
 import os,sys,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import make_items as M,bpy
@@ -48,9 +48,47 @@ def purse():
     c=grp(pi/2,0,0,(0,-.72,-.12),1,g);lathe([(0,.05),(.26,.05),(.3,.03),(.3,-.03),(0,-.05)],gold(),c,rot=(pi/2,0,0));ring((0,0,.05),.2,.022,mat('#fff0a0',1,.2),c)
     for x,y,r in((-.62,-.55,.3),(.66,-.5,-.4),(.36,-.86,.2)):
         c=grp(.35,r,0,(x,y,-.56),1,g);lathe([(0,.04),(.17,.04),(.19,.02),(.19,-.02),(0,-.04)],gold(),c,rot=(pi/2,0,0))
-R=[]
-for i,f in enumerate((lambda:chest(0),lambda:chest(1),purse)):
-    M.reset(CELL*2,CELL*2,2.6);f();p=f'/tmp/items/loot{i}.png';M.shot(p);R.append(Image.open(p).convert('RGBA').resize((CELL,CELL),Image.LANCZOS))
-S=Image.new('RGBA',(CELL*3,CELL))
-for i,q in enumerate(R):S.paste(q,(i*CELL,0))
-S.save(os.path.join(M.HERE,'loot.webp'),quality=90,method=6)
+def big(op):   # 마지막 보스의 큰 상자: 검푸른 몸에 두꺼운 금테, 모서리 발톱, 가운데 큰 보석과 날개
+    g=grp(-.62,0,0,(0,-.36 if op else -.36,0),1);W,D,H=1.86,1.16,.74;nv=lambda:mat('#1c1a4a',.35,.3,0,.9);rd=lambda:mat('#7a1230',.3,.3,0,.9)
+    box(0,0,-.37,W,D,H,nv(),g,.05)
+    for x in(-.43,.43):box(x,-D/2-.01,-.38,.5,.05,.42,rd(),g,.03);ring((x,-D/2-.05,-.38),.13,.025,gold(),g,(pi/2,0,0));ball((x,-D/2-.05,-.38),.08,mat('#58e8ff',.1,.05,1.2,1),g)
+    for x in(-.84,.84,0):box(x,0,-.37,.2 if x else .16,D+.09,H+.06,gold(),g,.04)
+    box(0,0,-.73,W+.14,D+.15,.13,gold(),g,.04);box(0,-D/2,-.05,W+.12,.11,.13,gold(),g,.04);[box(q*W/2,0,-.05,.11,D+.11,.13,gold(),g,.04) for q in(-1,1)]
+    for x in(-1,1):
+        for y in(-1,1):ball((x*(W/2+.02),y*(D/2+.02),-.78),.13,gold(),g)
+    h=grp(-1.75 if op else 0,0,0,(0,D/2,.02),1,g);k=grp(0,0,0,(0,-D/2,0),1,h)
+    lid(k,0,W,D/2,nv())
+    for x in(-.43,.43):lid(k,x,.44,D/2+.02,rd())
+    for x in(-.84,.84,0):lid(k,x,.2 if x else .16,D/2+.055,gold())
+    box(0,-D/2-.01,.05,W+.12,.1,.11,gold(),k,.03)
+    for q in(-1,1):   # 뚜껑 양옆의 용 뿔
+        tube([(q*.8,-.1,.5),(q*1.02,-.14,.66),(q*1.14,-.1,.92),(q*1.06,-.04,1.14)],.1,gold(),k,taper=[1,.85,.5,.05])
+    if op:
+        import random;random.seed(9);box(0,0,-.03,W-.16,D-.16,.03,mat('#ffd860',0,.3,3.4),g)
+        for i in range(60):
+            x,y=random.uniform(-.8,.8),random.uniform(-.44,.44);c=grp(random.uniform(-.8,.8),random.uniform(-.8,.8),0,(x,y,.04+.42*max(0,1-abs(x)*1.15)*random.random()),1,g);lathe([(0,.03),(.12,.03),(.13,.02),(.13,-.02),(.12,-.03),(0,-.03)],gold(),c,rot=(pi/2,0,0))
+        for x,y,z,r,q in((-.5,-.3,.16,.14,'#ff3a5a'),(.52,-.26,.16,.14,'#3ab8ff'),(-.08,-.34,.3,.12,'#5affa0'),(.24,-.1,.42,.12,'#c07aff')):ball((x,y,z),r,mat(q,.1,.08,.45,1),g)
+    else:
+        for q in(-1,1):
+            for i,(a,l) in enumerate(((.5,.62),(.15,.56),(-.2,.42))):   # 금빛 날개 깃
+                tube([(q*.12,-D/2-.12,.02),(q*(.12+l*.5*cos(a)),-D/2-.16,.05+l*.5*sin(a)),(q*(.12+l*cos(a)),-D/2-.1,.02+l*sin(a)*1.1)],.075,gold(),g,taper=[1,.9,.1])
+        box(0,-D/2-.08,-.04,.36,.13,.44,gold(),g,.06);ring((0,-D/2-.15,.0),.15,.035,gold(),g,(pi/2,0,0));ball((0,-D/2-.16,.0),.13,mat('#ff3a5a',.1,.05,1.1,1),g)
+def ticket():
+    g=grp(-.35,.28,.22,(0,0,0),1.02);P=[(-1,.52),(1,.52),(1,.2)]+[(1-.17*sin(pi*i/8),.2-.4*i/8) for i in range(1,8)]+[(1,-.2),(1,-.52),(-1,-.52),(-1,-.2)]+[(-1+.17*sin(pi*i/8),-.2+.4*i/8) for i in range(1,8)]+[(-1,.2)]
+    M.plate([P],gold(),.05,.03,0,g);M.plate([[(x*.9,y*.82) for x,y in P]],mat('#7a1230',.35,.3,0,.9),.05,.02,.05,g)
+    S=[(cos(pi/2+i*pi/5)*(.36 if i%2==0 else .16),sin(pi/2+i*pi/5)*(.36 if i%2==0 else .16)) for i in range(10)];M.plate([S],gold(),.07,.04,.12,g)
+    for q in(-1,1):
+        for y in(-.24,0,.24):ball((q*.6,y,.12),.045,gold(),g)
+def pile():
+    import random;random.seed(3);g=grp(-.9,0,0,(0,-.25,0),1.05);ball((0,0,-.08),(.8,.5,.4),mat('#a86a14',.9,.4),g)
+    for i in range(210):
+        a=random.random()*2*pi;r=random.random()**.6;z=.85*(1-r)**1.15;c=grp(random.uniform(-.45,.45)+.25*sin(a),random.uniform(-.45,.45),0,(cos(a)*r*1.02,sin(a)*r*.72,z*random.uniform(.8,1)),1,g);lathe([(0,.035),(.15,.035),(.17,.02),(.17,-.02),(.15,-.035),(0,-.035)],gold(),c,rot=(pi/2,0,0))
+def sheet(n,cell,fs,z,ss):
+    R=[]
+    for i,f in enumerate(fs):M.reset(cell*ss,cell*ss,z[i] if isinstance(z,tuple) else z);f();p=f'/tmp/items/{n}{i}.png';M.shot(p);R.append(Image.open(p).convert('RGBA').resize((cell,cell),Image.LANCZOS))
+    S=Image.new('RGBA',(cell*len(fs),cell))
+    for i,q in enumerate(R):S.paste(q,(i*cell,0))
+    S.save(os.path.join(M.HERE,n+'.webp'),quality=90,method=6)
+a=sys.argv[1:] or['loot','final']
+if 'loot' in a:sheet('loot',220,(lambda:chest(0),lambda:chest(1),purse),2.6,2)
+if 'final' in a:sheet('final',420,(lambda:big(0),lambda:big(1),ticket,pile),(3.15,3.15,2.5,2.6),1)
