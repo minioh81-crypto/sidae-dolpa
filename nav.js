@@ -5,7 +5,7 @@ const NAV=(()=>{
 const SEC={shop:{n:'상점',i:'bag',t:[['jet2','전투기','jet',2],['jet3','우주선','ship',3],['suit','의상','suit'],['gear','용 장비','sad',1],['set','세트','s',1],['luck','뽑기','star']]},
  craft:{n:'기체',i:'c',t:[['pick','고르기','grid'],['up','강화','up'],['baby','새끼 용','e']]},
  home:{n:'홈',i:'home'},
- hero:{n:'주인공',i:'p',t:[['grow','능력','up'],['duo','단짝','s']]},
+ hero:{n:'주인공',i:'p',t:[['grow','능력','up'],['job','직업','job'],['duo','단짝','s']]},
  log:{n:'기록',i:'cup',t:[['q','임무','q'],['a','업적','cup'],['b','도감','book'],['t','출석','gift']]}},
  ON=['ho','ug','wr','rc','cf','gc','sy'],$=i=>document.getElementById(i);
 let g,cur='home',ret=null,bar;

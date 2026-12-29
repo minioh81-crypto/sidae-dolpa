@@ -45,10 +45,11 @@ let paid=0;function load(s){data=fresh();if(s){paid=Object.keys(GONE).reduce((a,
 // 몸을 통째로 바꾸는 옷: 한 벌이나 갑옷
 const wearing=on=>on?.suit||on?.arm;
 // 한 벌과 갑옷 그림은 많아서 입거나 볼 때 받는다. 아직이면 undefined
-const SI={};function suitIm(w,m,id){if(!id)return;const k=w+'_'+m+'_'+id;let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp${FV}`}return i.ok?i:undefined}
+const SI={};function suitIm(w,m,id){return id&&lazy(w+'_'+m+'_'+id)}const jobIm=(w,j)=>lazy(w+'_q'+j);function lazy(k){let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp${FV}`}return i.ok?i:undefined}
  
 // 얼굴 그림도 입은 의상을 따른다(tools/make_busts.cjs). dk 1이면 어두운 배경에 쓰는 테두리 빛이 있는 그림
-const bust=(w,dk)=>{const s=wearing(data.p[w]);faceIm(w);return w+(s?'_p_'+s:'')+(dk?'-dark':'')},faceIm=w=>{const s=wearing(data.p[w]);return s&&suitIm(w,'p',s+'-dark')||g.I[w+'-dark']};
+// 산 의상이 먼저 보이고, 처음 옷이면 고른 직업의 얼굴이 나온다
+const bust=(w,dk)=>{const s=wearing(data.p[w]),j=g.jf(w);faceIm(w);return s?w+'_p_'+s+(dk?'-dark':''):j!=null?w+'_q'+j:w+(dk?'-dark':'')},faceIm=w=>{const s=wearing(data.p[w]),j=g.jf(w);return(s?suitIm(w,'p',s+'-dark'):j!=null&&jobIm(w,j))||g.I[w+'-dark']};
 /* ========== 용 장비 ========== 단위: 용 너비의 절반이 1. f 머리(0)에서 꼬리(1), A 등 가운데(0)에서 옆구리(±PI/2) */
 const ST=rgb('#aebccb'),DK=rgb('#59636f'),GD=rgb('#e2a548'),RD=rgb('#c8242c'),LE=rgb('#7a4524'),
 // 등 가시 위로 지나가게 가운데를 볼록하게 한다
