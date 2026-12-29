@@ -2,6 +2,7 @@
 #ho{background:#0a0a0e;isolation:isolate}#ho>*{position:absolute}#hsd,#hsz,#hs,#hf,#hfr{inset:0}#hsd,#hsz,#hfr{background:50% 50%/cover}#hsz{opacity:0;pointer-events:none}#hfr{pointer-events:none}#hsb,#hv{left:0;top:0;width:100%;height:100%;pointer-events:none}
 /* 하늘은 화면보다 조금 넓게 두고 아주 천천히 흐른다 */
 #hi{left:-16.5%;top:0;width:133%;height:100%;background:50% 50%/cover;animation:hi 70s ease-in-out infinite alternate;will-change:transform}@keyframes hi{0%{transform:translateX(-10%)}to{transform:translateX(10%)}}
+#ho:not(.nest) #hi{left:0;width:100%;animation:none}
 #hs{background:linear-gradient(#000c,#0000 19%,#0000 66%,#000d 92%);pointer-events:none}
 #hf{background:radial-gradient(circle at 50% 49%,#fff3cc,#ffd27a88 32%,#0000 66%);opacity:0;pointer-events:none}#hf.on{animation:hf 1.6s ease-out}@keyframes hf{0%{opacity:0}18%{opacity:1}to{opacity:0}}
 #ho header{left:calc(var(--u)*12);right:calc(var(--u)*62);top:calc(var(--u)*13);height:calc(var(--u)*40);display:flex;align-items:center;gap:calc(var(--u)*5)}#hc3{display:flex;gap:calc(var(--u)*5)}#hc3 button{--b:var(--tab);width:calc(var(--u)*52);height:calc(var(--u)*36);padding:0;font-size:1.02em;white-space:nowrap}#hc3 button[aria-pressed=true]{--b:var(--tabon);color:var(--st)!important}#hc3 button:disabled{opacity:.35}#hg{margin-left:auto;text-shadow:0 0 .3em #000,0 1px 2px #000}
