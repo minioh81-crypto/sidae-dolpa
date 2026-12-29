@@ -380,7 +380,8 @@ function draw(){c.setTransform(K,0,0,K,0,0);c.globalAlpha=1;c.globalCompositeOpe
  C2.over();C3.over();SB.over();SK.under();SC.over();UL.draw();PL.draw();if(P.hp>0){craft();SK.onCraft()}
  c.globalCompositeOperation='lighter';for(const f of fx)if(!f.s){const q=1-f.l;put(f.g,f.x,f.y,f.r*(.5+q),f.l);put(G.white,f.x,f.y,f.r*.6*(1-q*.6),f.l);if(f.ring||f.r>34){c.globalAlpha=f.l;c.strokeStyle=f.ring||'#ffe0a0';c.lineWidth=6*f.l;c.beginPath();c.arc(f.x,f.y,f.r*(.3+q*.9),0,T);c.stroke()}}
  c.globalCompositeOperation='source-over';weather();for(const b of eb)if(b.fr&&!b.p)HR.bead(c,b);else put(b.p?G.bn:G[b.g],b.x,b.y,12);
- if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#ff3b5c'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
+ // 맞는 자리 표시: 평소에는 탄 사람을 가리지 않게 작고, 적 총알이 다가오면 커진다
+ if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'){const nr=eb.some(e=>abs(e.x-P.x)<75&&abs(e.y-P.y)<75);P.hm=lerp(P.hm||0,nr?1:0,.14);c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#ff3b5c'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q*(.42+.58*P.hm),0,T);c.fill()}}
  SK.over();UL.name();for(const q of nm)tx(q.s,q.x,q.y,q.k?21:13,q.k?'#ffd23a':'#fff','center',min(1,q.l*1.6),q.k?'#7a1c08':'#071f1e');
  for(const f of fx)if(f.s)tx(f.s,cl(f.x,90,270),f.y-(1.25-f.l)*24,18,'#8effd8','center',min(1,f.l*2));
  c.restore();if(flash>0&&opt.fl){c.globalAlpha=min(.8,flash)*LV[opt.fl];c.fillStyle='#fff';c.fillRect(0,0,W,H);c.globalAlpha=1}hud()}
@@ -425,11 +426,11 @@ const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['har
 const CX=[,{info:{title:'1장 고대의 하늘',mid:'수문장',boss:'이무기',LINES,warn:'강한 기운이 다가온다',bgm:'bgm',bb:'bossbgm',pic:'bh',midPic:'e3'}},C2,C3],CI=()=>CX[ch].info,stgs=c=>CX[c].ST||ST1,stOf=c=>c==3?stars3:c==2?stars2:stars;
 let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc'])$(k).classList.toggle('on',k==id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
 function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next()}
-function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:k}.webp`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
+function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=b?`img/${CI().pic}.webp`:WR.face(k);$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
 HR.say(CX);HR.build($('pk'),k=>{who=k;audio();FX.btn();save();title()});
 const ME=PLAYER({store,stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()}});
-function title(){S='title';show('ti');HO.draw();ME.draw();music(bgm());flame(false);HR.layout($('pk'),who,k=>{const v=GR.plv(k);return{l:v.l,q:v.l<30?v.x/v.n:1}});$('ab').innerHTML=HR.about(who);$('cb').innerHTML=badge()}
+function title(){S='title';show('ti');HO.draw();ME.draw();music(bgm());flame(false);HR.layout($('pk'),who,k=>{const v=GR.plv(k);return{l:v.l,q:v.l<30?v.x/v.n:1}},WR.bust);$('ab').innerHTML=HR.about(who);$('cb').innerHTML=badge()}
 /* 첫 화면: 접속할 때마다 두 그림 중 하나가 무작위로 뜬다 */
 function intro(){$(Math.random()<.5?'ia':'ib').classList.add('on');show('in')}
 $('is').onclick=()=>{audio();FX.btn();title();ME.first()};
@@ -467,7 +468,7 @@ const GC=GACHA({I,wear:WR,FX,save,show:id=>show(id),btn(){audio();FX.btn()},get 
  shards:()=>[['heuk',1,frag],['byeo',2,frag2],['come',3,frag3]].map(([id,c,v])=>({id,n:CR[id].n,open:openC(c),v:min(NEED,v),max:NEED,add(){c==1?frag++:c==2?frag2++:frag3++}}))});
 /* ========== 홈 화면: 둥지, 격납고, 정거장 (home.js) ========== */
 const HO=HOME({CR,I,C3:Craft3D,LF,art,model,josa,show:id=>show(id),pop:o=>PL.pop(o),stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()},enter(){if(ed)edEnd();S='map';music(bgm());flame(false);boss=null},go:n=>goCh(n,home),map:()=>map(),crafts(){cfBack=home;crafts()},pilot(){GR.open(home,'p')},boss(){X.open(home,'r')},luck(){GC.open(home)},
- seen:v=>v?store.set({hv:v}):store.get().hv||{},next(){for(let n=1;n<11;n++)if(!stN()[n])return n;return 0},name:n=>ST[n].n,nm:w=>NM[w],up:()=>GR.ready(),news:()=>X.ready()>0,chip(){const v=GR.plv(who);$('lc').innerHTML=`<img src="img/${who}.webp" alt=""><em></em><b>${NM[who]} ${v.l}레벨</b><i>${X.ttl||GR.title(who)}</i><s><i style="width:${v.l<30?v.x/v.n*100:100}%"></i></s>`;$('lc').querySelector('em').textContent=ME.name();$('lc').setAttribute('aria-label',`${NM[who]} ${v.l}레벨, 조종사 성장 보기`)},get ch(){return ch},get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold}});
+ seen:v=>v?store.set({hv:v}):store.get().hv||{},next(){for(let n=1;n<11;n++)if(!stN()[n])return n;return 0},name:n=>ST[n].n,nm:w=>NM[w],up:()=>GR.ready(),news:()=>X.ready()>0,chip(){const v=GR.plv(who);$('lc').innerHTML=`<img src="${WR.face(who)}" alt=""><em></em><b>${NM[who]} ${v.l}레벨</b><i>${X.ttl||GR.title(who)}</i><s><i style="width:${v.l<30?v.x/v.n*100:100}%"></i></s>`;$('lc').querySelector('em').textContent=ME.name();$('lc').setAttribute('aria-label',`${NM[who]} ${v.l}레벨, 조종사 성장 보기`)},get ch(){return ch},get cr(){return cr},get rank(){return rank},get who(){return who},face:w=>WR.face(w),get gold(){return gold}});
 function home(){HO.open();PL.onMap()}
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;

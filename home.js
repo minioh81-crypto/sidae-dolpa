@@ -23,7 +23,7 @@ function draw(){const c=g.ch,m=HM[c],l=level(c),k=count(c),u=v=>`calc(var(--u)*$
  $('hg').textContent='금화 '+g.gold.toLocaleString('en-US');$('hn').textContent=nest?m.b:m.t;$('hl').textContent=l<4?`${l}단계 · 스테이지 ${STEP[l]-k}개를 더 돌파하면 커져요`:'4단계 · 끝까지 다 자랐어요';
  BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span${top?' style="top:0"':''}>${t}</span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.setAttribute('aria-label',t+(t==d?'':', '+d))});$('tv').textContent=ro(m.n);
  const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(256);
- $('hp').src=`img/${g.who}.webp`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
+ $('hp').src=g.face(g.who);$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
 $('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.ch&&!e.target.disabled){g.btn();g.go(n);$('hh'+n)?.focus()}};
 const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
 $('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};

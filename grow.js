@@ -113,14 +113,14 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
  c.globalAlpha=1;raf=requestAnimationFrame(paint)}
 
 /* 조종사 탭 */
-const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}"><img src="img/${w}.webp" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
+const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}"><img src="${g.wear.face(w)}" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
  return`${who2()}<div class="pn one"><section><b>${v.l}레벨 ${title(w)} · 기량 점수 ${n}점</b><p>${v.l<PMAX?`다음 레벨까지 경험 ${v.x}/${v.n}. 출격하면 쌓여요.`:'가장 높은 레벨이에요.'}</p><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s></section>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</div>
  <div class="sc" id="g-sc">${Object.entries({...PILOT[w].s,...COM}).map(([k,[nm,f]])=>`<div class="pn"><section><b>${nm}</b>${pips(s[k]||0,SMAX(k))}<p>${s[k]?f(s[k])+((s[k]||0)<SMAX(k)?'<br>':''):''}${(s[k]||0)<SMAX(k)?`→ ${f((s[k]||0)+1)}`:''}</p></section><button class="go" id="g-s${k}" data-sk="${k}" ${n>0&&(s[k]||0)<SMAX(k)?'':'disabled'}>${(s[k]||0)<SMAX(k)?'배우기':'최대'}</button></div>`).join('')}</div>`}
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
- return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="조종사 바꾸기"><img src="img/${w}.webp" alt=""></button><span>+</span><img src="img/${k}${g.art(g.rank,k)}.webp" alt=""></div><h3>${nm}</h3><p class="sb">${PILOT[w].n}·${CR[k].n} 세트 ${n}단계</p>
+ return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="조종사 바꾸기"><img src="${g.wear.face(w)}" alt=""></button><span>+</span><img src="img/${k}${g.art(g.rank,k)}.webp" alt=""></div><h3>${nm}</h3><p class="sb">${PILOT[w].n}·${CR[k].n} 세트 ${n}단계</p>
  ${TIER.map((t,i)=>`<div class="pn one ${i<n?'on':'off'}"><section><b>${i+1}단계 · 공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}<br>`:''}${i<n?'켜졌어요':'조건: '+t.t}</p></section></div>`).join('')}
  ${suitUI(w,k)}<p class="sb">조종사 그림이나 화살표를 누르면 다른 짝을 봐요.</p>`}
 // 의상 세트: 같은 세트의 의상을 입고 탔는지
