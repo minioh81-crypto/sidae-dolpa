@@ -41,11 +41,11 @@ const burn=(e,dt,f)=>{if(!(e.bu>0))return;e.bu-=dt;e.bnT=(e.bnT||0)+dt;if(R()<.3
 function tick(dt){const P=g.P;if(P.out)return;const k=el();
  if(k=='fire'){for(const e of[...g.en])if(!e.dead)burn(e,dt,d=>g.hurtE(e,d,e.x,e.y,G.f1,0));const b=g.boss;if(b&&g.S=='play'&&b.md!='in')burn(b,dt,d=>g.hurtB(d,b.x+(R()-.5)*40,b.y+10,G.f1))}
  else if(k=='wind'){if(hot>0){hot-=dt;if(!P.sh)P.sc-=dt*.6}}
- else if(k=='ice'){const z=1-TINY-g.val().cold();for(const b of g.eb)if(hypot(b.x-P.x,b.y-P.y)<RNG){b.x-=b.vx*dt*SLOW;b.y-=b.vy*dt*SLOW;if(!b.fr){b.fr=z;b.r*=z}if(R()<.05)g.ps.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,r:7,g:G.ice})}}}
+ else if(k=='ice'){const z=1-TINY-g.val().cold();for(const b of g.eb)if(hypot(b.x-P.x,b.y-P.y)<RNG*g.rng()){b.x-=b.vx*dt*SLOW;b.y-=b.vy*dt*SLOW;if(!b.fr){b.fr=z;b.r*=z}if(R()<.05)g.ps.push({x:b.x,y:b.y,vx:0,vy:0,l:.3,r:7,g:G.ice})}}}
 // 언 총알. 작아져도 잘 보이도록 빛 대신 테두리가 있는 얼음 구슬로 그린다
 function bead(c,b){g.put(G.ice,b.x,b.y,13,.8);c.globalAlpha=1;c.beginPath();c.arc(b.x,b.y,5,0,T);c.fillStyle='#f2fbff';c.fill();c.strokeStyle='#1670c8';c.lineWidth=2.2;c.stroke()}
 // 서린 둘레의 서리 원. 총알이 느려지는 자리를 보여 준다
-function draw(c){const P=g.P;if(el()!='ice'||P.out||g.S!='play')return;const t=g.t;c.save();c.translate(P.x,P.y);c.rotate(t*.25);c.strokeStyle='#bfe6ff';c.lineWidth=1.2;c.globalAlpha=.4+.08*sin(t*3);c.setLineDash([3,9]);c.beginPath();c.arc(0,0,RNG,0,T);c.stroke();c.restore()}
+function draw(c){const P=g.P;if(el()!='ice'||P.out||g.S!='play')return;const t=g.t;c.save();c.translate(P.x,P.y);c.rotate(t*.25);c.strokeStyle='#bfe6ff';c.lineWidth=1.2;c.globalAlpha=.4+.08*sin(t*3);c.setLineDash([3,9]);c.beginPath();c.arc(0,0,RNG*g.rng(),0,T);c.stroke();c.restore()}
 
 /* ========== 대사 ========== 서린과 우레가 주인공일 때. 장마다 [시작, 보스, 끝] */
 const SAY=[,{seorin:{intro:[['seorin','조용한 하늘이네. {n}, 숨소리까지 낮춰.'],['ara','금빛 뱀을 잡아. 새 무기를 떨어뜨릴 거야.']],boss:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['seorin','목소리만 크구나. 보랏빛 구슬, 조준 끝났어.']]},

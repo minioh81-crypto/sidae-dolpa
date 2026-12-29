@@ -3,7 +3,7 @@
 const PLUS=g=>{
 const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,ceil,hypot,atan2,random:R}=Math,T=PI*2,{W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D}=g,num=n=>n.toLocaleString('en-US');
 // at 출석 {n 받은 날 수, d 마지막 날}, bb 새끼 용(baby.js), ed 끝없는 비행 최고 {w 하늘, s 점수}, hs 어려운 단계의 별 {'1-4':[어려움, 악몽]}
-let D={at:{n:0,d:''},bb:{on:'',x:{},s:{},q:{},r:{}},ed:{w:0,s:0},hs:{}};
+let D={at:{n:0,d:''},bb:{on:'',x:{},s:{},q:{},r:{}},ed:{w:0,s:0},hs:{},fc:{}};   // fc 큰 상자를 처음 연 마지막 보스 {'1-0': 1} (장-어려움)
 const load=o=>{D={...D,...o};BY.load()};
 
 /* ========== 스테이지 어려움 단계 ========== hm 적 체력, r 쏘는 빠르기, v 총알 속도, bh 보스 체력, bs 보스 공격 속도, g 금화, x 경험. 앞 단계에서 별 3개를 모으면 열린다 */
@@ -113,17 +113,17 @@ const claim=()=>{if(!due())return;const p=GIFT[D.at.n%7];D.at={n:D.at.n+1,d:g.X.
 
 /* ========== 축하 창과 알림 ========== */
 let Q=[],up=null;
-const pop=o=>{Q.push(o);if(o.now)later(60)},calm=()=>['map','clear','over','title'].includes(g.S);
+const pop=o=>{Q.push(o);if(o.now)later(60)},calm=()=>!document.body.classList.contains('fco')&&['map','clear','over','title'].includes(g.S);
 function pump(){if(up||!Q.length||!calm())return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button></div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};$('px-ok').focus({preventScroll:true})}
 function close(){up=null;$('px').classList.remove('on')}
 const later=ms=>setTimeout(pump,ms);
 const face=(w,k='haram')=>v=>{const x=v.getContext('2d'),i=g.faceIm?.(w)||I[w+'-dark'],q=x.createRadialGradient(180,150,10,180,150,170);q.addColorStop(0,'#ffcf6b88');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(0,0,360,300);const z=300/i.naturalWidth*1.15;x.drawImage(i,180-i.naturalWidth*z/2,6,i.naturalWidth*z,i.naturalHeight*z);x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(0,210,0,300);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');x.fillStyle=m;x.fillRect(0,0,360,300)};
-function levelUp(w,n,l,gold,t){pop({h:l+'레벨!',im:face(w),p:`${n} · ${t.title}<br>금화 ${num(gold)}개와 기량 점수 ${t.pts}점을 받았어요.${t.next?`<br>${t.next}`:''}`,b:'좋아요',s:()=>{FX.win();for(let i=0;i<3;i++)setTimeout(()=>FX.star(i),250+i*180)}});later(1900)}
+function levelUp(w,n,l,gold,t){pop({h:l+'레벨!',im:face(w),p:`${n} · ${t.title}<br>금화 ${num(gold)}개와 기량 점수 ${t.pts}점을 받았어요.${t.next?`<br>${t.next}`:''}`,b:t.job?'직업과 기술 고르기':'좋아요',f:t.job||null,s:()=>{FX.win();for(let i=0;i<3;i++)setTimeout(()=>FX.star(i),250+i*180)}});later(1900)}
 function onMap(){g.X.check();BY.check();if(due()&&!Q.some(q=>q.at))pop({at:1,h:'오늘의 출석',p:attUI()+`빠진 날이 있어도 이어서 받아요.`,b:`금화 ${GIFT[D.at.n%7]} 받기`,f:()=>{claim();g.redraw()}});later(250)}
 let tq=[],tb=0;
 function toast(t,s){tq.push([t,s]);if(!tb)nextToast()}
 // 못 쓰는 버튼을 누른 까닭은 기다리지 않고 바로 보여 준다
 let wt=0;function why(t,s){const o=$('ts');if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);o.innerHTML=`<i>${t}</i><b>${s}</b>`;o.classList.add('on');wt=setTimeout(()=>{if(!tb)o.classList.remove('on')},2200)}
-function nextToast(){const q=tq.shift(),o=$('ts');if(!q){tb=0;return}tb=1;o.innerHTML=`<i>${q[0]}</i><b>${q[1]}</b>`;o.classList.add('on');FX.star(1);setTimeout(()=>{o.classList.remove('on');setTimeout(nextToast,350)},2400)}
+function nextToast(){if(tq.length&&document.body.classList.contains('fco')){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift(),o=$('ts');if(!q){tb=0;return}tb=1;o.innerHTML=`<i>${q[0]}</i><b>${q[1]}</b>`;o.classList.add('on');FX.star(1);setTimeout(()=>{o.classList.remove('on');setTimeout(nextToast,350)},2400)}
 
 return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},need,PK,get cards(){return cards},get data(){return D}}};
