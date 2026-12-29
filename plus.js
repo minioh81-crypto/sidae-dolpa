@@ -12,7 +12,7 @@ const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d
  setStar=(ch,n,d,s)=>{const o=D.hs[ch+'-'+n]=D.hs[ch+'-'+n]||[0,0];o[d-1]=max(o[d-1],s)},hstar=()=>Object.values(D.hs).reduce((a,o)=>a+o[0]+o[1],0);
 
 /* ========== 능력 ========== 한 번 출격하는 동안만 이어진다. m 가장 높은 단계, d 설명, ok 나오는 조건.
- 총알을 지우거나 오래 무적이 되거나 무기 구슬을 끌어당기는 능력은 넣지 않는다 */
+ 총알을 지우거나 오래 무적이 되거나 무기 아이콘을 끌어당기는 능력은 넣지 않는다 */
 const ic=(k,d,f='#fff4d8')=>cvs(40,40,x=>{const q=x.createRadialGradient(15,11,1,20,20,18);[['#fff',0],[k,.35],['#120d14',1]].forEach(([z,p])=>q.addColorStop(p,z));x.beginPath();x.arc(20,20,17,0,T);x.fillStyle=q;x.fill();x.lineWidth=2;x.strokeStyle='#e9c98a';x.stroke();Pa(x,d,f,'#1a0d08',1.5)},5);
 const PK={
  atk:{n:'날카로운 힘',m:3,d:()=>'공격력 +6%',i:ic('#d8452a','M29,8 L31,11 L18,25 L21,28 L18,31 L14,27 L10,31 L8,29 L12,25 L8,21 L11,18 L14,21Z')},
@@ -71,20 +71,27 @@ function petTick(dt){const P=g.P,k=baby();if(!k||P.nx)return;pet=pet||{x:P.x,y:P
  const a=atan2(e.y-pet.y,e.x-pet.x);g.fb.push({x:pet.x,y:pet.y-12,vx:cos(a)*460,vy:sin(a)*460,d,r:8,l:1.4,L:1.4,k:'pet',ho:1.6,g:G[q.g],fx:k})}
 function petDraw(){const k=baby(),P=g.P;if(!k||!pet||P.nx)return;const w=bsize(k)*1.5;c.globalCompositeOperation='lighter';put(G[BB[k].g],pet.x,pet.y,w*.4,.28);if(pet.f>0)put(G[BB[k].g],pet.x,pet.y-w*.3,10,.9);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(frames(k)[floor(pet.a/T*12)%12],pet.x-w/2,pet.y-w/2,w,w)}
 
-/* ========== 조난자 ========== 가까이 가서 잠깐 머물면 태운다. 장마다 모습이 다르다: 부러진 연, 구명보트, 우주복 */
-const man=(x,X,Y,s,cl,hd='#e8b48a',hr='#2a1a14')=>{x.save();x.translate(X,Y);x.scale(s,s);for(const[l,k]of[[6.4,'#1a100c'],[4,cl]]){x.strokeStyle=k;x.lineWidth=l;x.lineCap='round';x.beginPath();x.moveTo(-3,4);x.lineTo(-11,-6);x.moveTo(3,4);x.lineTo(11,-7);x.moveTo(-2.5,14);x.lineTo(-4,23);x.moveTo(2.5,14);x.lineTo(5,22);x.stroke()}Pa(x,'M-6,2 Q0,-1 6,2 L5,16 H-5Z',cl,'#1a100c',1.4);x.beginPath();x.arc(0,-5,5.6,0,T);x.fillStyle=hd;x.fill();x.strokeStyle='#1a100c';x.lineWidth=1.3;x.stroke();if(hr)Pa(x,'M-6,-5 Q-6,-12 0,-12 Q6,-12 6,-5 Q3,-9 -6,-5Z',hr);x.restore()};
-const SV=[0,cvs(64,72,x=>{const q=x.createLinearGradient(8,0,56,34);q.addColorStop(0,'#f2e4c0');q.addColorStop(1,'#a8875a');x.save();x.translate(32,20);x.rotate(-.12);Pa(x,'M-21,-15 L21,-17 L19,14 L4,16 L1,11 L-5,17 L-19,15Z',q,'#3a2212',1.6);Pa(x,'M-21,-15 L19,14 M21,-17 L-19,15 M0,-16 V12',null,'#6a4424',1.4);x.beginPath();x.arc(0,-2,6.5,0,T);x.fillStyle='#8a1c1c';x.fill();x.restore();Pa(x,'M20,34 L26,46 M44,34 L38,46',null,'#d8c090',1.2);man(x,32,48,.95,'#3f6a8a')},4),
- cvs(64,72,x=>{x.beginPath();x.ellipse(32,46,27,18,0,0,T);const q=x.createLinearGradient(0,28,0,64);q.addColorStop(0,'#ffb04a');q.addColorStop(1,'#b0420e');x.fillStyle=q;x.fill();x.strokeStyle='#2a1208';x.lineWidth=2;x.stroke();x.beginPath();x.ellipse(32,45,17,9.5,0,0,T);x.fillStyle='#3a2418';x.fill();x.stroke();for(const[a,b]of[[8,46],[56,46],[20,32],[44,32]]){x.fillStyle='#fff0d8';x.fillRect(a-2.5,b-2,5,5)}man(x,32,32,1,'#6a6a48','#e8b48a','#4a3420')},4),
- cvs(64,72,x=>{Pa(x,'M14,68 Q2,50 18,44 Q30,40 30,30',null,'#cfd8e4',2);x.fillStyle='#8a97a8';x.strokeStyle='#1a2030';x.lineWidth=1.4;x.fillRect(22,24,20,17);x.strokeRect(22,24,20,17);man(x,32,28,1.25,'#dfe6f0','#dfe6f0',null);x.beginPath();x.ellipse(32,21.5,4.8,4,0,0,T);x.fillStyle='#2a6aa8';x.fill();x.beginPath();x.ellipse(30.5,20,1.6,1,-.5,0,T);x.fillStyle='#fff';x.fill();Pa(x,'M29,36 h6',null,'#ff7a3a',2)},4)];
-const SPOT=[.16,.46,.8];let rs=[],si=-1;
-const total=()=>g.ed?1:3;
+/* ========== 조난자 ========== 낙하산을 타고 내려온다. 가까이 가서 잠깐 머물면 줄을 놓고 뛰어 기체에 올라탄다.
+ 그림은 img/save.webp(tools/make_items.py): 위에 장마다 낙하산 하나, 아래에 장마다 사람 자세 여섯(0~3 손 흔들기, 4 뛰기, 5 웅크리기) */
+const SPOT=[.16,.46,.8],PULL=62,JUMP=.6;let rs=[],si=-1;
+const total=()=>g.ed?1:3,swing=r=>-.2*cos(r.t*.9)-.05*sin(r.t*2.1);
 function rescueTick(dt){const P=g.P;if(P.nx)return;const[i,n]=g.wv,q=n?i/n:1,L=g.ed?[.45]:SPOT;if(si<0)si=L.filter(p=>p<q-.05).length;
- if(si<L.length&&q>=L[si]&&g.S=='play'&&!g.boss&&!P.out&&!g.half){const k=si++;if(!P.sd.includes(k))rs.push({k,x:50+R()*260,y:-40,t:R()*9,q:0})}
- for(const r of rs){r.t+=dt;r.y+=(r.y<120?46:27)*dt;r.X=max(36,min(W-36,r.x+sin(r.t*.9)*22));const near=!P.out&&hypot(P.x-r.X,P.y-r.y)<54;r.q=near?r.q+dt/.7*(1+.12*g.sk('r')):max(0,r.q-dt*.5);
-  if(r.q>=1){r.ok=1;P.sd.push(r.k);P.sv++;g.X.add('save');P.ult=min(100,P.ult+6);P.score+=300;g.coins(r.X,r.y,5+g.sk('r'));FX.heal();g.fx.push({x:r.X,y:r.y,r:80,l:1,g:G.gold,ring:'#fff2b0'},{x:P.x,y:P.y-50,l:1.25,s:`구출했어요! ${P.sv}/${total()}`})}}
- rs=rs.filter(r=>!r.ok&&r.y<H+50)}
-function rescueDraw(){for(const r of rs){const x=r.X??r.x,y=r.y+sin(r.t*2)*3,z=54;c.globalCompositeOperation='lighter';put(G.gold,x,y,44+5*sin(r.t*5),.45);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.rotate(sin(r.t*1.4)*.1);c.globalAlpha=1;c.drawImage(SV[g.ch],-z/2,-z*.56,z,z*72/64);c.restore();c.globalAlpha=1;
-  c.lineWidth=4;c.lineCap='round';c.strokeStyle='#0008';c.beginPath();c.arc(x,y,36,0,T);c.stroke();c.strokeStyle=r.q>0?'#8effd8':'#fff2b0';c.beginPath();c.arc(x,y,36,-PI/2,-PI/2+T*(r.q>0?min(1,r.q):1));c.globalAlpha=r.q>0?1:.35+.25*sin(r.t*6);c.stroke();c.globalAlpha=1;if(r.y<330)tx('구해 줘요!',max(44,min(W-44,x)),y-42,13,'#fff2b0','center')}}
+ if(si<L.length&&q>=L[si]&&g.S=='play'&&!g.boss&&!P.out&&!g.half){const k=si++;if(!P.sd.includes(k))rs.push({k,x:60+R()*240,y:-50,t:R()*9,a:0,q:0})}
+ for(const r of rs){r.t+=dt;r.a+=dt;if(r.j!=null){r.j+=dt;if(r.j>=JUMP&&!r.ok){r.ok=1;FX.heal();g.coins(P.x,P.y-20,5+g.sk('r'));g.fx.push({x:P.x,y:P.y,r:84,l:1,g:G.gold,ring:'#fff2b0'},{x:P.x,y:P.y-50,l:1.25,s:`구출했어요! ${P.sv}/${total()}`})}continue}
+  r.y+=(r.a<.7?190-160*r.a:r.y<130?46:27)*dt;r.X=max(44,min(W-44,r.x+sin(r.t*.9)*22));const near=!P.out&&hypot(P.x-r.X,P.y-r.y)<56;r.q=near?r.q+dt/.7*(1+.12*g.sk('r')):max(0,r.q-dt*.5);
+  // 태우는 순간 바로 센다. 뛰는 동안 스테이지가 끝나도 잃지 않는다
+  if(r.q>=1){r.j=0;r.px=r.X;r.py=r.y;r.b=swing(r);P.sd.push(r.k);P.sv++;g.X.add('save');P.ult=min(100,P.ult+6);P.score+=300;FX.dodge()}}
+ rs=rs.filter(r=>(r.j!=null?r.j<1.1:r.y<H+110))}
+const cano=(z,a,sq=1)=>{c.globalAlpha=a;c.drawImage(I.save,(g.ch-1)*300,0,300,220,-43*z*sq,-31.5*z,86*z*sq,63*z)},man=(f,z)=>c.drawImage(I.save,f*150,220+(g.ch-1)*180,150,180,-25*z,-30*z,50*z,60*z);
+function rescueDraw(){if(I.save.naturalWidth<900)return;const P=g.P;for(const r of rs){c.globalCompositeOperation='source-over';
+  if(r.j!=null){const u=min(1,r.j/JUMP),o=1-r.j/1.1;c.save();c.translate(r.px+PULL*sin(r.b)+r.j*46,r.py-PULL*cos(r.b)-r.j*70);c.rotate(r.b+r.j*.9);cano(1,o,1-.35*r.j);c.restore();   // 빈 낙하산은 날아간다
+   if(!r.ok){const e=u*u*(3-2*u),x=r.px+(P.x-r.px)*e,y=r.py+(P.y-r.py)*e-sin(u*PI)*46;c.globalCompositeOperation='lighter';put(G.gold,x,y,30,.5);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.rotate(u<.45?.25*u:(u-.45)*3.2);c.globalAlpha=1;man(u<.45?4:5,1-.5*e);c.restore()}continue}
+  const x=r.X??r.x,y=r.y,a=swing(r),op=min(1,max(0,r.a-.12)/.42),z=op<1?.22+.9*op*(1.25-.25*op):1+.02*sin(r.t*4);
+  c.globalCompositeOperation='lighter';put(G.gold,x,y,40+4*sin(r.t*5),.32);c.globalCompositeOperation='source-over';
+  c.save();c.translate(x+PULL*sin(a),y-PULL*cos(a));c.rotate(a);c.strokeStyle=g.ch>2?'#bfeeff':'#f3e8cf';c.lineWidth=.9;c.globalAlpha=.9;c.beginPath();for(const[u,v,s]of[[-39,2,-1],[-29,12,-1],[-13,19,-1],[13,19,1],[29,12,1],[39,2,1]]){c.moveTo(u*z,v*z);c.lineTo(s*5,PULL-11)}c.stroke();
+  cano(z,1,op<1?.6+.4*op:1);c.translate(0,PULL);c.rotate(-a*.35);c.globalAlpha=1;man((r.t*6|0)%4,1);c.restore();
+  if(r.q>0){c.strokeStyle='#8effd8';c.lineWidth=2;c.globalAlpha=.75;c.setLineDash([5,4]);c.beginPath();c.moveTo(P.x,P.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);c.lineCap='round';for(const[w,k,v]of[[5,'#0009',1],[3.4,'#8effd8',min(1,r.q)]]){c.globalAlpha=1;c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(x,y,37,-PI/2,-PI/2+T*v);c.stroke()}c.lineCap='butt'}
+  c.globalAlpha=1;if(r.a>.6&&r.y<440)tx(r.q>0?'태우는 중!':'구해 줘요!',max(44,min(W-44,x)),y+47,13,r.q>0?'#8effd8':'#fff2b0','center')}}
 
 /* ========== 한 프레임 ========== */
 let spt=0;
@@ -135,4 +142,4 @@ function babyPaint(){const v=$('bv');if(!v||!$('ug').classList.contains('on'))re
 function babyClick(d){if(d.bb)sel=d.bb;else if(d.bon){D.bb.on=d.bon==baby()?'':d.bon;g.save();g.FX.swap()}else return false;return true}
 // 함께 난 만큼 자란다. 자라면 결과 화면에 넣을 말을 돌려준다
 function petXp(n){const k=baby();if(!k)return'';const a=blv(k).l;D.bb.x[k]+=n;const b=blv(k).l;return b>a?`<br>${BB[k].n} ${b}레벨!${b==4||b==8?' 몸이 커졌어요!':''}`:''}
-return{DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get rs(){return rs},get data(){return D}}};
+return{get rs(){return rs},DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,hide,load,levelUp,onMap,toast,attUI,claim,due,babyUI,babyPaint,babyClick,petXp,bcount,total,pop,pump,offer,choose,need,PK,BB,frames,get cards(){return cards},get rs(){return rs},get data(){return D}}};

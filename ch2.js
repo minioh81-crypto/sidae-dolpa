@@ -98,7 +98,7 @@ const IC={
 const FW=340,EP=[[-75,29,44],[75,29,44],[-113.5,22,39],[113.5,22,39]],TP=[[-49,12],[49,12],[0,-22]];
 function start(){return{kind:'fort',x:180,y:-150,hp:8000,mx:8000,big:1,t:0,mt:0,md:'in',ph:0,f:0,atk:1,sp:0,a:0,n:[],ta:[0,0,0],eng:EP.map(([x,y,w])=>({x,y,w,hp:560,mx:560,f:0}))}}
 function bossTick(b,dt){const P=g.P;b.t+=dt;b.mt+=dt;b.f=max(0,b.f-dt);for(const e of b.eng)e.f=max(0,e.f-dt);runQ(b,dt);const q=b.hp/b.mx,ph=q>.66?0:q>.33?1:2,lv=b.eng.filter(e=>e.hp>0).length;
- if(ph!=b.ph&&b.md=='fight'){b.ph=ph;b.md='rage';b.mt=0;b.q=[];b.spin=0;b.beam=null;g.eb=[];bz=[];snd('warn',.8);g.shake=16;g.flash=.3;drop(b.x-20,b.y+60,ph==1?g.food('peach'):g.food('pearl'));drop(b.x+26,b.y+50,'wp',{w:R()*4|0})}
+ if(ph!=b.ph&&b.md=='fight'){b.ph=ph;b.md='rage';b.mt=0;b.q=[];b.spin=0;b.beam=null;g.eb=[];bz=[];snd('warn',.8);g.shake=16;g.flash=.3;drop(b.x-20,b.y+60,ph==1?g.food('peach'):g.food('pearl'));drop(b.x+26,b.y+50,'wp')}
  const lean=b.eng.reduce((s,e)=>s+(e.hp>0?0:e.x>0?1:-1),0)*.035;b.a=lerp(b.a,lean+sin(b.t*.9)*.018,min(1,dt*2));
  for(const e of b.eng)if(e.hp<=0&&R()<.5)g.ps.push({x:b.x+e.x+(R()-.5)*14,y:b.y+e.y-10,vx:(R()-.5)*20,vy:-130,l:.8,r:13+R()*8,g:R()<.45?G.f1:G.smoke,sm:R()<.6?1:0});
  TP.forEach(([x,y],i)=>{b.ta[i]=lerp(b.ta[i],atan2(-(P.x-b.x-x),P.y-b.y-y),min(1,dt*3.5))});
