@@ -16,13 +16,13 @@ const LOOK={
 const none=document.createElement('canvas');none.width=none.height=1;g.G.none=none;
 const spin=new Set(['coin','burst','rock','star','cross','cube','hole','ring','gem']),spr={};
 // 총알 그림: img/shots.webp(tools/make_shots.py, Blender로 만든 입체 모형을 위에서 찍음). LOOK의 (모양, 색)이 처음 나온 순서대로 한 줄에 12칸
-const shim=new Image,cell={};shim.src='img/shots.webp?v=1';{let n=0;for(const k in LOOK){const l=LOOK[k];for(const c of[l[1],l[2]])cell[l[0]+c]??=n++}}
+const shim=new Image,cell={};LATER.shots=()=>LATEPIC(shim,'img/shots.webp?v=1');{let n=0;for(const k in LOOK){const l=LOOK[k];for(const c of[l[1],l[2]])cell[l[0]+c]??=n++}}
 // 밑에 어두운 그림자와 색 빛을 깔아 어떤 배경에서도 잘 보이게 한다
 const sprite=(l,q)=>{const k=l[1+q],key=l[0]+k;if(spr[key])return spr[key];if(!shim.naturalWidth)return none;const o=document.createElement('canvas'),S=132,z=S/44,n=cell[key];o.width=o.height=S;const c=o.getContext('2d'),im=o=>{o.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-14*z,S/2-14*z,28*z,28*z)};
  const gl=c.createRadialGradient(S/2,S/2,4,S/2,S/2,S/2);gl.addColorStop(0,k);gl.addColorStop(.45,k+'90');gl.addColorStop(1,k+'00');c.globalAlpha=.62;c.fillStyle=gl;c.fillRect(0,0,S,S);c.globalAlpha=1;
  c.shadowColor='#0c0408';c.shadowBlur=9;im(c);im(c);c.shadowColor=k;c.shadowBlur=5;im(c);return spr[key]=o};
 /* ========== 진짜 물 ==========  img/water.webp(tools/make_water.py). wt jet 이어진 물줄기, orb 튀는 물방울 */
-const wim=new Image;wim.src='img/water.webp?v=1';let spl=[],mst=null,wet=[],hn=0;
+const wim=new Image;LATER.water=()=>LATEPIC(wim,'img/water.webp?v=1');let spl=[],mst=null,wet=[],hn=0;
 wim.onload=()=>{mst=document.createElement('canvas');mst.width=mst.height=160;mst.getContext('2d').drawImage(wim,520,480,160,160,0,0,160,160)};
 const mist=(x,y,r=26,l=.9,vx=0,vy=-14)=>mst&&g.ps.push({x,y,vx:vx+(R()-.5)*26,vy:vy+(R()-.5)*20,l,r,g:mst,sm:1});
 const splash=(x,y,s=1)=>{spl.push({x,y,s,t:0,a:R()*T});for(let i=0;i<3*s;i++)mist(x+(R()-.5)*30*s,y+(R()-.5)*30*s,22*s)};
