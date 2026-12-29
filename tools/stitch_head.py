@@ -78,6 +78,13 @@ def drape(V1,M,BV,BE,chin): # 앞으로 늘어진 땋은 머리를 가슴 앞에
         if m.sum()<4:d.append(d[-1] if d else 0);continue
         x0,x1=V1[m,0].min()+3,V1[m,0].max()-3;n=(abs(q[:,1]-v)<5)&(q[:,0]>x0)&(q[:,0]<x1);d.append(np.percentile(q[n,2],96)+2-np.percentile(V1[m,2],14) if n.any() else 0)
     d=np.clip(d,-14,60);d=np.convolve(np.pad(d,2,'edge'),np.ones(5)/5,'valid');f=np.clip((chin+10-y)/26,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f)
+def lay(V1,M,BV,BE,chin): # 등 뒤로 늘어진 묶은 머리가 등과 옷깃에 묻히지 않게 뒤로 민다
+    b=M==2;y=V1[:,1];q=BV[np.unique(BE)];q=q[q[:,2]<0];Y=np.arange(y[b].min()-4,chin+20,4);d=[]
+    for v in Y:
+        m=b&(abs(y-v)<5)
+        if m.sum()<4:d.append(d[-1] if d else 0);continue
+        n=(abs(q[:,1]-v)<5)&(q[:,0]>V1[m,0].min()+4)&(q[:,0]<V1[m,0].max()-4);d.append(np.percentile(q[n,2],4)-1-np.percentile(V1[m,2],80) if n.any() else 0)
+    d=np.clip(d,-45,6);d=np.convolve(np.pad(d,3,'edge'),np.ones(7)/7,'valid');f=np.clip((chin+15-y)/30,0,1);V1[:,2]+=b*np.interp(y,Y,d)*f*f*(3-2*f);return d
 def pack(U0,E0,T0,U1,E1,T1):
     G=8;N=256;rng=np.random.default_rng(0)
     def mark(U,E,o,sh=(0,0),k=1.):
@@ -120,7 +127,7 @@ if __name__=='__main__':
         hs=np.array(SKIN[who]);bs=skinof(BC,(BV[:,1]>150)&(BV[:,1]<275)) if suit in('fire','sera','abys') else None
         if bs is not None:BT=tone(BT,bs,hs,shoulder(BV,BU,BE,BC) if who in('ara','seorin') else None);print(name,'살빛',bs.round(2),'->',hs.round(2))
         t=np.array(TO[bn],float);V1=HV+t
-        if(M==2).any():drape(V1,M,BV,BE,t[1])
+        if(M==2).any():(lay if who=='ara' else drape)(V1,M,BV,BE,t[1])
         BU,U1,T,k=pack(BU,BE,BT,HU,F,HT)
         # 두 목 사이를 잇는 살색 기둥
         fem=who in('ara','seorin');r0,r1=(15,15) if fem else (13,13);cz=t[2]-(44 if fem else 47);i=np.flatnonzero((M==1)&(HV[:,2]>-60)&(HV[:,1]<-2));i=i[abs(HC[i]-hs*.86).sum(1).argmin()];NV=[];NE=[];y0,y1=t[1]-(30 if fem else 40),t[1]+(14 if fem else 0)
