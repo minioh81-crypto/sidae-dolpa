@@ -131,7 +131,9 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
  c.globalAlpha=1;raf=requestAnimationFrame(paint)}
 
 /* 조종사 탭 */
-const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}"><img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
+// 고른 주인공에게는 '선택됨', 나머지에는 '선택하기'가 붙는다. hot은 방금 고른 주인공(한 번만 번쩍인다)
+let hot='';
+const who2=()=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${plv(w).l}레벨</i></button>`).join('')}</div>`;
 const SKI={a:'a',b:'h',c:'h',d:'t',e:'m',f:'e',r:'b'};   // 기량의 그림 글자
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
  return`${who2()}<div class="cd lv"><i class="lb">${v.l}</i><section><b>${title(w)}</b><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<PMAX?`경험 ${v.x}/${v.n} · 출격하면 쌓여요`:'가장 높은 레벨이에요'}</small></section><span class="pt">기량 점수<b>${n}</b>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</span></div>
@@ -139,7 +141,7 @@ function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
- return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${g.wear.face(w)}.webp${FV}" alt=""></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
+ return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${g.wear.face(w)}.webp${FV}" alt="">${HIT}<em class="pkw">${PILOT[w].n}</em></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
  ${TIER.map((t,i)=>`<div class="cd tr ${i<n?'on':'off'}"><i class="lb">${i+1}</i><section><b>공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}`:'함께 타면 바로 켜져요'}</p></section><span>${i<n?'켜졌어요':t.t.replace(', ','<br>')}</span></div>`).join('')}
  ${suitUI(w,k)}`}
 // 의상 세트: 같은 세트의 의상을 입고 탔는지
@@ -147,8 +149,8 @@ const suitUI=(w,k)=>{const s=CR[k].set,q=CSET[s];if(!q)return'';const on=g.wear.
 
 $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();
  if(d.back)return back();
- if(d.mv){if(tab=='p')g.who=nextHero(g.who,+d.mv);else{const a=list();g.pick(a[(a.indexOf(g.cr)+ +d.mv+a.length)%a.length]);seen=0}g.save()}
- else if(d.who){g.who=d.who;g.save()}
+ if(d.mv){if(tab=='p')g.choose(hot=nextHero(g.who,+d.mv));else{const a=list();g.pick(a[(a.indexOf(g.cr)+ +d.mv+a.length)%a.length]);seen=0}g.save()}
+ else if(d.who)g.choose(hot=d.who);
  else if(d.part)sel=d.part;
  else if(d.see){const r=+d.see,o=own(g.cr);seen=r;if(r<=o.t){o.r=r;g.pick(g.cr);g.save()}}
  else if(d.up){const o=own(g.cr),l=o.p[sel],p=cost(sel,l);if(l<capOf(o.t)&&g.gold>=p){g.gold-=p;o.p[sel]++;g.save();g.FX.power();pops.push({k:sel,t:performance.now()/1000})}}
@@ -156,7 +158,7 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.rs){pilot(g.who).s={a:0,b:0,c:0};g.save()}
  else if(d.ev){const k=g.cr,o=own(k);if(!canUp(k))return;g.gold-=upCost(o.t);o.m--;return g.evolve(()=>{g.idle();open(back,'c')})}
  else g.plus.babyClick(d);
- const y=$('g-sc')?.scrollTop||0;draw();if($('g-sc'))$('g-sc').scrollTop=y;$(id)?.focus({preventScroll:true})};
+ const y=$('g-sc')?.scrollTop||0;draw();hot='';if($('g-sc'))$('g-sc').scrollTop=y;$(id)?.focus({preventScroll:true})};
 // 승급 재료 주기. 최종 단계까지 필요한 만큼만 받는다
 const wants=k=>own(k).t+own(k).m<5,give=k=>{own(k).m++;return kd(k).m};
 
