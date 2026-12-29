@@ -90,7 +90,7 @@ function side(x,front,back,T,w){const H0=HAIR[w];if(!H0)return;let sd=7;const rn
 
 /* 자세: 뼈마다 회전. 값이 없으면 선 자세 */
 // P.lod가 있으면(전투 화면처럼 작을 때) 고리와 천을 성기게 해서 빨리 만든다
-function build(B,P){const{T}=B,lod=P.lod,NS=lod?12:22,v=[],e=[],cx=T.cx,U=(k,x)=>(k*W+1+x)/AW,V=y=>y/H;
+function build(B,P){if(B.m)return skin(B,P);const{T}=B,lod=P.lod,NS=lod?12:22,v=[],e=[],cx=T.cx,U=(k,x)=>(k*W+1+x)/AW,V=y=>y/H;
  // 고리를 이어 관을 만든다. at(o) → {c 가운데, q 회전}
  const tube=(R0,at,o={})=>{const rings=lod?R0.filter((_,i)=>!(i%2)||i>R0.length-2):R0,F=rings.map(at),b0=v.length/12,n=rings.length;rings.forEach((r,i)=>{const{c,q}=F[i],hw=(r.R-r.L)/2,mx=(r.R+r.L)/2-r.c,pr=rings[max(0,i-1)],nx=rings[min(n-1,i+1)],dy=nx.y-pr.y||1,sw=((nx.R-nx.L)-(pr.R-pr.L))/2/dy,sf=(nx.df-pr.df)/dy,sb=(nx.db-pr.db)/dy;
    for(let h=0;h<2;h++)for(let j=0;j<=NS/2;j++){const a=(j/(NS/2)-.5)*PI*(h?-1:1)+(h?PI:0),s=sin(a),k=cos(a),d=k>=0?r.df:r.db,u=h?s:s,t=lerp(u,Math.asin(cl(u,-1,1))/(PI/2),o.wrap??.3),ex=h?r.b:r.f,x=lerp(ex[0]+1.5,ex[1]-1.5,.5+.5*t);
@@ -119,6 +119,23 @@ function build(B,P){const{T}=B,lod=P.lod,NS=lod?12:22,v=[],e=[],cx=T.cx,U=(k,x)=
  out.v=v;out.e=e;return out}
 const sqrt1=a=>Math.sqrt(max(0,1-min(1,a*a)));
 const hang=({x,z,d},w,add)=>add(w.c,[x,-d,z]);
+/* ========== 3D 모형 ========== Tripo로 만든 모형(img/<이름>.m3d, tools/make_model.py). 점마다 뼈 네 개의 무게가 있고, 옷자락(c)은 자세의 coat를 따라 흐른다. build와 같은 꼴을 돌려준다 */
+function model(buf,tex){const hl=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),A=(k,T)=>new T(buf,4+hl+h.at[k][0],h.at[k][1]/T.BYTES_PER_ELEMENT),n=h.n,p=A('p',Int16Array),u=A('u',Uint16Array),nn=A('n',Int8Array),P0=new Float32Array(n*3),UV=new Float32Array(n*2),v=new Float32Array((n+300)*12);
+ for(let i=0;i<n;i++){for(let k=0;k<3;k++)P0[i*3+k]=p[i*3+k]/32;UV[i*2]=u[i*2]/65535;UV[i*2+1]=u[i*2+1]/65535}
+ const m={h,n,P0,UV,nn,b:A('b',Uint8Array),w:A('w',Uint8Array),c:A('c',Uint8Array),v,e:A('e',Uint16Array),l:A('l',Uint16Array)},B={m,tex,tw:2048,th:2048,T:{hip:372}};m.re=m.e;m.rl=m.l;
+ // 앉으면 지나치게 늘어나는 면(다리와 옷자락 사이)은 탈 때 그리지 않는다
+ const q=skin(B,ridePose({lean:.8})).v,len=(a,b,A,s)=>hypot(A[a*s]-A[b*s],A[a*s+1]-A[b*s+1],A[a*s+2]-A[b*s+2]),cut=E=>{const o=[];for(let i=0;i<E.length;i+=3){const t=[E[i],E[i+1],E[i+2]];if(!t.some((a,k)=>{const b=t[(k+1)%3],l=len(a,b,q,12);return l>22&&l>3.2*len(a,b,P0,3)}))o.push(...t)}const r=new Uint16Array(o.length+1500);r.set(o);r.n=o.length;return r};m.re=cut(m.e);m.rl=cut(m.l);return B}
+const PAR={hips:null,chest:'hips',head:'chest',upL:'chest',upR:'chest',foL:'upL',foR:'upR',thL:'hips',thR:'hips',caL:'thL',caR:'thR',ftL:'caL',ftR:'caR'};
+function skin(B,P){const{m}=B,{h,P0,nn,b,w,c,v,UV}=m,n=P.lod?h.nl:m.n,J=h.joints,Q={},C={},M=[];
+ for(const k of['hips','chest','head','upL','upR','foL','foR','thL','thR','caL','caR','ftL','ftR']){const f=PAR[k];Q[k]=P[k]||(k[0]=='f'&&k[1]=='o'?P['up'+k[2]]:k[0]=='f'?P['ca'+k[2]]:0)||I;C[k]=f?add(C[f],rot(Q[f],J[k].map((a,i)=>a-J[f][i]))):J[k]}
+ // 뼈마다 3x4 행렬
+ for(const k of h.bones){const q=Q[k],X=rot(q,[1,0,0]),Y=rot(q,[0,1,0]),Z=rot(q,[0,0,1]),j=J[k],r=rot(q,j),t=C[k];M.push(X[0],Y[0],Z[0],t[0]-r[0],X[1],Y[1],Z[1],t[1]-r[1],X[2],Y[2],Z[2],t[2]-r[2])}
+ const root={c:[0,0,0],q:Q.hips};
+ for(let i=0;i<n;i++){const x=P0[i*3],y=P0[i*3+1],z=P0[i*3+2],a=nn[i*3]/127,d=nn[i*3+1]/127,f=nn[i*3+2]/127;let X=0,Y=0,Z=0,A=0,D=0,F=0;for(let k=0;k<4;k++){const g=w[i*4+k]/255;if(!g)continue;const o=b[i*4+k]*12;X+=g*(M[o]*x+M[o+1]*y+M[o+2]*z+M[o+3]);Y+=g*(M[o+4]*x+M[o+5]*y+M[o+6]*z+M[o+7]);Z+=g*(M[o+8]*x+M[o+9]*y+M[o+10]*z+M[o+11]);A+=g*(M[o]*a+M[o+1]*d+M[o+2]*f);D+=g*(M[o+4]*a+M[o+5]*d+M[o+6]*f);F+=g*(M[o+8]*a+M[o+9]*d+M[o+10]*f)}
+  const s=c[i]/255;if(s>.02&&P.coat&&P.fly){const e=max(0,20-y),u=min(1,e/310),l=cl(x/lerp(66,137,Math.pow(u,.8)),-1.25,1.25),o=P.coat({x,z,u,a:l,d:e},root,add,rot),k=1.2,ny=d*cos(k)-f*sin(k),nz=d*sin(k)+f*cos(k);X=lerp(X,o[0]+a*2,s);Y=lerp(Y,o[1]+ny*2,s);Z=lerp(Z,o[2]+nz*2,s);A=lerp(A,a,s);D=lerp(D,ny,s);F=lerp(F,nz,s)}
+  const j=i*12;v[j+6]=UV[i*2];v[j+7]=UV[i*2+1];v[j+8]=v[j+9]=v[j+10]=0;v[j+11]=5;v[j]=X;v[j+1]=Y;v[j+2]=Z;v[j+3]=A;v[j+4]=D;v[j+5]=F}
+ const hand={};for(const s of['L','R'])hand[s]=add(C['fo'+s],rot(Q['fo'+s],h.hand[s].map((a,i)=>a-J['fo'+s][i])));
+ const e=P.fly?(P.lod?m.rl:m.re):P.lod?m.l:m.e;return{V:v,E:e,nv:n,ne:e.n??e.length,get v(){return v.subarray(0,this.nv*12)},get e(){return e.subarray(0,this.ne)},hand}}
 /* 안장에 탄 자세. lean 앞으로 숙인 정도, t 시각, sway 옆으로 흔들림 */
 function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,fly:1,skirt:qx(lean*.35),hips:mul(qz(sway*.3),qx(lean*.72)),chest:mul(qz(sway*.6),qx(lean+.1+br)),head:mul(qz(sway*.3),qx(lean*.52-.05+br))};
  for(const[s,m]of[['L',-1],['R',1]]){o['th'+s]=mul(qz(m*.72),qx(-.78));o['ca'+s]=mul(qz(m*.16),qx(.5));o['ft'+s]=mul(qz(m*.16),qx(.05));
@@ -127,6 +144,7 @@ function ridePose({lean=.9,t=0,sway=0}={}){const br=.02*sin(t*2.2),o={t,fly:1,sk
  o.coat=({x,z,u,d,a},w,add,rot)=>{const f=sm(0,.35,u),k=lerp(lean*.5,1.28,f),L=d*.82,b=add(w.c,rot(w.q,[x*.0,0,0])),wv=sin(t*4.4-u*5+a*2)*7*u;return[b[0]+x*lerp(1,1.02,u)+sway*20*u,b[1]-cos(k)*L*.62-6+wv-abs(a)*abs(a)*46*sm(0,.4,u)+sin(k)*sqrt1(a)*4,b[2]-sin(k)*L-(38)*sqrt1(a)*(1-f*.7)]};
  return o}
 /* 고삐: 손에서 용의 입까지(to: 사람 자리의 점) 늘어진 끈. build의 결과에 더한다 */
-function rein(o,s,to){const a=o.hand[s],{v,e}=o,n=10,m=6,b0=v.length/12;for(let i=0;i<=n;i++){const t=i/n,c=[0,1,2].map(k=>lerp(a[k],to[k],t));c[1]-=sin(t*PI)*14;for(let j=0;j<m;j++){const g=j/m*PI*2,x=cos(g),y=sin(g);v.push(c[0]+x*4.5,c[1]+y*4.5,c[2],x,y,0,0,0,.62,.36,.16,6)}}
- for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=b0+i*m+j,q=b0+i*m+(j+1)%m;e.push(k,q,k+m,q,q+m,k+m)}}
-return{make,build,rein,W,H,ridePose,standPose:(t=0)=>({coat:hang,t,upL:qx(.1),upR:qx(.1),foL:qx(-.16),foR:qx(-.16)}),TYPE}})();
+function rein(o,s,to){const a=o.hand[s],v=o.V?[]:o.v,e=o.V?[]:o.e,n=10,m=6,b0=o.V?o.nv:v.length/12;for(let i=0;i<=n;i++){const t=i/n,c=[0,1,2].map(k=>lerp(a[k],to[k],t));c[1]-=sin(t*PI)*14;for(let j=0;j<m;j++){const g=j/m*PI*2,x=cos(g),y=sin(g);v.push(c[0]+x*4.5,c[1]+y*4.5,c[2],x,y,0,0,0,.62,.36,.16,6)}}
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=b0+i*m+j,q=b0+i*m+(j+1)%m;e.push(k,q,k+m,q,q+m,k+m)}
+ if(o.V){for(let i=0;i<v.length;i+=12)v[i+11]=6;o.V.set(v,o.nv*12);o.E.set(e,o.ne);o.nv+=v.length/12;o.ne+=e.length}}
+return{make,model,build,rein,W,H,ridePose,standPose:(t=0)=>({coat:hang,t,upL:qx(.1),upR:qx(.1),foL:qx(-.16),foR:qx(-.16)}),TYPE}})();

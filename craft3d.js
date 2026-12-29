@@ -78,7 +78,7 @@ const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
 // 탄 사람(body3d.js): 자세가 바뀔 때마다 꼭짓점을 다시 올린다. put(p) 사람 자리를 기체 자리로, pn(n) 방향
-const man=(b,o,put,pn)=>{b.gl??={vb:gl.createBuffer(),eb:gl.createBuffer(),t:texture(b.tex,2048,1024)};const v=new Float32Array(o.v);for(let i=0;i<v.length;i+=12){v.set(put(v[i],v[i+1],v[i+2]),i);v.set(pn(v[i+3],v[i+4],v[i+5]),i+3)}
+const man=(b,o,put,pn)=>{b.gl??={vb:gl.createBuffer(),eb:gl.createBuffer(),t:texture(b.tex,b.tw||2048,b.th||1024)};const v=new Float32Array(o.v);for(let i=0;i<v.length;i+=12){v.set(put(v[i],v[i+1],v[i+2]),i);v.set(pn(v[i+3],v[i+4],v[i+5]),i+3)}
  gl.bindBuffer(gl.ARRAY_BUFFER,b.gl.vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.gl.eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(o.e),gl.DYNAMIC_DRAW);return{...b.gl,n:o.e.length}};
 /* o.man: 탄 사람을 만드는 함수(wear.js). 기체와 한 화면에 그려 앞뒤로 가려진다. rode()는 마지막 그림에 사람이 있었는지
  px: 그릴 크기(점). 작게 보일 때 줄여 그리면 또렷하고 빠르다. 결과는 캔버스 왼쪽 아래 px x px에 있다 */
