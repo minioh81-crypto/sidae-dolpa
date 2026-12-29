@@ -76,9 +76,9 @@ function ult(dt){const P=g.P;P.uk=(P.uk||0)-dt;g.eb=g.eb.filter(b=>hypot(b.x-P.x
 
 /* ========== 아이템 ========== */
 function eat(k,say){const P=g.P;
- if(k=='tool'){P.hp=min(g.HP(),P.hp+1);tone(1500,900,.05,'square',.06);tone(1700,1000,.05,'square',.06,.1);FX.heal();say('정비 공구: 체력 회복')}
- else if(k=='ammo'){P.lv=min(5,P.lv+1);P.score+=200;FX.power();say(P.lv>4?'탄약 상자: 화력 최대':'탄약 상자: 화력 상승')}
- else if(k=='fuel'){P.fuel=8;snd('evolve',.6,1.5);say('고급 연료: 연사와 회피가 빨라져요')}
+ if(k=='tool'){P.hp=min(g.HP(),P.hp+1);tone(1500,900,.05,'square',.06);tone(1700,1000,.05,'square',.06,.1);FX.heal();say('체력 회복!')}
+ else if(k=='ammo'){P.lv=min(5,P.lv+1);P.score+=200;FX.power();say(P.lv>4?'화력 최대!':'화력 상승!')}
+ else if(k=='fuel'){P.fuel=8;snd('evolve',.6,1.5);say('빠른 연사: 연사와 회피가 빨라져요')}
  else if(k=='raid'){raid={y:H+90,k:.35};snd('ult',.7,1.1);say('폭격 지원 요청!')}
  else return false;return true}
 const IC={
@@ -133,7 +133,7 @@ function drawBoss(b){if(b.gone)return;WF=WF||white(I.fort);EF=EF||white(I.feng);
 
 /* ========== 그리기 ========== */
 const tile=(i,y,v,x=0,w=W)=>{const h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h;k<H;k+=h)c.drawImage(i,x,k-1,w,h+2)};
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1];tile(I.sea,now,g.boss?86:52,-8,W+16);c.fillStyle=s.c;c.fillRect(-20,-20,W+40,H+40);c.fillStyle='rgba(6,18,30,.24)';c.fillRect(-20,-20,W+40,H+40)}
+function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1];tile(I.sea,now,g.boss?86:52,-8,W+16);g.base();c.fillStyle=s.c;c.fillRect(-20,-20,W+40,H+40);c.fillStyle='rgba(6,18,30,.24)';c.fillRect(-20,-20,W+40,H+40)}
 function clouds(){const now=performance.now()/1000,s=ST[g.N]||ST[1];c.globalAlpha=s.w=='night'?.25:.5;tile(I.storm,now,g.boss?170:112,-8,W+16);c.globalAlpha=1;
  if(s.w=='night'){c.globalCompositeOperation='lighter';for(const[x,p]of[[20,0],[340,2]]){const a=sin(now*.6+p)*.5+(x<180?.35:-.35);c.save();c.translate(x,H+20);c.rotate(a);const q=c.createLinearGradient(0,0,0,-H*1.15);q.addColorStop(0,'rgba(200,225,255,.30)');q.addColorStop(1,'rgba(200,225,255,0)');c.fillStyle=q;c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.lineTo(70,-H*1.15);c.lineTo(-70,-H*1.15);c.fill();c.restore()}c.globalCompositeOperation='source-over'}
  const f=(now*.37)%1;if(f<.02&&s.w!='night'&&floor(now*.37)%3==0){c.fillStyle='rgba(210,228,255,.14)';c.fillRect(-20,-20,W+40,H+40)}
@@ -158,5 +158,5 @@ const LINES={intro:{haram:[['haram','1945년의 바다라니! {n}, 폭풍쯤은 
 const TPI=Object.assign(TPI0,{naturalWidth:TPI0.width,naturalHeight:TPI0.height});
 return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship',
   xy:[0,[70,356],[172,372],[286,338],[230,272],[116,284],[48,216],[130,176],[216,190],[306,196],[290,92]]},
- kit:{coin:'medal',cn:'훈장',food:{pearl:'ammo',peach:'tool'},sp:['fuel','raid'],part:'강철 부품을'},
+ kit:{coin:'medal',cn:'금화',food:{pearl:'ammo',peach:'tool'},sp:['fuel','raid'],part:'강철 부품을'},
  DEF,KEY,AI,IC,TPI,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,drawB,over,escort,runQ,bz:()=>bz}};
