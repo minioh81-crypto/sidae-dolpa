@@ -93,7 +93,8 @@ function half(im,cy,o,side){const as=im.naturalHeight/im.naturalWidth,ny=Math.ro
  if(side>0)o.more?.({J,Y,q,hw,top,zc,plate,cone,cy,ny,put,avg:avg(a)});
  // 장비(wear.js)를 붙일 때 쓰는 자리: 몸 너비 hw, 등 높이 dep, 날개 앞뒤 가장자리 edge, 날개 두께 wing
  const edge=(X,b)=>{const i=Math.round((X+1)/2*NX);for(let n=0;n<H;n++){const j=b?H-1-n:n;if(In(i,j))return j/ny}return .5};
- return{...upload(v,e,im),avg:avg(a),k:side>0&&{hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
+ let far=0;while(far<m-1&&!Array.from({length:H},(_,j)=>j).some(j=>In(far,j)))far++;
+ return{...upload(v,e,im),avg:avg(a),k:side>0&&{far:1-far*q,hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
 const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+=a[i];r[1]+=a[i+1];r[2]+=a[i+2];n++}return r.map(z=>z/n/255)};
 // 용은 등 그림 한 장으로 등과 배를 모두 만들어 위에서 본 머리와 아래에서 본 머리가 이어진다. 배는 비늘판을 입힌다
 const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
@@ -112,14 +113,14 @@ const solid=(R,G,o)=>{const{h,p,n,t,e}=R,v=new Float32Array(h.n*12),ss=(a,b,x)=>
   const s=x<0?-1:1,wx=s*(X0*G.bd+(X-X0)*G.wg),wy=G.ys+(y-G.ys)*lerp(1,G.wg,ss(X0,X0+.15,X)),wz=z*G.wg;
   x=lerp(bx,wx,w);y=lerp(yb,wy,w);z=lerp(bz,wz,w);v[k]=x;v[k+1]=y;v[k+2]=z;mx=max(mx,abs(x));for(let c=0;c<3;c++)v[k+3+c]=n[i*4+c]/127;v[k+6]=t[i*2]/65535;v[k+7]=t[i*2+1]/65535}
  // 날개 끝을 ±1로. 장비와 탄 사람이 앉을 자리(몸 너비와 등 높이, 날개 앞 가장자리와 높이)를 잰다
- const rs=1/mx,ny=h.ny,NG=48;let y0=-9,y1=9;for(let k=0;k<v.length;k+=12){v[k]*=rs;v[k+1]*=rs;v[k+2]*=rs;y0=max(y0,v[k+1]);y1=min(y1,v[k+1])}
+ const rs=1/mx,ny=h.ny,NG=48;let y0=-9,y1=9,end=[0,0,0];for(let k=0;k<v.length;k+=12){v[k]*=rs;v[k+1]*=rs;v[k+2]*=rs;if(v[k]>end[0])end=[v[k],v[k+1],v[k+2]];y0=max(y0,v[k+1]);y1=min(y1,v[k+1])}
  const ya=G.ys+(G.yn-G.ys)*G.nk,inv=y=>{y/=rs;return y>G.ys?(y>ya?G.yn+(y-ya)/G.hd:G.ys+(y-G.ys)/G.nk):y<G.yh?G.yh+(y-G.yh)/G.tl:y},Y=j=>y0+(y1-y0)*j/ny,hw=[],top=[];for(let j=0;j<=ny;j++){const y=inv(Y(j)),b=fat(y)*rs,r=pf(HW,y),T=pf(TP,y);hw.push(r*b);top.push((T-r*.6)*rs+r*.6*b)}
  const E0=new Float32Array(NG+1).fill(-9),E1=new Float32Array(NG+1).fill(9),Z=new Float32Array((NG+1)*(ny+1)).fill(-9);for(let k=0;k<v.length;k+=12){const i=Math.round(abs(v[k])*NG),y=v[k+1],j=cl(Math.round((y-y0)/(y1-y0)*ny),0,ny);E0[i]=max(E0[i],y);E1[i]=min(E1[i],y);const c=i*(ny+1)+j;Z[c]=max(Z[c],v[k+2])}
  const Vf=y=>cl((y-y0)/(y1-y0),0,1),wz=(X,f)=>{const i=Math.round(abs(X)*NG),j=Math.round(f*ny);for(let r=0;r<9;r++)for(const[a,b]of[[0,r],[0,-r],[-1,r],[1,r],[-1,-r],[1,-r]]){const z=Z[cl(i+a,0,NG)*(ny+1)+cl(j+b,0,ny)];if(z>-8)return z}return 0};
  R.tex=R.tex||texture(R.im,1024);
  // 부위 자리(grow.js의 at과 같은 비율): h 머리, a 뒷발톱, w 날개, t 꼬리, b 등에 앉는 자리
  const E=(X,b)=>(b?E1:E0)[Math.round(X*NG)],hd=Vf(lerp(ya*rs,y0,.45)),at={h:[.5,hd],a:[.5-.05*rs*G.bd,Vf(-.2*rs)],w:[.84,Vf((E(.68)+E(.68,1))/2)],t:[.5,.93],b:[.5,Vf(.05*rs)]};
- return{top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
+ return{top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs,far:1,end}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
 const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}},dropJet=m=>{for(const k of[m.top,m.bot]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb);gl.deleteTexture(k.t)}},dropTex=R=>{if(R.tex){gl.deleteTexture(R.tex);R.tex=null}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
@@ -142,9 +143,14 @@ function bend(p,{w,fd,nk,tl,bd}){let[x,y,z]=p,s=Math.sign(p[0]),d=abs(p[0])-w[2]
  if(bd[3]>0){x*=1+bd[0]*m;z*=1+bd[0]*m;y+=max(0,-p[2]-.1)*m*bd[1]}
  if(d>0){const f=(p[0]>0?fd[1]:fd[0])*sm(0,.2,d)*W,c=cos(f),k=sin(f),o=max(0,d-.38),g=f*.55,X=d-o+o*cos(g),Y=y-fd[2]-o*sin(g);d=max(-w[2]*.4,X*c+min(Y,0)*k*.55+max(Y,0)*k);y=fd[2]+Y*c-X*k;z+=f*.05;const a=(w[0]+w[1]*max(d,0))*W,C=cos(a),K=sin(a);x=s*(w[2]+d*C-z*K);z=z*C+d*K}
  if(bd[3]>0){const u=max(0,p[1]-nk[2]),v=max(0,nk[3]-p[1]),h=tl[2]-v*5,A=tl[0]*v*v+tl[1]*v*sin(h),dA=2*tl[0]*v+tl[1]*(sin(h)-5*v*cos(h));an=(nk[0]*u*2-dA)*m;y-=(1-cos(an))*u*.5;const l=x;x=(nk[0]*u*u+A)*m+l*cos(an);y-=l*sin(an);z+=(nk[1]*u*u+tl[3]*v*v+bd[2]*v*sin(tl[2]*.5-v*4))*m}
+ if(bd[3]<0){const v=max(0,nk[3]-p[1]),e=v*v*.16;x+=sin(tl[2]-v*4+p[0]*3)*e;z+=sin(tl[2]*.8-v*3+abs(p[0])*7)*e*.6}   // 촉수
  return[x,y,z,an]}
 // 마지막에 그린 기체에서 쉬는 자세의 점 p가 보이는 자리. x, y 기체 가운데에서의 거리(기체 너비가 1, 아래가 +), s 원근 배율, a 기운 각도
-function at(p){const{z,roll,pitch,yaw,tilt}=last;let[x,y,q,an]=bend(p,z);let c=cos(roll),k=sin(roll);[x,q]=[x*c+q*k,q*c-x*k];if(tilt){c=cos(tilt);k=sin(tilt);[y,q]=[y*c-q*k,q*c+y*k]}if(yaw){c=cos(yaw);k=sin(yaw);[x,y]=[x*c-y*k,y*c+x*k];an-=yaw}c=cos(pitch);k=sin(pitch);[y,q]=[y*c-q*k,q*c+y*k];const f=4.2/(4.2-q);return{x:x*f/2,y:-y*f/2,s:f,a:an}}
+function at(p,L=last){const{z,roll,pitch,yaw,tilt}=L;let[x,y,q,an]=bend(p,z);let c=cos(roll),k=sin(roll);[x,q]=[x*c+q*k,q*c-x*k];if(tilt){c=cos(tilt);k=sin(tilt);[y,q]=[y*c-q*k,q*c+y*k]}if(yaw){c=cos(yaw);k=sin(yaw);[x,y]=[x*c-y*k,y*c+x*k];an-=yaw}c=cos(pitch);k=sin(pitch);[y,q]=[y*c-q*k,q*c+y*k];const f=4.2/(4.2-q);return{x:x*f/2,y:-y*f/2,s:f,a:an}}
+// 그리기 전에 자세 o만으로 같은 자리를 얻는다
+const where=(m,o,p)=>{const{roll=0,pitch=0,yaw=0,tilt=0}=o;return at(p,{z:lay(m,o),roll,pitch,yaw,tilt})};
+// 뒤쪽 가장자리의 점(쉬는 자세). X 가운데에서의 거리(날개 끝이 1), 비우면 날개 끝. 연기와 빛줄기가 나오는 자리로 쓴다
+const rim=(m,X)=>{const k=m.top.k;if(X==null){if(k.end)return k.end;X=k.far}X=min(X,k.far);let f=k.edge(X,1);for(let i=0;i<9&&!k.wz&&f==.5&&X>.05;i++)f=k.edge(X-=k.q,1);return[X,k.Y(f*k.ny),k.wz?k.wz(X,f):0]};
 /* 살아 있는 움직임. life()는 기체 하나의 상태를 기억하고, 부를 때마다 지금 자세를 돌려준다.
  t 시각(초), turn 가는 방향(-1~1), rush 앞으로 치고 나감(-1 물러남~1), tuck 날개를 접는 정도, calm 1이면 쉬는 모습(둘러보기, 기지개), beat 날갯짓 빠르기 */
 const life=()=>{let T0=null,ph=0,wv=0,head=0,tail=0,nod=0,fl=0,fr=0,vt=0,look=0,next=0,str=9,pt=0;
@@ -196,4 +202,4 @@ const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:
  abys:{lim:.5,cap:.12,thin:.6,nh:0,sh:.9,dih:0,sway:.5,zc:flat,up:()=>.6,dn:()=>.5,st:[{},{lim:.55},{lim:.6},{lim:.62},{lim:.62}]}};
 // 사람의 꼭짓점만 비운다(겉그림은 남긴다)
 const unbuf=b=>{for(const k of['vb','eb'])if(b[k]){gl.deleteBuffer(b[k]);b[k]=null}};
-return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,life,KIND}})();
+return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,where,rim,life,KIND}})();
