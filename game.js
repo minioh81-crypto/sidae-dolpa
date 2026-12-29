@@ -82,6 +82,11 @@ const seq=(a,d,g,v=.16,t='triangle')=>a.forEach((f,i)=>tone(f,f,d,t,v,i*g));
 const FX={hit(h){if(gate('h',.045)){noise(.06,h?2600:4200,500,.24,'bandpass',.8);tone(h?150:210,h?55:80,.07,'triangle',.26)}},crit(){if(gate('c',.08)){noise(.12,5200,900,.3,'bandpass',.7);tone(320,60,.13,'square',.09)}},boom(b){noise(b?.5:.24,b?900:1500,60,b?.9:.5);tone(b?120:170,b?28:45,b?.5:.22,'sine',b?.9:.5)},
  coin(){if(gate('co',.04)){tone(1320,1320,.05,'square',.05);tone(1980,1980,.12,'square',.05,.05)}},power(){seq([523,659,784,1047],.16,.06)},heal(){seq([660,880,1100],.2,.08,.14,'sine')},btn(){tone(520,780,.08,'triangle',.16)},ready(){seq([880,1320],.22,.08,.13,'sine')},shot(){if(gate('s',.12))tone(420,190,.1,'square',.02)},say(){tone(330+R()*50,300,.03,'square',.03)},dive(){tone(180,700,.7,'sawtooth',.09)},win(){seq([523,659,784,1047,1319],.45,.13,.17)},lose(){seq([392,330,262,196],.5,.2,.17)},dodge(){tone(900,1500,.12,'sine',.12)},star(i){tone(880*1.2**i,1760*1.2**i,.25,'triangle',.2)},eat(){noise(.07,1800,700,.25,'bandpass',2);tone(300,520,.12,'triangle',.2,.08)},
  ice(){if(gate('w',.1)){tone(2100+R()*300,2900,.07,'sine',.05);noise(.05,7000,5000,.05,'highpass')}},bolt(){if(gate('w',.1)){noise(.09,6000,1400,.16,'bandpass',.6);tone(900,120,.08,'sawtooth',.05)}},wind(){if(gate('w',.12))noise(.13,900,2600,.13,'bandpass',1.6)},fire(){if(gate('w',.09)){noise(.09,700,260,.13);}},zap(){noise(.35,5000,200,.6,'bandpass',.5);tone(200,40,.4,'sawtooth',.2)},mist(){if(gate('w',.16))noise(.22,520,180,.2,'lowpass',2)},frz(){if(gate('z',.08)){tone(2600,1500,.16,'triangle',.09);noise(.12,8000,3000,.12,'highpass')}},swap(){seq([440,660,990],.12,.05,.15)}};
+// 주인공 목소리(snd/v_<이름>1, 2.mp3). 두 마디를 번갈아 말하고, 다른 주인공을 고르면 하던 말을 바로 멈춘다. 효과음 크기와 소리 끄기를 따른다
+const VO=[1,2],voN={};let voS=null;
+for(const w of HK)for(const i of VO)fetch(`snd/v_${w}${i}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw['v_'+w+i]=b;if(AC)dec('v_'+w+i)}).catch(()=>{});
+function voice(w){if(voS){const o=voS;voS=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.02);o.s.stop(AC.currentTime+.1)}
+ const i=voN[w]=(voN[w]||0)%VO.length+1,b=B['v_'+w+i];if(!AC||!b)return;const s=AC.createBufferSource(),g=AC.createGain(),o={s,g,w};s.buffer=b;g.gain.value=1.3;s.connect(g).connect(sg);s.onended=()=>{if(voS==o)voS=null};s.start(AC.currentTime+.12);voS=o}
 function setMute(m){muted=m;if(AC)bus.disconnect(),m||bus.connect(AC.destination);$('mw').style.display=m?'none':'';$('mu').setAttribute('aria-label',m?'소리 켜기':'소리 끄기');store.set({m})}
 
 /* ========== 빛과 아이콘 (코드로 그림) ========== */
@@ -529,7 +534,7 @@ $('dl').onclick=()=>{audio();next()};
 HR.say(CX);HR.build($('pk'),k=>{audio();choose(k,1);title(1)});
 const ME=PLAYER({store,stars:c=>stOf(c),openC:n=>openC(n),btn(){audio();FX.btn()}});
 // 주인공을 고른다. 소리, 진동, 알림으로 골랐다는 것을 알린다. q는 알림 없이(처음 고르는 화면은 화면 자체가 바뀐다)
-function choose(k,q){who=k;save();FX.swap();vib(25);if(!q)PL.why('함께 출격할 주인공',`<span class="pkt">${josa(NM[k],'을','를')} 선택했어요</span>`)}
+function choose(k,q){who=k;save();FX.swap();vib(25);voice(k);if(!q)PL.why('함께 출격할 주인공',`<span class="pkt">${josa(NM[k],'을','를')} 선택했어요</span>`)}
 function title(hit){S='title';show('ti');$('hb').classList.remove('on');HO.draw();music(bgm());flame(false);HR.layout($('pk'),who,hit);$('ab').innerHTML=HR.about(who);$('st').textContent=josa(NM[who],'과','와')+' 시작하기'}
 /* 첫 화면(title.js): 접속할 때마다 두 그림 중 하나가 무작위로 뜬다. 첫 터치에 용이 깨어나며 음악이 나오고, 한 번 더 누르면 시작한다.
    음악은 1장 보스 곡을 조금 느리게 쓴다. 소리를 끈 사람은 터치 없이 깨어난다.
