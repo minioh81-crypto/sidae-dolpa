@@ -52,10 +52,10 @@ const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>8+8*l,
  jobs=(w=g.who)=>{const j=job(w),n=jopen(w),r=j[0]==null?[]:jrow(w);return{lv:plv(w).l,m:pilot(w).m??null,keys:r.flatMap((q,i)=>i<n&&j[i]!=null?[q[j[i]][0]]:[])}},
  jname=w=>{const j=job(w),n=jopen(w);return!n||j[0]==null?'':jrow(w)[n>2&&j[2]!=null?2:0][n>2&&j[2]!=null?j[2]:j[0]][2]},
  title=w=>{const l=plv(w).l,G=GRADE.filter(q=>q[1]<=l).pop()[0];return l<5?PILOT[w].t:`${G} ${jname(w)||HERO[w].t}`};
-// 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
+// 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 줄(menu.js의 RW)을 돌려준다. 기량 점수는 레벨 축하 창이 알린다
 function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l,m=Math.round(n*BENCH);
  for(const k of HK)if(k!=w){const c=plv(k).l;pilot(k).x+=m;for(let i=plv(k).l;i>c;i--)g.gold+=30+i*10}
- if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=GRADE.find(q=>q[1]>b),up=GRADE.filter(q=>q[1]>a&&q[1]<=b).pop();g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,job:jwait(w)>=0?()=>promo(w,()=>g.redraw()):null,next:[a<30&&b>=30&&job(w)[0]!=null?`전설 기술 <b class="ck">${JM[w][job(w)[0]][2][0]}</b>, 배웠어요!`:'',up?`<b class="ck">${up[0]} 등급</b>이 되었어요!`:'',g.honor.gained(a,b),nx?`${nx[1]}레벨에 ${nx[0]} 등급이 돼요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}${m?` · 쉬는 주인공도 +${m}`:''}`}
+ if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=GRADE.find(q=>q[1]>b),up=GRADE.filter(q=>q[1]>a&&q[1]<=b).pop();g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,job:jwait(w)>=0?()=>promo(w,()=>g.redraw()):null,next:[a<30&&b>=30&&job(w)[0]!=null?`전설 기술 <b class="ck">${JM[w][job(w)[0]][2][0]}</b>, 배웠어요!`:'',up?`<b class="ck">${up[0]} 등급</b>이 되었어요!`:'',g.honor.gained(a,b),nx?`${nx[1]}레벨에 ${nx[0]} 등급이 돼요.`:''].filter(Boolean).join('<br>')})}return RW('경험',`${PILOT[w].n} +${n}${b>a?` <b>${b}레벨!</b>`:''}`)}
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},

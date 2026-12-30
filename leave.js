@@ -10,6 +10,7 @@ const jet=()=>g.CR[g.cr].jet||1,on=()=>g.P.out>0&&(g.S=='play'||g.S=='bossdie');
 // 기체의 자리를 정한다. 손가락과 자판보다 이쪽이 먼저다. 다 떠났으면 참
 function tick(dt){const P=g.P;if(!on())return false;const a=P.out,q=P.out+=dt,at=s=>a<s&&q>=s;P.inv=1;P.stun=0;
  if(q<last){x0=P.x;y0=P.y;x1=g.stay()?P.x:180}last=q;        // 협곡에서는 벽을 가로지르지 않게 제자리에서 돈다
+ if(at(LOOP)&&jet()==1)new Image().src=`img/lie_${g.cr}.webp`;        // 결과 화면의 용 그림을 미리 받는다
  if(at(LOOP)){P.dk=0;P.dodge=1;g.snd('roll',.9)}
  if(at(PULL+.05))g.whoosh(.35,220,900,.22);
  if(at(GO)){P.dodge=0;const j=jet();if(j==1)g.snd('roar',.5,1.3);g.whoosh(.75,j==3?500:260,j==3?5200:2600,.5);g.kick();g.fx.push({x:P.x,y:P.y+14,r:62,l:1,g:g.G[g.CR[g.cr].g],ring:g.CR[g.cr].k});
