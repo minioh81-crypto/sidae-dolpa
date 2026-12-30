@@ -158,5 +158,5 @@ const ready={};
 function warm(){const P=g.P,k=P.wp;if(ready[k]||P.ult<25||g.S!='play')return;const o={x:180,y:200,X:180,Y:200,a:0,s:1,m:1,o:0,t:.1,l:.5,h:0};u={id:k,q:of(k),t:1.4,x:180,y:200,r:40,L:[{...o,w:.1},{...o,w:-1},{...o,w:-1,s:2},{...o,w:.1,s:2}]};if(ART.warm(k,u))ready[k]=1;u=null}
 function draw(){if(!u)return warm();const a=dim();c.save();c.globalCompositeOperation='lighter';if(a>0||u.L.length)ART.D[u.id]?ART.D[u.id](a,u):u.q.draw?.(a);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 // 이름은 맨 위에 잠깐 보여 준다
-function name(){if(!u||u.t>1.3)return;const a=min(1,u.t*9,(1.3-u.t)*4);tx(u.q.n+'!',180,372,27+8*max(0,1-u.t*7),WP[u.id].k,'center',a)}
+function name(){if(!u||u.t>1.3||g.S=='pause')return;const a=min(1,u.t*9,(1.3-u.t)*4);tx(u.q.n+'!',180,372,27+8*max(0,1-u.t*7),WP[u.id].k,'center',a)}
 return{U,TIME,of,start,tick,back,draw,name,reset(){u=null},get u(){return u}}};
