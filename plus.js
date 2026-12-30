@@ -113,8 +113,8 @@ const claim=()=>{if(!due())return;const p=GIFT[D.at.n%7];D.at={n:D.at.n+1,d:g.X.
 
 /* ========== 축하 창과 알림 ========== */
 let Q=[],up=null;
-const pop=o=>{Q.push(o);if(o.now)later(60)},calm=()=>!document.body.classList.contains('fco')&&['map','clear','over','title'].includes(g.S);
-function pump(){if(up||!Q.length||!calm())return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button></div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};$('px-ok').focus({preventScroll:true})}
+const pop=o=>{if(o.key&&(up?.key==o.key||Q.some(q=>q.key==o.key)))return;Q.push(o);if(o.now)later(60)},calm=()=>!document.body.classList.contains('fco')&&['map','clear','over','title'].includes(g.S);
+function pump(){if(up||!Q.length||!calm())return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button>${up.no?`<button class="s" id="px-no">${up.no}</button>`:''}</div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};if(up.no)$('px-no').onclick=()=>{g.btn();close();setTimeout(pump,120)};$(up.no?'px-no':'px-ok').focus({preventScroll:true})}
 function close(){up=null;$('px').classList.remove('on')}
 const later=ms=>setTimeout(pump,ms);
 const face=(w,k='haram')=>v=>{const x=v.getContext('2d'),i=g.faceIm?.(w)||I[w+'-dark'],q=x.createRadialGradient(180,150,10,180,150,170);q.addColorStop(0,'#ffcf6b88');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(0,0,360,300);const z=300/i.naturalWidth*1.15;x.drawImage(i,180-i.naturalWidth*z/2,6,i.naturalWidth*z,i.naturalHeight*z);x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(0,210,0,300);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');x.fillStyle=m;x.fillRect(0,0,360,300)};
