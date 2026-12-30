@@ -12,7 +12,7 @@ const out=id=>path.join(R,'snd',id+'.mp3');
 if(process.argv[2]=='list')for(const l of all.values())console.log([l.id,l.at,l.who,l.text,fs.existsSync(out(l.id))?'':'없음'].join('\t'));
 else if(process.argv[2]=='pack'){const D=process.argv[3];
  // 보스는 낮고 울리게 한다(원본은 사람 목소리 그대로)
- const cut='silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse',big='asetrate=44100*0.86,aresample=44100,atempo=1.08,aecho=0.8:0.7:70|140:0.28|0.16,apad=pad_dur=0.3';
+ const cut='silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse',big='asetrate=44100*0.86,aresample=44100,atempo=1.08,aecho=0.8:0.7:70|140:0.28|0.16,apad=pad_dur=0.3';
  for(const l of all.values()){const f=path.join(D,l.id+'.mp3');if(!fs.existsSync(f))continue;
   run('ffmpeg',['-v','error','-y','-i',f,'-af','aresample=44100,'+cut+(l.who=='boss'?','+big:'')+',loudnorm=I=-17:TP=-2:LRA=7','-ac','1','-ar','44100','-b:a','64k','-map_metadata','-1',out(l.id)])}
  for(const f of fs.readdirSync(path.join(R,'snd')))if(/^t_/.test(f)&&!all.has(f.slice(0,-4)))fs.unlinkSync(path.join(R,'snd',f));   // 글이 바뀌어 안 쓰는 것

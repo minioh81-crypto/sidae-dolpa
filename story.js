@@ -29,4 +29,4 @@ const STORY=[,
 
 // 대화 목소리가 있는 줄의 번호. tools/make_talk.cjs가 적는다. 번호는 말하는 이와 글로 만든다
 const vid=([k,s])=>{let h=5381;for(const c of k+'|'+s)h=(h*33^c.codePointAt(0))>>>0;return 't_'+h.toString(36)};
-const VOX=new Set([]);
+const VOX=new Set('t_rcodo t_r59let t_16bvw39 t_1h2cxwg t_kkt8d6 t_xcszf4 t_1c9ktjv t_h8gt7o t_10puvmv t_55pkvu t_981pll t_1hj5vt1 t_qq112b t_1trdn7x t_1x3m5u8 t_z67hwi t_qgo8v4 t_u8lnkh t_anhs5c t_m85w9r t_1sqbqf t_wmki0g t_8hz6eu t_1l4wp62 t_p20pl9 t_mksgh t_4ui24x t_is5g1s t_gh19l5 t_1c1qco3 t_n3qm3g t_16srnq9 t_16f3ner t_6yhxxs t_1oc3dut t_1fdu1fs t_7jetws t_crukoe t_j6o47h t_pdspot t_1xulbem t_14ee09u t_14rmp4w t_11gvpbh t_1mfg1y0 t_n7m4e t_1yuag9u t_rwqhze t_6w4qih t_kiou3k t_1t7r9dx t_p1z0e2 t_19ucn9i t_1wogimi t_1l2suik t_152z79w t_1bfrxvb t_1bdzta1 t_8gscoq t_1ojpzp2 t_1o7jnzr t_1xg1c58 t_fzwugt t_16fna91 t_1rpo2ih t_12gyon7 t_t6u9tk t_xekadi t_yoisq8 t_pu7si0 t_l5eriz t_4lubc2 t_16wly32 t_14s43os t_3jmuit t_12ahsv2 t_3qvd0w t_1kqcj5g t_bm9yvz t_1l6q3sz t_bdxep5 t_r8ya71 t_1avawc1 t_1dzscmk t_1wn6p8x t_44wmsv t_1gtdbel t_161sc2s t_1h7lkh3 t_1mau9u2 t_ed8g88 t_16a0mw7'.split(' ').filter(Boolean));
