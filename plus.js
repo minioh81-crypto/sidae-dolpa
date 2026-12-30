@@ -7,7 +7,7 @@ let D={at:{n:0,d:''},bb:{on:'',x:{},s:{},q:{},r:{}},ed:{w:0,s:0},hs:{},fc:{}};  
 const load=o=>{D={...D,...o};BY.load()};
 
 /* ========== 스테이지 어려움 단계 ========== hm 적 체력, r 쏘는 빠르기, v 총알 속도, bh 보스 체력, bs 보스 공격 속도, g 금화, x 경험. 앞 단계에서 별 3개를 모으면 열린다 */
-const DF=[{n:'보통',hm:1,r:1,v:1,bh:1,bs:1,g:1,x:1,k:'#ffcf4a'},{n:'어려움',hm:1.3,r:1.15,v:1.08,bh:1.35,bs:1.15,g:1.5,x:1.4,k:'#ff6a4a'},{n:'악몽',hm:1.65,r:1.3,v:1.15,bh:1.8,bs:1.3,g:2,x:1.8,k:'#c07aff'}];
+const DF=[{n:'보통',hm:1,r:1,v:1,bh:1,bs:1,g:1,x:1,k:'#ffcf4a'},{n:'어려움',hm:1.32,r:1.17,v:1.09,bh:1.37,bs:1.18,g:1.5,x:1.4,k:'#ff6a4a'},{n:'악몽',hm:1.7,r:1.37,v:1.17,bh:1.85,bs:1.37,g:2,x:1.8,k:'#c07aff'}];
 const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d)=>!d||starsAt(ch,n,d-1)>2,
  setStar=(ch,n,d,s)=>{const o=D.hs[ch+'-'+n]=D.hs[ch+'-'+n]||[0,0];o[d-1]=max(o[d-1],s)},hstar=()=>Object.values(D.hs).reduce((a,o)=>a+o[0]+o[1],0);
 

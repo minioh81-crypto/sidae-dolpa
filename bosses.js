@@ -191,6 +191,10 @@ function fly(e,d){const ox=e.x,m=e.m||1;
  else if(e.mv=='u'){const s=e.t*165;if(s<360){e.x=180-130*m;e.y=-60+s}else{const h=(s-360)/130;if(h<PI){e.x=180-130*m*cos(h);e.y=300+130*sin(h)}else{e.x=180+130*m;e.y=300-(s-360-130*PI);if(e.y<-60-g.up)e.dead=2}}}
  else if(e.mv=='c'){const a=e.ph0+e.t*1.5*m;r=e.cr||82;e.x=(e.cx||180)+cos(a)*r;e.y=-100+e.t*78+sin(a)*r}
  else if(e.mv=='l'){const r=58,s=e.t*150,k=(s-230)/r;e.x=e.x0;if(k<0)e.y=-60+s;else if(k<T){e.x=e.x0-m*r*(1-cos(k));e.y=170+r*sin(k)}else e.y=170+s-230-T*r}
+ else if(e.mv=='i'){e.y=-60+e.t*88;e.x=e.x0+m*sin(e.t*2.1)*46}
+ else if(e.mv=='d'){let s=e.t*190-130;const k=Math.min(3,Math.floor(Math.max(0,s)/340)),q=s-k*340,w=k%2?-m:m;if(s<0){e.x=e.x0;e.y=70+s}else if(k>2){e.x=180-w*130;e.y=310+q}else{e.x=180-w*130+w*Math.min(260,q);e.y=70+k*80+Math.max(0,q-260)}}
+ else if(e.mv=='b'){const r=78-54*cos(e.t*1.7);e.x=180+cos(e.ph0)*r;e.y=-100+e.t*84+sin(e.ph0)*r*.8}
+ else if(e.mv=='f'){const s=e.t*135;e.x=180+sin(e.ph0)*Math.max(0,s);e.y=-60+cos(e.ph0)*s}
  else if(e.mv=='w'){const u=e.t-1.9,k=1-Math.min(1,e.t/.55);e.y=e.hy-(e.hy+60)*k*k*k+(u>0?u*u*330:0);e.x=e.x0+(u>0?0:sin(e.t*2.6)*10*m)}
  else{e.x=180+m*sin(e.t*1.7)*132;e.y=-40+e.t*96}
  e.a=cl(-(e.x-ox)/max(d,.001)/330,-.6,.6);
