@@ -127,8 +127,11 @@ const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
 // 탄 사람(body3d.js): 자세가 바뀔 때마다 꼭짓점을 다시 올린다. put(p) 사람 자리를 기체 자리로, pn(n) 방향
-const man=(b,o,put,pn)=>{const w=b;b=b.src||b;b.gl??={t:texture(b.tex,b.tw||2048,b.th||1024)};w.vb??=gl.createBuffer();w.eb??=gl.createBuffer();const v=new Float32Array(o.v);for(let i=0;i<v.length;i+=12){v.set(put(v[i],v[i+1],v[i+2]),i);v.set(pn(v[i+3],v[i+4],v[i+5]),i+3)}
- gl.bindBuffer(gl.ARRAY_BUFFER,w.vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,w.eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(o.e),gl.DYNAMIC_DRAW);return{t:b.gl.t,vb:w.vb,eb:w.eb,n:o.e.length}};
+// 1초에 서른 번 하는 일이라 새 배열을 만들지 않는다(만들면 1초에 100MB가 넘게 버려져 휴대폰이 멈칫한다). put과 pn은 곧은 변환이므로 네 점만 재어 행렬로 쓰고, 담는 곳(w.buf)은 다시 쓴다
+const axes=f=>{const o=f(0,0,0),m=[f(1,0,0),f(0,1,0),f(0,0,1)].map(a=>a.map((v,i)=>v-o[i]));return[m[0][0],m[1][0],m[2][0],o[0],m[0][1],m[1][1],m[2][1],o[1],m[0][2],m[1][2],m[2][2],o[2]]};
+const man=(b,o,put,pn)=>{const w=b;b=b.src||b;b.gl??={t:texture(b.tex,b.tw||2048,b.th||1024)};w.vb??=gl.createBuffer();w.eb??=gl.createBuffer();const q=o.v,n=q.length,M=axes(put),N=axes(pn);if(!w.buf||w.buf.length<n)w.buf=new Float32Array(n+3600);const v=w.buf;v.set(q);
+ for(let i=0;i<n;i+=12){const x=q[i],y=q[i+1],z=q[i+2],a=q[i+3],d=q[i+4],f=q[i+5];v[i]=M[0]*x+M[1]*y+M[2]*z+M[3];v[i+1]=M[4]*x+M[5]*y+M[6]*z+M[7];v[i+2]=M[8]*x+M[9]*y+M[10]*z+M[11];v[i+3]=N[0]*a+N[1]*d+N[2]*f;v[i+4]=N[4]*a+N[5]*d+N[6]*f;v[i+5]=N[8]*a+N[9]*d+N[10]*f}
+ const e=o.e;gl.bindBuffer(gl.ARRAY_BUFFER,w.vb);gl.bufferData(gl.ARRAY_BUFFER,v.subarray(0,n),gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,w.eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,e instanceof Uint16Array?e:new Uint16Array(e),gl.DYNAMIC_DRAW);return{t:b.gl.t,vb:w.vb,eb:w.eb,n:e.length}};
 /* o.man: 탄 사람을 만드는 함수(wear.js). 기체와 한 화면에 그려 앞뒤로 가려진다. rode()는 마지막 그림에 사람이 있었는지
  px: 그릴 크기(점). 작게 보일 때 줄여 그리면 또렷하고 빠르다. 결과는 캔버스 왼쪽 아래 px x px에 있다 */
 /* 자세: roll, pitch 몸의 회전, yaw 땅에 선 채로 도는 방향과 tilt 머리 들기(pitch로 비스듬히 볼 때), flap 날갯짓, curl 날개 휨. 용만 쓰는 것: fold [왼, 오른] 날개 접기(0 펼침~1 접음), neck [좌우, 위아래],
