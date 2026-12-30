@@ -752,7 +752,20 @@ $('pa').onclick=pause;$('mu').onclick=()=>{audio();setMute(!muted)};
  addEventListener('pointercancel',e=>{const q=dn.get(e.pointerId);if(q)up(q.b);dn.delete(e.pointerId)},true);
  // 손가락이 조금 미끄러져도 버튼 둘레 24 안에서 떼면 누른 것으로 본다. 그사이 버튼이 새로 그려졌으면 같은 이름의 버튼을 찾는다
  addEventListener('pointerup',e=>{const q=dn.get(e.pointerId);if(!q)return;dn.delete(e.pointerId);up(q.b);const b=q.b.isConnected?q.b:q.b.id&&$(q.b.id);if(!b||b.disabled||hypot(e.clientX-q.x,e.clientY-q.y)>60||far(b,e.clientX,e.clientY)>24)return;const h=document.elementFromPoint(e.clientX,e.clientY);if(h&&!b.contains(h)&&h.closest('.o')!=b.closest('.o'))return;sent.push({t:performance.now(),x:e.clientX,y:e.clientY});b.click()},true);
- addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const n=performance.now();sent=sent.filter(q=>n-q.t<800);if(sent.some(q=>hypot(e.clientX-q.x,e.clientY-q.y)<30)){e.stopImmediatePropagation();e.preventDefault();audio()}},true)}
+ addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const n=performance.now();sent=sent.filter(q=>n-q.t<800);if(sent.some(q=>hypot(e.clientX-q.x,e.clientY-q.y)<30)){e.stopImmediatePropagation();e.preventDefault();audio()}},true);
+ /* 오래 눌러도 화면이 확대되지 않게 한다. 아이폰은 톡 친 뒤 바로 다시 눌러 가만히 있으면 돋보기를 띄우는데, 이것은 css(user-select)로 막히지 않고 touchstart를 막아야만 사라진다.
+    조종하는 화면과 끌어서 돌리는 미리 보기는 늘 막고, 다른 곳은 같은 자리를 이어서 두 번째 누를 때만 막는다(목록 밀기와 소리 켜기는 그대로). pointer 신호는 막아도 그대로 온다 */
+ let last=null;const held=new Map,play=t=>t==cv||t==document.body||t==document.documentElement||t.id=='gv'||t.id=='wv',opt={passive:false,capture:true};
+ addEventListener('touchstart',e=>{const n=performance.now(),t=e.target;if(t.closest?.('input'))return;for(const c of e.changedTouches){const q=last;last={t:n,x:c.clientX,y:c.clientY};
+  if(e.cancelable&&(play(t)||q&&n-q.t<600&&hypot(c.clientX-q.x,c.clientY-q.y)<60)){e.preventDefault();held.set(c.identifier,last)}}},opt);
+ addEventListener('touchmove',e=>{for(const c of e.changedTouches){const q=held.get(c.identifier);if(q&&hypot(c.clientX-q.x,c.clientY-q.y)>12)q.far=1;if(last&&hypot(c.clientX-last.x,c.clientY-last.y)>12)last=null}},{passive:true,capture:true});
+ addEventListener('touchcancel',e=>{last=null;for(const c of e.changedTouches)held.delete(c.identifier)},true);
+ // touchstart를 막으면 브라우저의 click이 오지 않는다. 버튼은 위에서 이미 눌렀으니, 버튼이 아닌 곳만 대신 보낸다
+ addEventListener('touchend',e=>{for(const c of e.changedTouches){const q=held.get(c.identifier),n=performance.now();held.delete(c.identifier);if(!q)continue;audio();const t=e.target;if(q.far||n-q.t>500||btn(t)||!t.isConnected||sent.some(k=>n-k.t<800&&hypot(c.clientX-k.x,c.clientY-k.y)<30))continue;
+  t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:c.clientX,clientY:c.clientY}))}},true);
+ // 두 손가락 확대(아이폰)와 길게 누르면 뜨는 그림 메뉴(갤럭시)
+ for(const t of['gesturestart','gesturechange'])addEventListener(t,e=>e.preventDefault(),opt);
+ addEventListener('contextmenu',e=>{if(e.pointerType!='mouse'&&!e.target.closest?.('input'))e.preventDefault()},true)}
 
 // 흰 테두리(지금 고른 버튼 표시)는 키보드를 쓸 때만 보인다
 addEventListener('pointerdown',()=>document.body.classList.add('tap'),true);addEventListener('keydown',()=>document.body.classList.remove('tap'),true);
