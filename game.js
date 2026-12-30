@@ -36,7 +36,15 @@ const pic=(n,again)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerr
 /* 불러오기는 네 걸음이다. 첫 화면 그림(title.js) → 지금 하던 장과 기체에 필요한 그림(now) → 효과음 → 나머지(rest).
    첫 화면은 첫 걸음만 끝나면 바로 뜨고, 나머지는 노는 동안 뒤에서 받는다. LD.st는 0 받는 중, 1 마을과 하던 장을 할 수 있음, 2 모두 받음.
    아직 안 온 그림이 필요한 곳(메뉴, 다른 장, 게임장)은 LOAD.need(하려던 일)로 감싼다. 다 받았으면 바로 하고, 아니면 잠깐 기다렸다가 저절로 이어서 한다 */
-const LOAD=(()=>{let st=0,n=0,m=1,f=null;const e=$('lw'),pct=()=>{const p=Math.round(n/m*100);e.querySelector('b').textContent=`그림을 가져오는 중 ${p}%`;e.querySelector('u').style.width=p+'%'},hide=()=>{f=null;e.classList.remove('on')};
+/* 하던 화면으로 돌아오기: 휴대폰은 창을 내려 두면 게임을 지웠다가 처음부터 다시 연다. 새 게임이 올라와도 다시 열린다(index.html).
+   있던 화면을 따로 적어 두고(sidae1p), 30분 안에 다시 열리면 첫 화면을 건너뛰고 그 화면을 연다. 새 게임 때문에 다시 열린 것이면 up이 1이다.
+   켤 때 적은 것을 바로 지운다. 어떤 화면이 열리다가 멈추더라도 다음에는 첫 화면부터 열리게 하려는 것이다 */
+const BK=(()=>{const K='sidae1p';let on=null,up=0,was='';try{on=JSON.parse(localStorage.getItem(K));localStorage.removeItem(K);up=+sessionStorage.wup||0;sessionStorage.removeItem('wup')}catch{}
+ const ago=Date.now()-on?.at;if(!on?.k||!(ago>=0&&ago<18e5))on=null;
+ return{get on(){return on},get up(){return up},done(){on=null},
+  // o 있는 화면. 없으면(첫 화면) 지운다. 같은 화면이면 1분에 한 번만 다시 적는다. now는 떠나는 순간이라 꼭 적는다
+  put(o,now){const s=JSON.stringify(o)+(now?Date.now():Math.floor(Date.now()/6e4));if(s==was)return;was=s;try{o?localStorage.setItem(K,JSON.stringify({...o,at:Date.now()})):localStorage.removeItem(K)}catch{}}}})();
+const LOAD=(()=>{let st=0,n=0,m=1,f=null;const e=$('lw'),pct=()=>{const p=Math.round(n/m*100);e.querySelector('b').textContent=`그림을 가져오는 중 ${p}%`;e.querySelector('u').style.width=p+'%';if(BK.on&&$('lt'))$('lt').textContent=`${BK.up?'새 게임으로 바꾸는 중':'불러오는 중'} ${p}%`},hide=()=>{f=null;e.classList.remove('on')};
  e.onclick=hide; // 기다리기 싫으면 눌러서 그만둔다
  return{get st(){return st},all(a){n=0;m=a.length||1;pct();return Promise.all(a.map(p=>p.then(()=>{n++;pct()})))},at(k,g){if(st>=k)return g();f=[k,g];pct();e.classList.add('on')},need:g=>LOAD.at(2,g),drop(k){if(f&&f[0]==k)hide()},
   to(k){st=k;if(f&&f[0]<=k){const g=f[1];hide();g()}}}})();
@@ -779,8 +787,17 @@ const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){req
 function ready(){const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);AK.load(s.mg);gold+=WR.load(s.wr)||0;GC.load(s.gc);VL.load(s.vb);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();S='title';requestAnimationFrame(loop)}
 if(store.get().m)setMute(true);
+// 지금 있는 화면을 적는다(BK). 전투와 결과 화면은 홈으로 적는다. 싸우던 판은 홈에서 이어할지 묻는다(ask1)
+function whereNow(){if(BK.on)return BK.on;const on=i=>$(i).classList.contains('on'),c=NAV.cur,a=at?1:0;if(S=='load'||S=='title'||on('in')||on('ti'))return null;
+ if(on('ho'))return{k:'ho',n:HO.deep?1:0};if(on('mp'))return{k:'mp',c:ch,s:sel,d:df};
+ if(on('rc')&&$('rc').querySelector('#xl.r,#xg.r'))return{k:'ar'};if(on('sy'))return $('sy').querySelector('.sv,.sf')?{k:'st',c,a}:{k:'vl'};
+ return['ug','wr','rc','cf','gc'].some(on)&&c.includes('.')?{k:'nv',c,a}:{k:'ho',n:0}}
+function comeBack(){const o=BK.on;BK.done();const[m,q]=(o.c+'').split('.');if((o.k=='nv'||o.k=='st'&&q)&&!NAV.SEC[m]?.t?.some(z=>z[0]==q))o.k='ho';if(ME.fresh())return title();if(o.k=='mp'&&openC(o.c)){setCh(o.c);if(open(o.s)){df=PL.DF[o.d]?o.d:0;return map(o.s)}}
+ if(!['ar','st','vl','nv'].includes(o.k)){home();if(o.n)HO.dive();return}
+ HO.open();LOAD.need(()=>{if(o.k=='vl')return VL.open();if(o.k=='ar')return X.open(home,'r');if(!o.a)place(0);if(o.k=='nv')return NAV.go(o.c);NAV.cur=o.c;NAV.stat()})}
+addEventListener('pagehide',()=>BK.put(whereNow(),1));document.addEventListener('visibilitychange',()=>{if(document.hidden)BK.put(whereNow(),1)});setInterval(()=>{if(!document.hidden&&!BK.on)BK.put(whereNow())},4e3);
 {const q=need(),fail=e=>{if(!LOAD.st)show('ld');throw e};let two;
- TI.load.then(()=>{intro();for(const n of['roar','big','fire'])getS(n);two=U.get(new Set([q.h,q.j]));return LOAD.all([...q.now.map(grab),...two])}).then(()=>{q.mine.forEach(s=>got[s]=1);ready();HO.draw();LOAD.to(1);
+ (BK.on?Promise.resolve():TI.load).then(()=>{if(!BK.on){intro();for(const n of['roar','big','fire'])getS(n)}two=U.get(new Set([q.h,q.j]));return LOAD.all([...q.now.map(grab),...two])}).then(()=>{q.mine.forEach(s=>got[s]=1);ready();HO.draw();LOAD.to(1);if(BK.on)comeBack();
   // 여기서부터는 노는 동안 뒤에서 받는다. 하던 장의 음악과 효과음이 먼저다
   voices();getS('home');getS(CI().bgm);return Promise.all([...SN.map(getS),LATER.shots(),LATER.perks(),LATER.zones()])}).then(()=>{getS(CI().bb);
   return LOAD.all([...queue(q.rest),...U.get([1,2,3]),...q.sets.filter(s=>!got[s]).map(s=>getSet(s)),LATER.water(),LATER.arcade()])}).then(()=>{tints();LOAD.to(2);if(HO.on())HO.draw()}).catch(fail)}
