@@ -142,6 +142,7 @@ def pack(U0,E0,T0,U1,E1,T1):
     T=np.zeros_like(T0);n0=round(2048*kb);T[:n0,:n0]=np.asarray(Image.fromarray(T0).resize((n0,n0),Image.LANCZOS));S=np.asarray(Image.fromarray(T1).resize((round(2048*k),)*2,Image.LANCZOS));U=U1.copy()
     for lo,m,F,x,y in out:
         d=(np.array([x,y])-lo)*G;U[np.unique(F)]=(U1[np.unique(F)]*2048*k+d)/2048;M=np.repeat(np.repeat(m,G,0),G,1);yy,xx=np.nonzero(M);sy=yy+int(lo[1])*G;sx=xx+int(lo[0])*G;q=(sy>=0)&(sx>=0)&(sy<len(S))&(sx<len(S));T[(yy+y*G)[q],(xx+x*G)[q]]=S[sy[q],sx[q]]
+    T=bleed(T,np.r_[U0*kb,U],np.r_[E0,E1+len(U0)]) # 조각 사이의 빈 틈도 가까운 조각의 색으로 채운다
     return U0*kb,U,T,(kb,k)
 # 처음 옷의 자르는 선. 가로 0~1440은 앞에서 왼쪽(+x)으로 도는 방향, 세로는 el의 위 끝에서 1도에 4칸(/tmp에서 mend.bake로 펴 본 그림의 자리)
 CUT={
@@ -208,6 +209,9 @@ if __name__=='__main__':
         if name=='ure_base': # 예전 목의 살을 새 목에 꼭 맞게 감싸고, 위 끝은 새 목 속으로 넣는다
             q=np.array([t[0],0,t[2]-50]);R_,C_,_=bake(V1,HU,F[(HC[F][:,:,0]>.35).all(1)&(V1[F][:,:,1]<236).all(1)],HT,q,(196,236),1);R_=np.where((R_>8)&(R_<36),R_,0);j=distance_transform_edt(R_==0,return_distances=False,return_indices=True);R_=gaussian_filter(R_[tuple(j)],(2,6),mode=('nearest','wrap'))
             d=BV-q;r_=np.hypot(d[:,0],d[:,2]);ph=(np.degrees(np.arctan2(d[:,0],d[:,2]))%360*2).astype(int)%720;yi=((236-BV[:,1])*1.6).astype(int).clip(0,len(R_)-1);w_=np.clip((BV[:,1]-190)/20,0,1);w_=w_*w_*(3-2*w_)*((BC[:,0]>.28)&(BC[:,0]>1.12*BC[:,1])&(BC[:,1]>1.02*BC[:,2])&(r_<44)&(BC[:,0]<1.8*BC[:,2])&(d[:,2]>-34));to=R_[yi,ph]+np.interp(BV[:,1],[209,217],[.9,-2.5]);BV=BV.copy();BV[:,[0,2]]*=1;k=1+w_*(to/np.maximum(r_,1)-1);BV[:,0]=q[0]+d[:,0]*k;BV[:,2]=q[2]+d[:,2]*k
+            dn=V1-q;rn=np.hypot(dn[:,0],dn[:,2]);kn=1-(M==1)*(HC[:,0]>HC[:,2]*1.1)*(HC[:,0]>.25)*(rn<44)*np.clip((211-V1[:,1])/9,0,1)*.3;V1[:,0]=q[0]+dn[:,0]*kn;V1[:,2]=q[2]+dn[:,2]*kn
+            n_=(M==1)&(HC[:,0]>.4)&(HC[:,0]>HC[:,2]*1.1)&(V1[:,2]>t[2]-40);cn=lambda y0,y1:np.median(HC[n_&(V1[:,1]>y0)&(V1[:,1]<y1)],axis=0);c_=cn(208,222);print('새 목의 살빛',c_.round(2),n_.sum())
+            k=shade(BU,BE,np.clip((BV[:,1]-178)/24,0,1)*((r_<44)&(d[:,2]>-14)&(BC[:,0]>BC[:,2]*1.12)&(BC[:,1]>BC[:,2]*1.04)&(BC[:,0]>BC[:,1]*1.08)),2.5);r_=BT/255.;sk=np.clip((r_[...,0]-r_[...,2]-.05)/.06,0,1)*np.clip((r_[...,1]/np.maximum(r_[...,2],.02)-1)/.08,0,1);k=np.clip(k*sk[...,None]*1.15,0,1);lu=r_.mean(2,keepdims=True)/max(1e-3,(r_.mean(2)*(k[...,0]>.5)).sum()/max(1,(k[...,0]>.5).sum()));BT=(np.clip(r_*(1-k)+c_*(.76+.2*lu)*k,0,1)*255).astype(np.uint8)
         if name=='ure_base':F=F[~((V1[:,1]<np.interp(abs(V1[:,0]-t[0]),[12,17],[205,219]))&(M==1)&(HC[:,0]>.3)&(HC[:,0]>HC[:,2]*1.1))[F].any(1)] # 새 목의 찢긴 아래 끝
         BU,U1,T,k=pack(BU,BE,BT,HU,F,HT)
         # 두 목 사이를 잇는 살색 기둥

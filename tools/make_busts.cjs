@@ -16,7 +16,7 @@ for(const n of list){const out=await p.evaluate(async([n,OF])=>{const[who,suit]=
  const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0);x.clearRect(0,0,W,H);
  // low 어깨가 드러나는 옷은 옷이 잘 보이게 조금 작고 높게 놓는다. 머리 가운데를 늘 같은 자리(가로 가운데, 위에서 TY)에 놓는다
  const e=o.v,q=[];for(let i=0;i<b.m.n;i++)if(b.m.P0[i*3+1]>hd[1]+20&&b.m.P0[i*3+1]<hd[1]+50&&Math.abs(b.m.P0[i*3]-hd[0])<45)q.push(e[i*12]*cos(P.a)+e[i*12+2]*sin(P.a));q.sort((a,b)=>a-b);const hx=q[q.length>>1]*S,z=1500,px=z/2/C.EXT;
- const dx=W/2-z/2-hx*px,dy=H*TY-z/2+(hd[1]+36-cy)*S*px;x.filter=n=='seorin_hero'?'brightness(1.32)':'brightness(1.1) saturate(1.04)';x.drawImage(c,dx,dy,z,z);x.filter='none';
+ const dx=W/2-z/2-hx*px,dy=H*TY-z/2+(hd[1]+36-cy)*S*px;x.filter='brightness(1.1) saturate(1.04)';x.drawImage(c,dx,dy,z,z);x.filter='none';
  // 처음 옷의 목둘레 손질: 하람은 목도리의 빈틈을 옆 천으로 메우고, 우레는 목과 가슴이 만나는 살을 고르게 편다
  if(n=='haram_base'){const p=document.createElement('canvas');p.width=p.height=130;const y=p.getContext('2d');y.filter='blur(5px)';y.beginPath();y.ellipse(65,65,50,36,-.75,0,7);y.fill();y.filter='none';y.globalCompositeOperation='source-in';y.drawImage(k,-(445-65),-(462-65));x.drawImage(p,508-65,393-65)}
  if(n=='ure_base'){const I=x.getImageData(360,335,240,140),a=I.data,w=240,h=140,N=w*h,M=new Float32Array(N),ch=[0,1,2].map(()=>new Float32Array(N));for(let i=0;i<N;i++){const r=a[i*4],g=a[i*4+1],b=a[i*4+2],u=(i%w-118)/112,v=((i/w|0)-72)/62;M[i]=u*u+v*v<1&&r>60&&r>b*1.18&&r>g*1.1&&g>b*1.02&&g<r*.93?1:0;for(let j=0;j<3;j++)ch[j][i]=a[i*4+j]*M[i]}

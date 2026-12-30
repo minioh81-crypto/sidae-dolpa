@@ -27,6 +27,13 @@ body[data-skin] #ug .mb{--b:none!important;position:relative;height:calc(var(--u
 #jp .go{--b:none!important;flex:none;margin-top:calc(var(--u)*14);width:calc(var(--u)*240);height:calc(var(--u)*48);font:700 calc(var(--u)*18)/1 var(--f);color:var(--ci)!important;text-shadow:0 1px 0 #fff8!important;background:var(--cta)!important;clip-path:polygon(calc(var(--u)*11) 0,calc(100% - var(--u)*11) 0,100% 50%,calc(100% - var(--u)*11) 100%,calc(var(--u)*11) 100%,0 50%)}
 #jp .lt{--b:none!important;flex:none;width:auto;height:calc(var(--u)*40);padding:0 1.2em;background:none!important;box-shadow:none!important;font:700 calc(var(--u)*13)/1 "Noto Sans KR",sans-serif;color:var(--dim)!important;text-shadow:none}
 body:has(#jp.on) #nb{display:none}
-#ug[data-t=j] .wh .pkn{display:none}#ug[data-t=j] .wh .pkd{top:calc(var(--u)*2)!important;bottom:auto!important;left:calc(var(--u)*2)!important;right:auto!important;width:auto!important;padding:0 .5em!important}
+#ug[data-t=j] .wh .pkn{display:none}#ug[data-t=j] .wh .pkd{top:calc(var(--u)*2)!important;bottom:auto!important;left:calc(var(--u)*2)!important;right:auto!important;width:calc(var(--u)*20)!important;padding:0!important;font-size:0!important;gap:0!important}#ug[data-t=j] .wh .pkd svg{width:calc(var(--u)*13);height:calc(var(--u)*13);margin:0}
 #ug .jd .go{width:calc(var(--u)*150)!important;white-space:nowrap}
 #jp>.im{animation:jin .3s ease-out}@keyframes jin{0%{opacity:0;transform:scale(1.07);filter:brightness(2)}}
+
+/* 프로필 얼굴 고르기: 승급한 모습이 기본 */
+#ug>.pf{order:1;display:flex;width:100%;align-items:center;justify-content:center;gap:calc(var(--u)*6);height:calc(var(--u)*29)}.pf span{margin-right:calc(var(--u)*4);font:700 .95em/1 var(--f);color:var(--lt)}
+body[data-skin] #ug .pf button{--b:none!important;position:relative;height:calc(var(--u)*26);padding:0 calc(var(--u)*10);border-radius:calc(var(--u)*4);font:700 .92em/1 var(--f);white-space:nowrap;color:var(--dim)!important;background:#0c0e15!important;box-shadow:0 0 0 1px var(--ce2)!important;text-shadow:none!important}.pf button::after{content:"";position:absolute;inset:calc(var(--u)*-7) 0}
+body[data-skin] #ug .pf button[aria-pressed=true]{color:var(--lt)!important;background:#2a2110!important;box-shadow:0 0 0 calc(var(--u)*1.5) var(--sel)!important}
+/* 이 줄이 있으면 작은 휴대폰에서도 한 화면에 들어오게 표를 조금 줄인다 */
+@media (min-aspect-ratio:1/2){.pf~.wh{margin-top:0!important}#ug[data-t=j] .pf~.wh button{height:calc(var(--u)*80)!important}.pf~.jr .rw{height:calc(var(--u)*42)}.pf~.jr .ch i{width:calc(var(--u)*35);height:calc(var(--u)*35)}.pf~.jr .m i{width:calc(var(--u)*16);height:calc(var(--u)*16);margin-bottom:calc(var(--u)*3)}.pf~.jr .m u,.pf~.jr .m b{font-size:.82em}.pf~.jr .ms{height:calc(var(--u)*44)}body[data-skin] #ug .pf~.jr .mb{height:calc(var(--u)*39)}}

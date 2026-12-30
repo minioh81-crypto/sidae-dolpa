@@ -159,7 +159,7 @@ let jw='',js=null,jb=0;                                       // jw 지금 보�
 const JI=k=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${JP[k]}"/></svg>`,JCOST=300;
 const jpic={},jim=n=>I[n]?.naturalWidth?I[n]:jpic[n]||(jpic[n]=Object.assign(new Image,{src:`img/${n}.webp`})),paintJob=(v,w,k,W,H)=>Promise.all(['e1','e2','sky1',JOB[w].cr].map(n=>{const i=jim(n);return i.complete?0:i.decode()})).then(()=>v.isConnected&&jobScene(v,w,k,jim,W,H)).catch(()=>{});
 function jobUI(){const w=g.who,j=job(w),n=jopen(w),J=JOB[w];if(jw!=w||!js){jw=w;jb=j[0]??0;const q=jwait(w),i=q<0?max(0,n-1):q;js=[i,j[i]??0]}if(js[0]>0&&j[0]!=null)jb=j[0];const M=js[0]=='m',R=JROW(w,jb),q=M?[]:R[js[0]][js[1]],i=js[0],lk=i>=n,cur=j[i]==js[1],no=j[0]==null&&i>0,p=j[i]==null||!pilot(w).jf?0:JCOST;
- return`${who2(k=>jwait(k)>=0?'<u></u>승급 가능':jname(k)||`${plv(k).l}레벨 견습`)}
+ return`${who2(k=>jwait(k)>=0?'<u></u>승급 가능':jname(k)||`${plv(k).l}레벨 견습`)}${j[0]==null?'':`<div class="pf"><span>프로필 얼굴</span>${['승급한 모습','입은 옷 모습'].map((t,z)=>`<button id="g-pf${z}" data-pf="${z}" aria-pressed="${z==(pilot(w).pf||0)}">${t}</button>`).join('')}</div>`}
  <div class="jr" style="--k:${J.k};--p:${n*25}%">${R.map((r,i)=>{const o=i<n,c=z=>`<button class="ch ${o&&j[i]==z&&(!i||jb==j[0])?'on':''}" id="g-j${i}${z}" data-j="${i}${z}" aria-pressed="${js[0]==i&&js[1]==z}"><i>${JI(r[z][1])}</i><b>${r[z][2]}</b></button>`;return`<div class="rw ${o?'on':''} ${o&&j[i]==null?'wt':''}">${c(0)}<div class="m"><i><u>${GRADE[i+1][1]}</u></i><b>${GRADE[i+1][0]}</b></div>${c(1)}</div>`}).join('')}${mstrip(w,jb)}</div>
  ${M?mcard(w,jb):`<div class="cd jd"><canvas data-k="${q[0]}"></canvas><section><b>${q[2]}</b><p>${q[3]}</p><button class="go" id="g-jok" data-jok="1" ${cur&&!lk?'disabled':lk?WHY(`${plv(w).l}레벨이에요`,`${GRADE[i+1][1]}레벨이 되면 고를 수 있어요`):no?WHY('직업이 먼저예요','맨 윗줄에서 직업을 먼저 골라 주세요'):SHORT(g.gold,p)}>${lk?`${GRADE[i+1][1]}레벨에 열려요`:cur?'고른 기술':j[i]==null?'고르기':`바꾸기<i>${p?CO+num(p):'처음은 무료'}</i>`}</button></section></div>`}`}
 // 큰 기술(jobs.js의 JM): 5, 15, 30레벨에 저절로 배운다. mnow는 지금 주로 쓰는 것
@@ -196,6 +196,7 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.sk){const s=pilot(g.who).s;if(pts(g.who)>0&&(s[d.sk]||0)<SMAX(d.sk)){s[d.sk]=(s[d.sk]||0)+1;g.save();g.FX.power()}}
  else if(d.j){js=[+d.j[0],+d.j[1]];if(!js[0])jb=js[1]}
  else if(d.m)js=['m',+d.m];
+ else if(d.pf){const p=pilot(g.who);if(+d.pf)p.pf=1;else delete p.pf;g.save()}
  else if(d.mok){pilot(g.who).m=js[1];g.save();g.FX.power()}
  else if(d.jok){if(jobSet(g.who,...js)&&jwait(g.who)>=0){draw();return promo(g.who,draw)}}
  else if(d.rs){pilot(g.who).s={a:0,b:0,c:0};g.save()}
