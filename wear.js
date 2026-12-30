@@ -48,8 +48,8 @@ const wearing=on=>on?.suit||on?.arm;
 const SI={};function suitIm(w,m,id){return id&&lazy(w+'_'+m+'_'+id)}const jobIm=(w,j)=>lazy(w+'_q'+j);function lazy(k){let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp${FV}`}return i.ok?i:undefined}
  
 // 얼굴 그림도 입은 의상을 따른다(tools/make_busts.cjs). dk 1이면 어두운 배경에 쓰는 테두리 빛이 있는 그림
-// 산 의상이 먼저 보이고, 처음 옷이면 고른 직업의 얼굴이 나온다
-const bust=(w,dk)=>{const s=wearing(data.p[w]),j=g.jf(w);faceIm(w);return s?w+'_p_'+s+(dk?'-dark':''):j!=null?w+'_q'+j:w+(dk?'-dark':'')},faceIm=w=>{const s=wearing(data.p[w]),j=g.jf(w);return(s?suitIm(w,'p',s+'-dark'):j!=null&&jobIm(w,j))||g.I[w+'-dark']};
+// 승급해서 고른 직업의 얼굴이 먼저다. 직업 탭에서 '입은 옷 모습'을 고르면(jf가 빈 값) 입은 의상을 따른다
+const bust=(w,dk)=>{const s=wearing(data.p[w]),j=g.jf(w);faceIm(w);return j!=null?w+'_q'+j:s?w+'_p_'+s+(dk?'-dark':''):w+(dk?'-dark':'')},faceIm=w=>{const s=wearing(data.p[w]),j=g.jf(w);return(j!=null?jobIm(w,j):s&&suitIm(w,'p',s+'-dark'))||g.I[w+'-dark']};
 /* ========== 용 장비 ========== 단위: 용 너비의 절반이 1. f 머리(0)에서 꼬리(1), A 등 가운데(0)에서 옆구리(±PI/2) */
 const ST=rgb('#aebccb'),DK=rgb('#59636f'),GD=rgb('#e2a548'),RD=rgb('#c8242c'),LE=rgb('#7a4524'),
 // 등 가시 위로 지나가게 가운데를 볼록하게 한다
@@ -89,10 +89,10 @@ const DRAW={
  // 안장: 등을 감싸는 방패꼴 담요, 그 위에 앞뒤가 솟은 앉는 자리
  sad(b,id,sf){const m=id=='s2'?ST:GD,z=b.rs?.8:1,y0=b.Yf(sf),hi=id=='s1'?0:.008,NU=18,NV=22,XM=b.sl?max(.135,min(.158,b.at(sf).r*1.1)):1;
   const cl=b.drape((u,s)=>[y0+lerp(.17,-.17,u)*z,lerp(-1.3,1.3,s)],u=>.009+.014*sm(.72,.9,u)+.008*sm(.75,.9,1-u),UB(id,0,.75),4,NU,NV,{xm:XM,sm:7,dl:2});
-  const cr=s=>1-Math.pow(abs(2*s-1),4),top=(u,s)=>.004+z*(.013+(.042+hi)*exp(-(((u-.88)/.13)**2))+(.026+hi)*exp(-(((u-.1)/.1)**2)))*cr(s)*sm(0,.09,min(u,1-u)+.02);
+  const cr=s=>1-Math.pow(abs(2*s-1),4),top=(u,s)=>.004+z*(.013+(.014+hi*.5)*exp(-(((u-.88)/.13)**2))+(.026+hi)*exp(-(((u-.1)/.1)**2)))*cr(s)*sm(0,.09,min(u,1-u)+.02);
   const q=b.drape((u,s)=>[y0+lerp(.085,-.085,u)*z,lerp(-1,1,s)*(.5+.26*sm(.1,.8,u))],top,UB(id,.76,.995),4,NU,NV,{on:(y,A)=>cl.r((.17-(y-y0)/z)/.34,(A+1.3)/2.6)});
-  for(const[i,r]of[[NU-2,.0095]])b.cone(Array.from({length:NV+1},(_,j)=>q(i,j)),Array.from({length:NV+1},(_,j)=>r*z*(.5+.5*sin(j/NV*PI))),[m],3,8);
-  const p=q(2,NV/2);b.ball([p[0],p[1],p[2]+.004*z],.0145*z,m);if(id!='s1')for(const s of[-1,1])b.ball(q(NU-2,NV/2+s*8),.0125*z,m)},
+  for(const[i,r]of[[NU-2,.006]])b.cone(Array.from({length:NV+1},(_,j)=>q(i,j)),Array.from({length:NV+1},(_,j)=>r*z*(.5+.5*sin(j/NV*PI))),[m],3,8);
+  const p=q(2,NV/2);b.ball([p[0],p[1],p[2]+.004*z],.0145*z,m);if(id!='s1')for(const s of[-1,1])b.ball(q(NU-2,NV/2+s*9),.009*z,m)},
  // 투구: 콧등에서 뿔 사이까지 덮는 판. 눈과 뿔은 비워 둔다. hd 3D 모형이 아닐 때의 머리 자리, HB 용마다 눈썹뼈의 자리
  helm(b,id,sf,hd,k){const sy=b.sl&&b.sy,[n,br,en]=sy?HB[k].map(sy):[.12,.62,1.15].map(q=>b.Yf(hd*q)),w=1.25,XM=b.sl?.12:1,ys=u=>u<.57?lerp(n,br,u/.57):lerp(br,en,(u-.57)/.43);
   const q=b.drape((u,s)=>[ys(u),lerp(-w,w,s)*(1.75-.6*sm(.1,.5,u))],(u,s)=>id=='h0'?.005:.006+.006*exp(-(((s-.5)/.06)**2)),UB(id),4,20,20,{xm:XM,sm:id=='h0'?1:2});if(id=='h0')return;
@@ -141,7 +141,7 @@ for(const w of['haram','ara','seorin','ure'])M3[w+'_base']=1;
 // 갑옷: 모형은 그 의상 것을 함께 쓰고 겉그림만 다르다
 for(const w of['haram','ara','seorin','ure'])for(const s in BODYOF)M3[w+'_'+s]=w+'_'+BODYOF[s];
 // 휴대폰 메모리를 아끼려고 마지막에 쓴 세 벌만 들고 있는다
-function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d?v=6`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp?v=6`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(2)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
+function modelOf(k){if(!M3[k])return null;const d=MD[k]=MD[k]||{};d.at=performance.now();if(!d.on){d.on=1;const i=new Image;Promise.all([fetch(`img/${M3[k]==1?k:M3[k]}.m3d?v=7`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)),new Promise((y,n)=>{i.onload=y;i.onerror=n;i.src=`img/${k}_m.webp?v=7`})]).then(([a])=>{d.b=BODY.model(a,i);const L=Object.keys(MD).filter(j=>MD[j].b&&j!=k).sort((a,b)=>MD[b].at-MD[a].at);for(const j of L.slice(2)){Craft3D.free(MD[j].b);delete MD[j]}}).catch(()=>setTimeout(()=>d.on=0,8000))}return d.b||null}
 // 망토 그림: 왼쪽은 바깥 면, 오른쪽은 어두운 안쪽 면
 const CP={};function capeOf3(id){const i=gim(id);if(!i?.naturalWidth)return null;return CP[id]??={tw:1024,th:512,tex:g.cvs(1024,512,x=>{x.imageSmoothingQuality='high';x.drawImage(i,0,0,512,512);x.drawImage(i,512,0,512,512);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(10,4,12,.5)';x.fillRect(512,0,512,512)},1)}}
 // 갑옷이나 처음 옷에 망토를 걸친 몸. 마지막 두 벌을 기억한다
