@@ -264,6 +264,7 @@ let press=null,denied=0;const deny=(k,x)=>{const n=performance.now();if(n-denied
 const side=x=>x<W/3?-1:x>W*2/3?1:0;
 // 게임 화면 밖의 빈 띠에서도 조종할 수 있게 화면 전체에서 받는다
 addEventListener('pointerdown',e=>{if(e.target!=cv&&e.target!=document.body&&e.target!=document.documentElement)return;e.preventDefault();audio();if(S=='play'){if(P.stun>0)mash=e.timeStamp;SK.shake()}if(S=='board'){if(GR.bt>.25)boardEnd();return}const[x,y]=pt(e);
+ if(S=='play'&&PL.tapRe(x,y))return vib(12);
  if(S=='play'){const b=btnX();for(const k of AK.m?.quiet?['d']:['u','d'])if(abs(x-b[k])<47&&abs(y-594)<48){press={k,t:performance.now()};const ok=k=='u'?ult():dodge();if(!ok)deny(k,b[k]);return}}
  const q={id:e.pointerId,x,y,x0:x,y0:y,t:e.timeStamp,far:0,two:!!drag,no:e.timeStamp-mash<400};ptrs.set(q.id,q);try{e.target.setPointerCapture(e.pointerId)}catch{}if(!steer())return;if(!drag)drag=q;
  if(lastTap&&!q.no&&!q.two&&e.timeStamp-lastTap.t<360&&hypot(x-lastTap.x,y-lastTap.y)<70){dodge(side(x));q.no=true}lastTap=null});
@@ -539,6 +540,7 @@ Object.assign(DEF,PL.RS.DEF);Object.assign(C2.AI,PL.RS.AI);
 let EP=null;
 
 /* ========== 임무, 업적, 도감 (extras.js) ========== */
+GX.wpn=e=>PL.weapon(e);
 const X=EXTRAS({egg:()=>PL.BY,get vil(){return VL},mini:()=>AK,play:k=>mgStart(k),lvNow:()=>GR.plv(who).l,whoName:()=>NM[who],pop:o=>PL.pop(o),mids:Object.entries(SB.B).filter(q=>q[1].m).map(([k,b])=>[k,b.n,+k[1],b.m]),show:id=>show(id),btn(){audio();FX.btn()},get gold(){return gold},pay(n){gold+=n;save();FX.power()},star:()=>[stars,stars2,stars3].reduce((a,o)=>a+Object.values(o).reduce((p,q)=>p+q,0),0),toast:(a,b)=>PL.toast(a,b),save,due:()=>PL.due(),claim:()=>PL.claim(),attUI:()=>PL.attUI(),day:()=>PL.data.at.n,hstar:()=>PL.hstar(),wave:()=>PL.data.ed.w,lvl:()=>max(...HK.map(k=>GR.plv(k).l)),four:()=>min(...HK.map(k=>GR.plv(k).l)),fleet:()=>Object.values(CR).filter(q=>q.un()).length,hon:()=>HN,baby:()=>PL.bcount(),craft:()=>Object.values(CR).filter(q=>q.un()).length,name:(n,c)=>bossName(n,c),run:rematch,arena:()=>HO.spot(5),place:()=>HO.spot(2),tale:(c,n)=>tale(c,n),stage:(c,n)=>stgs(c)[n].n,ending:f=>EN.open(f),endless:()=>({on:edOpen(),...PL.data.ed}),edGo:()=>edMenu(),won:(c,n)=>stOf(c)[n]>0,boss:(c,n)=>stgs(c)[n].boss,pic:k=>SP[k]||(DEF[k]?.sb?SP[k]=SB.shot(k):I[{imugi:'bh'}[k]||k])});
 
 /* ========== 상점과 옷장 (wear.js) ========== */
@@ -629,7 +631,7 @@ NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.p
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;
 function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show(null);f()}
-function start(n,o,bd){if(LOAD.st<2&&[bossPic(ch,n),`n${ch}_${n}`].some(k=>IM.includes(k)&&!I[k]))return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at;if(o.x)put1(o.x)}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go,o?.x);if(o?.x)P.go={...GO.fresh(),...o.x.go};music(bgm(),1+N*.004,n%4*.25);if(o)mood([OPEN,.4]);else mood([SOFT,.3])};const tale=STORY[ch][n],run=()=>stN()[n]||o?go():n==1?talk(CI().LINES.intro,go):tale&&!df&&!told.has(ch+'-'+n)?(told.add(ch+'-'+n),talk({[who]:tale},go)):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
+function start(n,o,bd){if(LOAD.st<2&&[bossPic(ch,n),`n${ch}_${n}`].some(k=>IM.includes(k)&&!I[k]))return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.rr=o.rr||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at;if(o.x)put1(o.x)}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go,o?.x);if(o?.x)P.go={...GO.fresh(),...o.x.go};music(bgm(),1+N*.004,n%4*.25);if(o)mood([OPEN,.4]);else mood([SOFT,.3])};const tale=STORY[ch][n],run=()=>stN()[n]||o?go():n==1?talk(CI().LINES.intro,go):tale&&!df&&!told.has(ch+'-'+n)?(told.add(ch+'-'+n),talk({[who]:tale},go)):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
 // 보스전부터 바로 시작: bh 보스 체력 배수, bs 보스 공격 속도 배수
 let rem=0;                                              // 보스 재도전 단계(0이면 보통 출격)
 function rematch(c,n,l){df=0;if(c!=ch)setCh(c);sel=n;rem=l;const m=X.RM[l-1];bossRun(n,m.bh,m.bs)}
@@ -644,7 +646,7 @@ function end(h,p,b,f,k){const v=$('ev');v.hidden=!k;$('en').dataset.k=k||'';if(k
 const loseEnd=(...a)=>{end(...a,'l');YH.put();$('e5').hidden=false};
 $('e5').onclick=()=>{audio();FX.btn();S='map';NAV.go('craft.up',()=>{S='over';show('en')})};
 const coinN=()=>kit()?.cn||'금화';
-function lose(){LO.settle();S='over';flame(false);music(null);burst(P.x,P.y,90,40);snd('big',1);FX.lose();slow=.6;gold+=P.gold;save();if(!rem&&!AK.m)drop1();if(ed)return edLose();if(AK.m)return mgOver(false,1);const xg=rem?'':GR.xp(4+floor(8*min(1,wi/wv.length)));save();const re=cp&&{cp,...RB,kill:P.kill,hitN:P.hitN,score:P.score,pk:P.pk,go:P.go,xl:P.xl,xp:P.xp,sd:P.sd,rv:P.rv};setTimeout(()=>S=='over'&&loseEnd('쓰러졌다',`${stat([[coinN(),'+'+P.gold],['격파',floor(min(1,P.kill/tot)*100)+'%'],['나아간 길',floor(min(1,wi/wv.length)*100)+'%']])}${YH.box()}${xg.replace(/^<br>/,'')}`,re?(re.cp.b?'보스부터 다시':re.cp.m?'중간 보스부터 다시':re.cp.n+'구간부터 다시'):'다시 도전',()=>start(N,re)),1300)}
+function lose(){LO.settle();S='over';flame(false);music(null);burst(P.x,P.y,90,40);snd('big',1);FX.lose();slow=.6;gold+=P.gold;save();if(!rem&&!AK.m)drop1();if(ed)return edLose();if(AK.m)return mgOver(false,1);const xg=rem?'':GR.xp(4+floor(8*min(1,wi/wv.length)));save();const re=cp&&{cp,...RB,kill:P.kill,hitN:P.hitN,score:P.score,pk:P.pk,go:P.go,xl:P.xl,xp:P.xp,sd:P.sd,rv:P.rv,rr:P.rr};setTimeout(()=>S=='over'&&loseEnd('쓰러졌다',`${stat([[coinN(),'+'+P.gold],['격파',floor(min(1,P.kill/tot)*100)+'%'],['나아간 길',floor(min(1,wi/wv.length)*100)+'%']])}${YH.box()}${xg.replace(/^<br>/,'')}`,re?(re.cp.b?'보스부터 다시':re.cp.m?'중간 보스부터 다시':re.cp.n+'구간부터 다시'):'다시 도전',()=>start(N,re)),1300)}
 /* 끝없는 비행: 하늘을 하나 넘을 때마다 다음 장으로 이어진다. 쓰러지거나 나가면 기록을 남긴다 */
 const edOpen=()=>stars[3]>0;
 // 시작할 하늘: 1, 6, 11, 16... 가 본 곳까지. 뒤에서 시작하면 그만큼 능력을 미리 갖춘다(PL.ready)
@@ -653,14 +655,14 @@ function edMenu(s){S='map';music('home');const b=PL.data.ed,L=edL();edS=L.includ
  end('끝없는 비행',`세 시대의 하늘이 차례로 이어져요.<br>${b.w?`최고 기록 ${b.w}번째 하늘 · ${b.s.toLocaleString('en-US')}점`:'쓰러질 때까지 몇 번째 하늘을 넘을까요?'}<span class="edl" role="group" aria-label="시작할 하늘">${[...new Set([1,...L.slice(-3)])].map(q=>`<button data-es="${q}" aria-pressed="${q==edS}">${q}번째<small>${q>1?'능력 '+PL.free(q)+'개':'처음부터'}</small></button>`).join('')}</span><span class="edg">다음 선물 · <b>${nx}번째 하늘</b>을 넘으면<br>${PL.edText(PL.edGift(nx))}</span>`,edS>1?edS+'번째부터 출격':'출격',edStart)}
 $('ep').addEventListener('click',e=>{const b=e.target.closest('[data-es]');if(!b)return;audio();FX.btn();edMenu(+b.dataset.es);$('ep').querySelector(`[data-es="${edS}"]`)?.focus({preventScroll:true})});
 function edStart(){if(!ed)ec=ch;rem=0;df=0;ed=edS;edGo();if(edS>1){PL.ready(edS);P.lv=3;P.ult=50}}
-function edGo(k){EP=PL.plan(ed);setCh(EP.ch);N=EP.N;reset();if(k)for(const q of['hp','lv','ult','wp','sh','score','gold','kill','hitN','combo','pk','xp','xl','wq'])P[q]=k[q];P.sv=0;if(k)keep();if(Craft3D.ok)model(cr,rank);show(null);S='play';music(bgm(),1)}
+function edGo(k){EP=PL.plan(ed);setCh(EP.ch);N=EP.N;reset();if(k)for(const q of['hp','lv','ult','wp','sh','score','gold','kill','hitN','combo','pk','xp','xl','wq','rr'])P[q]=k[q];P.sv=0;if(k)keep();if(Craft3D.ok)model(cr,rank);show(null);S='play';music(bgm(),1)}
 function edNext(){PL.best(ed,P.score);X.check();P.gold+=8+ed*3;P.hp=min(HP(),P.hp+1);const q=PL.edPay(ed);if(q){P.gold+=q.g;GC.give(q.t);const e=q.e&&PL.BY.aim();if(e)PL.BY.give(e.k,q.e)}ed++;edGo(P);save();FX.win();if(q){FX.power();PL.toast(`${ed-1}번째 하늘 선물`,PL.edText(q))}fx.push({x:180,y:330,l:1.9,s:`시대 돌파! 하트 +1`})}
 // 쓰러졌을 때와 도중에 나갈 때 한 번만 정리하고 원래 장으로 돌아온다
 function edEnd(){const w=ed>edS?ed-1:0,sc=P?.score||0,nw=PL.best(w,sc);const m=max(0,ed-edS),xg=m?GR.xp(9*m)+PL.petXp(9*m):'';ed=0;setCh(ec);save();return{w,sc,nw,xg}}
 function edLose(){const g=P.gold;setTimeout(()=>{if(S!='over')return;const{w,sc,nw,xg}=edEnd();loseEnd(w?w+'번째 하늘까지':'여기까지',`${nw&&w?'새 기록이에요!':''}${stat([['점수',sc.toLocaleString('en-US')],[coinN(),'+'+g],['최고 기록',PL.data.ed.w+'번째']])}${YH.box()}${xg.replace('<br>','')}`,'다시 도전',edStart)},1300)}
 /* 싸우던 판 이어하기: 전화가 오거나 게임이 꺼져도 마지막 구간(끝없는 비행은 하늘)부터 이어 간다. 저장 칸 run.
    새 구간에 닿을 때마다 그때 모습(RK)을 적고, 이기거나 쓰러지거나 나가면 지운다. 미니 게임과 보스 재도전은 짧아서 적지 않는다 */
-const RK=['hp','lv','ult','wp','sh','gold','score','kill','hitN','combo','pk','xp','xl','wq','rv','sd','go'];
+const RK=['hp','lv','ult','wp','sh','gold','score','kill','hitN','combo','pk','xp','xl','wq','rv','sd','go','rr'];
 let asked=0;
 const drop1=()=>store.set({run:0}),put1=x=>{for(const k of RK)if(k in x)P[k]=x[k];P.sv=(P.sd||[]).length};
 function keep(){if(rem||AK.m||TR.on)return;const x={};for(const k of RK)x[k]=P[k];store.set({run:{who,cr,x,...ed?{ed,ec,es:edS}:{ch,N,df,cp,...RB}}})}
