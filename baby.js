@@ -151,4 +151,4 @@ function click(d){if(d.bb){sel=d.bb;ask='';if($('g-sc'))$('g-sc').scrollTop=0}el
  else if(d.bgo){g.hunt(...BB[d.bgo].at)}else return false;return true}
 // 함께 난 만큼 자란다. 자라면 결과 화면에 넣을 말을 돌려준다
 function xp(n){const k=baby();if(!k)return'';const a=blv(k).l;bb().x[k]+=n;const b=blv(k).l;return b>a?`<br>${BB[k].n} ${b}레벨!${b==4||b==8?' 몸이 커졌어요!':''}`:''}
-return{load,reset,tick,draw,near,drop,pick,aim,give,shard,check,hatch,ready,UI,paint,click,xp,bcount,BB,GD,frames,knock,get data(){return bb()}}};
+return{load,reset,tick,draw,near,drop,pick,aim,give,shard,check,hatch,ready,UI,paint,click,xp,bcount,baby,bpow,blv,BB,GD,frames,knock,get data(){return bb()}}};
