@@ -34,7 +34,7 @@
 .kc u{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*4);width:calc(var(--u)*16);height:calc(var(--u)*16);display:grid;place-items:center;font:700 .95em/1 var(--f);text-decoration:none;color:#10240a;background:var(--up);box-shadow:0 0 0 1px #000a}
 .kd>.kp{width:calc(var(--u)*56);box-shadow:0 0 0 1px var(--ce)}.kd.kz{grid-template-columns:auto 1fr}#ug .lv .pt{gap:.1em}#ug .lv .rs{height:calc(var(--u)*24)}
 /* 능력 칸은 남은 높이를 나눠 가진다(.kg의 flex). 그래서 어느 휴대폰에서나 맨 아래 설명까지 보인다. 화면 높이는 주소창, 안전 영역, 아래 메뉴에 따라 달라 @media로는 못 잰다: #ug 자체의 크기로 잰다 */
-#ug{container-type:size}#ug .lv{padding-block:calc(var(--u)*4)}.kz .ha{font-size:.8em;line-height:1.35}
+#ug{container-type:size}#ug .lv{padding-block:calc(var(--u)*4);min-height:calc(var(--u)*71)}.kz .ha{font-size:.8em;line-height:1.35}
 @container (min-aspect-ratio:360/630){#ug h3.kh{display:none}#ug[data-t=j] .wh.wh button{height:calc(var(--u)*76)!important}#ug[data-t=j] .wh.wh:not(:has(~.pf)) img{height:calc(var(--u)*32)}}
 #ug .kd{height:calc(var(--u)*78);order:3}#ug .sk.kd{padding-block:calc(var(--u)*4)!important}.kd .ha{padding:.3em 0 0;background:none}
 /* 기체가 일곱 대 이상이면 네 줄로 */
