@@ -32,9 +32,11 @@ function draw(){const c=g.era,m=HM[c],L=lvs(c),l=L[6],u=v=>`calc(var(--u)*${v})`
  const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(252);
  {const n=g.next();$('hgo').innerHTML=`${g.ch}장 출격<small>${n?`다음 ${g.ch}-${n} · 10곳 중 ${g.done(g.ch)}곳 돌파`:'10곳 모두 돌파!'}</small>`}$('hp').src=`img/${g.face(g.who)}.webp${FV}`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up()&&NAV.isOpen('craft.up'));$('rb').classList.toggle('nw',g.news()&&NAV.isOpen('log'));g.chip()}
 $('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.era&&!e.target.disabled){g.btn();g.need(()=>{const k=g.last(n,g.seen().c?.[n]);k?(g.take(k),open()):g.go(n);$('hh'+n)?.focus()})}};
-const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
-$('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
+const go=v=>{const c=$('ho').classList;nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
+$('tn').onclick=()=>{g.btn();go(1)};$('tv').onclick=()=>{g.btn();go(0)};
+// 아래 메뉴의 홈: 둥지에 있으면 마을로 나온다. 다른 메뉴에서 눌러도 둥지가 아니라 마을이 열린다
+const leave=()=>{if(nest)on()?go(0):nest=0};$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
 $('vu').onclick=()=>{g.btn();g.vil.open()};
 $('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,raise,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};
+return{open,draw,on,raise,leave,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};
