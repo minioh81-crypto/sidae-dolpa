@@ -89,7 +89,7 @@ function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(
  I('keep','화력 유지','m','#1fa87a',p(val.keep()),'','맞아도 무기 단계가 내려가지 않을 확률이에요',[part('b',val.keep())]),
  I('ult','필살기 충전','h',HEX.h,p(val.ult()-1),'','필살기가 이만큼 빨리 차요',[part('h',lv('h')*.04),duo('ult'),...wear('ult')]),
  I('dodge','회피 대기','w',HEX.w,`${N(max(B.min,cd),2)}초`,`${B.cd}초`,cd<B.min?`가장 짧은 ${B.min}초까지 줄었어요`:'회피한 뒤 다시 쓸 때까지 걸리는 시간이에요',[part('w',lv('w')*.02,m),duo('dodge',m),...wear('dodge',m)]),
- w=='ara'?I('shield','방패','arm','#5fa8d8',`${N(val.shield())}초`,'11초','막은 뒤 방패가 다시 차는 시간이에요',[skill('b',sk('b')*.06,m),duo('shield',m),q('suit','의상',sh,m),...CR[g.cr].set=='sera'?[q('match','의상 짝',sm?.1:0,m)]:[]])
+ w=='ara'?I('shield','방패 대기','arm','#5fa8d8',`${N(val.shield())}초`,'11초','막은 뒤 방패가 다시 차는 시간이에요',[skill('b',sk('b')*.06,m),duo('shield',m),q('suit','의상',sh,m),...CR[g.cr].set=='sera'?[q('match','의상 짝',sm?.1:0,m)]:[]])
   :I('shield','방패','arm','#5fa8d8',sm?'45초마다':sh?'1개':'없음','',sm?'방패를 두르고 출격하고, 깨져도 45초마다 다시 차요':sh?'방패를 두르고 출격해서 한 번 막아 줘요':'천상의 세라핌 의상을 입으면 생겨요',[q('suit','의상',sh?1:0,c('개')),...CR[g.cr].set=='sera'?[['match','의상 짝',sm?'다시 차요':'없음',sm]]:[]]),
  ...own4[w](),
  I('pet','새끼 용 힘','e','#8ac86a',pb?`${N(pw*100)}%`:'없음','',pb?'새끼 용이 내 공격력의 이만큼으로 함께 싸워요':'함께 나는 새끼 용이 없어요',[q('pet',pb?`${Y.BB[pb].n} ${Y.blv(pb).l}레벨`:'새끼 용',pw0),skill('f',pw-pw0)]),
