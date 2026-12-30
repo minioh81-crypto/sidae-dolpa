@@ -56,6 +56,8 @@ for(const[,l]of BOOK)for(const q of l)if(['imugi','fort','abyss'].includes(q[0])
 g.mids.forEach(([k,n,c,i])=>BOOK[c-1][1].push([k,n,`${c}-${i} 중간 보스. ${BOSSKIT.TIPS[k]} ${LOOT.TEXT}`,1]));
 
 /* ========== 화면 ========== */
+// 도감과 재도전의 작은 그림. 처음 그릴 때 오래 걸려서(보스 그림을 푼다) 화면이 뜬 뒤에 하나씩 채우고, 한 번 그린 것은 다시 쓴다
+const TH={},soon=k=>{const v=document.createElement('canvas'),put=()=>v.getContext('2d').drawImage(TH[k],0,0);v.width=v.height=150;if(TH[k])put();else SOON(()=>{if(!v.isConnected)return;if(!TH[k]){const i=g.pic(k),o=thumb(k);if(!i||!(i.naturalWidth||i.width))return;TH[k]=o}put()});return v};
 const thumb=k=>{const v=document.createElement('canvas');v.width=v.height=150;const i=g.pic(k),w=i&&(i.naturalWidth||i.width),y=i&&(i.naturalHeight||i.height);if(w){const z=140/max(w,y);v.getContext('2d').drawImage(i,75-w*z/2,75-y*z/2,w*z,y*z)}return v};
 let tab='q',back=null;
 // 한눈에 보기(#xg, tidy.css): 위는 작은 칸, 아래는 고른 칸의 설명. V: 화면마다 고른 칸(a 업적 탭, -1이면 받을 것이 있는 탭, q 임무(0 오늘, 1 이번 주), b 도감 장, k 도감 적, r 게임장 탭, c 재도전 장, n 재도전 보스)
@@ -89,14 +91,14 @@ const claimAcc=f=>ACH.reduce((a,q)=>{const v=have(q[0]);return a+q[3].reduce((s,
 // 도감: 장마다 한 화면
 function bookUI(L){const nav=tabs('b',[...BOOK.map(([h,q],i)=>[i,h.slice(0,2),`${q.filter(x=>D.cdx[x[0]]).length}/${q.length}`]),[3,'이야기']],V.b);if(V.b==3)return taleUI(L,nav);const a=BOOK[V.b][1],ok=x=>D.cdx[x[0]];if(!a.some(x=>x[0]==V.k))V.k=(a.find(ok)||a[0])[0];const[k,nm,d,boss]=a.find(x=>x[0]==V.k),c=D.cdx[k]||0;
  L.innerHTML=nav+`<div class="gg g6">${a.map(x=>`<button class="bc ${ok(x)?'':'no'} ${x[3]?'bs':''}" data-bk="${x[0]}" id="x-k${x[0]}" aria-pressed="${x[0]==k}" aria-label="${ok(x)?x[1]:'아직 만나지 못한 적'}"></button>`).join('')}</div><div class="cd gd bd ${c?'':'no'}"><section><b>${c?nm:'???'}${boss?'<em>보스</em>':''}</b><small>${c?d:boss?'아직 쓰러뜨리지 못한 보스예요.':'아직 만나지 못했어요.'}</small>${c?`<small><em>${num(c)}번 격파</em></small>`:''}</section></div>`;
- L.querySelectorAll('[data-bk]').forEach(b=>b.append(thumb(b.dataset.bk)));L.querySelector('.bd').prepend(thumb(k))}
+ L.querySelectorAll('[data-bk]').forEach(b=>b.append(soon(b.dataset.bk)));L.querySelector('.bd').prepend(soon(k))}
 // 이야기: 돌파한 스테이지의 대사를 다시 읽고, 엔딩을 다시 본다
 function taleUI(L,nav){const W=[1,2,3].flatMap(c=>Array.from({length:10},(_,i)=>[c,i+1])),ok=([c,n])=>g.won(c,n),fin=g.won(3,10);if(!V.s||!g.won(...V.s.split('-').map(Number)))V.s=(W.filter(ok)[0]||[1,1]).join('-');const[c,n]=V.s.split('-').map(Number);
  L.innerHTML=nav+`<div class="gg gs">${W.map(([a,b])=>`<button data-ts="${a}-${b}" id="x-s${a}${b}" aria-pressed="${V.s==a+'-'+b}" ${ok([a,b])?'':WHY(`${a}-${b}의 이야기예요`,'돌파하면 다시 볼 수 있어요')}>${a}-${b}</button>`).join('')}</div><div class="stl">${g.won(c,n)?`<h4>${c}-${n} ${g.stage(c,n)}</h4>${g.tale(c,n).map(([f,k,s])=>`<div><img src="img/${f}" alt=""><p><b>${k}</b>${s}</p></div>`).join('')}`:'<p>스테이지를 돌파하면 이야기를 다시 볼 수 있어요.</p>'}</div><button class="go edb" data-fin="1" id="x-fin" ${fin?'':WHY('엔딩이에요','3-10을 돌파하면 볼 수 있어요')}>엔딩 보기</button>`}
 // 보스 다시 도전: 장마다 열 칸, 아래에서 단계를 고른다
 function bossUI(L,nav){const ch=V.c+1,won=n=>g.won(ch,n),bt=(c,n)=>D.rm[c+'-'+n]||0;if(!V.n||!won(V.n)){V.n=0;for(let n=10;n;n--)if(won(n)&&(!V.n||bt(ch,n)<3))V.n=n}
  const n=V.n,id=ch+'-'+n,b=bt(ch,n);L.innerHTML=nav+tabs('c',[1,2,3].map(c=>{let w=0,t=0;for(let i=1;i<11;i++)if(g.won(c,i)){t+=3;w+=bt(c,i)}return[c-1,c+'장',t?`${w}/${t}`:'잠김']}),V.c)+`<div class="gg g5 gb">${Array.from({length:10},(_,i)=>i+1).map(i=>`<button class="bc ${won(i)?'':'no'}" ${won(i)?`data-bn="${i}"`:WHY(`${ch}-${i}을 먼저 돌파해 주세요`,'아직 만나지 못한 보스예요')} id="x-n${i}" aria-pressed="${i==n}" data-n="${i}" aria-label="${ch}-${i} ${won(i)?g.name(i,ch):'잠김'}"><b>${ch}-${i}</b><span>${[0,1,2].map(j=>`<i class="${j<bt(ch,i)?'f'+j:''}"></i>`).join('')}</span></button>`).join('')}</div>`+(n?`<div class="cd gd bd rb"><section><b>${id} ${g.name(n,ch)}</b><small>${BOSSKIT.TIPS[g.boss(ch,n)]||'이긴 단계는 금빛으로 표시돼요.'}</small></section><p>${RM.map((m,i)=>`<button class="go ${i<b?'ok':''}" data-run="${ch},${n},${i+1}" ${i>b?WHY(`${RM[i-1].n}을 먼저 이겨 주세요`,'아직 잠겨 있어요'):''}>${m.n}<i>${CO}${i<b?m.p:m.f}</i></button>`).join('')}</p></div>`:'<div class="cd gd"><section><b>아직 비어 있어요</b><small>스테이지를 돌파하면 그 보스와 다시 싸울 수 있어요.</small></section></div>');
- L.querySelectorAll('[data-n]').forEach(e=>e.prepend(thumb(g.boss(ch,+e.dataset.n))));if(n)L.querySelector('.bd').prepend(thumb(g.boss(ch,n)))}
+ L.querySelectorAll('[data-n]').forEach(e=>e.prepend(soon(g.boss(ch,+e.dataset.n))));if(n)L.querySelector('.bd').prepend(soon(g.boss(ch,n)))}
 function draw(){const l=list(),gr=tab=='a'||tab=='b'||tab=='r'&&V.r=='b',nav=tab=='r'?tabs('r',[['m','미니 게임'],['b','보스 다시 도전']],V.r):tab=='q'?tabs('q',[[0,'오늘','',pend('q').length],[1,'이번 주',`${l.wa.v}/4`,pend('w').length]],V.q):'';
  $('rc').innerHTML=`${tab=='r'?BAR(g.arena(),num(g.gold)):HEAD('log.'+tab,num(g.gold))}${gr?`<section id="xg" class="${tab}"></section>`:nav+`<section id="xl" class="${tab}" tabindex="0"></section>`}`;
  if(gr){const L=$('xg');tab=='a'?L.innerHTML=achUI(l):tab=='b'?bookUI(L):bossUI(L,nav);return}

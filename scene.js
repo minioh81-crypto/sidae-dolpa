@@ -137,7 +137,7 @@ function frame(dt){clock+=dt;cy+=dt;const b=$('ho').getBoundingClientRect(),z=mi
  (tw?town:[,sky1,sky2,sky3][ch])(bx,fx,dt);if(ch0&&tw)cheer(fx);dust(dt);if(g.C3.ok)craft(bx,fx);else if(!g.CR[g.cr].jet&&lie(g.cr)?.naturalWidth)lying(fx,lie(g.cr),g.cr,LS[tw][0],LS[tw][1],LS[tw][2],1);else{const k=g.cr,q=g.CR[k],i=g.I[k+g.art(g.rank,k)],s=pr(0,0,1.4),w=180;fx.drawImage(i,s.x-w/2,s.y-w*.6,w,w*i.naturalHeight/i.naturalWidth)}}
 // 1초에 30번만 그려 휴대폰을 아낀다. 한 번 그리는 데 오래 걸리는(cost) 휴대폰에서는 더 드물게 그려 버튼을 받을 틈을 남긴다
 let cost=0;
-function loop(n){if(!g.on()){run=false;return}raf=requestAnimationFrame(loop);if(n-T<Math.max(30,min(160,cost*2.5)))return;const dt=min(.16,(n-T)/1000);T=n;const q=performance.now();frame(dt);cost+=(performance.now()-q-cost)*.2}
+function loop(n){if(!g.on()){run=false;return}raf=requestAnimationFrame(loop);if(HUSH()||n-T<Math.max(30,min(160,cost*2.5)))return;const dt=min(.16,(n-T)/1000);T=n;const q=performance.now();frame(dt);cost+=(performance.now()-q-cost)*.2}
 const img=(id,src)=>{const e=$(id);if(e.dataset.s==src)return;e.dataset.s=src;e.style.backgroundImage='none';if(!src)return;const i=new Image;i.onload=()=>{if(e.dataset.s==src)e.style.backgroundImage=`url(${src})`};i.src=src};
 /* 마을 그림: 가장 낮은 단계의 그림을 깔고, 더 높은 건물은 그 단계의 그림에서 건물 자리(vmask<장>)만 가져와 겹친다. 하늘이 비는 1장도 맞게, 자리만큼 지운 뒤 더한다 */
 const PIC={},pic=s=>PIC[s]||(PIC[s]=new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>{delete PIC[s];x()};i.src=`img/${s}.webp`}));
@@ -147,7 +147,7 @@ function paint(c,lv){const e=$('hsd'),k=c+':'+lv;if(tk==k)return;const same=tk[0
   if(m){const[q,x]=mk();lv.forEach((l,i)=>{if(l==b)return;const M=z=>z.drawImage(m,180*i,0,180,320,0,0,W,H);x.globalCompositeOperation='copy';M(x);x.globalCompositeOperation='source-in';x.drawImage(I(l),0,0,W,H);o.globalCompositeOperation='destination-out';M(o);o.globalCompositeOperation='lighter';o.drawImage(q,0,0)})}
   if(same&&e.firstChild)v.className='nw';e.append(v);setTimeout(()=>{while(e.firstChild!=v&&v.parentNode==e)e.firstChild.remove()},v.className?1400:0)}).catch(()=>{if(tk==k){tk='';img('hsd',`img/town${c}${b}.webp`)}})}
 return{pr,cheer(x,y,w){ch0={x,y,w,t:clock}},
- set(c,l,t=0,lv){look(t);const id=c+t*3;if(id!=vw){vw=id;DU=[];jt=9;ch=c;bolt=null;cy=max(0,AT[id].rest-3);nb=clock+1.2;last={};$('hsz').style.opacity=0;$('hfr').style.opacity=1}img('hi',c==1?`img/${t?'town':'nest'}sky1.webp`:'');if(t)paint(c,lv);else{tk='';$('hsd').replaceChildren();img('hsd',`img/home${c}${l}.webp`)}img('hsz',c==1&&!t?`img/bolt${l}.webp`:'');img('hfr',c==1&&!t?`img/nest${l}.webp`:'')},
- start(){bc=$('hsb');fc=$('hv');bx=bx||bc.getContext('2d');fx=fx||fc.getContext('2d');if(!run){run=true;T=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}},
+ set(c,l,t=0,lv){look(t);const id=c+t*3;if(id!=vw){vw=id;T=performance.now();DU=[];jt=9;ch=c;bolt=null;cy=max(0,AT[id].rest-3);nb=clock+1.2;last={};$('hsz').style.opacity=0;$('hfr').style.opacity=1}img('hi',c==1?`img/${t?'town':'nest'}sky1.webp`:'');if(t)paint(c,lv);else{tk='';$('hsd').replaceChildren();img('hsd',`img/home${c}${l}.webp`)}img('hsz',c==1&&!t?`img/bolt${l}.webp`:'');img('hfr',c==1&&!t?`img/nest${l}.webp`:'')},
+ start(){bc=$('hsb');fc=$('hv');bx=bx||bc.getContext('2d');fx=fx||fc.getContext('2d');if(!run){run=true;T=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>raf=requestAnimationFrame(loop))}},
  // 시안 촬영과 점검용
  step(dt){run=false;cancelAnimationFrame(raf);bc=$('hsb');fc=$('hv');bx=bx||bc.getContext('2d');fx=fx||fc.getContext('2d');frame(dt)},seek(t){cy=t}}};
