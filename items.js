@@ -44,13 +44,13 @@ function base(){if(!pads.length||!ready())return;const t=now();for(const p of pa
 // 무기 빛과 그림, 이름은 총알 위에 그려 늘 잘 보인다
 function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k;
  c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=1;c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
- c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,.16+.06*sin(t*7));c.globalCompositeOperation='source-over';tx(NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,HUE[a]||'#fff2c8','center')}
+ c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,.16+.06*sin(t*7));c.globalCompositeOperation='source-over';const py=full()&&power(i.k);tx(py?'금화 +'+PAY:NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,py?'#ffd76a':HUE[a]||'#fff2c8','center')}
 function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,y=i.y+(n==1?1.4*sin(now()*1.6+i.x):0);if(y<-40-g.up)return;
  c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,r*1.7+2*sin(t*5),.4);c.globalCompositeOperation='source-over';
  c.globalAlpha=.6;c.fillStyle='#0b0d14';c.beginPath();c.arc(i.x,y,r-2,0,T);c.fill();
  c.strokeStyle=k;c.lineWidth=2.2;for(let j=0;j<3;j++){const a=t*1.2+j*T/3;c.globalAlpha=.95;c.beginPath();c.arc(i.x,y,r,a,a+1.35);c.stroke()}const u=t*.7%1;c.lineWidth=1.6;c.globalAlpha=.7*(1-u);c.beginPath();c.arc(i.x,y,r+u*24,0,T);c.stroke();
  if(i.hd>0){c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(i.x,y,r+5,-PI/2,-PI/2+T*min(1,i.hd/HOLD));c.stroke()}
- c.globalAlpha=1;sym(w,i.x,y,40+1.5*sin(t*5));tx(WP[w].n+(same&&g.P.lv<5?' 강화':''),cl(i.x,40,W-40),y+LY[n],12.5,same?'#8effd8':k,'center')}
+ c.globalAlpha=1;sym(w,i.x,y,40+1.5*sin(t*5));const py=same&&full();tx(py?'금화 +'+PAY:WP[w].n+(same?' 강화':''),cl(i.x,40,W-40),y+LY[n],12.5,py?'#ffd76a':same?'#8effd8':k,'center')}
 // 얻는 순간: 무기가 떠올라 기체로 빨려 든다. 보급지는 빈 채로 흘러간다
 let tk=[];const take=i=>{tk.push({w:weapon(i),x:i.x,y:i.y,t:0})};
 function takes(){const P=g.P;for(const p of pads)if(p.t<.8&&!p.i.dead){const u=p.t/.8,e=u*(2-u),k=G[WP[p.w].g];c.globalCompositeOperation='lighter';for(let j=0;j<7;j++){const v=max(0,e-j*.04),x=p.fx+(p.x-p.fx)*v,y=p.fy+(12-p.fy)*v;put(k,x,y,15-j*1.6,(1-j/7)*(1-u*u))}c.globalCompositeOperation='source-over'}
@@ -62,6 +62,10 @@ function tick(dt){const P=g.P,q=P.wp+P.lv;if(was&&was.wp==P.wp&&P.lv>was.lv){up=
  if(was?.wp!=P.wp||was?.lv!=P.lv)was={wp:P.wp,lv:P.lv};if(up&&(up.t+=dt)>1.1)up=null;for(const q of tk)q.t+=dt;tk=tk.filter(q=>q.t<.45);
  for(const p of pads){p.t+=dt;p.y+=flow()*dt;if(!p.i.dead){p.i.x=p.x;p.i.y=p.y}}pads=pads.filter(p=>p.y<g.H+90)}
 function over(){takes();if(!up)return;const P=g.P,q=up.t,a=min(1,(1.1-q)*3),z=30+22*max(0,1-q*5),x=cl(P.x,50,W-50),y=P.y-116-q*14;c.globalAlpha=a;c.drawImage(IC[up.w],x-z/2,y-z/2,z,z);const k=WP[up.w].k;for(let i=0;i<5;i++){c.globalAlpha=a;c.fillStyle='#0b0d12';c.fillRect(x-31+i*12.6,y+21,11.4,6);if(i<up.lv){c.fillStyle=i==up.lv-1&&q*8%1<.5&&q<.6?'#fff':k;c.fillRect(x-30+i*12.6,y+22,9.4,4)}}c.globalAlpha=1}
+
+/* ========== 다 강화한 뒤 ========== 화력이 5단계면 화력 상승과 지금 든 무기는 더 올릴 것이 없어서 금화 PAY를 준다. 이름표도 금화로 바뀐다 */
+const PAY=10,power=k=>(ART[k]||k)=='power',full=()=>g.P.lv>4;
+function pay(i){const P=g.P;P.gold+=PAY;g.FX.coin();for(let j=0;j<12;j++){const a=j*T/12;g.ps.push({x:i.x,y:i.y,vx:cos(a)*150,vy:sin(a)*150,l:.45,r:7,g:G.gold})}}
 
 /* ========== 번개 줄기 ========== o가 없으면 가는 줄기 하나(필살기, 특기, 새끼 용이 함께 쓴다).
  o: lv 강화 단계, from/to 움직이는 끝점(함수), l 남는 시간. 단계마다 줄기 수, 굵기, 곁가지, 바깥 빛이 달라진다 */
@@ -82,4 +86,4 @@ function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34
  if(!L.length){const o=(R()-.5)*50;L=[{x:P.x+o,y:-24}]}
  L.forEach((e,j)=>out.push(arcAt(0,0,0,0,{v:1,lv,l,j,from:j?pt(L[j-1]):muz(),to:pt(e)})));
  if(lv>3)for(const m of[-1,1])out.push(arcAt(0,0,0,0,{v:1,lv:lv-2,l,j:1,from:muz(m),to:pt(L[0])}));return out}
-return{NAME,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
+return{NAME,PAY,power,pay,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
