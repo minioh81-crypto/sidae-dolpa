@@ -54,7 +54,7 @@ const B={
  d7:{n:'중력 엔진',hp:6200,w:240,r:62,y:162,mv:'hold',g:G.vio,pt:['sig','well'],gp:[[0,0]],
   p:[{i:'stn',c:'#6a30e0',a:.6,w:222,sp:.4},{i:'s4',c:'#a050ff',a:.6,w:104,sp:-1.1},{i:'gem',w:42}]},
  d8:{n:'유령 기함',hp:7000,w:320,r:76,hw:128,hh:40,y:157,mv:'sway',g:G.wind,pt:['sig','divers'],gp:[[-90,20],[0,70],[90,20]],
-  p:[{i:'fort',c:'#60e0c0',a:.8,k:.25,w:318,sw:.02},...[-92,92].map(x=>({i:'s4',c:'#7dffd8',a:.7,w:58,x,y:4,sp:.9}))]},
+  p:[...[-1,1].map(m=>({i:'s2',c:'#4fd8c0',a:.7,k:.25,w:112,x:m*88,y:6,r:m*.12,sw:.03*m})),{i:'s3',c:'#58e0c4',a:.72,k:.2,w:150,y:-4,sw:.02},...[-92,92].map(x=>({i:'s4',c:'#7dffd8',a:.7,w:54,x,y:-22,sp:.9})),{i:'gem',c:'#a0fff0',a:.8,w:32,y:-22}]},
  d9:{n:'그림자 샛별',hp:7800,w:230,r:56,y:152,mv:'roam',g:G.vio,pt:['sig','mines'],gp:[[-46,30],[46,30]],
   p:[{i:'star5',c:'#50208a',a:.8,k:.55,w:226,r:PI,sw:.05},{i:'gem',c:'#d060ff',a:.8,w:28,y:4}]}};
 /* ========== 중간 보스 표 ==========  M[장]에 1~10 스테이지 순서로: [이름, 그림 조각, 움직임, 나머지]
@@ -130,8 +130,8 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;
  for(const h of hz){h.t+=dt;if(h.t<h.T)continue;if(!h.z){h.z=1;if(h.o){burst(h.x,h.y,h.r*1.15,14,G.f1);FX.boom(0);g.shake=max(g.shake,6)}else{h.hold>.3?snd('ult',.6,.9):FX.zap();g.flash=max(g.flash,.2);g.shake=max(g.shake,9)}}
   if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:abs(P.x-h.x)<h.w*.42&&P.y>(h.e?h.e.y+30:0))g.hurtP(h.o?'bomb':h.hold>.3?'line':'bolt');if(h.o||h.t>h.T+h.hold||h.e?.dead)h.dead=1}
  hz=hz.filter(h=>!h.dead)}
-function over(){for(const h of hz){const k=h.t/h.T;if(h.o){c.globalAlpha=.24+.2*k;c.fillStyle='#ff2a3a';c.beginPath();c.arc(h.x,h.y,h.r*min(1,k),0,T);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff5a5a';c.lineWidth=2.4;c.beginPath();c.arc(h.x,h.y,h.r,0,T);c.stroke();c.globalAlpha=1}
-  else if(k<1)lane(h.x,h.w);else{const y=h.e?(AV().ports(h.e).find(q=>q.k=='m')?.y??h.e.y+50):-10-g.up,w=h.w*.5*(1+.1*sin(g.t*60));c.globalCompositeOperation='lighter';for(const[q,s]of h.gold?[[1.7,'rgba(255,200,60,.3)'],[1,'rgba(255,230,120,.6)'],[.45,'#fff']]:[[1.7,'rgba(255,70,40,.3)'],[1,'rgba(255,140,90,.6)'],[.45,'#fff']]){c.globalAlpha=1;c.fillStyle=s;c.fillRect(h.x-w*q,y,w*2*q,H-y+10)}c.globalCompositeOperation='source-over'}}}
+function over(){for(const h of hz){const k=h.t/h.T;if(h.o)g.Z.warnC(c,h.x,h.y,h.r,k,'#ff2a3a');else if(k<1)lane(h.x,h.w);
+  else{const y=h.e?(AV().ports(h.e).find(q=>q.k=='m')?.y??h.e.y+50):-10-g.up;g.Z.ray(c,h.x,y,PI/2,H-y+100,h.w*.92,h.gold?'plasma':h.hold>.3?'flame':'bolt',h.gold?'#ffc83c':h.hold>.3?'#ff6a30':'#ffe25a');G.white&&put(G.white,h.x,y,h.w*.9,.7)}}c.globalAlpha=1}
 
 /* ========== 공격 ==========  (e 보스, h 분노했는지) => 다음 공격까지 쉬는 시간 */
 const later=(e,n,gap,f)=>{(e.q=e.q||[]).push({n,gap,k:0,i:0,f})};

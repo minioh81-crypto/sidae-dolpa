@@ -30,7 +30,7 @@ const PAD=330,SYM=110,WD=[132,100,128],ER=[25,20,20],LY=[58,62,46],PS=[];let SY=
 const altar=()=>AL=AL||mk(PAD,PAD,q=>{q.drawImage(I.supply,0,0);q.globalCompositeOperation='destination-in';const m=mk(PAD,PAD,z=>{const b=(x,y,r,k)=>{const f=z.createRadialGradient(x,y,r*k,x,y,r);f.addColorStop(0,'#000');f.addColorStop(1,'#0000');z.fillStyle=f;z.fillRect(0,0,PAD,PAD)};b(165,165,100,.7);for(let i=0;i<9;i++){const a=i*T/9+.3;b(165+cos(a)*70,165+sin(a)*70,34+i*5%3*7,.1)}});q.drawImage(m,0,0)});
 const flow=()=>[g.boss?92:58,g.boss?86:52,46][g.ch-1],now=()=>performance.now()/1000,ready=()=>I.supply.naturalWidth>=PAD*4;
 // 무기가 나오면 화면 위에서 보급지가 흘러 들어온다. 이미 있는 보급지와 겹치지 않게 자리를 고른다. 무기를 떨어뜨린 자리(x,y)에서 빛이 날아가 알려 준다
-function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;let x=cl(i.px??i.x,74,W-74),y=-62-g.up;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?84:W-84;if(near(x,y))y-=75}}
+function supply(i){const near=(x,y)=>pads.some(p=>Math.abs(p.y-y)<150&&Math.abs(p.x-x)<140);const fx=i.x,fy=i.y;const m=g.icy?112:74,e=g.icy?112:84;let x=cl(i.px??i.x,m,W-m),y=-62-g.up;for(let n=0;n<6&&near(x,y);n++){if(!near(W-x,y)&&Math.abs(W-2*x)>140)x=W-x;else{x=n%2?e:W-e;if(near(x,y))y-=75}}
  i.x=x;i.y=y;i.vx=0;i.vy=flow();i.t=1;const p={i,x,y,w:weapon(i),ch:g.ch,t:0,fx,fy};pads.push(p);return i}
 function sym(w,x,y,z){SY=SY||SHEET.filter(k=>WP[k]);const n=SY.indexOf(w);if(n<0||!ready())return c.drawImage(IC[w],x-z/2,y-z/2,z,z);c.drawImage(I.supply,n%12*SYM,PAD+floor(n/12)*SYM,SYM,SYM,x-z/2,y-z/2,z,z)}
 // 배경 바로 위에 그리는 부분(각 장의 backdrop이 부른다)

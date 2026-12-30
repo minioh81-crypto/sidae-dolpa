@@ -21,6 +21,13 @@ const shim=new Image,cell={};LATER.shots=()=>LATEPIC(shim,'img/shots.webp?v=1');
 const sprite=(l,q)=>{const k=l[1+q],key=l[0]+k;if(spr[key])return spr[key];if(!shim.naturalWidth)return none;const o=document.createElement('canvas'),S=132,z=S/44,n=cell[key];o.width=o.height=S;const c=o.getContext('2d'),im=o=>{o.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-14*z,S/2-14*z,28*z,28*z)};
  const gl=c.createRadialGradient(S/2,S/2,4,S/2,S/2,S/2);gl.addColorStop(0,k);gl.addColorStop(.45,k+'90');gl.addColorStop(1,k+'00');c.globalAlpha=.62;c.fillStyle=gl;c.fillRect(0,0,S,S);c.globalAlpha=1;
  c.shadowColor='#0c0408';c.shadowBlur=9;im(c);im(c);c.shadowColor=k;c.shadowBlur=5;im(c);return spr[key]=o};
+// 작은 적의 총알: 시대마다 모양이 다르다(1장 불덩이, 2장 포탄, 3장 플라스마). 빨강(bo)과 보라(bv)의 뜻, 맞는 크기는 어느 시대나 같다
+const ERA=[,['flame','#ff4020'],['shell','#ff9030'],['orb','#ff5040']],sm={};
+const smallPic=(ch,v)=>{const k=ch+v;if(sm[k])return sm[k];if(!shim.naturalWidth)return null;const S=108,z=S/36,o=document.createElement('canvas'),q=document.createElement('canvas'),l=ERA[ch],n=cell[l[0]+l[1]],col=v=='bv'?'#a83cff':'#ff2430',w=(ch==2?25:27)*z;o.width=o.height=q.width=q.height=S;
+ const x=q.getContext('2d'),c=o.getContext('2d');x.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-w/2-(ch==1?1.5*z:0),S/2-w/2,w,w);if(v=='bv'||ch==2){x.globalCompositeOperation='source-atop';x.globalAlpha=v=='bv'?.9:.45;x.globalCompositeOperation='color';x.fillStyle=col;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-w/2-(ch==1?1.5*z:0),S/2-w/2,w,w)}
+ const f=c.createRadialGradient(S/2,S/2,3,S/2,S/2,S/2);f.addColorStop(0,col);f.addColorStop(.5,col+'a0');f.addColorStop(1,col+'00');c.globalAlpha=.8;c.fillStyle=f;c.fillRect(0,0,S,S);c.globalAlpha=1;c.shadowColor='#0c0408';c.shadowBlur=8;c.drawImage(q,0,0);c.drawImage(q,0,0);c.shadowBlur=0;c.drawImage(q,0,0);
+ const h=c.createRadialGradient(S/2,S/2,0,S/2,S/2,4.6*z);h.addColorStop(0,'#fff');h.addColorStop(.4,'#ffffffd0');h.addColorStop(1,'#fff0');c.fillStyle=h;c.fillRect(0,0,S,S);return sm[k]=o};
+function small(c,b){const i=(b.g=='bo'||b.g=='bv')&&smallPic(g.ch,b.g);if(!i)return false;const s=34*max(1,b.r/5.5);c.globalAlpha=1;if(g.ch==3)c.drawImage(i,b.x-s/2,b.y-s/2,s,s);else{c.save();c.translate(b.x,b.y);c.rotate(atan2(b.vy,b.vx));c.drawImage(i,-s/2,-s/2,s,s);c.restore()}return true}
 /* ========== 진짜 물 ==========  img/water.webp(tools/make_water.py). wt jet 이어진 물줄기, orb 튀는 물방울 */
 const wim=new Image;LATER.water=()=>LATEPIC(wim,'img/water.webp?v=1');let spl=[],mst=null,wet=[],hn=0;
 wim.onload=()=>{mst=document.createElement('canvas');mst.width=mst.height=160;mst.getContext('2d').drawImage(wim,520,480,160,160,0,0,160,160)};
@@ -116,8 +123,8 @@ const SIG={
 /* ========== 위험한 자리 ==========  붉게 보인 뒤(T초) 터지고 hold초 머문다
  k: q 네모(x,y,w,h), c 원(r), r 뻗는 광선(a,w), o 퍼지는 고리(v 빠르기, gp 빈틈 폭, ga 빈틈 각), s 안전한 원 밖 모두
  vx,vy,va,vr 움직임, ef: ice fear 멈춤, slow 느려짐, rev 조종이 뒤집힘, blind 어두워짐, 없으면 피해 */
-let hz=[],fall=null;const COL={ice:'#7fd0ff',fear:'#b060ff',slow:'#70d870',rev:'#ff70d0',blind:'#8080a0'};
-const add=(k,o)=>{const h={k,t:0,T:1,hold:.3,w:44,vx:0,vy:0,va:0,vr:0,...o};hz.push(h);return h};
+let hz=[],fall=null;
+const add=(k,o)=>{const h={k,id:g.castBy,t:0,T:1,hold:.3,w:44,vx:0,vy:0,va:0,vr:0,...o};hz.push(h);return h};
 const V=(x,o)=>add('q',{x,y:(H-g.up)/2,w:50,h:H+40+g.up,...o}),L=(y,o)=>add('q',{x:W/2,y,w:W+40,h:46,...o}),C=(x,y,r,o)=>add('c',{x,y,r,...o}),B=(x,y,a,o)=>{if(y<0&&g.up&&sin(a)>.2){x-=cos(a)*g.up/sin(a);y-=g.up}return add('r',{x,y,a,...o})},O=(x,y,o)=>add('o',{x,y,v:300,gp:0,ga:0,hold:2.2,...o});
 const turn=(a,b)=>abs(atan2(sin(a-b),cos(a-b)));
 function inside(h,P){const x=P.x-h.x,y=P.y-h.y;
@@ -132,11 +139,7 @@ function status(dt){const P=g.P;for(const k of['slw','rvs','bld'])P[k]=P.ultT>0?
 function zones(dt){const P=g.P;for(const h of hz){h.t+=dt;if(h.b){h.x=h.b.x+(h.ox||0);h.y=h.b.y+(h.oy||0)}const on=h.t>=h.T&&!h.wo;if(h.tr&&h.t<h.T-.35){if(h.k=='r')h.a=atan2(P.y-h.y,P.x-h.x);else{h.x=P.x;h.y=P.y}}if(on||h.mv){h.x+=h.vx*dt;h.y+=h.vy*dt;h.a+=h.va*dt;if(h.r)h.r+=h.vr*dt;if(h.k=='s')for(const q of h.l){q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt}}
   if(!on)continue;if(!h.z){h.z=1;if(!h.qt){h.k=='c'?FX.boom(0):FX.zap();g.shake=max(g.shake,h.k=='c'?5:8)}}if((!h.ef||!h.hit)&&inside(h,P)){if(P.dodge<=0&&P.inv<=0)h.hit=1;affect(h.ef,h.pt==whirl)}}
  hz=hz.filter(h=>h.t<h.T+(h.wo?0:h.hold))}
-function drawZones(c){for(const h of hz){const u=h.t/h.T,on=u>=1,k=h.ef?COL[h.ef]:on?h.col||'#ffb060':'#ff3040',f=on?min(1,(h.T+h.hold-h.t)*8):1;if(h.pt){h.pt(c,h,u,on);continue}c.save();
- const shape=s=>{c.beginPath();if(h.k=='q')c.rect(h.x-h.w/2*s,h.y-h.h/2*(h.h>h.w?1:s),h.w*s,h.h*(h.h>h.w?1:s));else if(h.k=='c')c.arc(h.x,h.y,max(1,h.r*s),0,T);else if(h.k=='s'){c.rect(-30,-90-g.up,W+60,H+180+g.up);for(const q of h.l){c.moveTo(q.x+q.r,q.y);c.arc(q.x,q.y,q.r,0,T,true)}}};
- if(h.k=='r'){c.translate(h.x,h.y);c.rotate(h.a);if(on){c.globalCompositeOperation='lighter';for(const[q,a]of[[1,.4],[.6,.7],[.25,1]]){c.globalAlpha=a*f;c.fillStyle=q<.3?'#fff':k;c.fillRect(0,-h.w*q/2,1200,h.w*q)}}else{c.globalAlpha=.16+.2*u;c.fillStyle=k;c.fillRect(0,-h.w/2,1200,h.w);c.globalAlpha=.8;c.fillRect(0,-1.5,1200,3)}}
- else if(h.k=='o'){if(!on){c.globalAlpha=.8;c.strokeStyle=k;c.lineWidth=4;c.beginPath();c.arc(h.x,h.y,30+90*(1-u),0,T);c.stroke()}const a0=h.ga+h.gp,a1=h.ga-h.gp+T,r=on?(h.t-h.T)*h.v:60;if(on||h.gp)for(const[w,q]of on?[[17,.4],[6,1]]:[[3,.6]]){c.globalAlpha=q;c.strokeStyle=q==1?'#fff':k;c.lineWidth=w;c.beginPath();c.arc(h.x,h.y,r,a0,a1);c.stroke()}}
- else{shape(1);c.globalAlpha=on?.62*f:.13+.16*u;c.fillStyle=k;c.fill('evenodd');c.globalAlpha=on?f:.85;c.strokeStyle=on?'#fff':k;c.lineWidth=2.2;c.stroke();if(!on&&h.k=='c'){c.globalAlpha=.3;shape(u);c.fill()}if(on&&(h.k=='c'||h.k=='q'&&min(h.w,h.h)<72)){c.globalCompositeOperation='lighter';c.globalAlpha=.6*f;if(h.k=='q'){c.beginPath();h.h>h.w?c.rect(h.x-h.w*.2,h.y-h.h/2,h.w*.4,h.h):c.rect(h.x-h.w/2,h.y-h.h*.2,h.w,h.h*.4)}else shape(.5);c.fillStyle='#fff';c.fill()}}c.restore()}c.globalAlpha=1}
+const drawZones=c=>{for(const h of hz)h.pt?h.pt(c,h,h.t/h.T,h.t>=h.T):g.Z.zone(c,h)};   // 그림은 zoneart.js
 
 /* ========== 특수 기술 ==========  n 이름, h 도움말, d 전체 시간, w 이름만 먼저 보이는 시간, f(s): s.at(때, 할 일), s.ev(때, 간격, 번수, 할 일), s.dark 어둠, s.wind [x,y] 바람, s.h 체력이 절반 아래 */
 const pick=(n,m)=>{const a=[...Array(n).keys()].sort(()=>R()-.5);return a.slice(0,m)};
@@ -206,4 +209,4 @@ const skills=b=>{const l=SKL[id(b)];return Array.isArray(l)?l:l?[l]:[]};
 /* ========== 도감에 적는 말 ========== */
 const TIPS={};for(const k in SKL)TIPS[k]=(Array.isArray(SKL[k])?SKL[k]:[SKL[k]]).map(q=>`${q.n}: ${q.h||(q.storm?'탄막의 틈을 따라가세요':'끌어들인 뒤 옆으로 피하세요')}`).join('. ')+'.';
 BOSSKIT.TIPS=TIPS;
-return{pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};
+return{small,pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};

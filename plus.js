@@ -124,6 +124,6 @@ let tq=[],tb=0;
 function toast(t,s){tq.push([t,s]);if(!tb)nextToast()}
 // 못 쓰는 버튼을 누른 까닭은 기다리지 않고 바로 보여 준다
 let wt=0;function why(t,s){const o=$('ts');if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);o.innerHTML=`<i>${t}</i><b>${s}</b>`;o.classList.add('on');wt=setTimeout(()=>{if(!tb)o.classList.remove('on')},2200)}
-function nextToast(){if(tq.length&&document.body.classList.contains('fco')){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift(),o=$('ts');if(!q){tb=0;return}tb=1;o.innerHTML=`<i>${q[0]}</i><b>${q[1]}</b>`;o.classList.add('on');FX.star(1);setTimeout(()=>{o.classList.remove('on');setTimeout(nextToast,350)},2400)}
+function nextToast(){if(tq.length&&document.body.classList.contains('fco')){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift(),o=$('ts');if(!q){tb=0;return}tb=1;o.classList.toggle('lo',g.S=='play'||g.S=='warn');o.innerHTML=`<i>${q[0]}</i><b>${q[1]}</b>`;o.classList.add('on');FX.star(1);setTimeout(()=>{o.classList.remove('on');setTimeout(nextToast,350)},2400)}
 
-return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},need,PK,get cards(){return cards},get data(){return D}}};
+return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};

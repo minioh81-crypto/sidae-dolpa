@@ -179,6 +179,8 @@
 - `baby.js`: 새끼 용, 알 조각, 부화 장면, 팔기
 - `ch3.js`: 3장 스테이지, 적, 방어 정거장, 심연의 눈, 샛별 무기와 아이템. 장을 더할 때는 이 파일처럼 `info`와 `kit`을 만들고 `game.js`의 `CX`에 넣습니다
 - `patterns.js`: 보스마다 하나뿐인 총알 모양(`LOOK`), 기본 공격(`SIG`), 특수 기술(`SKL`). 새 보스는 세 표에 한 줄씩 새로 만들고, 다른 보스 것을 다시 쓰지 않습니다
+- `zoneart.js`: 보스가 공격하는 자리의 예고와 터진 모습, 1장 포탑 밑의 바위섬(`PERCH`). 새 보스는 `EL`에 재질(불, 번개, 물, 안개, 얼음, 빛)을 한 줄 적습니다. 맞는 자리는 여기서 정하지 않습니다
+- `tools/make_zones.py`: 공격 자리의 재질 그림 `img/zones.webp`를 만듭니다. 바위섬 `img/perch.webp`는 `python3 tools/make_lands.py perch`로 만듭니다
 - `tools/make_water.py`: 물안개 쌍뱀의 물 그림 `img/water.webp`를 만듭니다(numpy, scipy). 자리 값은 `patterns.js`의 `water`와 맞춥니다
 - `skills.js`: 기술을 시작하고 끝내는 틀, 화면 효과, 강해진 하급 적
 - `arms.js`: 더한 기체 일곱 대의 무기, 이지스의 방패, 혜성의 분신

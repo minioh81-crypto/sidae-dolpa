@@ -1,5 +1,5 @@
 # 스테이지마다 다른 배경: 하늘에서 바로 내려다본 땅, 구름, 섬, 얼음, 우주를 계산으로 만든다 (크레딧 0)
-# 쓰는 법: python3 tools/make_lands.py [이름 ...]   결과: img/l_이름.webp (720x1960, 위아래와 좌우가 이어진다)
+# 쓰는 법: python3 tools/make_lands.py [이름 ...]   결과: img/l_이름.webp (720x1960, 위아래와 좌우가 이어진다), perch만 img/perch.webp(투명)
 # 게임 화면이므로 총알이 잘 보이게 어둡고 잔잔하게 맞춘다
 import numpy as np,os,sys
 from PIL import Image
@@ -79,12 +79,20 @@ def isle():                                                         # 산호초�
     reef=np.exp(-((b+.34+n*.03)/.035)**2);c=mix(c,C('#cfe3df'),np.clip(reef*(.45+.4*noise(95,9,2.6)),0,1)*.6)
     tr=G(noise(96,5,1.2),.8);tr/=tr.std();gr=ramp(tr*.22+.5,(0,'#122a1b'),(1,'#456038'));rock=ramp(norm(hh),(0,'#544d3c'),(1,'#8d8270'));l=mix(rock,gr,sm(.50,.74,nz+n*.05));l=mix(np.broadcast_to(C('#cbb68c'),l.shape),l,sm(.05,.13,b+n*.012))
     l=l*(C('#ffe6c4')/255*1.1*d[...,None]+C('#86a2bc')/255*.55*ao[...,None]);a=sm(-.006,.012,b);sh=sm(0,.02,np.roll(b,(9,10),(0,1)));c=mix(c*(1-.25*sh)[...,None],l,a);save('isle',c*.92)
-def ice():                                                          # 북쪽 바다의 깨진 얼음판
-    sea=sea_base()*.8+C('#0c2c40')*.2;f1,f2,i=cells(101,120);e1=(f2-f1)*120;g1,g2,j=cells(105,44);e2=(g2-g1)*44;r=np.random.default_rng(5);op=sm(-1.3,1.1,noise(103,330,6)-1.0*np.cos(2*np.pi*np.arange(W)/W)[None]);gap=2+op*20
-    big=r.random(i.max()+1)[i];sub=sm(.35,.2,big+op*.0-.25*op);a=sm(gap,gap+2,e1)*np.maximum(1-sub,sm(3,5,e2));a=a*(1-(r.random(j.max()+1)[j]<.35)*sub);a=a*(1-(big>.90-.25*op))
-    h=G(a,2.2)*7+noise(107,90,4)*1.3*a+G(np.exp(-(noise(108,120,5)/.03)**2)*a,1.2)*3;d,ao,nz=light(h,1.,(-.6,-.5,.45),40,3)
-    c=ramp(sm(-2,2,noise(109,60,3)),(0,'#92abba'),(1,'#d2dfe4'))*(C('#ffeeda')/255*1.0*d[...,None]*1.05+C('#8fb0cc')/255*.42*ao[...,None])
-    und=sm(.0,.6,G(a,5));sea=mix(sea,C('#3f93a2'),und*.45);sh=np.roll(a,(5,6),(0,1));c=mix(sea*(1-.45*sh*(1-a))[...,None],c,a);save('ice',c*.74)
+def ice():                                                          # 북쪽 바다의 흰 눈 덮인 얼음판. 가운데는 배가 지나는 넓은 물길로 비워 둔다
+    sea=sea_base()*.78+C('#0c3048')*.22;x=np.arange(W)/W;mid=np.cos(2*np.pi*(x-.5))[None];f1,f2,i=cells(101,132);e1=(f2-f1)*132;g1,g2,j=cells(105,40);e2=(g2-g1)*40;r=np.random.default_rng(5)
+    op=G(mid*1.45+.42+noise(103,360,6)*.26,3);cx=np.zeros(i.max()+1);n=np.bincount(i.ravel());cx=np.bincount(i.ravel(),op.ravel())/np.maximum(n,1);k=cx[i]                  # 판마다 가운데에 가까울수록 없앤다
+    plate=sm(3.,5.5,e1-sm(-.6,.35,k)*8)*(k<.22);cj=np.bincount(j.ravel(),op.ravel())/np.maximum(np.bincount(j.ravel()),1);bits=sm(5,8,e2)*((r.random(j.max()+1)<.30)[j])*(cj[j]<.75)*(k>=.22);small=sm(6,8,e2)*((r.random(j.max()+1)<.05)[j])*(cj[j]>=.75);a=np.clip(plate+bits+small,0,1)
+    dr=noise(107,150,5,ax=.6);ridge=np.exp(-(noise(108,150,5)/.022)**2)*plate;h=G(a,1.6)*6+dr*2.2*a+G(ridge,1.1)*2.6+noise(106,26,3.4)*.32*a;d,ao,nz=light(h,1.,(-.6,-.5,.62),40,4)
+    c=ramp(sm(-1.8,1.8,dr),(0,'#a9cfe4'),(.5,'#d3e8f3'),(1,'#f2f8fb'))*(C('#fff3e2')/255*.86*d[...,None]+C('#8fc0e6')/255*.50*ao[...,None]);thin=np.exp(-((e1-6)/7)**2)*plate;c=mix(c,C('#8fd0e4'),thin*.38)
+    und=sm(.0,.55,G(a,7));sea=mix(sea,C('#2fa0b4'),und*.55);sh=np.roll(a,(6,7),(0,1));c=mix(sea*(1-.40*sh*(1-a))[...,None],c,a);save('ice',c*.74)
+def perch():                                                       # 구름 위 포탑이 앉는 떠 있는 바위섬(위에서 본 모습). 가장자리는 구름에 잠긴다
+    s=640;h=hills(151,150,7,.3,.6,.02)[:s,:s]*9;Y,X=(np.mgrid[0:s,0:s]-s/2)/(s/2);t=np.arctan2(Y,X);e=1+.07*np.sin(3*t+.6)+.06*np.sin(5*t+2.1)+.04*np.sin(9*t+4)+.025*np.sin(17*t);d0=np.hypot(X,Y)/e+noise(152,60,4)[:s,:s]*.022
+    top=sm(.70,.56,d0);step=sm(.90,.60,d0);z=top*46+step*52+h*(.25+.75*(1-top)*step)+noise(153,14,3)[:s,:s]*1.1;d,ao,nz=light(z,1.,(-.62,-.5,.72),110,8);n=noise(154,30,3)[:s,:s];tr=G(noise(155,5,1.2),.8)[:s,:s];tr/=tr.std()
+    c=ramp(sm(0,100,z)+n*.04,(0,'#4b4a48'),(.5,'#6e685a'),(1,'#9a9280'))*(1+.08*noise(156,6,2.2)[:s,:s])[...,None];fo=sm(.44,.70,nz+n*.09)*sm(.42,.52,d0+n*.02);c=mix(c,ramp(tr*.24+.5,(0,'#1c3322'),(1,'#547046')),fo*.95)
+    pv=sm(.50,.47,d0);f1,f2,_=cells(157,30);c=mix(c,C('#8d8676')*(1+.05*n)[...,None]*(1-.42*sm(.07,.0,(f2-f1)[:s,:s]))[...,None],pv*.85)
+    c=c*(C('#ffe2bd')/255*1.05*d[...,None]+C('#86a2c0')/255*.62*ao[...,None]);c=mix(c,C('#8b9aa8'),sm(.70,.96,d0+n*.02)*.75);a=sm(.985,.80,d0+n*.035)*sm(1.0,.93,np.hypot(X,Y))
+    im=Image.fromarray(np.dstack([np.clip(calm(c,.92,.9),0,255),a*255]).astype('uint8'),'RGBA').resize((480,480),3);p=os.path.join(IMG,'perch.webp');im.save(p,quality=86,method=6);print('perch',os.path.getsize(p)//1024,'KB')
 def stars(seed,n=900):
     r=np.random.default_rng(seed);a=np.zeros((H,W));a[r.integers(0,H,n),r.integers(0,W,n)]=r.random(n)**5*1.0+.12;b=G(a,.7)*5+G(np.where(a>.6,a,0),3.5)*22;return b
 def neb():                                                          # 가스 구름과 먼지 띠
@@ -112,4 +120,4 @@ def rock():                                                          # 운석 �
         y0,x0=r.integers(0,H),r.integers(0,W);yy=(y0+np.arange(-m,m+1))%H;xx=(x0+np.arange(-m,m+1))%W;I=np.ix_(yy,xx);c[I]=c[I]*(1-a[...,None])+f*a[...,None]
     b=np.stack([G(c[...,i],1.1) for i in range(3)],-1);save('rock',(b*.62+C('#1a2438')*.35)*.86)
 if __name__=='__main__':
-    for n in sys.argv[1:] or ['ridge','nest','cloud','isle','ice','neb','sun','planet','rock']:globals()[n]()
+    for n in sys.argv[1:] or ['ridge','nest','cloud','isle','ice','neb','sun','planet','rock','perch']:globals()[n]()
