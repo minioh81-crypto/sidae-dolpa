@@ -60,7 +60,8 @@ function takes(){const P=g.P;for(const p of pads)if(p.t<.8&&!p.i.dead){const u=p
 let up=null,was=null;
 function tick(dt){const P=g.P,q=P.wp+P.lv;if(was&&was.wp==P.wp&&P.lv>was.lv){up={t:0,w:P.wp,lv:P.lv};for(let i=0;i<14;i++){const a=i*T/14;g.ps.push({x:P.x,y:P.y,vx:cos(a)*170,vy:sin(a)*170,l:.4,r:8,g:G[WP[P.wp].g]})}g.fx.push({x:P.x,y:P.y,r:60+P.lv*14,l:1,g:G[WP[P.wp].g],ring:WP[P.wp].k})}
  if(was?.wp!=P.wp||was?.lv!=P.lv)was={wp:P.wp,lv:P.lv};if(up&&(up.t+=dt)>1.1)up=null;for(const q of tk)q.t+=dt;tk=tk.filter(q=>q.t<.45);
- for(const p of pads){p.t+=dt;p.y+=flow()*dt;if(!p.i.dead){p.i.x=p.x;p.i.y=p.y}}pads=pads.filter(p=>p.y<g.H+90)}
+ for(const p of pads){p.t+=dt;if(g.orbs&&p.y<-58-g.up)continue;p.y+=flow()*dt;   // 능력 구슬이 떠 있으면 화면 밖에서 기다린다
+  if(!p.i.dead){p.i.x=p.x;p.i.y=p.y}}pads=pads.filter(p=>p.y<g.H+90)}
 function over(){takes();if(!up)return;const P=g.P,q=up.t,a=min(1,(1.1-q)*3),z=30+22*max(0,1-q*5),x=cl(P.x,50,W-50),y=P.y-116-q*14;c.globalAlpha=a;c.drawImage(IC[up.w],x-z/2,y-z/2,z,z);const k=WP[up.w].k;for(let i=0;i<5;i++){c.globalAlpha=a;c.fillStyle='#0b0d12';c.fillRect(x-31+i*12.6,y+21,11.4,6);if(i<up.lv){c.fillStyle=i==up.lv-1&&q*8%1<.5&&q<.6?'#fff':k;c.fillRect(x-30+i*12.6,y+22,9.4,4)}}c.globalAlpha=1}
 
 /* ========== 다 강화한 뒤 ========== 화력이 5단계면 화력 상승과 지금 든 무기는 더 올릴 것이 없어서 금화 PAY를 준다. 이름표도 금화로 바뀐다 */
