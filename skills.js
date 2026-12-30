@@ -37,11 +37,11 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;P.stun=max(0,(P.stun||0)-dt
  const lk=BK.LOOK[BK.id(b)];for(const o of g.eb)BK.dress(o,lk);
  if(cur){const s=cur;s.t+=dt;hold(b);g.AV.at(b);if(b.hp<=0||b.md&&b.md!='fight'){cur=null;BK.reset();return}
   const u=s.t-s.w;g.castBy=BK.id(b);if(u>0){if(s.k.f){if(!s.go){s.go=1;s.k.f(s)}s.u=u;for(const e of s.q)if(!e.z&&u>=e[0]){e.z=1;e[1]()}}else A[s.id](s,b,dt,u);
-   if(s.wind){P.tx=cl(P.tx+s.wind[0]*dt,22,W-22);if(R()<.6)g.ps.push({x:R()*W,y:R()*H,vx:s.wind[0]*5,vy:0,l:.4,r:5,g:G.white})}
+   if(s.wind){P.tx=cl(P.tx+s.wind[0]*dt,22,W-22);if(s.wind[1])P.ty=cl(P.ty+s.wind[1]*dt,90,H-46);if(R()<.6)g.ps.push({x:R()*W,y:R()*H,vx:s.wind[0]*5,vy:s.wind[1]*5,l:.4,r:5,g:G.white})}
    if(s.hole){const[x,y,v]=s.hole,q=hypot(x-P.x,y-P.y)||1,k=min(1,q/40)*v*dt*(q<260?1:.4);P.tx=cl(P.tx+(x-P.x)/q*k,22,W-22);P.ty=cl(P.ty+(y-P.y)/q*k,90,H-46)}}
   if(s.t>s.d&&!BK.hz().some(h=>h.t<h.T))cur=null;return}
  const mid=!!(b.k&&g.DEF[b.k].half);b.sl=b.sl||BK.skills(b);b.sw=(b.sw??(mid?3:4))-dt*g.BS;
- if(b.sw<0&&ready(b)){begin(b,b.sl[(b.si=(b.si??-1)+1)%b.sl.length]);b.sw=(mid?8/(g.DEF[b.k].q||1):b.hp/b.mx<.5?6.5:8.5)+cur.d*g.BS}}
+ if(b.sw<0&&ready(b)){begin(b,b.pick?b.pick():b.sl[(b.si=(b.si??-1)+1)%b.sl.length]);b.sw=b.gap?b.gap():(mid?8/(g.DEF[b.k].q||1):b.hp/b.mx<.5?6.5:8.5)+cur.d*g.BS}}
 
 /* ========== 강해진 하급 적 ==========  붉은 기운이 돌고, 단단하고, 따로 한 번 더 쏜다 */
 function elite(e,d){if(e.y<40||e.y>370)return;e.es=(e.es??.8+R()*.6)-d;if(e.es>0)return;e.es=2.4*g.CM/.6;

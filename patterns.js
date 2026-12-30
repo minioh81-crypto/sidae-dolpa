@@ -143,9 +143,10 @@ function status(dt){const P=g.P;for(const k of['slw','rvs','bld'])P[k]=P.ultT>0?
 function zones(dt){const P=g.P;for(const h of hz){h.t+=dt;if(h.b){h.x=h.b.x+(h.ox||0);h.y=h.b.y+(h.oy||0)}const on=h.t>=h.T&&!h.wo;if(h.tr&&h.t<h.T-.35){if(h.k=='r')h.a=atan2(P.y-h.y,P.x-h.x);else{h.x=P.x;h.y=P.y}}if(on||h.mv){h.x+=h.vx*dt;h.y+=h.vy*dt;h.a+=h.va*dt;if(h.r)h.r+=h.vr*dt;if(h.k=='s')for(const q of h.l){q.x+=(q.vx||0)*dt;q.y+=(q.vy||0)*dt}}
   if(!on)continue;if(!h.z){h.z=1;if(!h.qt){h.k=='c'?FX.boom(0):FX.zap();g.shake=max(g.shake,h.k=='c'?5:8)}}if((!h.ef||!h.hit)&&inside(h,P)){if(P.dodge<=0&&P.inv<=0)h.hit=1;affect(h.ef,h.pt==whirl)}}
  hz=hz.filter(h=>h.t<h.T+(h.wo?0:h.hold))}
-const drawZones=c=>{for(const h of hz)h.pt?h.pt(c,h,h.t/h.T,h.t>=h.T):g.Z.zone(c,h)};   // 그림은 zoneart.js
+const drawZones=c=>{for(const h of hz)h.pt?h.pt(c,h,h.t/h.T,h.t>=h.T):g.Z.zone(c,h);IM.draw(c)};   // 그림은 zoneart.js
 
 /* ========== 특수 기술 ==========  n 이름, h 도움말, d 전체 시간, w 이름만 먼저 보이는 시간, f(s): s.at(때, 할 일), s.ev(때, 간격, 번수, 할 일), s.dark 어둠, s.wind [x,y] 바람, s.h 체력이 절반 아래 */
+const IM=IMUGI(g,{add,C,L,hz:()=>hz});
 const pick=(n,m)=>{const a=[...Array(n).keys()].sort(()=>R()-.5);return a.slice(0,m)};
 const SKL={
  b1:{n:'어둠의 날개',h:'기체 둘레만 보여요. 깃털 사이로 비켜서세요',d:5,f(s){s.dark=4.6;s.ev(.4,.17,24,i=>s.p(R()*W,-10,D+(R()-.5)*.4,115+R()*40,{wv:[16,3]}))}},
@@ -157,7 +158,7 @@ const SKL={
  b7:{n:'번지는 독안개',h:'독안개는 점점 커져요. 넓은 쪽에 자리 잡으세요',d:5.2,f(s){s.ev(0,.45,s.h?6:5,i=>C(40+((i*127+R()*60)%280),290+R()*280,18,{T:.9,hold:2.4,vr:17,col:'#70e070'}))}},
  b8:{n:'천둥 삼연타',h:'한 박자마다 비어 있는 줄로 옮기세요',d:4.2,f(s){[[0,2,4],[1,3],[0,1,3,4]].concat(s.h?[[0,2,4]]:[]).forEach((l,i)=>s.at(i*.85,()=>l.forEach(j=>V(36+j*72,{w:70,T:.85,hold:.28,col:'#ffe040'}))))}},
  b9:{n:'월식',h:'달빛이 비치는 둥근 곳 안에 숨으세요',d:5,f(s){let x=180,y=450;s.ev(0,1.5,s.h?3:2,i=>{x=cl(x+(R()<.5?-1:1)*(80+R()*50),70,290);y=cl(y+(R()-.5)*150,330,550);add('s',{T:1.35,hold:.55,col:'#5060d0',l:[{x,y,r:s.h?52:60}]})})}},
- imugi:[{n:'천 개의 비늘',storm:1},{n:'용오름',h:'소용돌이 두 개가 지나갈 틈으로 비키세요',d:5,f(s){for(const m of[-1,1])s.at(m<0?0:.9,()=>{C(m<0?30:330,250,46,{T:.9,hold:3,vx:-m*95,vy:95,col:'#c080ff'});s.ev(1,.16,18,()=>{const h=hz.find(q=>q.k=='c'&&sign(q.vx)==-m&&q.z);if(h)s.p(h.x,h.y,R()*T,120)})})}}],
+ imugi:IM.SKL,   // imugi.js
  c1:{n:'편대 강습',h:'비스듬한 다섯 줄 사이에 들어가세요',d:4,f(s){s.ev(0,1.15,s.h?3:2,k=>{const m=k%2?1:-1;for(let i=0;i<6;i++)B(180+m*(i*92-330),-20,D+m*-.55,{w:40,T:.95,hold:.35})})}},
  c2:{n:'수직 낙하 폭격',h:'조준 원이 멈추면 크게 벗어나세요',d:4.4,f(s){FX.dive();s.ev(0,1.05,s.h?4:3,()=>C(s.P.x,s.P.y,78,{T:1.05,hold:.28,tr:1}))}},
  c3:{n:'교차 어뢰',h:'물길이 번갈아 와요. 높이를 바꾸세요',d:4.4,f(s){s.ev(0,.42,s.h?9:7,i=>{const y=i%3==0?s.P.y:260+R()*320,m=i%2?1:-1;add('q',{x:m>0?-60:W+60,y,w:130,h:34,T:.75,hold:1.1,vx:m*560,col:'#80e0ff'});add('q',{x:W/2,y,w:W+40,h:34,T:.75,wo:1})})}},
@@ -213,4 +214,4 @@ const skills=b=>{const l=SKL[id(b)];return Array.isArray(l)?l:l?[l]:[]};
 /* ========== 도감에 적는 말 ========== */
 const TIPS={};for(const k in SKL)TIPS[k]=(Array.isArray(SKL[k])?SKL[k]:[SKL[k]]).map(q=>`${q.n}: ${q.h||(q.storm?'탄막의 틈을 따라가세요':'끌어들인 뒤 옆으로 피하세요')}`).join('. ')+'.';
 BOSSKIT.TIPS=TIPS;
-return{small,pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[]},set stun(f){fall=f}}};
+return{IM,small,pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[];IM.reset()},set stun(f){fall=f}}};
