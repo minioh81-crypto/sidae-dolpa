@@ -539,7 +539,7 @@ Object.assign(DEF,PL.RS.DEF);Object.assign(C2.AI,PL.RS.AI);
 let EP=null;
 
 /* ========== 임무, 업적, 도감 (extras.js) ========== */
-const X=EXTRAS({egg:()=>PL.BY,get vil(){return VL},mini:()=>AK,play:k=>mgStart(k),lvNow:()=>GR.plv(who).l,whoName:()=>NM[who],pop:o=>PL.pop(o),mids:Object.entries(SB.B).filter(q=>q[1].m).map(([k,b])=>[k,b.n,+k[1],b.m]),show:id=>show(id),btn(){audio();FX.btn()},get gold(){return gold},pay(n){gold+=n;save();FX.power()},star:()=>[stars,stars2,stars3].reduce((a,o)=>a+Object.values(o).reduce((p,q)=>p+q,0),0),toast:(a,b)=>PL.toast(a,b),save,due:()=>PL.due(),claim:()=>PL.claim(),attUI:()=>PL.attUI(),day:()=>PL.data.at.n,hstar:()=>PL.hstar(),wave:()=>PL.data.ed.w,lvl:()=>max(...HK.map(k=>GR.plv(k).l)),four:()=>min(...HK.map(k=>GR.plv(k).l)),fleet:()=>Object.values(CR).filter(q=>q.un()).length,hon:()=>HN,baby:()=>PL.bcount(),craft:()=>Object.values(CR).filter(q=>q.un()).length,name:(n,c)=>bossName(n,c),run:rematch,arena:()=>HO.spot(5),place:()=>HO.spot(2),tale:(c,n)=>tale(c,n),stage:(c,n)=>stgs(c)[n].n,ending:f=>EN.open(f),endless:()=>({on:edOpen(),...PL.data.ed}),edGo:()=>edStart(),won:(c,n)=>stOf(c)[n]>0,boss:(c,n)=>stgs(c)[n].boss,pic:k=>SP[k]||(DEF[k]?.sb?SP[k]=SB.shot(k):I[{imugi:'bh'}[k]||k])});
+const X=EXTRAS({egg:()=>PL.BY,get vil(){return VL},mini:()=>AK,play:k=>mgStart(k),lvNow:()=>GR.plv(who).l,whoName:()=>NM[who],pop:o=>PL.pop(o),mids:Object.entries(SB.B).filter(q=>q[1].m).map(([k,b])=>[k,b.n,+k[1],b.m]),show:id=>show(id),btn(){audio();FX.btn()},get gold(){return gold},pay(n){gold+=n;save();FX.power()},star:()=>[stars,stars2,stars3].reduce((a,o)=>a+Object.values(o).reduce((p,q)=>p+q,0),0),toast:(a,b)=>PL.toast(a,b),save,due:()=>PL.due(),claim:()=>PL.claim(),attUI:()=>PL.attUI(),day:()=>PL.data.at.n,hstar:()=>PL.hstar(),wave:()=>PL.data.ed.w,lvl:()=>max(...HK.map(k=>GR.plv(k).l)),four:()=>min(...HK.map(k=>GR.plv(k).l)),fleet:()=>Object.values(CR).filter(q=>q.un()).length,hon:()=>HN,baby:()=>PL.bcount(),craft:()=>Object.values(CR).filter(q=>q.un()).length,name:(n,c)=>bossName(n,c),run:rematch,arena:()=>HO.spot(5),place:()=>HO.spot(2),tale:(c,n)=>tale(c,n),stage:(c,n)=>stgs(c)[n].n,ending:f=>EN.open(f),endless:()=>({on:edOpen(),...PL.data.ed}),edGo:()=>edMenu(),won:(c,n)=>stOf(c)[n]>0,boss:(c,n)=>stgs(c)[n].boss,pic:k=>SP[k]||(DEF[k]?.sb?SP[k]=SB.shot(k):I[{imugi:'bh'}[k]||k])});
 
 /* ========== 상점과 옷장 (wear.js) ========== */
 const WR=WEAR({jf:w=>GR.pl[w]?.pf?null:GR.pl[w]?.j?.[0],choose:k=>choose(k),sell(i){NAV.go('shop.luck');GC.sell(i)},get vil(){return VL},get place(){return HO.spot(1,at||ch)},get era(){return at||ch},PN,bought(s){if(CSET[s])getSet(s).then(()=>{const c=CSET[s].c.map(k=>CR[k].n);PL.toast(c.join(', '),josa(CSET[s].n,'과','와')+' 함께 왔어요');save()})},CR,I,G,Craft3D,mine,art,model,save,cvs,josa,show:id=>show(id),FX,btn(){audio();FX.btn()},spot:(...a)=>GR.spot(...a),seatAt:(k,m)=>GR.seatAt(k,m),get cr(){return cr},get rank(){return rank},get who(){return who},get gold(){return gold},set gold(v){gold=v}});
@@ -647,26 +647,30 @@ const coinN=()=>kit()?.cn||'금화';
 function lose(){LO.settle();S='over';flame(false);music(null);burst(P.x,P.y,90,40);snd('big',1);FX.lose();slow=.6;gold+=P.gold;save();if(!rem&&!AK.m)drop1();if(ed)return edLose();if(AK.m)return mgOver(false,1);const xg=rem?'':GR.xp(4+floor(8*min(1,wi/wv.length)));save();const re=cp&&{cp,...RB,kill:P.kill,hitN:P.hitN,score:P.score,pk:P.pk,go:P.go,xl:P.xl,xp:P.xp,sd:P.sd,rv:P.rv};setTimeout(()=>S=='over'&&loseEnd('쓰러졌다',`${stat([[coinN(),'+'+P.gold],['격파',floor(min(1,P.kill/tot)*100)+'%'],['나아간 길',floor(min(1,wi/wv.length)*100)+'%']])}${YH.box()}${xg.replace(/^<br>/,'')}`,re?(re.cp.b?'보스부터 다시':re.cp.m?'중간 보스부터 다시':re.cp.n+'구간부터 다시'):'다시 도전',()=>start(N,re)),1300)}
 /* 끝없는 비행: 하늘을 하나 넘을 때마다 다음 장으로 이어진다. 쓰러지거나 나가면 기록을 남긴다 */
 const edOpen=()=>stars[3]>0;
-function edMenu(){S='map';const b=PL.data.ed;end('끝없는 비행',`고대, 1945년, 우주의 하늘이 차례로 이어져요.<br>쓰러질 때까지 몇 번째 하늘을 넘을까요?<br><br>${b.w?`최고 기록 ${b.w}번째 하늘 · ${b.s.toLocaleString('en-US')}점`:'아직 기록이 없어요'}`,'출격',edStart)}
-function edStart(){if(!ed)ec=ch;rem=0;df=0;ed=1;edGo()}
+// 시작할 하늘: 1, 6, 11, 16... 가 본 곳까지. 뒤에서 시작하면 그만큼 능력을 미리 갖춘다(PL.ready)
+let edS=1;const edL=()=>{const a=[1];for(let s=6;s<=PL.data.ed.w+1;s+=5)a.push(s);return a};
+function edMenu(s){S='map';music('home');const b=PL.data.ed,L=edL();edS=L.includes(s)?s:L.at(-1);const nx=PL.edNext(edS);
+ end('끝없는 비행',`세 시대의 하늘이 차례로 이어져요.<br>${b.w?`최고 기록 ${b.w}번째 하늘 · ${b.s.toLocaleString('en-US')}점`:'쓰러질 때까지 몇 번째 하늘을 넘을까요?'}<span class="edl" role="group" aria-label="시작할 하늘">${[...new Set([1,...L.slice(-3)])].map(q=>`<button data-es="${q}" aria-pressed="${q==edS}">${q}번째<small>${q>1?'능력 '+PL.free(q)+'개':'처음부터'}</small></button>`).join('')}</span><span class="edg">다음 선물 · <b>${nx}번째 하늘</b>을 넘으면<br>${PL.edText(PL.edGift(nx))}</span>`,edS>1?edS+'번째부터 출격':'출격',edStart)}
+$('ep').addEventListener('click',e=>{const b=e.target.closest('[data-es]');if(!b)return;audio();FX.btn();edMenu(+b.dataset.es);$('ep').querySelector(`[data-es="${edS}"]`)?.focus({preventScroll:true})});
+function edStart(){if(!ed)ec=ch;rem=0;df=0;ed=edS;edGo();if(edS>1){PL.ready(edS);P.lv=3;P.ult=50}}
 function edGo(k){EP=PL.plan(ed);setCh(EP.ch);N=EP.N;reset();if(k)for(const q of['hp','lv','ult','wp','sh','score','gold','kill','hitN','combo','pk','xp','xl','wq'])P[q]=k[q];P.sv=0;if(k)keep();if(Craft3D.ok)model(cr,rank);show(null);S='play';music(bgm(),1)}
-function edNext(){PL.best(ed,P.score);X.check();P.gold+=8+ed*3;P.hp=min(HP(),P.hp+1);ed++;save();edGo(P);FX.win();fx.push({x:180,y:330,l:1.9,s:`시대 돌파! 하트 +1`})}
+function edNext(){PL.best(ed,P.score);X.check();P.gold+=8+ed*3;P.hp=min(HP(),P.hp+1);const q=PL.edPay(ed);if(q){P.gold+=q.g;GC.give(q.t);const e=q.e&&PL.BY.aim();if(e)PL.BY.give(e.k,q.e)}ed++;edGo(P);save();FX.win();if(q){FX.power();PL.toast(`${ed-1}번째 하늘 선물`,PL.edText(q))}fx.push({x:180,y:330,l:1.9,s:`시대 돌파! 하트 +1`})}
 // 쓰러졌을 때와 도중에 나갈 때 한 번만 정리하고 원래 장으로 돌아온다
-function edEnd(){const w=ed-1,sc=P?.score||0,nw=PL.best(w,sc);const xg=w?GR.xp(9*w)+PL.petXp(9*w):'';ed=0;setCh(ec);save();return{w,sc,nw,xg}}
+function edEnd(){const w=ed>edS?ed-1:0,sc=P?.score||0,nw=PL.best(w,sc);const m=max(0,ed-edS),xg=m?GR.xp(9*m)+PL.petXp(9*m):'';ed=0;setCh(ec);save();return{w,sc,nw,xg}}
 function edLose(){const g=P.gold;setTimeout(()=>{if(S!='over')return;const{w,sc,nw,xg}=edEnd();loseEnd(w?w+'번째 하늘까지':'여기까지',`${nw&&w?'새 기록이에요!':''}${stat([['점수',sc.toLocaleString('en-US')],[coinN(),'+'+g],['최고 기록',PL.data.ed.w+'번째']])}${YH.box()}${xg.replace('<br>','')}`,'다시 도전',edStart)},1300)}
 /* 싸우던 판 이어하기: 전화가 오거나 게임이 꺼져도 마지막 구간(끝없는 비행은 하늘)부터 이어 간다. 저장 칸 run.
    새 구간에 닿을 때마다 그때 모습(RK)을 적고, 이기거나 쓰러지거나 나가면 지운다. 미니 게임과 보스 재도전은 짧아서 적지 않는다 */
 const RK=['hp','lv','ult','wp','sh','gold','score','kill','hitN','combo','pk','xp','xl','wq','rv','sd','go'];
 let asked=0;
 const drop1=()=>store.set({run:0}),put1=x=>{for(const k of RK)if(k in x)P[k]=x[k];P.sv=(P.sd||[]).length};
-function keep(){if(rem||AK.m||TR.on)return;const x={};for(const k of RK)x[k]=P[k];store.set({run:{who,cr,x,...ed?{ed,ec}:{ch,N,df,cp,...RB}}})}
+function keep(){if(rem||AK.m||TR.on)return;const x={};for(const k of RK)x[k]=P[k];store.set({run:{who,cr,x,...ed?{ed,ec,es:edS}:{ch,N,df,cp,...RB}}})}
 // 화면을 떠날 때 줄어든 하트와 맞은 횟수는 그대로 적는다. 껐다 켜서 되돌릴 수 없게
 function hurt1(){const r=store.get().run;if(!r||rem||AK.m||TR.on||P.out||!['pause','warn','say'].includes(S))return;r.x.hp=max(1,min(r.x.hp,P.hp));r.x.hitN=P.hitN;if(P.go&&r.x.go)r.x.go.f=P.go.f;store.set({run:r})}
 // 게임을 켜고 홈에 처음 왔을 때 한 번 묻는다. 그만두면 모은 금화를 준다
 function ask1(){if(asked)return;asked=1;const r=store.get().run;if(!r)return;if(!r.x||!CR[r.cr]?.un()||!(r.ed>1||CX[r.ch]&&r.cp))return drop1();
  const w=r.ed?`끝없는 비행 ${r.ed}번째 하늘부터`:`${r.ch}-${r.N}${r.df?' '+PL.DF[r.df].n:''} · ${r.cp.b?'보스':r.cp.m?'중간 보스':r.cp.n+'구간'}부터`;
  PL.pop({top:1,now:1,key:'run',h:'이어서 할까요?',p:`<b class="ck">${w}</b><br>${CR[r.cr].n} · 하트 ${r.x.hp}개 · 금화 ${r.x.gold}개<br>고른 능력도 그대로 이어져요.`,b:'이어하기',no:'그만두고 금화 받기',f:()=>LOAD.need(()=>again(r)),nf(){gold+=r.x.gold||0;save();drop1();HO.draw()}})}
-function again(r){if(HK.includes(r.who))who=r.who;pick(r.cr);rem=0;if(r.ed){df=0;ec=r.ec;ed=r.ed;return edGo(r.x)}setCh(r.ch);df=r.df;sel=r.N;start(r.N,{...r.x,cp:r.cp,bh:r.bh,bs:r.bs,x:r.x})}
+function again(r){if(HK.includes(r.who))who=r.who;pick(r.cr);rem=0;if(r.ed){df=0;ec=r.ec;ed=r.ed;edS=r.es||1;return edGo(r.x)}setCh(r.ch);df=r.df;sel=r.N;start(r.N,{...r.x,cp:r.cp,bh:r.bh,bs:r.bs,x:r.x})}
 /* 게임장의 미니 게임 (arcade.js). 오늘의 도전은 기체를 빌려 타므로 끝나면 원래 기체(old)와 장(mc)으로 돌아온다 */
 const AK=ARCADE(Object.create(GX,Object.getOwnPropertyDescriptors({get vil(){return VL},X,CR,SP,IC,art,AI:C2.AI,day:X.day,openC:n=>openC(n),calm:n=>{const s=stgs(n);for(let i=1;i<10;i++)if(!s[i].w)return i;return 1},coin:()=>kit()?.coin||'coin',over:ok=>mgOver(ok),get era(){return era()}})));
 let mc=1;
