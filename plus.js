@@ -104,6 +104,12 @@ function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=
 
 /* ========== 끝없는 비행 ========== 하늘(장)이 차례로 바뀌고, 하늘마다 적 무리와 보스가 나온다. 다섯 번째마다 마지막 보스 */
 const plan=w=>({ch:(w-1)%3+1,N:w%5==0?10:min(9,2+floor(w/2)+floor(R()*4)),hm:.9+.07*w,v:min(1.2,.97+.012*w),r:min(1.3,.98+.015*w),bh:.5+.07*w,bs:min(1.4,.95+.02*w)});
+// 다섯 번째 하늘마다 주는 선물. 처음 넘을 때 크게(금화, 뽑기권, 알 조각), 다시 넘으면 금화만. D.ed.c는 이미 받은 하늘
+const edGift=w=>({g:min(600,150+w*20),t:w<15?1:2,e:min(6,2+w/5)}),edNext=s=>{let w=Math.ceil(s/5)*5;while(D.ed.c?.[w])w+=5;return w},
+ edPay=w=>{if(w%5)return null;const c=D.ed.c??={};if(!c[w]){c[w]=1;return edGift(w)}return{g:60,t:0,e:0}},
+ edText=q=>[`금화 ${num(q.g)}개`,q.t&&`뽑기권 ${q.t}장`,q.e&&`알 조각 ${q.e}개`].filter(Boolean).join(', '),
+ // 뒤의 하늘에서 시작할 때 미리 받는 능력 수. 처음부터 날아왔을 때보다 조금 적다
+ free=s=>min(12,s-1),ready=s=>{const P=g.P;for(let i=free(s);i--;){const a=Object.keys(PK).filter(k=>k!='heal'&&k!='moon'&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));const k=a[floor(R()*a.length)];P.pk[k]=pk(k)+1}P.xl=free(s)};
 function best(w,s){const n=w>D.ed.w;D.ed.w=max(D.ed.w,w);D.ed.s=max(D.ed.s,s);return n}
 
 /* ========== 출석 ========== 하루에 한 번. 빠진 날이 있어도 이어서 받는다 */
@@ -150,4 +156,4 @@ let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,
 const held=()=>document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
 function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
-return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
+return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
