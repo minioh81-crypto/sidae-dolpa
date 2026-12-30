@@ -72,14 +72,36 @@ const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult
  blast:()=>g.who=='haram'?1+sk('b')*.06+sp('blast'):1,blastD:()=>g.who=='haram'?1+sk('b')*.1:1,shield:()=>g.who=='ara'?11*(1-sk('b')*.06-sp('shield')-g.wear.bonus('guard')-(g.wear.match()=='sera'?.1:0)):11,counter:()=>g.who=='ara'?1+sk('c')*.3:1,start:()=>g.who=='haram'?sk('c')*10:0,
  shard:()=>1+sk('b')*.12,shardR:()=>80*(1+sk('b')*.08),cold:()=>sk('c')*.06,bolt:()=>1+sk('b')*.12,bolts:()=>3+sk('c')};
 
-/* 능력치 화면(nav.js)에 보여 줄 줄: [이름, 그림, 색, 합계, [[어디서, 얼마, 가는 곳, 올렸는지]]] */
-const stats=()=>{const p=v=>v<.0005?'0%':`+${+(v*100).toFixed(1)}%`,m=v=>v<.0005?'0%':`-${+(v*100).toFixed(1)}%`,K=kd(g.cr).n,a=lv('a')*.05,b=TIER[tier()-1].a/100,r=(g.rank-1)*.16,q=(n,v,k,f=p)=>[n,f(v),k,v>0],U='craft.up',D='hero.duo',S='shop.suit',P='hero.grow',w=g.wear.bonus,s=lv('b');
- return[['공격력','a',HEX.a,p(val.atk()*(1+r)-1),[q(K.a,a,U),q('모습 단계',r,U),q('사격술',sk('a')*.025,P),q('단짝',b,D)]],
- ['하트','b',HEX.b,`${3+val.hearts()}개`,[q(K.b,val.hearts(),U,v=>v?`+${v}개`:'0개')]],
- ['맞아도 화력 유지','m','#1fa87a',p(val.keep()),[q(K.b,val.keep(),U)]],
- ['필살기 충전','h',HEX.h,p(val.ult()-1),[q(K.h,lv('h')*.04,U),q('단짝',sp('ult'),D),q('의상',w('ult'),S)]],
- ['회피 재사용 시간','w',HEX.w,m(1-val.dodge()),[q(K.w,lv('w')*.02,U,m),q('단짝',sp('dodge'),D,m),q('의상',w('dodge'),S,m)]],
- ['금화 획득','t',HEX.t,p(val.gold()-1),[q(K.t,lv('t')*.04,U),q('행운',sk('d')*.02,P),q('단짝',sp('gold'),D),q('의상',w('gold'),S),q('마을 건물',g.vil.plus(6)-1,'home')]]]};
+/* ========== 내 능력치 화면(nav.js)에 보여 줄 값 ==========
+ SRC 힘을 주는 곳: [이름, 그림, 누르면 가는 곳]. 새 효과(보기: 가지고만 있어도 붙는 효과)를 더할 때는 여기에 한 줄을 넣고,
+ stats의 줄마다 q('열쇠', 이름, 값)을 하나 더한다. '주는 곳' 화면은 stats의 값을 모아 저절로 만들어진다 */
+const SRC={part:['기체 강화','up','craft.up'],skill:['기량','p','hero.grow'],job:['직업','job','hero.job'],duo:['단짝','s','hero.duo'],suit:['의상','suit','shop.suit'],set:['장비 세트','sad','shop.set'],match:['의상 짝','c','craft.pick'],pet:['새끼 용','e','craft.baby'],vil:['마을 건물','home','home']};
+/* 능력치 한 줄: k 열쇠, n 이름, i 그림, c 색, v 지금 값, z 처음 값, d 설명, a [[주는 곳, 이름, 글, 켜졌는지]] */
+function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(v*100)}%`,m=v=>v<.0005?'0%':`-${N(v*100)}%`,c=u=>v=>v?`+${v}${u}`:'0'+u,o=own(g.cr),K=kd(g.cr).n,w=g.who,B=g.base,Y=g.plus.BY,S=PILOT[w].s,
+ q=(k,n,v,f=p)=>[k,n,f(v),v>0],part=(k,v,f)=>q('part',`${K[k]} ${o.p[k]}레벨`,v,f),skill=(k,v,f)=>q('skill',`${(S[k]||COM[k])[0]} ${sk(k)}단계`,v,f),duo=(k,f)=>q('duo','단짝',sp(k),f),wear=(k,f)=>{const e=g.wear.parts(k);return[q('suit','의상',e.suit,f),q('set','장비 세트',e.set,f),...CR[g.cr].set?[q('match','의상 짝',e.match,f)]:[]]};
+ const r=(g.rank-1)*.16,cd=B.cd*val.dodge(),sh=g.wear.parts('guard').suit,sm=g.wear.match()=='sera',pb=Y.baby(),pw=pb?Y.bpow(pb):0,pw0=pw/(1+.08*sk('f')),I=(k,n,i,c,v,z,d,a)=>({k,n,i,c,v,z,d,a});
+ const own4={haram:()=>[I('x1','폭발 범위','h','#e8743a',p(val.blast()-1),'','적이 터질 때 폭발이 퍼지는 넓이예요',[skill('b',sk('b')*.06),duo('blast')]),I('x2','폭발 피해','fl','#e8743a',p(val.blastD()-1),'','적이 터질 때 둘레에 주는 피해예요',[skill('b',sk('b')*.1)]),I('x3','시작 필살기','h','#e8743a',`${val.start()}%`,'','필살기를 이만큼 채우고 출격해요',[skill('c',val.start(),c('%'))])],
+  ara:()=>[I('x1','반격 피해','a','#3ec8a0',p(val.counter()-1),'','방패가 총알을 막을 때 되쏘는 피해예요',[skill('c',val.counter()-1)])],
+  seorin:()=>[I('x1','얼음 범위','star','#7fc8f0',p(val.shardR()/80-1),'','얼음 조각이 튀는 넓이예요',[skill('b',sk('b')*.08)]),I('x2','얼음 피해','h','#7fc8f0',p(val.shard()-1),'','얼음 조각이 주는 피해예요',[skill('b',sk('b')*.12)]),I('x3','언 총알','m','#7fc8f0',m(.55+val.cold()),'-55%','가까이 온 적 총알이 얼어 작아지는 만큼이에요',[skill('c',val.cold(),m)])],
+  ure:()=>[I('x1','벼락 피해','a','#c08af0',p(val.bolt()-1),'','회피할 때 떨어지는 벼락의 피해예요',[skill('b',val.bolt()-1)]),I('x2','벼락 수','h','#c08af0',`${val.bolts()}개`,'3개','회피할 때 떨어지는 벼락의 수예요',[skill('c',sk('c'),c('개'))])]};
+ return[I('atk','공격력','a',HEX.a,N(B.atk*(1+r)*val.atk(),0),B.atk+'','무기 1단계일 때의 힘이에요. 오른 곳끼리 서로 곱해져요',[part('a',lv('a')*.05),q('part',`모습 ${g.rank}단계`,r),skill('a',sk('a')*.025),q('duo','단짝',TIER[tier()-1].a/100)]),
+ I('hp','하트','b',HEX.b,`${3+val.hearts()}개`,'3개','이만큼 맞으면 쓰러져요',[part('b',val.hearts(),c('개'))]),
+ I('keep','화력 유지','m','#1fa87a',p(val.keep()),'','맞아도 무기 단계가 내려가지 않을 확률이에요',[part('b',val.keep())]),
+ I('ult','필살기 충전','h',HEX.h,p(val.ult()-1),'','필살기가 이만큼 빨리 차요',[part('h',lv('h')*.04),duo('ult'),...wear('ult')]),
+ I('dodge','회피 대기','w',HEX.w,`${N(max(B.min,cd),2)}초`,`${B.cd}초`,cd<B.min?`가장 짧은 ${B.min}초까지 줄었어요`:'회피한 뒤 다시 쓸 때까지 걸리는 시간이에요',[part('w',lv('w')*.02,m),duo('dodge',m),...wear('dodge',m)]),
+ w=='ara'?I('shield','방패','arm','#5fa8d8',`${N(val.shield())}초`,'11초','막은 뒤 방패가 다시 차는 시간이에요',[skill('b',sk('b')*.06,m),duo('shield',m),q('suit','의상',sh,m),...CR[g.cr].set=='sera'?[q('match','의상 짝',sm?.1:0,m)]:[]])
+  :I('shield','방패','arm','#5fa8d8',sm?'45초마다':sh?'1개':'없음','',sm?'방패를 두르고 출격하고, 깨져도 45초마다 다시 차요':sh?'방패를 두르고 출격해서 한 번 막아 줘요':'천상의 세라핌 의상을 입으면 생겨요',[q('suit','의상',sh?1:0,c('개')),...CR[g.cr].set=='sera'?[['match','의상 짝',sm?'다시 차요':'없음',sm]]:[]]),
+ ...own4[w](),
+ I('pet','새끼 용 힘','e','#8ac86a',pb?`${N(pw*100)}%`:'없음','',pb?'새끼 용이 내 공격력의 이만큼으로 함께 싸워요':'함께 나는 새끼 용이 없어요',[q('pet',pb?`${Y.BB[pb].n} ${Y.blv(pb).l}레벨`:'새끼 용',pw0),skill('f',pw-pw0)]),
+ I('gold','금화 획득','t',HEX.t,p(val.gold()-1),'','스테이지를 깰 때 받는 금화가 이만큼 늘어요',[part('t',lv('t')*.04),skill('d',sk('d')*.02),duo('gold'),...wear('gold'),q('vil','마을 건물',g.vil.plus(6)-1)]),
+ I('pull','줍는 거리','gift','#c9a45e',p(val.pull()/74-1),'','아이템과 금화를 이만큼 멀리서 끌어와요. 서로 곱해져요',[part('t',lv('t')*4/74),q('suit','의상',g.wear.parts('pull').suit)]),
+ I('perk','능력 경험','star','#d8b458',p(sk('e')*.06),'','출격 중 능력을 고르는 때가 빨리 와요',[skill('e',sk('e')*.06)]),
+ I('xp','주인공 경험','cup','#8fa9c4',p(g.vil.plus(3)-1),'','출격하고 받는 주인공 경험이 이만큼 늘어요',[q('vil','마을 건물',g.vil.plus(3)-1)]),
+ I('save','구조','p','#e07a5a',p(sk('r')*.12),'','동료 구하기가 이만큼 쉬워지고 금화도 더 받아요',[skill('r',sk('r')*.12)])]}
+// 고른 직업 기술의 이름. 숫자가 아니라 싸우는 모습이 달라지므로 이름만 보여 준다
+const jobList=(w=g.who)=>{const j=job(w),n=jopen(w);return j[0]==null?[]:[...jrow(w).flatMap((r,i)=>i<n&&j[i]!=null?[r[j[i]][2]]:[]),JM[w][j[0]][mnow(w)][0]]};
+// 주는 곳마다 모은 것: {k, n 이름, i 그림, to 가는 곳, a [[능력치, 글]]}
+const sources=(L=stats())=>Object.entries(SRC).map(([k,[n,i,to]])=>({k,n,i,to,a:k=='job'?jobList().map(t=>[t,'']):L.flatMap(s=>s.a.filter(q=>q[0]==k&&q[3]).map(q=>[s.n,q[2]]))}));
 
 /* ========== 저장 ========== 예전 공용 강화에 쓴 금화는 모두 돌려준다 */
 const OLD={a:l=>40+l*45,h:l=>120+l*220,u:l=>60+l*70,g:l=>50+l*60};
@@ -246,4 +268,4 @@ const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
 const seatAt=(k,m)=>g.sol.has(k)?(m.solid?m.o.at:g.sol.at(k,m.o.rk)).b[1]:kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
-return{jobs,jname,jwait,jobSet,job,promo,nudge,stats,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
+return{jobs,jname,jwait,jobSet,job,promo,nudge,stats,sources,SRC,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};

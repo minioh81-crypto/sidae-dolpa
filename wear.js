@@ -35,7 +35,8 @@ BODYOF={pad:'abys',plate:'fire',scale:'sera'};
 const SETS={sky:{n:'하늘 모험가',i:['pad','red','s1','h0','w0','t0'],k:'gold',t:'금화',v:[3,6,10],g:1},star:{n:'별밤 기사단',i:['plate','night','s2','h1','w1','t1'],k:'dodge',t:'회피 재사용',v:[1.5,3,5],g:1},king:{n:'불사조 용왕',i:['scale','phoenix','s3','h2','w2','t2'],k:'ult',t:'필살기 충전',v:[3,5,8]}},NEED=[3,5,6],drawn=i=>Object.values(SETS).some(q=>q.g&&q.i.includes(i)),up=t=>t=='금화'?'늘어요':'빨라져요',
 inSet=(q,w,dr=true)=>q.i.filter(i=>(SLOT.p[IT[i].s]?(data.p[w].suit?{}:data.p[w]):dr?data.d:{})[IT[i].s]==i).length,lvl=n=>NEED.filter(a=>n>=a).length,
 // 지금 출격하는 조종사와 기체가 받는 세트 효과. 전투기와 우주선에서는 용 장비를 세지 않는다
-bonus=k=>{let v=0;for(const q of Object.values(SETS))if(q.k==k){const l=lvl(inSet(q,g.who,!CR[g.cr].jet));if(l)v+=q.v[l-1]/100}return v+(IT[data.p[g.who]?.suit]?.e[k]||0)+(CSET[match()]?.m[k]||0)},
+parts=k=>{let v=0;for(const q of Object.values(SETS))if(q.k==k){const l=lvl(inSet(q,g.who,!CR[g.cr].jet));if(l)v+=q.v[l-1]/100}return{set:v,suit:IT[data.p[g.who]?.suit]?.e[k]||0,match:CSET[match()]?.m[k]||0}},
+bonus=k=>{const q=parts(k);return q.set+q.suit+q.match},
 // 입은 의상과 탄 기체가 같은 세트면 그 세트 이름(sets.js의 CSET), 아니면 빈 글자
 match=()=>{const s=data.p[g.who]?.suit;return s&&CR[g.cr].set==s?s:''};
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*100))).join('<br>');
@@ -265,4 +266,4 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
 // 팔기: 누구든 입고 있는 장비 하나와 의상은 팔 수 없다. 입은 장비만 세트 효과를 내므로 세트 효과도 지켜진다
 const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,data.j,...Object.values(data.p)].some(o=>o[IT[i].s]==i),spare=i=>IT[i].s=='suit'||!data.o[i]?0:data.o[i]-(used(i)?1:0);
 function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
-return{face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};

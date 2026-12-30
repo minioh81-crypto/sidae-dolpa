@@ -180,7 +180,7 @@ const save=()=>{const o=AK.m?.old;if(!o)Object.assign(mine(cr),{r:rank,t:top});s
 /* ========== 무기: 중간 적이 떨어뜨리는 무기 아이콘으로 바꾼다(items.js) ========== */
 const WP={fire:{n:'화염',d:'맞은 곳이 터져 주변까지 태워요',g:'f0',k:'#ffb04a'},ice:{n:'얼음 창',d:'적을 꿰뚫고 느리게 해요',g:'ice',k:'#8fd8ff'},bolt:{n:'번개',d:'가까운 적을 찾아가 옮겨붙어요',g:'bolt',k:'#ffe25a'},wind:{n:'바람 칼날',d:'넓게 퍼져 여러 적을 함께 베어요',g:'wind',k:'#7dffc0'},
  frost:{n:'서리 창',d:'적을 크게 느리게 하고, 거듭 맞히면 얼려요',g:'ice',k:'#d5f4ff'},mist:{n:'독안개',d:'독이 쌓여 계속 아프고, 쓰러지면 옮아요',g:'psn',k:'#b6f05a'}},WK=Object.keys(WP);
-const dps=()=>62*(1+(P.lv-1)*.24)*(1+(rank-1)*.16)*(AK.m?.old?1.25:GR.val.atk())*PL.val.atk()*(P.big>0?2:1);
+const ATK0=62,dps=()=>ATK0*(1+(P.lv-1)*.24)*(1+(rank-1)*.16)*(AK.m?.old?1.25:GR.val.atk())*PL.val.atk()*(P.big>0?2:1);
 
 /* ========== 스테이지 ==========
  V 편대  L/R 줄지어  F 양옆  W 벽  D 돌격  S 뱀 둘  T 뱀 셋  H 포탑  G 돌사자  E 금빛 뱀(무기)  P 쉼
@@ -546,7 +546,7 @@ const WR=WEAR({jf:w=>GR.pl[w]?.pf?null:GR.pl[w]?.j?.[0],choose:k=>choose(k),sell
 
 /* ========== 성장: 부위 강화, 조종사, 탑승 세트 (grow.js) ========== */
 const HN=HONOR({faceIm:w=>WR.faceIm(w),c,I,put,G,tx,W,josa,hero:k=>HERO[k],lv:k=>GR.plv(k).l,trail:()=>X.data.tr,get who(){return who}});
-const GR=GROW({josa,redraw:()=>{if(HO.on())HO.draw()},choose:k=>choose(k),sol:SOL,about:k=>HR.about(k),get vil(){return VL},get place(){return HO.spot(0,at||ch)},plus:PL,honor:HN,wear:WR,CR,G,I,FX,Craft3D,put,tx,snd,noise,mine,art,model,pick,save,evolve,show:id=>show(id),btn(){audio();FX.btn()},idle(){S='map';music('home')},get cr(){return cr},get rank(){return rank},get who(){return who},set who(v){who=v},get gold(){return gold},set gold(v){gold=v}});
+const GR=GROW({josa,base:{atk:ATK0,cd:DCD,min:DMIN},redraw:()=>{if(HO.on())HO.draw()},choose:k=>choose(k),sol:SOL,about:k=>HR.about(k),get vil(){return VL},get place(){return HO.spot(0,at||ch)},plus:PL,honor:HN,wear:WR,CR,G,I,FX,Craft3D,put,tx,snd,noise,mine,art,model,pick,save,evolve,show:id=>show(id),btn(){audio();FX.btn()},idle(){S='map';music('home')},get cr(){return cr},get rank(){return rank},get who(){return who},set who(v){who=v},get gold(){return gold},set gold(v){gold=v}});
 
 /* ========== 이야기와 화면 ========== */
 const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['haram','여기가 천 년 전 하늘이라고? {n}, 신나게 날아 보자!'],['ara','금빛 뱀을 잡아. 새 무기를 떨어뜨릴 거야.']],ara:[['ara','시간의 균열은 이 하늘 끝, 이무기의 둥지에 있어.'],['haram','금빛 뱀이 보이면 잡아 봐! {n이} 새 힘을 얻을 거야.']]},
@@ -619,7 +619,7 @@ const VL=VILLAGE({stages:c=>Object.values(stOf(c)).filter(v=>v>0).length,parts:c
  raise:(...a)=>HO.raise(...a),spot:(i,c)=>HO.spot(i,c),at:(i,c)=>HO.at(i,c),town:c=>HO.town(c),save,show:id=>show(id),btn(){audio();FX.btn()},get era(){return era()},get gold(){return gold},set gold(v){gold=v}});
 function home(){HO.open();PL.onMap();GR.nudge()}
 /* 아래 메뉴와 작은 탭이 여는 화면(nav.js의 SEC와 같은 이름) */
-NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.plv(w).l>4),tried:()=>HK.some(w=>GR.plv(w).l>1||GR.pl[w]?.x>0),home:()=>home(),leave:()=>HO.leave(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
+NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.plv(w).l>4),tried:()=>HK.some(w=>GR.plv(w).l>1||GR.pl[w]?.x>0),home:()=>home(),leave:()=>HO.leave(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),sources:L=>GR.sources(L),src:GR.SRC,gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} ${GR.plv(who).l}레벨 · ${CR[cr].n} ${rank}단계`,
  era:()=>at||ch,dot:k=>k=='shop.luck'?GC.data.k>0:k=='craft.up'?GR.dots().up:k=='hero.grow'?GR.dots().pt:k=='hero.job'?GR.dots().jb:k=='craft.baby'?PL.BY.ready():k.startsWith('log.')?X.dot(k.slice(4)):false,
  to:{'shop.jet2':b=>WR.open(b,'j'),'shop.jet3':b=>WR.open(b,'j'),'shop.suit':b=>WR.open(b,'p'),'shop.gear':b=>WR.open(b,'d'),'shop.set':b=>WR.open(b,'s'),'shop.luck':b=>GC.open(b),'craft.pick':b=>{cfBack=b;crafts()},'craft.up':b=>GR.open(b,'c'),'craft.baby':b=>GR.open(b,'b'),
   'hero.grow':b=>GR.open(b,'p'),'hero.job':b=>GR.open(b,'j'),'hero.duo':b=>GR.open(b,'s'),'log.q':b=>X.open(b,'q'),'log.a':b=>X.open(b,'a'),'log.b':b=>X.open(b,'b'),'log.t':b=>X.open(b,'t')}});
