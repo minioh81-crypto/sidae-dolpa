@@ -15,7 +15,7 @@ const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d
  별(단계)을 다 채운 능력은 다음 고르기에 진화(색이 바뀐 카드, EV)가 꼭 한 번 나온다. 진화까지 고르면 더 나오지 않고 다른 능력이 그 자리에 나온다. P.pk 값이 m+1이면 진화한 것이다.
  총알을 지우거나 오래 무적이 되거나 무기 아이콘을 끌어당기는 능력은 넣지 않는다 */
 // 구슬 아래에 e(무엇이)와 v(n)(n단계가 된 뒤의 값)을 짧게 보여 준다. 폭이 108이라 e와 EV의 d는 아홉 글자 안팎으로 쓴다
-const ic=(k,d)=>({k,p:new Path2D(d)});
+const ic=(k,d)=>({k,d,p:new Path2D(d)});
 const PK={
  atk:{n:'날카로운 힘',m:3,e:'공격력',v:n=>`+${n*6}%`,i:ic('#d8452a','M29,8 L31,11 L18,25 L21,28 L18,31 L14,27 L10,31 L8,29 L12,25 L8,21 L11,18 L14,21Z')},
  rate:{n:'빠른 손',m:3,e:'발사 속도',v:n=>`+${n*6}%`,i:ic('#e8902a','M12,30 L16,10 L20,30Z M21,26 L25,6 L29,26Z')},
@@ -78,8 +78,8 @@ function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const
  if(!orbs.end&&orbs.t<3.4&&orbs[0].y>120)say(orbs.some(o=>o.up)?'진화할 수 있어요!':'하나를 골라 날아가세요',180,orbs[0].y-42,15,'#fff4dc',min(1,3.4-orbs.t))}
 const say=(s,x,y,z,f,a)=>{c.globalAlpha=a;c.font=`700 ${z}px "Noto Sans KR","Noto Sans CJK KR",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#0b101c';c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1},
  star=(x,y,r,f,a)=>{c.globalAlpha=a;c.beginPath();for(let i=0;i<10;i++){const q=i*PI/5-PI/2,z=i%2?r*.45:r;c.lineTo(x+cos(q)*z,y+sin(q)*z)}c.fillStyle=f;c.fill();c.globalAlpha=1};
-// 멈춤 화면에 보여 줄 고른 능력
-const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<br><b class="ck">고른 능력</b> ${a.map(([k,n])=>ev(k)?`<b class="evo" style="color:${EV[k].k}">${EV[k].n}</b>`:PK[k].n+(PK[k].m<9&&n>1?' '+n:'')).join(', ')}`:''};
+// 멈춤 화면에 보여 줄 고른 능력: 전투 중 구슬과 같은 그림, 이름, 단계. 많을수록 작게(n1, n2, n3)
+const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<span class="pks n${a.length>8?3:a.length>4?2:1}">${a.map(([k,n])=>{const q=PK[k],v=ev(k)&&EV[k];return`<span style="--k:${v?v.k:q.i.k}"${v?' class="v"':''}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${q.i.d}"/></svg><b>${v?v.n:q.n}</b>${q.m>8?'':`<i aria-label="${v?'진화':n+'단계'}">${v?'진화':'★'.repeat(n)+`<u>${'★'.repeat(q.m-n)}</u>`}</i>`}</span>`}).join('')}</span>`:''};
 
 /* ========== 새끼 용 ========== baby.js */
 const BY=BABY(g,{D:()=>D,pop:o=>pop(o),toast:(a,b)=>why(a,b),after:()=>{$('ug').classList.contains('on')?NAV.go('craft.baby'):g.redraw();setTimeout(pump,200)}});
@@ -113,8 +113,8 @@ const claim=()=>{if(!due())return;const p=GIFT[D.at.n%7];D.at={n:D.at.n+1,d:g.X.
 
 /* ========== 축하 창과 알림 ========== */
 let Q=[],up=null;
-const pop=o=>{if(o.key&&(up?.key==o.key||Q.some(q=>q.key==o.key)))return;Q.push(o);if(o.now)later(60)},calm=()=>!document.body.classList.contains('fco')&&['map','clear','over','title'].includes(g.S);
-function pump(){if(up||!Q.length||!calm())return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button>${up.no?`<button class="s" id="px-no">${up.no}</button>`:''}</div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};if(up.no)$('px-no').onclick=()=>{g.btn();close();setTimeout(pump,120)};$(up.no?'px-no':'px-ok').focus({preventScroll:true})}
+const pop=o=>{if(o.key&&(up?.key==o.key||Q.some(q=>q.key==o.key)))return;o.top?Q.unshift(o):Q.push(o);if(o.now)later(60)},calm=()=>!document.body.classList.contains('fco')&&['map','clear','over','title'].includes(g.S);
+function pump(){if(up||!Q.length||!calm()&&!(g.S=='pause'&&Q[0].top))return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button>${up.no?`<button class="s" id="px-no">${up.no}</button>`:''}</div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};if(up.no)$('px-no').onclick=()=>{g.btn();close();setTimeout(pump,120)};$(up.no?'px-no':'px-ok').focus({preventScroll:true})}
 function close(){up=null;$('px').classList.remove('on')}
 const later=ms=>setTimeout(pump,ms);
 const face=(w,k='haram')=>v=>{const x=v.getContext('2d'),i=g.faceIm?.(w)||I[w+'-dark'],q=x.createRadialGradient(180,150,10,180,150,170);q.addColorStop(0,'#ffcf6b88');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(0,0,360,300);const z=300/i.naturalWidth*1.15;x.drawImage(i,180-i.naturalWidth*z/2,6,i.naturalWidth*z,i.naturalHeight*z);x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(0,210,0,300);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');x.fillStyle=m;x.fillRect(0,0,360,300)};
