@@ -20,7 +20,7 @@ const val=(c,n)=>{const[k,m]=GL[c][n],v=KIND[k][1](g.P,m);return Array.isArray(v
 let on=0;
 const fresh=()=>({u:0,g:0,c:0,f:0});
 // 출격: o는 이어서 할 때의 셈
-function begin(c,n,o){on=0;g.P.go=o?{...o,f:1}:fresh();if(did(c,n))return;on=[c,n];g.toast('이번 목표',text(c,n))}
+function begin(c,n,o,q){on=0;g.P.go=o?{...o,f:1}:fresh();if(did(c,n))return;on=[c,n];if(!q)g.toast('이번 목표',text(c,n))}
 // 싸우는 중의 셈. 채우는 목표를 다 채우면 알린다
 function add(k,v){const q=g.P.go;if(!q)return;if(k=='c')q.c=Math.max(q.c,v);else q[k]++;if(on&&g.S=='play'){const o=val(...on);if(o.s&&o.ok&&'ugc'.includes(k)){on=0;g.toast('목표를 채웠어요','끝까지 깨면 금화를 받아요')}}}
 // 돌파: [받을 금화, 결과 화면의 한 줄]
