@@ -19,6 +19,8 @@ const UIX='a h w t b m bars jet ship suit sad set luck pick forge e fist job duo
  MI=(k,c='')=>{const n=UIX.indexOf(k=='sp'?'jp':k=='head'?'helm':k);return n<0?`<svg class="mi ${c}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${MP[k]}"/></svg>`:`<i class="mi pi ${c}" style="--x:${n%10};--y:${n/10|0}" aria-hidden="true"></i>`},CO='<i class="co"></i>',
  HEX={a:'#d98a4a',h:'#c9a45e',w:'#8fa9c4',t:'#d8b458',b:'#c2604e'},
  BAR=(t,gold,id='')=>`<div class="gh"><button class="bk" data-back="1" ${id?`id="${id}"`:''} aria-label="뒤로 가기">${MI('back')}<span>뒤로</span></button><h2>${t}</h2><span class="au" aria-label="금화 ${gold}">${CO}${gold}</span></div>`,
+ // 마을과 지도의 금화 칸. 메뉴 맨 윗줄(BAR)과 같은 모습으로 보인다(icons.css)
+ COIN=(id,gold)=>{const n=gold.toLocaleString('en-US'),o=document.getElementById(id);o.innerHTML=CO+n;o.setAttribute('aria-label','금화 '+n)},
  // 결과 화면의 한 줄: 왼쪽 이름, 오른쪽 값. c는 on(새로 얻음) 또는 no(흐리게). 모양은 plus.css의 .enr
  RW=(l,v,c='')=>`<span class="enr ${c}"><em>${l}</em><span>${v}</span></span>`,
  TURNER=(n,l,r)=>`<div class="nm"><button data-mv="-1" id="${l}" aria-label="이전">${MI('back')}</button><b>${n}</b><button data-mv="1" id="${r}" class="rv" aria-label="다음">${MI('back')}</button></div>`;
