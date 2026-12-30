@@ -9,6 +9,8 @@ const all=['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera'
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 srv.listen(0,async()=>{const url=`http://localhost:${srv.address().port}/`,br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await br.newPage();
 await p.route('**/blank',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}));await p.goto(url+'blank');
+// 게임은 메모리를 아끼려고 그리는 크기를 CAP(840)으로 막는다. 여기서는 1600으로 찍어야 하므로 그 막는 값만 풀어 준다
+await p.route('**/craft3d.js',r=>{const t=fs.readFileSync(path.join(root,'craft3d.js'),'utf8'),u=t.replace(/\bCAP=\d+/,'CAP=1600');if(!u.includes('CAP=1600'))throw Error('craft3d.js에 CAP이 없음');r.fulfill({contentType:'text/javascript',body:u})});
 for(const s of['craft3d.js','body3d.js'])await p.addScriptTag({url:url+s});
 for(const n of list){const out=await p.evaluate(async([n,OF])=>{const[who,suit]=n.split('_'),base=suit=='base',fem=who=='ara'||who=='seorin',C=Craft3D,Z=1600,li=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/'+s+'.webp'});C.size(Z);
  const b=BODY.model(await fetch(`img/${who}_${OF[suit]||suit}.m3d`).then(r=>r.arrayBuffer()),await li(n+'_m')),{sin,cos,PI}=Math;
@@ -32,5 +34,5 @@ for(const n of list){const out=await p.evaluate(async([n,OF])=>{const[who,suit]=
    else{z=bx[3]/h;const c=(b.m.w,q.at([0,150,-20]))[0];X=bx[0]+bx[2]/2-(q.x0+q.x1)/2*z;Y=bx[1]-q.y0*z}
    const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.setTransform(z,0,0,z,X,Y);if(base&&'srj'.includes(k))x.filter='brightness(1.25)';x.drawImage(q.k,0,0);res[f]=o.toDataURL('image/webp',.88);
    if(base&&k!='f'){const t=p=>{const a=q.at(p);return[a[0]*z+X,a[1]*z+Y]},n=t([0,J.head[1]-22,-30]),l=t([J.upL[0],J.upL[1]+12,-15]),r=t([J.upR[0],J.upR[1]+12,-15]),hd=t([0,J.head[1]+58,-55]);A[k]={n:n.map(Math.round),s:Math.round(Math.hypot(l[0]-r[0],l[1]-r[1])*.6),a:+Math.atan2((l[1]-r[1])*(l[0]<r[0]?-1:1),Math.abs(l[0]-r[0])).toFixed(2),h:[...hd.map(Math.round),Math.round((who=='seorin'?52:48)*z*Z/420/2/C.EXT),Math.round(54*z*Z/420/2/C.EXT)]}}}
- return{res,A}},[n,OF]);for(const f in out.res)fs.writeFileSync(path.join(root,'img',f+'.webp'),Buffer.from(out.res[f].split(',')[1],'base64'));console.log(n,JSON.stringify(out.A).replace(/"/g,''))}
+ return{res,A}},[n,OF]);for(const f in out.res)if(out.res[f].length<9000)throw Error(f+' 그림이 비어 있음');for(const f in out.res)fs.writeFileSync(path.join(root,'img',f+'.webp'),Buffer.from(out.res[f].split(',')[1],'base64'));console.log(n,JSON.stringify(out.A).replace(/"/g,''))}
 await br.close();srv.close()});
