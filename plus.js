@@ -75,6 +75,8 @@ function deal(old){const P=g.P,a=Object.keys(PK).filter(k=>!ripe(k)&&!ev(k)&&pk(
 function take(k){const P=g.P,up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;cut=.5;g.snd('ult',.7);g.fx.push({x:P.x,y:P.y,r:150,l:1.2,g:G.white,ring:EV[k].k})}if(k=='heal')P.hp=min(g.HP(),P.hp+1);if(k=='moon')P.sh=1;g.X.add('pick');FX.swap();g.fx.push({x:P.x,y:P.y,r:90,l:1,g:G.gold,ring:'#ffe6a8'},{x:P.x,y:P.y-50,l:1.25,s:up?EV[k].n+'!':PK[k].n+'!'})}
 /* 날아가서 고르기: 전투를 멈추지 않는다. 구슬 세 개가 천천히 내려오고 0.35초 대고 있으면 골라진다. 하나를 고르면 나머지는 사라진다.
  스쳐 지나가거나 회피하는 동안에는 골라지지 않는다. 모두 놓치면 경험은 그대로 남아 6초 뒤에 다시 온다. 적이 많으면 최대 8초까지 기다렸다 나온다 */
+// 화면 위쪽에 무기 보급지가 있거나 보스 기술 이름이 떠 있으면 비켜 갈 때까지 기다린다. 보급지는 구슬보다 빨라서 300 아래로 가면 다시 겹치지 않는다
+const jam=()=>g.pads().some(p=>!p.i.dead&&p.y<300)||g.tell();
 const busy=()=>g.en.filter(e=>!e.dead&&e.y>0&&e.y<520).length>3;
 function send(old){const up=deal(old);if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-g.gx.up-i*8,h:0,o:1,p:PK[k].i.p}));orbs.t=0;FX.power()}
 // 다시 뽑기: 한 판에 한 번, 구슬이 내려오는 동안 아래 가운데 단추를 누르면 다른 능력이 온다. 진화는 그대로 남는다
@@ -132,8 +134,8 @@ function tick(dt){const P=g.P;BY.tick(dt);RS.tick(dt);
  const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,g:ev('spark')?G.ice:G.gold})}}
  wind=max(0,wind-dt);if(g.S=='play'&&!P.out&&!P.nx){storm=(storm+dt)%8;if(ev('atk')&&P.dodge<=0&&!(P.stun>0)&&g.t>1&&(cut-=dt)<0){cut=3;g.fb.push({x:P.x,y:P.y-34,vx:0,vy:-520,d:g.dps()*.3,r:44,l:1.6,L:1.6,k:'pk',cut:1,g:G.red,p:99,hit:new Set});g.snd('roll',.5,1.5)}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){BY.near(b,e)}}}
- gap-=dt;orbTick(dt);wpT-=dt;ownTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if((wait+=dt)>8||!busy()){wait=0;send()}}}
-function draw(){RS.draw();orbDraw();reDraw();BY.draw();
+ gap-=dt;orbTick(dt);wpT-=dt;ownTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if(((wait+=dt)>8||!busy())&&!jam()){wait=0;send()}}}
+function draw(){RS.draw();if(g.S!='pause')orbDraw();reDraw();BY.draw();
  for(const b of g.fb)if(b.cut&&b.l>0){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const[w,k]of[[15,'#c8201a88'],[8,'#ff7a3acc'],[2.6,'#fff2dc']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(b.x,b.y+34,54,PI*1.17,PI*1.83);c.stroke()}c.restore()}
  for(const b of g.fb)if(b.l>0&&(b.bird||b.tw)){c.save();c.translate(b.x,b.y);const u=g.t*(b.tw?9:14);
   if(b.tw){c.globalCompositeOperation='lighter';c.lineCap='round';for(let i=0;i<4;i++){const z=6+i*6;c.globalAlpha=.85*min(1,b.l*2);c.strokeStyle=i%2?'#eafff4':'#4df0a8';c.lineWidth=i%2?2:4;c.beginPath();c.ellipse(sin(u+i)*2.5,12-i*8,z,z*.34,0,u+i,u+i+4.4);c.stroke()}}
