@@ -23,7 +23,7 @@ const turn=(a,b,t)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return 
 const LIE={flap:.1,curl:.05,fold:[1,1],neck:[.2,.5],tail:[.5,.13,0,-.18],br:0,leg:0},mix=(a,b,t)=>{const o={};for(const k in b)o[k]=Array.isArray(b[k])?b[k].map((v,i)=>lerp(a[k]?.[i]||0,v,t)):lerp(a[k]||0,b[k],t);return o};
 /* 엎드린 용은 그린 그림(img/lie_<용>.webp, 도구는 tools/fit_lie.py)이다. 번개가 칠 때 입체 모형으로 바뀌어 날아오르고, 내려앉으면 다시 그림이 된다.
  [가슴 보석 x, y, 눈 x, y, 빛깔] 자리는 그림에서의 비율. LS 화면(둥지, 마을)마다 [가운데 x, 발 y, 너비] */
-const LIEG={mir:[.224,.7,.289,.25,'#ffb83a'],seol:[.222,.7,.254,.255,'#7fd0ff'],heuk:[.234,.67,.29,.215,'#8dff3a'],hong:[.198,.68,.259,.215,'#ff5a2a'],baek:[.187,.645,.258,.25,'#6fa8ff'],simy:[.234,.68,.277,.215,'#b45aff']},LS=[[178,352,246],[287,152,70]],lies={},lie=k=>{if(!LIEG[k]||ch!=1)return null;const i=lies[k]||(lies[k]=Object.assign(new Image,{src:`img/lie_${k}.webp?v=1`}));return i.complete&&!i.naturalWidth?null:i};
+const LIEG={tmir:[.224,.7,.289,.25,'#fff0b0'],mir:[.224,.7,.289,.25,'#ffb83a'],seol:[.222,.7,.254,.255,'#7fd0ff'],heuk:[.234,.67,.29,.215,'#8dff3a'],hong:[.198,.68,.259,.215,'#ff5a2a'],baek:[.187,.645,.258,.25,'#6fa8ff'],simy:[.234,.68,.277,.215,'#b45aff']},LS=[[178,352,246],[287,152,70]],lies={},lie=k=>{if(!LIEG[k]||ch!=1)return null;const i=lies[k]||(lies[k]=Object.assign(new Image,{src:`img/lie_${k}.webp?v=1`}));return i.complete&&!i.naturalWidth?null:i};
 let lc;
 function lying(c,i,k,x,Y0,w,a,up=0){const y=Y0-w*up,G=LIEG[k],h=w*i.naturalHeight/i.naturalWidth,q=lc||(lc=document.createElement('canvas')),pad=.04,W=Math.ceil(w*(1+pad*2)*Z),H=Math.ceil(h*(1+pad)*Z),mv=still.matches?0:1;if(q.width!=W||q.height!=H){q.width=W;q.height=H}
  // 숨쉬기: 발은 그대로 두고 위로 갈수록 조금씩 부풀고 천천히 흔들린다

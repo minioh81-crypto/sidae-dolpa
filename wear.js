@@ -85,7 +85,7 @@ const PG={s1:[0,0,256,256],s2:[256,0,256,256],s3:[512,0,256,256],h0:[768,0,256,2
 let atlas;const inked=()=>!!atlas||Object.keys(PG).every(k=>gim(k)?.naturalWidth),tex=()=>atlas||(atlas=g.cvs(1024,1024,x=>{x.imageSmoothingQuality='high';for(const k in PG){const i=gim(k);if(i?.naturalWidth)x.drawImage(i,...PG[k])}},1)),
 UV=(k,u,v)=>{const q=PG[k];return[(q[0]+1.5+u*(q[2]-3))/1024,(q[1]+1.5+v*(q[3]-3))/1024]},UB=(k,v0=0,v1=1)=>[...UV(k,0,v0),...UV(k,1,v1)];
 // 3D 용의 [투구가 시작되는 코, 눈썹뼈, 뿔 사이 끝]. 모형의 앞뒤 자리(코끝이 .62)
-const HB={mir:[.612,.53,.455],seol:[.612,.53,.455],heuk:[.612,.53,.455],hong:[.612,.53,.455],baek:[.612,.53,.455],simy:[.612,.53,.455]};
+const HB={tmir:[.612,.53,.455],mir:[.612,.53,.455],seol:[.612,.53,.455],heuk:[.612,.53,.455],hong:[.612,.53,.455],baek:[.612,.53,.455],simy:[.612,.53,.455]};
 const DRAW={
  // 안장: 등을 감싸는 방패꼴 담요, 그 위에 앞뒤가 솟은 앉는 자리
  sad(b,id,sf){const m=id=='s2'?ST:GD,z=b.rs?.8:1,y0=b.Yf(sf),hi=id=='s1'?0:.008,NU=18,NV=22,XM=b.sl?max(.135,min(.158,b.at(sf).r*1.1)):1;
