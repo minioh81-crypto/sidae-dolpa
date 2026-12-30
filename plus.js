@@ -122,8 +122,32 @@ function levelUp(w,n,l,gold,t){pop({h:l+'레벨!',im:face(w),p:`${n} · ${t.titl
 function onMap(){g.X.check();BY.check();if(due()&&NAV.isOpen('log.t')&&!up?.at&&!Q.some(q=>q.at))pop({at:1,h:'오늘의 출석',p:attUI()+`빠진 날이 있어도 이어서 받아요.`,b:`금화 ${GIFT[D.at.n%7]} 받기`,f:()=>{claim();g.redraw()}});later(250)}
 let tq=[],tb=0;
 function toast(t,s){tq.push([t,s]);if(!tb)nextToast()}
+// 알림 자리. 글과 버튼을 덮지 않게 화면마다 빈 곳을 찾는다(모양은 plus.css의 #ts)
+//  bd: 게임 화면 위의 빈 띠, tt: 제목이 잠깐 비켜 준 자리, mp: 지도에서 '마을로' 단추 옆, lo: 전투에서 진행 막대 아래 한 줄, 그 밖에는 맨 위 한 줄
+const tview=()=>[...document.querySelectorAll('#w>.o.on')].filter(e=>!['px','jp','hx'].includes(e.id)).pop();
+let spk='',spf=0;
+function tspot(){const o=$('ts'),w=$('w'),r=w.getBoundingClientRect(),u=r.width/360,v=tview(),id=v?.id,h=v&&(id=='ho'?$('hn'):v.querySelector('.gh h2')),n=v&&(id=='ho'?$('lc'):v.querySelector('.gh .sb')||v.querySelector('.gh .au'));
+ const play=g.S=='play'||g.S=='warn',bn=play&&!!(g.boss||g.half),k=[g.S,bn,id,r.top,r.width,h?.textContent,n?.textContent,o.innerHTML].join();if(k==spk)return;spk=k;
+ const sat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0,band=(r.top-sat)/u;let m='',x=r.left+8*u,y=r.top+6*u,W=344*u,H=0;
+ w.classList.remove('tsw','tsf');o.classList.remove('one','no');
+ if(play&&!v){m='lo';y=r.top+(bn?109:92)*u}  // 보스가 나오면 이름 아래
+ else if(o.querySelector('.pkt')&&id=='ti'){m='pk';y=r.bottom-128*u}
+ else if(band>=20){m='bd';y=sat;H=r.top-sat}
+ else if(h){m='tt';w.classList.add('tsw');const a=h.getBoundingClientRect(),z=n?.getBoundingClientRect(),q=id=='ho'?null:h.parentElement.getBoundingClientRect();x=a.left;W=(z?.width?z.left:r.right-8*u)-x-6*u;if(q){y=q.top;H=q.height}else{y=a.top;H=$('hl').getBoundingClientRect().bottom-y}}
+ else if(id=='mp'){m='mp';const a=$('hm').getBoundingClientRect();x=a.right+8*u;y=a.top;H=a.height;W=Math.min(r.right,...[...document.querySelectorAll('#mv button')].map(b=>b.getBoundingClientRect()).filter(q=>q.right>x&&q.top<y+H&&q.bottom>y).map(q=>q.left))-x-8*u}
+ o.dataset.at=m;if(m=='lo'||!m||(m=='bd'&&H<36*u))o.classList.add('one');
+ // 칸보다 길면 글씨를 줄이고, 그래도 작으면 옆의 '능력치' 글자를 잠깐 접고, 마지막에는 작은 윗글을 뺀다
+ const fit=()=>{o.style.cssText=`max-width:${W}px;font-size:${14*u}px`;let f=14;while(f>9&&(o.scrollWidth>o.clientWidth+1||o.offsetHeight>(H||1e4))){f-=.5;o.style.fontSize=f*u+'px'}return f<11};
+ if(fit()&&m=='tt'&&n?.matches('.sb')){w.classList.add('tsf');W=n.getBoundingClientRect().left-x-6*u;o.classList.toggle('no',fit())&&fit()}else if(m!='lo'&&o.classList.toggle('no',fit()))fit();
+ o.style.left=(m=='tt'||m=='mp'?x:x+(W-o.offsetWidth)/2)+'px';o.style.top=y+(H?(H-o.offsetHeight)/2:0)+'px'}
+// 알림이 떠 있는 동안 다른 화면으로 넘어가면 자리를 다시 잡는다
+const tfollow=()=>{if(!spf)return;tspot();spf=requestAnimationFrame(tfollow)};
+function tsay(t,s){const o=$('ts');o.innerHTML=`<i>${t}</i><b>${s}</b>`;spk='';tspot();o.classList.add('on');cancelAnimationFrame(spf);spf=requestAnimationFrame(tfollow)}
+function tshut(){cancelAnimationFrame(spf);spf=0;$('ts').classList.remove('on');$('w').classList.remove('tsw','tsf')}
 // 못 쓰는 버튼을 누른 까닭은 기다리지 않고 바로 보여 준다
-let wt=0;function why(t,s){const o=$('ts');if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);o.innerHTML=`<i>${t}</i><b>${s}</b>`;o.classList.add('on');wt=setTimeout(()=>{if(!tb)o.classList.remove('on')},2200)}
-function nextToast(){if(tq.length&&document.body.classList.contains('fco')){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift(),o=$('ts');if(!q){tb=0;return}tb=1;o.classList.toggle('lo',g.S=='play'||g.S=='warn');o.innerHTML=`<i>${q[0]}</i><b>${q[1]}</b>`;o.classList.add('on');FX.star(1);setTimeout(()=>{o.classList.remove('on');setTimeout(nextToast,350)},2400)}
+let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);tsay(t,s);wt=setTimeout(()=>{if(!tb)tshut()},2200)}
+// 큰 창(축하, 승급, 알, 보물 상자)이 떠 있으면 닫힐 때까지 기다린다
+const held=()=>document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
+function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
 return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
