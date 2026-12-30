@@ -28,7 +28,7 @@ addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{f
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},bossPic=(h,n)=>'n'+'bcd'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const I={},bossPic=(h,n)=>'n'+'bcd'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','chest1','chest2','chest3','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
 const raw={},B={};let AC,mg,sg,bus,nz,muted=false;
 // 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 우선 빈 그림을 써서 게임이 멈추지 않게 한다. 빈 그림(bad)은 refill이 뒤에서 다시 받아 채운다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
 const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;o.bad=1;return o};
@@ -751,9 +751,9 @@ function win(){if(rem)return remWin();if(ed)return edNext();if(AK.m)return mgOve
  fl?FN.open(fl,bN,fin):fin()}   // 마지막 보스는 큰 상자를 먼저 연다(final.js)
 function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>고르면 이 기체의 마을로 가요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
 const G5=()=>[,'g5','h5','i5'][ch];
-// 승급: 예전 모습이 빛을 모으다가 새 모습으로 바뀐다
-function evolve(nx){if(!P)reset();const nr=min(5,top+1);rank=top;save();S='evo';show(null);boss=null;en=[];eb=[];fb=[];it=[];ps=[];P.out=0;P.x=P.tx=180;P.y=P.ty=330;P.hp=3;P.inv=0;P.dodge=0;P.roll=0;P.vx=0;P.big=0;P.ultT=0;t=0;evoT=1.3;evoN=nr;fx=[];FX.ready();music(null);
- setTimeout(()=>end(`${CR[cr].n} ${nr}단계`,CR[cr].ev[nr-2]+`<br>이제 부위를 ${nr*2}레벨까지 올릴 수 있어요.`,'계속하기',nx),3700)}
+// 승급: 예전 모습이 빛을 모으다가 새 모습으로 바뀐다. 지난 전투에 있던 것(새끼 용, 동료 등)이 함께 그려지지 않게 먼저 다 비운다
+function evolve(nx){reset();const nr=min(5,top+1);rank=top;save();S='evo';show(null);boss=null;en=[];eb=[];fb=[];it=[];ps=[];P.out=0;P.x=P.tx=180;P.y=P.ty=330;P.hp=3;P.inv=0;P.dodge=0;P.roll=0;P.vx=0;P.big=0;P.ultT=0;t=0;evoT=1.3;evoN=nr;fx=[];FX.ready();music(null);
+ setTimeout(()=>end(`${CR[cr].n} ${nr}단계`,CR[cr].ev[nr-2]+`<br>이제 부위를 ${GR.capOf(nr)}레벨까지 올릴 수 있어요.`,'계속하기',nx),3700)}
 let evoT=0,evoN=1;
 function evoStep(dt){if(!(evoT>0))return;evoT-=dt;for(let i=0;i<2;i++){const a=R()*T,r=150+R()*60;ps.push({x:180+cos(a)*r,y:330+sin(a)*r,vx:-cos(a)*r*2.4,vy:-sin(a)*r*2.4,l:.45,r:5+R()*5,g:G[CR[cr].g]})}
  if(evoT<=0){rank=top=evoN;save();snd('evolve',1);flash=1;fx.push({x:180,y:330,r:260,l:1,g:G[CR[cr].g],ring:CR[cr].k},{x:180,y:330,r:150,l:1,g:G.white});for(let i=0;i<40;i++){const a=R()*T,v=90+R()*260;ps.push({x:180,y:330,vx:cos(a)*v,vy:sin(a)*v,l:.6+R()*.7,r:4+R()*6,g:G[CR[cr].g]})}}}
