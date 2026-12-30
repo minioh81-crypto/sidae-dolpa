@@ -10,6 +10,11 @@ const AFTER=f=>{let id=requestAnimationFrame(()=>id=requestAnimationFrame(f));re
  HUSH=(()=>{let d=0,u=0;addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))d=performance.now()},true);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(d){d=0;u=1;AFTER(()=>setTimeout(()=>u=0))}},true);return()=>u||d&&performance.now()-d<300})(),
  // 누를 화면의 그림을 노는 동안 미리 받아 둔다. 들고 있어야 다시 받지 않는다
  AHEAD=(()=>{const had=new Map,q=[];let n=0;const go=()=>{while(n<2&&q.length){const s=q.shift(),i=new Image;n++;had.set(s,i);i.onload=i.onerror=e=>{if(e.type=='error')had.delete(s);n--;go()};i.src=s}};return l=>{for(const s of l)if(!had.has(s)&&!q.includes(s))q.push(s);go()}})();
+// 같은 화면을 다시 그릴 때 innerHTML 대신 쓴다. 달라진 글자와 속성만 바꾸고 그림(img)은 그대로 두어, 누를 때마다 얼굴이 새로 뜨며 깜빡이지 않는다.
+// canvas는 그리는 쪽이 새것으로 알고 쓰므로 늘 바꾼다. hot(방금 고른 것)은 이미 붙어 있어도 다시 번쩍이게 한다
+const REDRAW=(()=>{const go=(a,b)=>{const B=[...b.childNodes];while(a.childNodes.length>B.length)a.lastChild.remove();B.forEach((n,i)=>{const o=a.childNodes[i];if(!o)return a.append(n);if(o.nodeName!=n.nodeName||n.nodeName=='CANVAS')return o.replaceWith(n);if(n.nodeType!=1){if(o.data!=n.data)o.data=n.data;return}
+ if(n.classList.contains('hot')&&o.classList.contains('hot')){o.classList.remove('hot');void o.offsetWidth}
+ for(const{name}of[...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name);for(const{name,value}of n.attributes)if(o.getAttribute(name)!==value)o.setAttribute(name,value);go(o,n)})};return(e,h)=>{const t=document.createElement('template');t.innerHTML=h;go(e,t.content)}})();
 const SKIN=c=>{
 const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'gold','steel','ceramic'],FN={gold:'"Song Myung",',steel:'"Song Myung",',ceramic:'"Song Myung",'},C={gold:['#f0d59c','#ffb45a','#d9b878'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
 const IM={},NAMES=['go','go2','sub','sub2','tab','tabon','row','board','card','cardon','emb','n','nsel','nlock','b','bsel','block','act','acton','hud','hud2'];

@@ -137,7 +137,7 @@ const list=()=>Object.keys(CR).filter(k=>CR[k].un());
 let fresh=0;function open(b,t){back=b;if(t)tab=t;seen=0;fresh=1;g.show('ug');draw();fresh=0}   // fresh: 막 연 화면이면 큰 그림은 화면이 뜬 다음 프레임부터 그린다
 const pips=(n,m)=>`<s class="pp">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</s>`;
 function draw(){const k=g.cr;
- $('ug').dataset.t=tab;$('ug').innerHTML=`${HEAD({c:'craft.up',p:'hero.grow',j:'hero.job',s:'hero.duo',b:'craft.baby'}[tab],num(g.gold))}${tab=='c'?craftUI():tab=='p'?pilotUI():tab=='j'?jobUI():tab=='b'?g.plus.babyUI():setUI()}`;
+ const same=!fresh&&$('ug').dataset.t==tab,h=`${HEAD({c:'craft.up',p:'hero.grow',j:'hero.job',s:'hero.duo',b:'craft.baby'}[tab],num(g.gold))}${tab=='c'?craftUI():tab=='p'?pilotUI():tab=='j'?jobUI():tab=='b'?g.plus.babyUI():setUI()}`;$('ug').dataset.t=tab;if(same)REDRAW($('ug'),h);else $('ug').innerHTML=h;
  cancelAnimationFrame(raf);if(tab=='j')jobPaint();if(tab=='b')g.plus.babyPaint(fresh);if(tab=='c'){cv=$('gv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab){vs=(e.clientX-grab.x)*.012;spin+=vs;grab.x=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>grab=null;raf=requestAnimationFrame(fresh?()=>raf=requestAnimationFrame(paint):paint)}}
 
 /* 기체 탭 */

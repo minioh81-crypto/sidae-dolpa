@@ -1,5 +1,6 @@
 # 보스 보상 그림을 Blender로 만든다 (크레딧 0). loot: 닫힌 보물 상자, 열린 보물 상자, 금화 주머니. final: 마지막 보스의 닫힌 큰 상자, 열린 큰 상자, 뽑기권, 금화 더미
 # 쓰는 법: pip install bpy pillow 뒤에  python3 tools/make_loot.py [loot|final]   결과: img/loot.webp(한 칸 220, loot.js의 순서), img/final.webp(한 칸 420, final.js의 순서)
+# 주의: 상자, 주머니, 뽑기권, 금화 그림은 이제 tools/make_chest.py가 만든다. 이 파일을 그대로 돌리면 새 그림이 예전 것으로 덮인다. make_pull.py가 box를 빌려 쓰므로 남겨 둔다
 import os,sys,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import make_items as M,bpy
