@@ -2,6 +2,14 @@
 // 장을 더할 때는 SKIN.of에 이름을, C에 색(제목, 게이지, 테두리)을, 글꼴이 다르면 FN에 글꼴을 넣고 skin/<이름>/ 그림을 만든다.
 // 급하지 않은 그림을 나중에 받는 법. 각 파일이 채우고 game.js가 차례가 되면 부른다
 const LATER={},LATEPIC=(i,s)=>new Promise(r=>{i.addEventListener('load',()=>r());i.addEventListener('error',()=>r());i.src=s});
+// 누르면 화면부터 뜨게 한다. 오래 걸리는 그림은 SOON(그리는 일)으로 미루면, 새 화면이 한 번 보인 뒤에 한 프레임에 조금씩(8밀리초) 그린다.
+// 클릭을 처리하는 동안이나 바로 다음 requestAnimationFrame에서 무거운 그림을 그리면 그만큼 화면이 늦게 뜬다. 첫 그림은 AFTER(f)로 한 프레임 미룬다(돌려주는 함수를 부르면 그만둔다)
+const AFTER=f=>{let id=requestAnimationFrame(()=>id=requestAnimationFrame(f));return()=>cancelAnimationFrame(id)},
+ SOON=(()=>{const q=[];let on=0;const next=()=>requestAnimationFrame(()=>setTimeout(run)),run=()=>{const a=performance.now();while(q.length&&performance.now()-a<8)try{q.shift()()}catch(e){console.error(e)}on=q.length>0;if(on)next()};return f=>{q.push(f);if(!on){on=1;next()}}})(),
+ // 버튼을 누르고 있을 때와 뗀 뒤 새 화면이 뜰 때까지는 참. 메뉴의 움직이는 그림(기체, 마을)이 이때 한 박자 쉬어 버튼에 먼저 답한다
+ HUSH=(()=>{let d=0,u=0;addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))d=performance.now()},true);for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(d){d=0;u=1;AFTER(()=>setTimeout(()=>u=0))}},true);return()=>u||d&&performance.now()-d<300})(),
+ // 누를 화면의 그림을 노는 동안 미리 받아 둔다. 들고 있어야 다시 받지 않는다
+ AHEAD=(()=>{const had=new Map,q=[];let n=0;const go=()=>{while(n<2&&q.length){const s=q.shift(),i=new Image;n++;had.set(s,i);i.onload=i.onerror=e=>{if(e.type=='error')had.delete(s);n--;go()};i.src=s}};return l=>{for(const s of l)if(!had.has(s)&&!q.includes(s))q.push(s);go()}})();
 const SKIN=c=>{
 const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'gold','steel','ceramic'],FN={gold:'"Song Myung",',steel:'"Song Myung",',ceramic:'"Song Myung",'},C={gold:['#f0d59c','#ffb45a','#d9b878'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
 const IM={},NAMES=['go','go2','sub','sub2','tab','tabon','row','board','card','cardon','emb','n','nsel','nlock','b','bsel','block','act','acton','hud','hud2'];
