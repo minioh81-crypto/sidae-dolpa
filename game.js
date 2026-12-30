@@ -27,7 +27,7 @@ addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{f
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},IM=['icons','nb1','nb2','nc2','nd6','supply','loot','final','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const I={},bossPic=(h,n)=>'n'+'bcd'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),IM=['icons',...['b','c','d'].flatMap(SBP),'supply','loot','final','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
 const raw={},B={};let AC,mg,sg,bus,nz,muted=false;
 // 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 빈 그림을 써서 게임이 멈추지 않게 한다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
 const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;return o};
@@ -49,12 +49,14 @@ const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}c
 /* ========== 설정 ========== sen 이동 감도(%), bg 음악, fx 효과음, shk 흔들림, fl 번쩍임(0 끔, 1 약하게, 2 보통), sw 버튼 좌우 바꾸기, brd 탑승 장면(0 끔, 1 처음만, 2 항상) */
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?1:2,opt={bg:100,fx:100,sen:100,vib:1,shk:calm,fl:calm,sw:0,brd:2,...store.get().opt};
 const TI=TITLE({motion:()=>({mv:LV[opt.shk],fl:LV[opt.fl]}),side:q=>SIDE.live(q)});
-const FOE=[,['nb1','nb2','e1','e2','e3','e4','seol3','heuk3'],['swal3','byeo3','hawk3','bomber','ship','wship','fort','feng','tur','ocean','storm','z1','z2','z3','nc2'],['s1','s2','s3','s4','stn','abyss','space','e2','fort','star5','nd6']]; // 장마다 적, 보스(bosses.js가 엮는 그림), 배경, 구해 주는 동료(rescue.js)에 쓰는 그림
+const FOE=[,[...SBP('b'),'e1','e2','e3','e4','seol3','heuk3'],['swal3','byeo3','hawk3','bomber','ship','wship','fort','feng','tur','ocean','storm','z1','z2','z3',...SBP('c')],['s1','s2','s3','s4','stn','abyss','space','e2','fort','star5',...SBP('d')]]; // 장마다 적, 보스(bosses.js가 엮는 그림), 배경, 구해 주는 동료(rescue.js)에 쓰는 그림
 const need=()=>{const o=store.get(),h=CX[o.ch]?o.ch:1,k=CR[o.cr]?o.cr:'mir',j=CR[k].jet||1,w=o.wr||{},worn=JSON.stringify(w.p||{}); // 저장된 기체, 장, 입은 장비로 먼저 받을 그림을 정한다
  const now=new Set(['icons','supply','loot','bh','body','fin','gem','bt','back',...FOE[h],...FOE[j],...IM.filter(n=>[k,'mir'].includes(n.replace(/\db?$/,''))||HK.includes(n.split(/[_-]/)[0])||n.startsWith('g_')&&worn.includes(`"${n.slice(2)}"`))]);
  if(IM.some(n=>n.startsWith('g_')&&now.has(n)))IM.forEach(n=>n.startsWith('g_')&&now.add(n)); // 장비 겉그림은 한 장으로 모아 쓰므로 함께 받는다
  const sets=Object.keys(CSET).filter(s=>w.o?.[s]),mine=sets.filter(s=>CSET[s].c.includes(k));mine.forEach(s=>setPics(s).forEach(n=>now.add(n)));
- return{h,j,now:[...now],sets,mine,rest:IM.filter(n=>!now.has(n))}};
+ // 스테이지 보스 그림은 크다. 이번에 만날 하나만 먼저 받고 나머지는 노는 동안 하던 장부터 받는다. 아직 안 온 스테이지를 고르면 start가 기다린다
+ const all=SBP('bcd'[h-1]),st=o[h>1?'stars'+h:'stars']||{};let nx=1;while(nx<9&&st[nx])nx++;for(const l of'bcd')for(const n of SBP(l))if(n!=bossPic(h,nx))now.delete(n);const rest=IM.filter(n=>!now.has(n)),bf=n=>all.includes(n)?0:1;
+ return{h,j,now:[...now],sets,mine,rest:rest.sort((a,b)=>bf(a)-bf(b))}};
 const grab=n=>pic(n).then(i=>{I[n]=i});
 // 한 번에 넷씩만 받아서, 그사이 마을이나 전투가 급히 찾는 그림이 밀리지 않게 한다
 const queue=l=>{const w=l.map(n=>{let r;const p=new Promise(q=>r=q);p.go=()=>grab(n).then(r);return p}),q=[...w],run=()=>q.shift()?.go().then(run);for(let i=0;i<4;i++)run();return w};
@@ -603,7 +605,7 @@ NAV.init({home:()=>home(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(i
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;
 function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show(null);f()}
-function start(n,o,bd){place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go);music(bgm(),1+N*.004)};const run=()=>n==1&&!stN()[1]&&!o?talk(CI().LINES.intro,go):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
+function start(n,o,bd){if(LOAD.st<2&&IM.includes(bossPic(ch,n))&&!I[bossPic(ch,n)])return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go);music(bgm(),1+N*.004)};const run=()=>n==1&&!stN()[1]&&!o?talk(CI().LINES.intro,go):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
 // 보스전부터 바로 시작: bh 보스 체력 배수, bs 보스 공격 속도 배수
 let rem=0;                                              // 보스 재도전 단계(0이면 보통 출격)
 function rematch(c,n,l){df=0;if(c!=ch)setCh(c);sel=n;rem=l;const m=X.RM[l-1];bossRun(n,m.bh,m.bs)}
