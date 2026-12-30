@@ -6,16 +6,16 @@ const{sin,cos,PI,abs,min,max,hypot,atan2,floor,random:R}=Math,{T,W,H,G,I,c,put,c
 /* ========== 스테이지 (글자 뜻은 game.js의 ST와 같다. H 궤도 포대, G 순양함, E 금빛 수송선) ==========
  w 환경: rock 운석, laser 가로 광선, well 중력 소용돌이, fog 성운, dark 어둠 */
 const ST=[0,
- {n:'별무리 항로',s:'V L R V E F Z W V | S L X R V Z E F V | C W S V U F X E V',boss:'d1',c:'rgba(60,120,220,.10)',t:'시간의 문 너머는 우주. 금빛 수송선을 잡으면 무기를 바꿀 수 있어요.'},
- {n:'부서진 위성',s:'V L S R E D Z F V S | X D L C E F D S W V | Z D S U V E D X R S D',boss:'d2',c:'rgba(40,150,160,.12)',t:'자폭 드론이 붉게 빛나면 곧장 날아와요.'},
- {n:'소행성 띠',s:'F S D L U E S V X | D Z F S E C D V S | U D X S W E H D C V',boss:'d3',c:'rgba(160,110,70,.14)',w:'rock',t:'운석은 쏘아서 부수거나 옆으로 비켜서요.'},
- {n:'붉은 성운',s:'S V D E G X F S U D | Z S E H D C W V D S | G X D E S U Z H D S V',boss:'d4',c:'rgba(200,40,70,.20)',w:'fog',t:'짙은 성운이 순양함을 감추고 있어요.'},
- {n:'방어 정거장',s:'V D S E H D U W T Z | C D H S E X G D Z T | U S D E C D X T P',boss:'stn',c:'rgba(40,90,120,.18)',t:'스테이지 보스 방어 정거장이 네 갈래 광선을 돌려요.'},
- {n:'태양 폭풍',s:'T D F E H X V D S U | W E G D Z S C D T | X D E U T G D Z S C D',boss:'d6',c:'rgba(255,130,30,.22)',w:'laser',t:'붉은 줄이 옆으로 보이면 위나 아래로 벗어나세요.'},
- {n:'중력의 늪',s:'V T D E F W H D S U | E D G X T D Z C S | E U D T X G D Z S C D',boss:'d7',c:'rgba(90,30,170,.26)',w:'well',t:'소용돌이가 기체와 총알을 끌어당겨요. 가운데는 위험해요.'},
- {n:'버려진 함대',s:'D S E T H D F U Z | E X W D S G C D E | Z H D U S X G D C T',boss:'d8',c:'rgba(60,90,90,.24)',w:'rock',t:'떠도는 잔해 사이에서 멈춘 함대가 깨어나요.'},
- {n:'빛이 닿지 않는 곳',s:'T D W E G F D H S Z | E D T U X G D C T | Z D E S U G D X H C D T',boss:'d9',c:'rgba(4,4,20,.30)',w:'dark',t:'기체 둘레만 보여요. 심연으로 가는 마지막 관문이에요.'},
- {n:'심연의 눈',s:'V D T E F D Z U H S | C D X G E D T Z S H | U D C E G T D X P',boss:'abyss',c:'rgba(70,0,60,.26)',t:'모든 시대를 삼키는 심연의 눈. 그 정체를 마주하세요.'}];
+ {n:'별무리 항로',s:'O V X F O E Y O Y | S E W Y O C O Y O | V U Y O S V E Y F',boss:'d1',c:'rgba(60,120,220,.10)',t:'시간의 문 너머는 우주. 금빛 수송선을 잡으면 무기를 바꿀 수 있어요.'},
+ {n:'부서진 위성',s:'N E Y U S D V Y D W | Y S E X D O D O S O | D N D E S Y S Z R V N',boss:'d2',c:'rgba(40,150,160,.12)',t:'자폭 드론이 붉게 빛나면 곧장 날아와요.'},
+ {n:'소행성 띠',s:'S O D E C N D W D | D S H S Y Q E V S | V E Q Y N S X O D U',boss:'d3',c:'rgba(160,110,70,.14)',w:'rock',t:'운석은 쏘아서 부수거나 옆으로 비켜서요.'},
+ {n:'붉은 성운',s:'X E O Q D H O D V S | N E Z Y D S Y D G V | S D S H S Q E D S U G',boss:'d4',c:'rgba(200,40,70,.20)',w:'fog',t:'짙은 성운이 순양함을 감추고 있어요.'},
+ {n:'방어 정거장',s:'O X T S Z H Y E Y D | N E D S D T S D G T | D C E Q O H U D P',boss:'stn',c:'rgba(40,90,120,.18)',t:'스테이지 보스 방어 정거장이 네 갈래 광선을 돌려요.'},
+ {n:'태양 폭풍',s:'N D Q D E Z N O D G | D E D Q G C Y U S | D S T H D E X S T Y T',boss:'d6',c:'rgba(255,130,30,.22)',w:'laser',t:'붉은 줄이 옆으로 보이면 위나 아래로 벗어나세요.'},
+ {n:'중력의 늪',s:'N G D T C E H S D T | D E Z U O G D T D | S Y D X E O S Q D Q N',boss:'d7',c:'rgba(90,30,170,.26)',w:'well',t:'소용돌이가 기체와 총알을 끌어당겨요. 가운데는 위험해요.'},
+ {n:'버려진 함대',s:'N C D S Z U E T H | T S G E O Q D Q D | D Y E S X O H D G D',boss:'d8',c:'rgba(60,90,90,.24)',w:'rock',t:'떠도는 잔해 사이에서 멈춘 함대가 깨어나요.'},
+ {n:'빛이 닿지 않는 곳',s:'Y U E S D T X T D G | T O E N T G O D Y | D G S E H Q D Z D H C D',boss:'d9',c:'rgba(4,4,20,.30)',w:'dark',t:'기체 둘레만 보여요. 심연으로 가는 마지막 관문이에요.'},
+ {n:'심연의 눈',s:'Z S Y T D E H C D S | Q D O N G H E G N D | X D T E D U Y T P',boss:'abyss',c:'rgba(70,0,60,.26)',t:'모든 시대를 삼키는 심연의 눈. 그 정체를 마주하세요.'}];
 
 /* ========== 적 ========== */
 const DEF={s1:{i:'s1',hp:15,w:54,r:19,s:100,g:1,ug:2},s5:{i:'s1',hp:18,w:52,r:18,s:180,g:2,tint:'#ff2030',ug:3},s2:{i:'s2',hp:38,w:68,r:24,s:250,g:2,ug:4},

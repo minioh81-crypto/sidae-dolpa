@@ -7,6 +7,8 @@ const $=i=>document.getElementById(i),{sin}=Math;
 // at: 건물 일곱 곳 [이름, 가운데 x, y, 너비, 높이](360x640), BD와 같은 순서. n 마을, t 마을 이름, b 기체가 있는 곳의 이름
 const ERA=[,'용','전투기','우주선'];
 const BD=[['mu2','강화'],['wb','상점과 옷장'],['rb','임무와 업적'],['tw','주인공 능력'],['tp','뽑기'],['tg','보스 다시 도전과 끝없는 비행'],['tn','기체가 있는 곳']];
+// 건물마다 여는 메뉴(nav.js의 SEC와 NEED). 아직 안 열린 건물은 흐리게 보이고, 누르면 언제 열리는지 알려 준다
+const KEY=['craft.up','shop','log','','shop.luck','arena',''];
 // 이름표에 작게 붙이는, 그 건물에서 하는 일. 이름으로 알 수 있으면 비운다
 const WHAT=['강화','','','','','','기체'];
 const HM=[,
@@ -26,9 +28,9 @@ function say(){const q=g.CR[g.cr].n,m=HM[g.era],n=g.next();return g.up()?`${g.jo
 function draw(){const c=g.era,m=HM[c],L=lvs(c),l=L[6],u=v=>`calc(var(--u)*${v})`;SC.set(c,l,nest?0:1,L);$('ho').classList.toggle('nest',!!nest);
  $('hc3').innerHTML=[1,2,3].map(i=>`<button id="hh${i}" data-h="${i}" aria-pressed="${i==c}" ${g.openC(i)?'':WHY(`${i}장은 아직 잠겨 있어요`,`${i-1}장을 끝까지 돌파하면 열려요`)} aria-label="${ERA[i]}, ${HM[i].t}${g.openC(i)?'':' 잠김'}">${ERA[i]}</button>`).join('');
  $('hg').textContent='금화 '+g.gold.toLocaleString('en-US');$('hn').textContent=nest?m.b:m.t;$('hl').textContent=nest?`${m.at[6][0]} ${l}단계`:`마을 ${Math.min(...L)}단계 · 건물 합 ${L.reduce((a,b)=>a+b,0)}/28`;$('vu').innerHTML=MI('up')+'건물 승급';$('vu').classList.toggle('nw',g.vil.ready(c));
- BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span>${t}<em>${L[i]}</em>${WHAT[i]&&`<small>${WHAT[i]}</small>`}</span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.classList.toggle('vr',g.vil.can(c,i));o.setAttribute('aria-label',`${t} ${L[i]}단계`+(t==d?'':', '+d))});$('tv').textContent=ro(m.n);
+ BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span>${t}<em>${L[i]}</em>${WHAT[i]&&`<small>${WHAT[i]}</small>`}</span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.classList.toggle('vr',g.vil.can(c,i));o.setAttribute('aria-label',`${t} ${L[i]}단계`+(t==d?'':', '+d));const k=KEY[i],ok=!k||NAV.isOpen(k);LOCK(o,!ok,...(ok?['','']:NAV.why(k,t)));if(!ok)o.classList.remove('vr')});{const ok=NAV.isOpen('vil');LOCK($('vu'),!ok,...(ok?['','']:NAV.why('vil','건물 승급')));if(!ok)$('vu').classList.remove('nw')}$('tv').textContent=ro(m.n);
  const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(252);
- {const n=g.next();$('hgo').innerHTML=`${g.ch}장 출격<small>${n?`다음 ${g.ch}-${n} · 10곳 중 ${g.done(g.ch)}곳 돌파`:'10곳 모두 돌파!'}</small>`}$('hp').src=`img/${g.face(g.who)}.webp${FV}`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up());$('rb').classList.toggle('nw',g.news());g.chip()}
+ {const n=g.next();$('hgo').innerHTML=`${g.ch}장 출격<small>${n?`다음 ${g.ch}-${n} · 10곳 중 ${g.done(g.ch)}곳 돌파`:'10곳 모두 돌파!'}</small>`}$('hp').src=`img/${g.face(g.who)}.webp${FV}`;$('hw').innerHTML=`<b>${g.nm(g.who)}</b>${say()}`;$('mu2').classList.toggle('nw',g.up()&&NAV.isOpen('craft.up'));$('rb').classList.toggle('nw',g.news()&&NAV.isOpen('log'));g.chip()}
 $('hc3').onclick=e=>{const n=+e.target.dataset.h;if(n&&n!=g.era&&!e.target.disabled){g.btn();g.need(()=>{const k=g.last(n,g.seen().c?.[n]);k?(g.take(k),open()):g.go(n);$('hh'+n)?.focus()})}};
 const go=v=>{const c=$('ho').classList;g.btn();nest=v;draw();c.remove('in','ot');void $('ho').offsetWidth;c.add(v?'in':'ot');$(v?'tv':'tn').focus()};
 $('tn').onclick=()=>go(1);$('tv').onclick=()=>go(0);$('tw').onclick=()=>{g.btn();g.pilot()};$('tg').onclick=()=>{g.btn();g.boss()};
