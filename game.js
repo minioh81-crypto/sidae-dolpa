@@ -45,6 +45,8 @@ const got={},setPics=s=>CSET[s].c.flatMap(k=>[1,2,3,4,5].map(a=>k+a)),getSet=s=>
 // 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
 // 음악은 그 장에 갔을 때만 받는다(music이 부른다)
 const sget={},getS=n=>sget[n]=sget[n]||fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{delete sget[n]});
+// 저장이 깨지거나 사라졌으면 지난번에 켤 때 남긴 사본(sidae1b)으로 되돌린다
+{const ok=s=>{try{const o=JSON.parse(s);return o&&typeof o=='object'&&Object.keys(o).length>0}catch{return false}};try{const a=localStorage.getItem('sidae1'),b=localStorage.getItem('sidae1b');if(ok(a)){if(JSON.parse(a).nm||JSON.parse(a).stars)localStorage.setItem('sidae1b',a)}else if(ok(b))localStorage.setItem('sidae1',b)}catch{}}
 const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('sidae1',JSON.stringify({...store.get(),...o}))}catch{}}};
 
 /* ========== 설정 ========== sen 이동 감도(%), bg 음악, fx 효과음, shk 흔들림, fl 번쩍임(0 끔, 1 약하게, 2 보통), sw 버튼 좌우 바꾸기, brd 탑승 장면(0 끔, 1 처음만, 2 항상) */
@@ -622,7 +624,12 @@ const HO=HOME({face:w=>WR.face(w),whoosh(k){noise(.6,170,620,.1*k,'lowpass',1.2)
 const eraOf=c=>Object.keys(CR).filter(k=>(CR[k].jet||1)==c&&own[k]);
 const VL=VILLAGE({stages:c=>Object.values(stOf(c)).filter(v=>v>0).length,parts:c=>max(0,...eraOf(c).map(k=>Object.values(GR.own(k).p).reduce((a,b)=>a+b,0))),gear:()=>Object.values(WR.data.o).filter(Boolean).length,ach:()=>Object.keys(X.data.ach).length,hero:()=>max(...HK.map(k=>GR.plv(k).l)),draws:()=>GC.data.n,beat:c=>Object.entries(X.data.rm).reduce((a,[k,v])=>a+(k[0]==c?v:0),0),top:c=>max(1,...eraOf(c).map(k=>mine(k).t)),
  raise:(...a)=>HO.raise(...a),spot:(i,c)=>HO.spot(i,c),at:(i,c)=>HO.at(i,c),town:c=>HO.town(c),save,show:id=>show(id),btn(){audio();FX.btn()},get era(){return era()},get gold(){return gold},set gold(v){gold=v}});
-function home(){if(nxp){const f=nxp;return LOAD.need(f)}HO.open();ask1();PL.onMap();GR.nudge()}
+// 기록 지키기: 휴대폰에 저장 공간이 모자라도 이 게임의 기록을 지우지 말아 달라고 한 번 부탁한다(묻는 창은 뜨지 않는다)
+let asks=0;const guard=()=>{const s=navigator.storage;if(asks||!s?.persist||!CLR())return;asks=1;s.persisted().then(v=>v||s.persist()).catch(()=>{})};
+// 인터넷 없이 하기(sw.js): 받은 그림과 소리를 넣어 둔다. 시험할 때(#dev)는 켜지 않는다
+if('serviceWorker'in navigator&&location.protocol!='file:'&&location.hash!='#dev'){const sw=navigator.serviceWorker,tell=()=>sw.ready.then(r=>r.active?.postMessage({keep:performance.getEntriesByType('resource').map(q=>q.name)})).catch(()=>{});
+ sw.register('sw.js').catch(()=>{});const w=setInterval(()=>{if(LOAD.st<2)return;clearInterval(w);setTimeout(tell,4000)},1000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&LOAD.st==2)tell()})}
+function home(){guard();if(nxp){const f=nxp;return LOAD.need(f)}HO.open();ask1();PL.onMap();GR.nudge()}
 /* 아래 메뉴와 작은 탭이 여는 화면(nav.js의 SEC와 같은 이름) */
 NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.plv(w).l>4),tried:()=>HK.some(w=>GR.plv(w).l>1||GR.pl[w]?.x>0),home:()=>home(),leave:()=>HO.leave(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
  era:()=>at||ch,dot:k=>k=='shop.luck'?GC.data.k>0:k=='craft.up'?GR.dots().up:k=='hero.grow'?GR.dots().pt:k=='hero.job'?GR.dots().jb:k=='craft.baby'?PL.BY.ready():k.startsWith('log.')?X.dot(k.slice(4)):false,
