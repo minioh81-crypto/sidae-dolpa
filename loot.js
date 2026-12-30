@@ -18,7 +18,7 @@ function start(x,y,want){const q=want||roll().k,o={q,t:0,x:cl(x,70,W-70),y:cl(y,
 // 보상을 넣어 준다. 쓰러지거나 나갈 때도 불러서 금화와 알 조각은 잃지 않는다
 function give(o){if(o.z)return;o.z=1;const P=g.P;
  if(o.q=='gold')P.gold+=o.n;else if(o.q=='egg'){g.egg.give(o.e);g.save()}else if(o.q=='item')g.drop(P.x,P.y,o.i,{t:.31,vx:0,vy:0});
- if(o.q=='gold'||o.q=='egg'){got.push(o.s+(o.q=='egg'?' 1개':''));P.score+=200}}
+ if(o.q=='gold'||o.q=='egg'){got.push(o);P.score+=200}}
 function settle(){if(b&&(b.q=='gold'||b.q=='egg'))give(b);b=null}
 const ring=(x,y,n,v,k)=>{for(let i=0;i<n;i++){const a=i*T/n+R()*.2;g.ps.push({x,y,vx:cos(a)*v,vy:sin(a)*v,l:.45+R()*.3,r:6+R()*4,g:k})}};
 function tick(dt){if(!b)return;const o=b,a=o.t;o.t+=dt;const at=s=>a<s&&o.t>=s;
@@ -41,7 +41,7 @@ function draw(){if(!b)return;const o=b,t=o.t,P=g.P,on=t>=OPEN,u=min(1,t/.32),fad
   if(o.q!='wp'){c.globalCompositeOperation='lighter';put(G.gold,X,Y,z*.95,.55);c.globalCompositeOperation='source-over';c.globalAlpha=1;if(o.q=='gold'){if(I.loot.naturalWidth)c.drawImage(I.loot,2*CELL,0,CELL,CELL,X-z*.65,Y-z*.65,z*1.3,z*1.3)}else c.drawImage(o.im,X-z/2,Y-z/2,z,z)}
   if(t<FLY)tx(o.s+(o.q=='gold'||o.q=='egg'?'!':''),cl(o.x,96,W-96),o.y+62,19*(q<1?.6+.4*q:1),o.k,'center',min(1,(FLY-t)*5))}
  c.globalAlpha=1}
-return{start,tick,draw,settle,PURSE,sum:()=>got.length?`<br>중간 보스 보물: ${got.join(', ')}`:'',reset(){b=null;got=[]},get box(){return b}}};
+return{start,tick,draw,settle,PURSE,sum:()=>({n:got.reduce((a,o)=>a+(o.n||0),0),e:got.filter(o=>o.q=='egg').map(o=>o.s+' +1')}),reset(){b=null;got=[]},get box(){return b}}};
 // p 확률(%), k 종류, n 도감에 적는 이름
 LOOT.RT=[{k:'gold',p:45,n:'금화 주머니'},{k:'item',p:20,n:'전투 아이템'},{k:'egg',p:20,n:'새끼 용 알 조각'},{k:'wp',p:15,n:'무기 보급'}];
 LOOT.TEXT='잡으면 보물 상자에서 하나가 나와요: '+LOOT.RT.map(q=>`${q.n} ${q.p}%`).join(', ')+'.';

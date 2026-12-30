@@ -23,9 +23,9 @@ const fresh=()=>({u:0,g:0,c:0,f:0});
 function begin(c,n,o,q){on=0;g.P.go=o?{...o,f:1}:fresh();if(did(c,n))return;on=[c,n];if(!q)g.toast('이번 목표',text(c,n))}
 // 싸우는 중의 셈. 채우는 목표를 다 채우면 알린다
 function add(k,v){const q=g.P.go;if(!q)return;if(k=='c')q.c=Math.max(q.c,v);else q[k]++;if(on&&g.S=='play'){const o=val(...on);if(o.s&&o.ok&&'ugc'.includes(k)){on=0;g.toast('목표를 채웠어요','끝까지 깨면 금화를 받아요')}}}
-// 돌파: [받을 금화, 결과 화면의 한 줄]
-function win(c,n){const was=did(c,n),o=val(c,n),t=text(c,n);if(was)return[0,''];on=0;if(!o.ok)return[0,`<span class="gol">목표 · ${t}${o.s?` (${o.s})`:''}</span>`];
- D()[id(c,n)]=1;const all=count(c)==10,p=pay(c,n)+(all?ALL:0);return[p,`<span class="gol on">목표 달성! ${t} <b>금화 +${pay(c,n)}</b>${all?`<br>${c}장의 목표를 모두 이뤘어요! <b>금화 +${ALL}</b>`:''}</span>`]}
+// 돌파: [받을 금화, 결과 화면의 한 줄(menu.js의 RW)]
+function win(c,n){const was=did(c,n),o=val(c,n),t=text(c,n);if(was)return[0,''];on=0;if(!o.ok)return[0,RW('목표',`${t}${o.s?` <i>${o.s}</i>`:''}`,'no')];
+ D()[id(c,n)]=1;const all=count(c)==10,p=pay(c,n)+(all?ALL:0);return[p,RW('목표 달성',`${t} <b>금화 +${pay(c,n)}</b>`,'on')+(all?RW(c+'장 목표 모두 달성',`<b>금화 +${ALL}</b>`,'on'):'')]}
 const line=(c,n)=>{const d=did(c,n);return`<em class="${d?'on':''}">${d?'✓ ':''}목표</em><span>${text(c,n)}</span><b>${d?'달성':'금화 '+pay(c,n)}</b>`};
 // 잠시 멈춤 화면의 한 줄
 const now=(c,n)=>{if(!g.P?.go)return'';const o=val(c,n);return`<br><span class="gol${did(c,n)?' on':''}">목표 · ${text(c,n)}${did(c,n)?' (달성)':o.s?` (${o.s})`:o.ok?'':' (이번에는 놓쳤어요)'}</span>`};
