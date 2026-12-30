@@ -181,7 +181,7 @@ suits=()=>Object.keys(IT).some(i=>IT[i].s=='suit'&&has(i,vw));
 const cover=(on,s)=>!!on.suit&&s!='suit';
 // 고른 장비를 입어 본 모습
 const tryOn=()=>{if(tab=='s')return{};const o={...worn()};if(pickd){if(tab=='p'&&slot.p!='suit')delete o.suit;o[slot[tab]]=pickd}else if(pickd==='')delete o[slot[tab]];return o};
-function open(b,t){back=b;if(t)tab=t;if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note=paid?`투구를 없애고 금화 ${num(paid)}을 돌려 드렸어요`:'';paid=0;zoom=0;if(tab=='j'){const a=jets();vk=a.includes(g.cr)?g.cr:a[0];if(JE[slot.j]!=g.era)slot.j=g.era==2?'jp':'sp'}face();g.show('wr');draw()}
+function open(b,t){back=b;if(t)tab=t;cx?.clearRect(0,0,cv.width,cv.height);if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note=paid?`투구를 없애고 금화 ${num(paid)}을 돌려 드렸어요`:'';paid=0;zoom=0;if(tab=='j'){const a=jets();vk=a.includes(g.cr)?g.cr:a[0];if(JE[slot.j]!=g.era)slot.j=g.era==2?'jp':'sp'}face();g.show('wr');draw()}
 const WD=()=>tab=='j'?['쓰는 중','원래대로','쓰기']:['착용 중','벗기','착용'];
 // 등급: 뽑기(gacha.js)와 같은 이름
 const RAR=i=>{const k=Object.keys(SETS).find(k=>SETS[k].i.includes(i));if(SLOT.j[IT[i].s])return[IT[i].p<300?'q1':IT[i].p<700?'q2':'q3',{sm:'연기',fl:'불꽃'}[IT[i].s]||'무늬'];return k=='king'?['q3','전설']:k=='star'?['q2','고급']:k=='sky'?['q1','일반']:['q4','의상']};
@@ -206,7 +206,7 @@ function draw(){if(slot.p=='suit'&&!suits())slot.p='arm';
  <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${TURNER(!ofCraft()?HERO[vw].n:CR[vk].n,'w-l','w-r')}${ofCraft()?'':vw==g.who?`<div class="wpk${hot?' hot':''}" style="--k:${HERO[vw].k}">${HIT}${PICKED}</div>`:`<button class="wpk" id="w-who" data-pw="${vw}">${HERO[vw].n}<br>선택하기</button>`}${stand()&&look!='r'&&!turned&&Craft3D.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}`;
  cancelAnimationFrame(raf);if(old)$('wv').replaceWith(old);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wtn')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
- for(const c of $('wr').querySelectorAll('[data-ic]'))ico(c,c.dataset.ic);lp=0;raf=requestAnimationFrame(tick)}
+ for(const c of $('wr').querySelectorAll('[data-ic]'))kept[kk(c.dataset.ic)]?ico(c,c.dataset.ic):SOON(()=>c.isConnected&&ico(c,c.dataset.ic));lp=0;raf=requestAnimationFrame(()=>raf=requestAnimationFrame(tick))}
 // 장비 그림: 실제로 붙는 모양을 그대로 잘라 쓴다
 const hero=w=>w=='ara'||w=='seorin'?.045:.005;
 function icon(o,id){const x=o.getContext('2d'),s=IT[id].s,W=o.width,H=o.height;if(s=='suit'||s=='arm'){const f=IT[id].f,m=f?'f':'s',i=suitIm(vw,m,id);x.clearRect(0,0,W,H);o.ic=id;if(!i)SI[vw+'_'+m+'_'+id].addEventListener('load',()=>o.ic==id&&icon(o,id),{once:true});else{const w=i.naturalWidth*(f?.74:.56),h=w*H/W,q=hero(vw);x.drawImage(i,i.naturalWidth*(f?.13:.22),i.naturalHeight*(f?q:.14),w,h,0,0,W,H)}return}if(SLOT.p[s]){const i=gim(id),k=min(W/i.naturalWidth,H/i.naturalHeight);x.drawImage(i,(W-i.naturalWidth*k)/2,(H-i.naturalHeight*k)/2,i.naturalWidth*k,i.naturalHeight*k);return}
@@ -214,7 +214,7 @@ function icon(o,id){const x=o.getContext('2d'),s=IT[id].s,W=o.width,H=o.height;i
  if(!Craft3D.ok)return;const r=1,a=g.art(r,vk),m=fit(g.model(vk,r),vk,{[s]:id}),S=Craft3D.cv.width,u=S/Craft3D.EXT,h=g.spot(vk,r,'h')[1],b=g.spot(vk,r,'b')[1],im=I[vk+a],as=im.naturalHeight/im.naturalWidth,end=(1-CR[vk].cy[a][0])*as,[X,Y,z]={sad:[0,b+.015,.25],helm:[0,h-.015,.21],wing:[.29,-.02,.5],tail:[0,end-.05,.3]}[s];
  Craft3D.render(m,{roll:s=='wing'?0:s=='helm'?.25:.35,pitch:s=='sad'?-.2:s=='helm'?.2:-.1});x.drawImage(Craft3D.cv,S/2+(X-z/2)*u,S/2+(Y-z*.4)*u,z*u,z*.8*u,0,0,W,H);fit(m,vk)}
 // 용 장비 그림은 입체로 그리느라 오래 걸린다. 한 번 그린 것을 두었다가 다시 써서, 누를 때마다 멈칫하지 않게 한다
-const kept={};
+const kept={},kk=i=>SLOT.p[IT[i].s]?vw+'.'+i:vk+g.mine(vk).r+i;
 // 무늬는 지금 보는 기체에 작게 칠해서, 연기와 불꽃은 그 색의 줄기로 보여 준다
 function jicon(x,id,s,W,H){const e=JE[s],k=CR[vk].jet==e?vk:Object.keys(CR).find(k=>CR[k].jet==e);x.clearRect(0,0,W,H);
  if(s=='jp'||s=='sp'){const r=g.mine(k).r,a=g.art(r,k),i=g.PN.skin(I[k+a],k,a,id,'',0,200),q=min(W*.96/i.naturalWidth,H*.98/i.naturalHeight);x.drawImage(i,W/2-i.naturalWidth*q/2,H/2-i.naturalHeight*q/2,i.naturalWidth*q,i.naturalHeight*q);return}
@@ -222,12 +222,12 @@ function jicon(x,id,s,W,H){const e=JE[s],k=CR[vk].jet==e?vk:Object.keys(CR).find
  const[c0,c1]=g.PN.FL[id];for(const[w,h,c,y]of[[.3,.98,c0,0],[.2,.76,c1,.04],[.09,.5,'#ffffff',.08]]){const f=x.createLinearGradient(0,H*y,0,H*(y+h));f.addColorStop(0,c);f.addColorStop(.45,c);f.addColorStop(1,c+'00');x.fillStyle=f;x.beginPath();x.moveTo(W*(.5-w*.6),H*y);x.quadraticCurveTo(W*(.5-w*1.1),H*(y+h*.45),W/2,H*(y+h));x.quadraticCurveTo(W*(.5+w*1.1),H*(y+h*.45),W*(.5+w*.6),H*y);x.fill()}}
 // 장비 그림이나 용 모형을 아직 받는 중이면 두지 않고, 1초마다(열다섯 번까지) 다시 그린다
 let late=0,lt=0;const whole=()=>inked()&&!!g.model(vk,1)?.solid;
-function ico(o,id){if(SLOT.p[IT[id].s]||!Craft3D.ok)return icon(o,id);const k=vk+g.mine(vk).r+id;if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id);if(SLOT.d[IT[id].s]&&!whole()&&late<15){o.getContext('2d').drawImage(q,0,0);delete kept[k];o.wait=1;return}}o.wait=0;const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0)}
+function ico(o,id){const k=kk(id);if(SLOT.p[IT[id].s]){const s=IT[id].s,full=s!='suit'&&s!='arm'||suitIm(vw,IT[id].f?'f':'s',id);if(!full)return icon(o,id);if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id)}const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0);return}if(!Craft3D.ok)return icon(o,id);if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id);if(SLOT.d[IT[id].s]&&!whole()&&late<15){o.getContext('2d').drawImage(q,0,0);delete kept[k];o.wait=1;return}}o.wait=0;const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0)}
 // 미리 보기를 그리는 데 오래 걸리는 휴대폰에서는 드물게 그려 버튼을 받을 틈을 남긴다
 let lp=0,pc=0;
 let was=Craft3D.ok;
 function tick(n){if(was!=Craft3D.ok){was=!was;if(was){for(const k in kept)delete kept[k];return draw()}}   // 3D가 되살아나면 장비 그림도 다시 그린다
- if(n-lp<min(120,pc*2)){raf=requestAnimationFrame(tick);return}lp=n;if(n-lt>1000){lt=n;const L=[...$('wr').querySelectorAll('[data-ic]')].filter(o=>o.wait);if(L.length&&(whole()||++late>=15))for(const o of L)ico(o,o.dataset.ic)}const q=performance.now();paint();pc+=(performance.now()-q-pc)*.2}
+ if(HUSH()||n-lp<min(120,pc*2)){raf=requestAnimationFrame(tick);return}lp=n;if(n-lt>1000){lt=n;const L=[...$('wr').querySelectorAll('[data-ic]')].filter(o=>o.wait);if(L.length&&(whole()||++late>=15))for(const o of L)ico(o,o.dataset.ic)}const q=performance.now();paint();pc+=(performance.now()-q-pc)*.2}
 function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;const bb=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(bb.width*z),H=Math.round(bb.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=vk,q=CR[k],r=g.mine(k).r,im=I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,on=tryOn(),full=tab=='s'&&SETS[vs],d=full?setOn(full,'d'):tab=='d'?on:data.d,tl=d.tail?1:0,tg=tab=='p'?1:0;zoom+=(tg-zoom)*.14;if(grab==null)roll*=.95;const base=min(W*.72,H*(tl?.8:.94)/as),w=base*lerp(1,2.15,zoom),b=g.spot(k,r,'b')[1],x=W/2,cy=H*(tl?.46:.5)+(q.cy[g.art(r,k)][0]-.5)*as*base,y=lerp(cy,H*.62-(b+.02)*w,zoom),R=roll+.09*sin(t*.9),c=cx,p=full?setOn(full,'p'):tab=='p'?on:data.p[g.who],who=!ofCraft()?vw:g.who;
  const sd=stand(),fr=sd&&look!='r'&&suitIm(vw,look=='b'?'b':'f',sd);
@@ -266,4 +266,6 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
 // 팔기: 누구든 입고 있는 장비 하나와 의상은 팔 수 없다. 입은 장비만 세트 효과를 내므로 세트 효과도 지켜진다
 const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,data.j,...Object.values(data.p)].some(o=>o[IT[i].s]==i),spare=i=>IT[i].s=='suit'||!data.o[i]?0:data.o[i]-(used(i)?1:0);
 function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
-return{face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+// 상점에서 처음 보이는 옷 그림. AHEAD가 미리 받는다
+const faces=w=>Object.keys(IT).filter(i=>(IT[i].s=='suit'||IT[i].s=='arm')&&has(i,w)).map(i=>`img/${w}_${IT[i].f?'f':'s'}_${i}.webp${FV}`);
+return{faces,face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
