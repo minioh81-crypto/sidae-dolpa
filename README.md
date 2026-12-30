@@ -182,7 +182,7 @@
 - `zoneart.js`: 보스가 공격하는 자리의 예고와 터진 모습, 1장 포탑 밑의 바위섬(`PERCH`). 새 보스는 `EL`에 재질(불, 번개, 물, 안개, 얼음, 빛)을 한 줄 적습니다. 맞는 자리는 여기서 정하지 않습니다
 - `tools/make_zones.py`: 공격 자리의 재질 그림 `img/zones.webp`를 만듭니다. 바위섬 `img/perch.webp`는 `python3 tools/make_lands.py perch`로 만듭니다
 - `tools/touch_bosses.py`: 스테이지 보스 20종을 자른 뒤 한 번만 돌린 손질입니다(그려진 프로펠러 지우기, 구축함 사이 넓히기, 어두운 보스 밝히기). 이미 적용된 그림에 다시 돌리지 마세요.
-- `tools/cut_bosses.py`: 보스 그림 한 장(2x2, 투명)을 `img/nb1.webp`처럼 네 장으로 자릅니다. 새 보스 그림은 `bosses.js`의 `p`, `alive.js`의 `RIG`와 `PORT`, `game.js`의 `IM`과 `FOE`에 같은 이름으로 더합니다
+- `tools/cut_bosses.py`: 보스 그림 한 장(2x2나 3x3, 투명)을 `img/nb1.webp`, `img/n1_1.webp`처럼 한 종씩 자릅니다. 중간 보스는 이름이 `n장_스테이지`이고 `bosses.js`의 `M`에 `art(폭)`으로 적습니다. 새 보스 그림은 `bosses.js`의 `p`, `alive.js`의 `RIG`와 `PORT`, `game.js`의 `IM`과 `FOE`에 같은 이름으로 더합니다
 - `tools/make_water.py`: 물안개 쌍뱀의 물 그림 `img/water.webp`를 만듭니다(numpy, scipy). 자리 값은 `patterns.js`의 `water`와 맞춥니다
 - `skills.js`: 기술을 시작하고 끝내는 틀, 화면 효과, 강해진 하급 적
 - `arms.js`: 더한 기체 일곱 대의 무기, 이지스의 방패, 혜성의 분신
