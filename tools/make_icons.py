@@ -1,6 +1,6 @@
 # 메뉴, 업적, 전투 능력, 아이템, 무기, 주인공 능력 아이콘을 ElevenLabs로 그린 다섯 장에서 잘라 만든다.
 # 쓰는 법: python3 tools/make_icons.py <s1.png ... s5.png이 든 폴더> [ui perks icons skills]
-# 결과: img/ui.webp(메뉴와 업적 50칸, 자리는 nav.js의 UIX), img/perks.webp(전투 능력 13칸, plus.js PK 순서),
+# 결과: img/ui.webp(메뉴와 업적 50칸, 자리는 nav.js의 UIX), img/perks.webp(전투 능력 21칸, plus.js PK 순서 뒤에 주인공 넷, 무기 속성 넷),
 #       img/icons.webp(무기와 아이템, items.js SHEET 순서), img/supply.webp의 틀 없는 무기, img/skills.webp(grow.js SKO 순서)
 # 그림을 바꾸면 부르는 곳의 ?v= 번호를 올릴 것
 import sys,os
@@ -49,7 +49,11 @@ FR=dict(fire=('#a82a12',GO),ice=('#1f6ab0',GO),bolt=('#5a2a9a',GO),wind=('#14704
 if 'ui' in DO:sheet([fit(m,112,3,1.5 if i in(9,10,14,25,33,47) else 1.18) for i,m in enumerate(cut('s1',5,5)+cut('s2',5,5))],10,112,'ui')
 if 'perks' in DO or 'icons' in DO:
     P=cut('s3',5,5)
-    if 'perks' in DO:sheet([fit(m,132,4,1.2,1.1) for m in P[:13]],13,132,'perks')
+    if 'perks' in DO:
+        # 주인공 능력(불꽃 새, 소용돌이 날개, 서리 파동, 먹구름 벼락)과 무기 능력(불씨, 바람, 냉기, 번개)은 다른 장의 그림을 다시 쓴다
+        B=cut('s4',6,5);U=cut('s2',5,5);g=np.asarray(B[12]);g=Image.fromarray(np.dstack([g[...,0]//3,g[...,2],g[...,0],g[...,3]]))
+        cl=fit(U[4],132,8,1,1);cl=Image.merge('RGBA',[c.point(lambda v,k=k:int(v*k)) for c,k in zip(cl.split(),(.62,.55,.9,1))]);bo=fit(B[2],96,2,1.3,1.4);cl.alpha_composite(bo,(18,32))
+        F=lambda m:fit(m,132,4,1.2,1.1);sheet([F(m) for m in P[:13]]+[F(B[20]),F(B[3]),F(B[1]),cl,F(B[21]),F(g),F(B[4]),F(B[2])],21,132,'perks')
 if 'icons' in DO:
     B=cut('s4',6,5);out=[]
     for k,m in zip(WP,B):

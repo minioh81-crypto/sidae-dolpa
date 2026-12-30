@@ -21,7 +21,7 @@ const BURN=.1,SLOW=.15,TINY=.55,RNG=105;             // 불씨 피해(초당 공
 let hot=0;
 const reset=()=>{hot=0};
 // 내 무기가 적이나 보스를 맞혔을 때. d 피해. 필살기는 무기마다 세기를 맞춰 두었으므로 특기를 더하지 않는다
-function hit(e,d){if(!on()||g.P.ultT>0)return;const k=el();
+function hit(e,d){g.wpn?.(e);if(!on()||g.P.ultT>0)return;const k=el();
  if(k=='fire')e.bu=2;
  else if(k=='wind')hot=.35;
  else if(k=='ice'){e.slow=max(e.slow||0,1.5);if(e!=g.boss)e.fz=1}

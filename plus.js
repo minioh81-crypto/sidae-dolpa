@@ -1,7 +1,7 @@
 // 출격 중 능력 고르기, 스테이지 어려움 단계, 끝없는 비행, 새끼 용, 출석, 축하 창과 알림.
 // game.js가 PLUS(g)로 불러 쓴다. 기록은 저장 칸 more에 들어간다.
 const PLUS=g=>{
-const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,ceil,hypot,atan2,random:R}=Math,T=PI*2,{W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D}=g,num=n=>n.toLocaleString('en-US');
+const $=i=>document.getElementById(i),{abs,sin,cos,PI,min,max,floor,ceil,hypot,atan2,random:R}=Math,T=PI*2,{W,H,G,I,c,put,tx,cvs,Pa,FX,Craft3D}=g,num=n=>n.toLocaleString('en-US');
 // at 출석 {n 받은 날 수, d 마지막 날}, bb 새끼 용(baby.js), ed 끝없는 비행 최고 {w 하늘, s 점수}, hs 어려운 단계의 별 {'1-4':[어려움, 악몽]}
 let D={at:{n:0,d:''},bb:{on:'',x:{},s:{},q:{},r:{}},ed:{w:0,s:0},hs:{},fc:{}};   // fc 큰 상자를 처음 연 마지막 보스 {'1-0': 1} (장-어려움)
 const load=o=>{D={...D,...o};BY.load()};
@@ -16,7 +16,20 @@ const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d
  총알을 지우거나 오래 무적이 되거나 무기 아이콘을 끌어당기는 능력은 넣지 않는다 */
 // 구슬 아래에 e(무엇이)와 v(n)(n단계가 된 뒤의 값)을 짧게 보여 준다. 폭이 108이라 e와 EV의 d는 아홉 글자 안팎으로 쓴다
 const ic=(k,d)=>({k,d,p:new Path2D(d)});
+// own은 타고 있는 주인공마다, wpn은 지금 든 무기의 속성마다 다르다. 세기는 공격력으로 치면 한 단계에 6% 안팎
+const WHO={haram:{n:'불꽃 새',e:'불새',d:'커진 불새 두 마리',c:'#ff6a2a',i:'M20,34 C15,28 9,27 5,18 C11,21 14,19 16,15 C15,11 17,7 21,6 L26,9 L22,11 C22,14 24,17 27,17 C31,17 34,14 36,9 C37,20 31,27 24,28 Z'},
+ ara:{n:'소용돌이 날개',e:'회오리',d:'회오리 두 갈래 더',c:'#2ac890',i:'M6,12 H27 A5,5 0 1 0 22,6 L24,8 A2.6,2.6 0 1 1 27,9 H6Z M6,17 H33 V20 H6Z M6,25 H22 A5,5 0 1 1 17,32 L19,30 A2.6,2.6 0 1 0 22,28 H6Z'},
+ seorin:{n:'서리 파동',e:'서리',d:'더 넓게, 더 차갑게',c:'#4aa8f0',i:'M18.5,5 H21.5 V14 L28,8 L30,10 L24,17 H35 V20 V21 H24 L30,28 L28,30 L21.5,24 V35 H18.5 V24 L12,30 L10,28 L16,21 H5 V18 H16 L10,10 L12,8 L18.5,14Z'},
+ ure:{n:'먹구름 벼락',e:'벼락',d:'벼락 두 줄기 더',c:'#a060f0',i:'M12,20 A7,7 0 0 1 13,8 A8,8 0 0 1 28,9 A6,6 0 0 1 29,20 H24 L27,16 H19 L14,26 H19 L16,35 L27,23 H21 L23,20Z'}},
+ ELW={fire:{n:'터지는 불씨',e:'폭발',d:'폭발이 크게 번짐',c:'#e8502a',i:'M20,5 L23,14 L31,9 L27,17 L36,20 L27,23 L31,31 L23,26 L20,35 L17,26 L9,31 L13,23 L4,20 L13,17 L9,9 L17,14Z'},
+ wind:{n:'갈라지는 바람',e:'바람 조각',d:'조각 두 개 더',c:'#28b080',i:'M20,34 L18,20 L6,10 L10,8 L20,15 L30,8 L34,10 L22,20Z'},
+ ice:{n:'파고드는 냉기',e:'냉기',d:'얼음 조각이 튐',c:'#3a98e0',i:'M20,4 L27,15 L20,36 L13,15Z M9,17 L13,24 L10,33 L5,24Z M31,17 L35,24 L30,33 L27,24Z'},
+ bolt:{n:'튀는 번개',e:'번개',d:'두 번 더 튐',c:'#c8a01a',i:'M22,5 L9,22 H17 L13,35 L31,16 H22 L27,5Z'}};
+for(const q of[...Object.values(WHO),...Object.values(ELW)])q.i=ic(q.c,q.i);
+const mwho=()=>WHO[g.gx.who]||WHO.haram,mel=()=>Object.keys(ELW).find(k=>ELEM[k].w.includes(g.P?.wp))||'fire',mwp=()=>ELW[mel()];
 const PK={
+ get own(){const q=mwho();return{n:q.n,m:3,e:q.e,v:n=>n+'단계',i:q.i}},
+ get wpn(){const q=mwp();return{n:q.n,m:3,e:q.e,v:n=>n+'단계',i:q.i}},
  atk:{n:'날카로운 힘',m:3,e:'공격력',v:n=>`+${n*6}%`,i:ic('#d8452a','M29,8 L31,11 L18,25 L21,28 L18,31 L14,27 L10,31 L8,29 L12,25 L8,21 L11,18 L14,21Z')},
  rate:{n:'빠른 손',m:3,e:'발사 속도',v:n=>`+${n*6}%`,i:ic('#e8902a','M12,30 L16,10 L20,30Z M21,26 L25,6 L29,26Z')},
  crit:{n:'급소 찌르기',m:3,e:'급소 확률',v:n=>`${10+n*5}%`,i:ic('#c42a50','M20,7 L23,17 L33,20 L23,23 L20,33 L17,23 L7,20 L17,17Z')},
@@ -30,10 +43,12 @@ const PK={
  gold:{n:'보물 냄새',m:2,e:'금화 확률',v:n=>n*15+'%',i:ic('#c8961a','M20,9 A11,11 0 1 0 20.1,9Z M16,16 H24 V24 H16Z')},
  moon:{n:'달빛 방패',m:9,e:'방패',v:n=>n?'1개':'없음',ok:P=>!P.sh,i:ic('#2a78b0','M25,8 A13,13 0 1 0 32,25 A11,11 0 1 1 25,8Z')},
  heal:{n:'샘물 한 모금',m:9,e:'하트',v:n=>g.P.hp+(n?1:0)+'개',ok:P=>P.hp<g.HP(),i:ic('#c83a58','M17,9 H23 V17 H31 V23 H23 V31 H17 V23 H9 V17 H17Z')}};
-// 능력 그림: img/perks.webp 한 줄(tools/make_icons.py), 자리는 PK에 적은 순서. 못 받으면 위의 한 색 그림을 쓴다
-const PN=Object.keys(PK),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=1');
+// 능력 그림: img/perks.webp 한 줄(tools/make_icons.py), 자리는 PK에 적은 순서, 그 뒤에 주인공 넷과 무기 속성 넷. 못 받으면 위의 한 색 그림을 쓴다
+const PN=Object.keys(PK).filter(k=>k!='own'&&k!='wpn'),PX=k=>k=='own'?PN.length+Math.max(0,Object.keys(WHO).indexOf(g.gx.who)):k=='wpn'?PN.length+4+Object.keys(ELW).indexOf(mel()):PN.indexOf(k),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=1');
 // 진화: n 이름, d 설명, k 카드 색. 세기는 공격력으로 치면 8~12% 정도
 const EV={
+ get own(){const q=mwho();return{n:'으뜸 '+q.n,d:q.d,k:q.c}},
+ get wpn(){const q=mwp();return{n:'으뜸 '+q.n,d:q.d,k:q.c}},
  atk:{n:'하늘 가르기',d:'칼바람 발사',k:'#ff5a3a'},
  rate:{n:'폭풍의 손',d:'주기적 연사 +30%',k:'#ffa02a'},
  crit:{n:'심장 찌르기',d:'급소 피해 2.5배',k:'#ff4a86'},
@@ -56,12 +71,16 @@ function dodged(){const n=pk('burst'),P=g.P,v=ev('burst');wind=2;if(n)for(let i=
 function kill(e){const P=g.P;if(P.nx||e.xt)return;const d=g.DEF[e.k];P.xp+=(d.half?12:g.heavy(e.k)?4:1)*(1+.06*g.sk('e'))}
 let cards=[],gap=0,wait=0,orbs=null;                                       // gap 고르기가 잇달아 나오지 않게 두는 사이, wait 적이 줄어들기를 기다린 시간
 // 고를 카드 세 장. 별을 다 채운 능력이 있으면 진화가 꼭 들어간다
-function deal(){const P=g.P,a=Object.keys(PK).filter(k=>!ripe(k)&&!ev(k)&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));for(let i=a.length-1;i>0;i--){const j=floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const up=Object.keys(EV).filter(ripe)[0];cards=a.slice(0,3);if(up){cards.length=min(2,cards.length);cards.splice(floor(R()*(cards.length+1)),0,up)}return up}
+function deal(old){const P=g.P,a=Object.keys(PK).filter(k=>!ripe(k)&&!ev(k)&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));for(let i=a.length-1;i>0;i--){const j=floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const up=Object.keys(EV).filter(ripe)[0];if(old){const f=a.filter(k=>!old.includes(k));a.splice(0,a.length,...f,...a.filter(k=>old.includes(k)))}else if(!P.xl&&a.includes('own')){a.splice(a.indexOf('own'),1);a.unshift('own')}cards=a.slice(0,3);if(up){cards.length=min(2,cards.length);cards.splice(floor(R()*(cards.length+1)),0,up)}return up}
 function take(k){const P=g.P,up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;cut=.5;g.snd('ult',.7);g.fx.push({x:P.x,y:P.y,r:150,l:1.2,g:G.white,ring:EV[k].k})}if(k=='heal')P.hp=min(g.HP(),P.hp+1);if(k=='moon')P.sh=1;g.X.add('pick');FX.swap();g.fx.push({x:P.x,y:P.y,r:90,l:1,g:G.gold,ring:'#ffe6a8'},{x:P.x,y:P.y-50,l:1.25,s:up?EV[k].n+'!':PK[k].n+'!'})}
 /* 날아가서 고르기: 전투를 멈추지 않는다. 구슬 세 개가 천천히 내려오고 0.35초 대고 있으면 골라진다. 하나를 고르면 나머지는 사라진다.
  스쳐 지나가거나 회피하는 동안에는 골라지지 않는다. 모두 놓치면 경험은 그대로 남아 6초 뒤에 다시 온다. 적이 많으면 최대 8초까지 기다렸다 나온다 */
 const busy=()=>g.en.filter(e=>!e.dead&&e.y>0&&e.y<520).length>3;
-function send(){const up=deal();if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-g.gx.up-i*8,h:0,o:1,p:PK[k].i.p}));orbs.t=0;FX.power()}
+function send(old){const up=deal(old);if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-g.gx.up-i*8,h:0,o:1,p:PK[k].i.p}));orbs.t=0;FX.power()}
+// 다시 뽑기: 한 판에 한 번, 구슬이 내려오는 동안 아래 가운데 단추를 누르면 다른 능력이 온다. 진화는 그대로 남는다
+const RX=180,RY=584,canRe=()=>!!orbs&&!orbs.end&&!g.P.rr&&g.S=='play'&&!g.P.out,re=()=>{if(!canRe())return false;const old=orbs.map(o=>o.k);g.P.rr=1;orbs=null;send(old);FX.swap();return true},tapRe=(x,y)=>abs(x-RX)<50&&abs(y-RY)<24&&re();
+function reDraw(){if(!canRe())return;const a=min(1,orbs.t*3);c.save();c.globalAlpha=a;c.fillStyle='#0b101ce6';c.beginPath();(c.roundRect||c.rect).call(c,RX-47,RY-17,94,34,17);c.fill();c.lineWidth=1.6;c.strokeStyle='#ffd98a';c.stroke();
+ c.translate(RX-31,RY);c.lineWidth=2.4;c.beginPath();c.arc(0,0,6.5,-.4,T-1.3);c.stroke();c.fillStyle='#ffd98a';c.beginPath();c.moveTo(8.8,-8);c.lineTo(9.6,.4);c.lineTo(2.4,-3.6);c.fill();c.restore();say('다시 뽑기',RX+12,RY+4.5,12.5,'#fff4dc',a)}
 function orbTick(dt){const P=g.P;if(!orbs)return;orbs.t+=dt;let got=null,near=null,m=36;
  for(const o of orbs){if(orbs.end){o.o-=dt*(o.got?2.2:3.5);if(!o.got)o.y+=dt*30;continue}o.y+=dt*(o.y<165?210:36);const d=hypot(o.x-P.x,o.y-P.y);if(d<m&&P.dodge<=0){m=d;near=o}}
  if(orbs.end){if(orbs.every(o=>o.o<=0))orbs=null;return}
@@ -72,7 +91,7 @@ function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const
   c.save();c.globalAlpha=max(0,o.o);c.translate(o.x,y);
   if(v){c.globalCompositeOperation='lighter';put(G.gold,0,0,52+4*sin(orbs.t*6),.5*o.o);c.globalCompositeOperation='source-over';c.globalAlpha=max(0,o.o)}
   const gr=c.createRadialGradient(0,-4,2,0,0,r);gr.addColorStop(0,k);gr.addColorStop(1,'#0b101c');c.beginPath();c.arc(0,0,r,0,T);c.fillStyle='#0b101c';c.fill();c.globalAlpha*=PI_.naturalWidth?.48:.75;c.fillStyle=gr;c.fill();c.globalAlpha=max(0,o.o);c.lineWidth=v?3:2;c.strokeStyle=v?'#ffd98a':k;c.stroke();
-  if(PI_.naturalWidth){const z=r*1.5;c.drawImage(PI_,PN.indexOf(o.k)*132,0,132,132,-z/2,-z/2,z,z)}else{c.save();c.scale(1.35,1.35);c.translate(-20,-20);c.shadowColor=k;c.shadowBlur=10;c.fillStyle='#fff8ea';c.fill(o.p);c.restore()}
+  if(PI_.naturalWidth){const z=r*1.5;c.drawImage(PI_,PX(o.k)*132,0,132,132,-z/2,-z/2,z,z)}else{c.save();c.scale(1.35,1.35);c.translate(-20,-20);c.shadowColor=k;c.shadowBlur=10;c.fillStyle='#fff8ea';c.fill(o.p);c.restore()}
   if(o.h>0){c.beginPath();c.arc(0,0,r+5,-PI/2,-PI/2+T*o.h);c.lineWidth=4.5;c.strokeStyle='#fff';c.stroke()}
   if(!o.got){c.globalAlpha=.62*o.o;c.fillStyle='#0b101c';c.beginPath();(c.roundRect||c.rect).call(c,-54,35,108,big?36:49,8);c.fill();c.restore();
    say(v?v.n:q.n,o.x,y+49,13,v?'#ffe6a0':'#fff',o.o);say(v?v.d:`${q.e} ${q.v(big?1:n+1)}`,o.x,y+65,12.5,v?'#8fe0ff':'#ffd98a',o.o);
@@ -81,7 +100,7 @@ function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const
 const say=(s,x,y,z,f,a)=>{c.globalAlpha=a;c.font=`700 ${z}px "Noto Sans KR","Noto Sans CJK KR",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#0b101c';c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1},
  star=(x,y,r,f,a)=>{c.globalAlpha=a;c.beginPath();for(let i=0;i<10;i++){const q=i*PI/5-PI/2,z=i%2?r*.45:r;c.lineTo(x+cos(q)*z,y+sin(q)*z)}c.fillStyle=f;c.fill();c.globalAlpha=1};
 // 멈춤 화면에 보여 줄 고른 능력: 전투 중 구슬과 같은 그림, 이름, 단계. 많을수록 작게(n1, n2, n3)
-const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<span class="pks n${a.length>8?3:a.length>4?2:1}">${a.map(([k,n])=>{const q=PK[k],v=ev(k)&&EV[k];return`<span style="--k:${v?v.k:q.i.k}"${v?' class="v"':''}><i class="pp" style="--x:${PN.indexOf(k)}" aria-hidden="true"></i><b>${v?v.n:q.n}</b>${q.m>8?'':`<i aria-label="${v?'진화':n+'단계'}">${v?'진화':'★'.repeat(n)+`<u>${'★'.repeat(q.m-n)}</u>`}</i>`}</span>`}).join('')}</span>`:''};
+const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<span class="pks n${a.length>8?3:a.length>4?2:1}">${a.map(([k,n])=>{const q=PK[k],v=ev(k)&&EV[k];return`<span style="--k:${v?v.k:q.i.k}"${v?' class="v"':''}><i class="pp" style="--x:${PX(k)}" aria-hidden="true"></i><b>${v?v.n:q.n}</b>${q.m>8?'':`<i aria-label="${v?'진화':n+'단계'}">${v?'진화':'★'.repeat(n)+`<u>${'★'.repeat(q.m-n)}</u>`}</i>`}</span>`}).join('')}</span>`:''};
 
 /* ========== 새끼 용 ========== baby.js */
 const BY=BABY(g,{D:()=>D,pop:o=>pop(o),toast:(a,b)=>why(a,b),after:()=>{$('ug').classList.contains('on')?NAV.go('craft.baby'):g.redraw();setTimeout(pump,200)}});
@@ -89,16 +108,36 @@ const BY=BABY(g,{D:()=>D,pop:o=>pop(o),toast:(a,b)=>why(a,b),after:()=>{$('ug').
 /* ========== 구출 ========== rescue.js */
 const RS=RESCUE(g,g.gx),total=RS.total;
 
+/* ========== 주인공의 능력(own)과 무기의 능력(wpn) ========== */
+let ot=0,wpT=0;const tgt=(x,y,r=1e9)=>[...(g.boss&&g.boss.md!='in'?[g.boss]:[]),...g.en].filter(e=>!e.dead&&e.y>-10&&e.y<600&&hypot(e.x-x,e.y-y)<r).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y));
+const hurt=(e,d,q)=>e==g.boss?g.S=='play'&&g.hurtB(d,e.x,e.y+20,q):g.hurtE(e,d,e.x,e.y,q,.4);
+// 3초(진화 2.2초)마다 주인공의 힘이 저절로 나온다
+function ownTick(dt){const n=pk('own'),P=g.P,E=ev('own');if(!n||g.S!='play'||P.out||P.dodge>0||P.stun>0||P.ultT>0||g.t<1)return;if((ot-=dt)>0)return;const D=g.dps()*.18*n*(E?1.05:1),w=g.gx.who,L=tgt(P.x,P.y);if(!L.length){ot=.4;return}ot=E?2.2:3;
+ if(w=='seorin'){const r=E?250:190;g.fx.push({x:P.x,y:P.y,r,l:1,g:G.ice,ring:'#bfe6ff'});const near=tgt(P.x,P.y,r+30),A=(near.length?near:L.slice(0,1)).slice(0,5);for(const e of A){hurt(e,D/Math.sqrt(A.length),G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,E?1.8:1.1)}g.snd('shield',.35,1.6)}
+ else if(w=='ure'){const k=E?4:2;for(let i=0;i<k;i++){const e=L[i%L.length];if(e.dead)continue;g.arc(e.x+(R()-.5)*60,-10-g.gx.up,e.x,e.y);g.fx.push({x:e.x,y:e.y,r:36,l:.8,g:G.bolt,ring:'#e6c4ff'});hurt(e,D/k,G.bolt)}FX.bolt()}
+ else if(w=='ara'){const k=E?4:2;for(let i=0;i<k;i++){const s=i%2?1:-1,j=i>>1;g.fb.push({x:P.x+s*(26+j*30),y:P.y-20,vx:s*(j?95:40),vy:-430,d:D/2*(E?.85:1),r:20,l:1.7,L:1.7,k:'pk',tw:1,g:G.wind,p:9,hit:new Set})}g.snd('roll',.4,1.4)}
+ else{const k=E?2:1;for(let i=0;i<k;i++)g.fb.push({x:P.x+(k>1?(i?26:-26):0),y:P.y-24,vx:k>1?(i?90:-90):0,vy:-300,d:D/k,r:E?20:15,l:2.4,L:2.4,k:'pk',ho:6,bird:1,g:G.f0});g.snd('fire',.35,1.3)}}
+// 든 무기가 맞힐 때, 1.2초마다 한 번 그 속성의 힘이 터진다. heroes.js의 hit이 부른다
+function weapon(e){const n=pk('wpn');if(!n||wpT>0||g.P.ultT>0||g.S!='play'||e.dead)return;const E=ev('wpn'),D=g.dps()*.072*n*(E?1.15:1),k=mel(),x=e.x,y=e.y+(e==g.boss?20:0);wpT=E?1:1.2;
+ if(k=='fire'){const r=E?95:62;g.fx.push({x,y,r,l:.9,g:G.f0,ring:'#ff9a4a'});hurt(e,D*.8,G.f0);for(const o of tgt(x,y,r).filter(o=>o!=e).slice(0,4))hurt(o,D*.35,G.f0)}
+ else if(k=='bolt'){let a=e,h=new Set([e]);hurt(e,D*.8,G.bolt);for(let i=0;i<(E?4:2);i++){const o=tgt(a.x,a.y,170).find(o=>!h.has(o));if(!o)break;g.arc(a.x,a.y,o.x,o.y);h.add(o);hurt(o,D*.4,G.bolt);a=o}g.fx.push({x,y,r:30,l:.7,g:G.bolt,ring:'#fff0a0'})}
+ else if(k=='ice'){hurt(e,D,G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,1.2);g.fx.push({x,y,r:34,l:.8,g:G.ice,ring:'#d5f4ff'});if(E)for(let i=0;i<4;i++)shard(x,y,i*PI/2+.8,D*.2,G.ice,e)}
+ else{hurt(e,D*.6,G.wind);const m=E?4:2;for(let i=0;i<m;i++)shard(x,y,(i%2?0:PI)+(i>1?-.7*(i%2?1:-1):-.15*(i%2?1:-1)),D*.4,G.wind,e)}}
+const shard=(x,y,a,d,q,no)=>g.fb.push({x,y,vx:cos(a)*330,vy:sin(a)*330,d,r:9,l:.8,L:.8,k:'pk',g:q,p:3,hit:new Set([no])});
+
 /* ========== 한 프레임 ========== */
 let spt=0;
-function reset(){RS.reset();BY.reset();spt=1;wind=storm=cut=wait=0;orbs=null}
+function reset(){ot=1.5;wpT=0;RS.reset();BY.reset();spt=1;wind=storm=cut=wait=0;orbs=null}
 function tick(dt){const P=g.P;BY.tick(dt);RS.tick(dt);
  const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,g:ev('spark')?G.ice:G.gold})}}
  wind=max(0,wind-dt);if(g.S=='play'&&!P.out&&!P.nx){storm=(storm+dt)%8;if(ev('atk')&&P.dodge<=0&&!(P.stun>0)&&g.t>1&&(cut-=dt)<0){cut=3;g.fb.push({x:P.x,y:P.y-34,vx:0,vy:-520,d:g.dps()*.3,r:44,l:1.6,L:1.6,k:'pk',cut:1,g:G.red,p:99,hit:new Set});g.snd('roll',.5,1.5)}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){BY.near(b,e)}}}
- gap-=dt;orbTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if((wait+=dt)>8||!busy()){wait=0;send()}}}
-function draw(){RS.draw();orbDraw();BY.draw();
+ gap-=dt;orbTick(dt);wpT-=dt;ownTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if((wait+=dt)>8||!busy()){wait=0;send()}}}
+function draw(){RS.draw();orbDraw();reDraw();BY.draw();
  for(const b of g.fb)if(b.cut&&b.l>0){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const[w,k]of[[15,'#c8201a88'],[8,'#ff7a3acc'],[2.6,'#fff2dc']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(b.x,b.y+34,54,PI*1.17,PI*1.83);c.stroke()}c.restore()}
+ for(const b of g.fb)if(b.l>0&&(b.bird||b.tw)){c.save();c.translate(b.x,b.y);const u=g.t*(b.tw?9:14);
+  if(b.tw){c.globalCompositeOperation='lighter';c.lineCap='round';for(let i=0;i<4;i++){const z=6+i*6;c.globalAlpha=.85*min(1,b.l*2);c.strokeStyle=i%2?'#eafff4':'#4df0a8';c.lineWidth=i%2?2:4;c.beginPath();c.ellipse(sin(u+i)*2.5,12-i*8,z,z*.34,0,u+i,u+i+4.4);c.stroke()}}
+  else{c.rotate(atan2(b.vy,b.vx)+PI/2);c.globalCompositeOperation='lighter';const z=b.r/15,f=.72+.28*sin(u);put(G.f0,0,0,b.r*2.2,.55);for(let i=1;i<4;i++)put(G.f1,sin(u*.6+i)*3,i*9*z,b.r*(1.1-i*.22),.45);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.scale(z,z);for(const[k,m]of[['#ff5a1a',1.12],['#ffd05a',.8]]){c.fillStyle=k;c.beginPath();c.moveTo(0,-14*m);c.quadraticCurveTo(5*m,-6,24*f*m,-9*m);c.quadraticCurveTo(15*f*m,5*m,4*m,6*m);c.lineTo(7*m,18*m);c.lineTo(0,11*m);c.lineTo(-7*m,18*m);c.lineTo(-4*m,6*m);c.quadraticCurveTo(-15*f*m,5*m,-24*f*m,-9*m);c.quadraticCurveTo(-5*m,-6,0,-14*m);c.fill()}}c.restore()}
  const P=g.P,a=P.nx||P.out||g.S!='play'?0:ev('rate')&&storm<3?['#ffa02a',min(1,3-storm)]:ev('cd')&&wind>0?['#3ae8a0',min(1,wind)]:0;   // 힘이 나는 동안 기체 둘레에 고리
  if(a){c.save();c.globalAlpha=.55*a[1];c.lineWidth=2.5;c.strokeStyle=a[0];for(let i=0;i<3;i++){const q=g.t*5+i*T/3;c.beginPath();c.arc(P.x,P.y,g.scale()*40+8,q,q+1.3);c.stroke()}c.restore()}}
 function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
@@ -106,6 +145,12 @@ function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=
 
 /* ========== 끝없는 비행 ========== 하늘(장)이 차례로 바뀌고, 하늘마다 적 무리와 보스가 나온다. 다섯 번째마다 마지막 보스 */
 const plan=w=>({ch:(w-1)%3+1,N:w%5==0?10:min(9,2+floor(w/2)+floor(R()*4)),hm:.9+.07*w,v:min(1.2,.97+.012*w),r:min(1.3,.98+.015*w),bh:.5+.07*w,bs:min(1.4,.95+.02*w)});
+// 다섯 번째 하늘마다 주는 선물. 처음 넘을 때 크게(금화, 뽑기권, 알 조각), 다시 넘으면 금화만. D.ed.c는 이미 받은 하늘
+const edGift=w=>({g:min(600,150+w*20),t:w<15?1:2,e:min(6,2+w/5)}),edNext=s=>{let w=Math.ceil(s/5)*5;while(D.ed.c?.[w])w+=5;return w},
+ edPay=w=>{if(w%5)return null;const c=D.ed.c??={};if(!c[w]){c[w]=1;return edGift(w)}return{g:60,t:0,e:0}},
+ edText=q=>[`금화 ${num(q.g)}개`,q.t&&`뽑기권 ${q.t}장`,q.e&&`알 조각 ${q.e}개`].filter(Boolean).join(', '),
+ // 뒤의 하늘에서 시작할 때 미리 받는 능력 수. 처음부터 날아왔을 때보다 조금 적다
+ free=s=>min(12,s-1),ready=s=>{const P=g.P;for(let i=free(s);i--;){const a=Object.keys(PK).filter(k=>k!='heal'&&k!='moon'&&pk(k)<PK[k].m&&(!PK[k].ok||PK[k].ok(P)));const k=a[floor(R()*a.length)];P.pk[k]=pk(k)+1}P.xl=free(s)};
 function best(w,s){const n=w>D.ed.w;D.ed.w=max(D.ed.w,w);D.ed.s=max(D.ed.s,s);return n}
 
 /* ========== 출석 ========== 하루에 한 번. 빠진 날이 있어도 이어서 받는다 */
@@ -116,7 +161,7 @@ const claim=()=>{if(!due())return;const p=GIFT[D.at.n%7];D.at={n:D.at.n+1,d:g.X.
 /* ========== 축하 창과 알림 ========== */
 let Q=[],up=null;
 const pop=o=>{if(o.key&&(up?.key==o.key||Q.some(q=>q.key==o.key)))return;o.top?Q.unshift(o):Q.push(o);if(o.now)later(60)},calm=()=>!document.body.classList.contains('fco')&&['map','clear','over','title'].includes(g.S);
-function pump(){if(up||!Q.length||!calm()&&!(g.S=='pause'&&Q[0].top))return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button>${up.no?`<button class="s" id="px-no">${up.no}</button>`:''}</div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};if(up.no)$('px-no').onclick=()=>{g.btn();close();setTimeout(pump,120)};$(up.no?'px-no':'px-ok').focus({preventScroll:true})}
+function pump(){if(up||!Q.length||!calm()&&!(g.S=='pause'&&Q[0].top))return;up=Q.shift();const o=$('px');o.innerHTML=`<div class="bx"><h2>${up.h}</h2>${up.im?'<canvas width="360" height="300"></canvas>':''}<p>${up.p}</p><button class="go" id="px-ok">${up.b||'확인'}</button>${up.no?`<button class="s" id="px-no">${up.no}</button>`:''}</div>`;up.im?.(o.querySelector('canvas'));o.classList.add('on');up.s?.();$('px-ok').onclick=()=>{g.btn();const f=up.f;close();f?.();setTimeout(pump,120)};if(up.no)$('px-no').onclick=()=>{g.btn();const f=up.nf;close();f?.();setTimeout(pump,120)};$(up.no?'px-no':'px-ok').focus({preventScroll:true})}
 function close(){up=null;$('px').classList.remove('on')}
 const later=ms=>setTimeout(pump,ms);
 const face=(w,k='haram')=>v=>{const x=v.getContext('2d'),i=g.faceIm?.(w)||I[w+'-dark'],q=x.createRadialGradient(180,150,10,180,150,170);q.addColorStop(0,'#ffcf6b88');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(0,0,360,300);const z=300/i.naturalWidth*1.15;x.drawImage(i,180-i.naturalWidth*z/2,6,i.naturalWidth*z,i.naturalHeight*z);x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(0,210,0,300);m.addColorStop(0,'#000');m.addColorStop(1,'#0000');x.fillStyle=m;x.fillRect(0,0,360,300)};
@@ -152,4 +197,4 @@ let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,
 const held=()=>document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
 function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
-return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,plan,best,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
+return{RS,DF,starsAt,can,setStar,hstar,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
