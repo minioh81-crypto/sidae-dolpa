@@ -31,7 +31,7 @@ const rng=s=>{let h=9;for(const ch of s)h=(Math.imul(h,16777619)^ch.charCodeAt(0
 const HARD=['d4','many','noult','fast','rage','iron','nofood','wp'];
 function rift(day=g.day()){const r=rng(day+'균열'),c=[1,2,3],s=[];while(c.length)s.push({ch:c.splice(r(c.length),1)[0]});const a=HARD[r(HARD.length)],bs=Object.keys(BOON).filter(k=>!(k=='ult'&&a=='noult')),b=bs[r(bs.length)];
  s.forEach((q,i)=>{q.N=i<2?2+r(7):r(3)?10:9;q.w=['',...WX][r(4)];q.d2=i==2&&q.N<10?1+r(8):0});return{day,s,a,b}}
-const level=()=>4+g.stars()*.1,RP={g:200,t:1,e:5},SEVEN=7;
+const level=()=>4+min(270,g.stars())*.1,RP={g:200,t:1,e:5},SEVEN=7;
 const best=()=>D.r.d==g.day()?D.r:{s:0,w:0};
 
 /* ========== 한 판 ========== */
