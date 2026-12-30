@@ -77,4 +77,4 @@ let tr=[];function trail(c,id,x,y,w,t,on,at){if(!SM[id]){tr=[];return}if(tr[0]&&
 // 불꽃: 엔진마다 고른 색의 빛이 일렁이며 길게 뻗는다. 기체 위에 더하는 빛으로 그린다
 function fire(c,id,k,a,x,y,w,t,roll=0,big=1){const F=FL[id],q=both(EN[k+a]);if(!F||!q.length)return;const i=I[k+a],h=w*i.naturalHeight/i.naturalWidth,cy=CR[k].cy[a][0],s=cos(roll);if(abs(s)<.15)return;c.save();c.globalCompositeOperation='lighter';
  q.forEach(([ex,v0,v1,hw],n)=>{const X=x+(ex-.5)*w*s,Y=y+(v0+(v1-v0)*.12-cy)*h,l=(v1-v0)*h*(2.1+.25*sin(t*37+n*2.1)+.12*sin(t*61+n))*big,r=hw*w*abs(s);for(const[m,z,k2,al]of[[1.45,1,F[0],.85],[.75,.7,F[1],.75]]){const g0=c.createLinearGradient(0,Y,0,Y+l*z);g0.addColorStop(0,k2+'00');g0.addColorStop(.12,k2);g0.addColorStop(1,k2+'00');c.globalAlpha=al;c.fillStyle=g0;c.beginPath();c.moveTo(X-r*m*.8,Y);c.quadraticCurveTo(X-r*m*1.1,Y+l*z*.4,X,Y+l*z);c.quadraticCurveTo(X+r*m*1.1,Y+l*z*.4,X+r*m*.8,Y);c.fill()}});c.restore()}
-return{skin,smoke,trail,fire,PT,SM,FL,EN,LIFE,reset(){tr=[]}}};
+return{skin,smoke,trail,fire,exh:id=>id=='blaz5'?[]:both(EN[id]),PT,SM,FL,EN,LIFE,reset(){tr=[]}}};

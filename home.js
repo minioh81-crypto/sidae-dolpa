@@ -18,7 +18,7 @@ const HM=[,
 const ro=w=>g.josa(w,(w.charCodeAt(w.length-1)-44032)%28==8?'로':'으로','로'); // ㄹ 받침 뒤에는 '로'
 let nest=0,hold=null; // hold: 승급 장면에서 아직 바뀌기 전의 단계
 const lvs=c=>c==g.era&&hold||g.vil.lv(c);
-const SC=SCENE({on:()=>on(),level:(c,i)=>lvs(c)[i],C3:g.C3,CR:g.CR,I:g.I,LF:g.LF,art:g.art,model:g.model,solid:g.solid,whoosh:g.whoosh,get cr(){return g.cr},get rank(){return g.rank}});
+const SC=SCENE({on:()=>on(),level:(c,i)=>lvs(c)[i],C3:g.C3,park:PARK({C3:g.C3,fire:g.exh}),CR:g.CR,I:g.I,LF:g.LF,art:g.art,model:g.model,solid:k=>g.solid(k,'h'),whoosh:g.whoosh,get cr(){return g.cr},get rank(){return g.rank}});
 function open(){g.enter();g.show('ho');draw();const c=g.era,v=g.seen();if(v.c?.[c]!=g.cr)g.seen({...v,c:{...v.c,[c]:g.cr}}); // c: 시대마다 마지막에 고른 기체
  SC.start()}
 // 승급 장면: 마을로 돌아와 예전 모습을 잠깐 보여 준 뒤 새 건물로 바꾼다
@@ -39,4 +39,4 @@ const leave=()=>{if(nest)on()?go(0):nest=0};$('tw').onclick=()=>{g.btn();g.pilot
 $('vu').onclick=()=>{g.btn();g.vil.open()};
 $('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,get deep(){return !!nest},dive(){go(1)},raise,leave,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};
+return{open,draw,on,get deep(){return !!nest},dive(){go(1)},raise,leave,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},get era(){return g.era},spot:(i,c=g.era)=>HM[c].at[i][0]}};

@@ -157,7 +157,7 @@ function escort(P,rank){if(rank<4||P.out)return;const i=g.mate(g.kit()),w=26*g.s
 const TPI0=cvs(13,44,x=>{Pa(x,'M6.5,43 Q1.5,38 2,26 V8 H11 V26 Q11.5,38 6.5,43Z','#7c8890','#1c242a',1.2);Pa(x,'M2.2,28 H10.8 V32 H2.2Z','#d8402e');Pa(x,'M3,8 L0.6,1 H12.4 L10,8Z','#4a545c','#1c242a',1)});
 
 /* ========== 이야기 ========== */
-const LINES={intro:{haram:[['haram','1945년의 바다라니! {n}, 폭풍쯤은 뚫고 가자!'],['ara','하늘 요새가 폭풍 속에 숨어 있어. 금빛 보급기를 잡으면 무기를 바꿀 수 있어.']],ara:[['ara','폭풍 속에서 심연의 신호가 잡혀. 거대한 폭격기, 하늘 요새야.'],['haram','문제없어! 금빛 보급기가 보이면 놓치지 마. {n이} 새 무기를 얻을 거야!']]},
+const LINES={intro:{haram:[['haram','1945년의 바다라니! 폭풍쯤은 뚫고 가자!'],['ara','하늘 요새가 폭풍 속에 숨어 있어. 금빛 보급기를 잡으면 무기를 바꿀 수 있어.']],ara:[['ara','폭풍 속에서 심연의 신호가 잡혀. 거대한 폭격기, 하늘 요새야.'],['haram','문제없어! 금빛 보급기가 보이면 놓치지 마. 새 무기를 얻을 거야!']]},
  boss:{haram:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['haram','멈춘 건 네 엔진이 될걸! 날개의 엔진 네 개부터 부수자!']],ara:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['ara','장갑이 두꺼워. 날개의 엔진 네 개를 먼저 부수면 본체가 약해질 거야.']]}};
 const TPI=Object.assign(TPI0,{naturalWidth:TPI0.width,naturalHeight:TPI0.height});
 return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship',

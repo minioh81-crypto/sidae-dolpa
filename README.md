@@ -126,6 +126,8 @@
 
 마을 전체 그림 `img/town<장><단계>.webp`는 ElevenLabs(gpt-image-2.5-sunburst)로 4단계를 먼저 그리고, 그 그림을 고쳐 1~3단계를 그린 것입니다. 원본 12장(`t<장><단계>.png`)을 `tools/fit_town.py`로 게임에 맞춥니다. 이 도구가 뽑기 배경 `img/draw<장>.webp`와, 번개가 성 뒤에서 치도록 하늘만 남긴 `img/townsky1.webp`도 만듭니다. 그림을 바꾸면 `home.js`의 `HM`과 `scene.js`의 쉬는 자리(`AT`), 불빛 자리(`FLM`, `SMK`)를 함께 맞춥니다. 예전의 무료 그림은 `tools/make_town.py`로 그렸습니다.
 
+격납고의 전투기는 착륙 바퀴로 서 있고, 뜨면 바퀴를 접습니다(`park.js`). 새 전투기는 바퀴 자리를 `GEAR`에, 프로펠러가 있으면 `PROP`에 그림마다 한 줄씩 적습니다. 바퀴와 프로펠러는 코드로 만든 입체이고, 그림에 납작하게 그려진 프로펠러와 엔진 불꽃은 세워 둘 때 지웁니다. 우주선은 바퀴 없이 정박장 위에 떠 있습니다(`scene.js`의 `craft`).
+
 둥지, 격납고, 정박장 안쪽 그림 `img/home<장><단계>.webp`도 같은 방법으로 ElevenLabs로 그렸습니다. 원본(`h<장><단계>.png`)을 `tools/fit_nest.py`로 게임에 맞춥니다. 1장은 세 겹입니다. 하늘 `img/nestsky1.webp`, 앞 풍경, 용보다 앞에 놓이는 둥지 앞쪽 `img/nest<단계>.webp`이고, 번개 빛 `img/bolt<단계>.webp`도 이 도구가 만듭니다. 기체가 앉는 높이는 `scene.js`의 `OY`로 맞춥니다. 전투기는 격납고 문을 지나 활주로로 나갔다 돌아옵니다. 둥지에 엎드린 용은 용마다 그린 그림 `img/lie_<용>.webp`이고 `tools/fit_lie.py`가 원본을 맞춥니다. 날아오를 때 `scene.js`가 입체 모형으로 바꿉니다. 새 용을 더하면 그림과 `scene.js`의 `LIEG`(가슴 보석과 눈 자리, 빛깔)에 한 줄을 넣습니다. 그림이 없는 용은 예전처럼 입체 모형이 엎드립니다. 예전의 무료 그림은 `tools/make_nest.py`, `tools/make_home.py`로 그렸습니다.
 
 ## 상점과 옷장
@@ -185,6 +187,7 @@
 - `items.js`: 아이템과 무기 아이콘, 강화 알림, 번개 줄기. 그림 `img/icons.webp`, `img/supply.webp`(보급지 셋과 무기)는 `tools/make_items.py`가 Blender로 만듭니다
 - `rescue.js`: 장마다 다른 구출
 - `plus.js`, `plus.css`: 능력 고르기, 어려움 단계, 끝없는 비행, 출석, 축하 창과 알림
+- `plates.css`: 마을로, 장 고르기, 뒤로, 설정 같은 작은 버튼의 금속 테 판. 판 그림은 `tools/make_plates.py`가 만들고, 새 작은 버튼은 이 파일의 선택자에 더하면 됩니다
 - `baby.js`: 새끼 용, 알 조각, 부화 장면, 팔기
 - `ch3.js`: 3장 스테이지, 적, 방어 정거장, 심연의 눈, 샛별 무기와 아이템. 장을 더할 때는 이 파일처럼 `info`와 `kit`을 만들고 `game.js`의 `CX`에 넣습니다
 - `patterns.js`: 보스마다 하나뿐인 총알 모양(`LOOK`), 기본 공격(`SIG`), 특수 기술(`SKL`). 새 보스는 세 표에 한 줄씩 새로 만들고, 다른 보스 것을 다시 쓰지 않습니다
@@ -212,6 +215,7 @@
 - `title.js`: 첫 화면(잠든 용, 깨어나기, 살아 움직이는 그림). 글자를 떼어 낸 그림은 `tools/make_title.py`로 만든다
 - 휴대폰을 가로로 눕히면 게임을 멈추고 안내(`#ro`)를 띄운다. 코드는 `game.js`의 '세로 화면 전용' 부분이다
 - `icons.css`: 메뉴, 업적, 금화, 전투 능력의 그림 아이콘 크기와 자리. 그림(`img/ui.webp`, `perks.webp`, `icons.webp`, `skills.webp`)은 `tools/make_icons.py`로 만든다
+- 대화 목소리: `snd/t_<번호>.mp3`. 대사를 고치면 번호가 바뀌어 글자만 나온다. `tools/make_talk.cjs list`로 없는 줄을 보고 `pack`으로 넣는다
 - `img/`, `snd/`: 그림과 소리
 
 설치나 빌드 없이 정적 파일 그대로 실행됩니다. 주소 뒤에 `#dev`를 붙이면 점검용 기능이 켜집니다.
