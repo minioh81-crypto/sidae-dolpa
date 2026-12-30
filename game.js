@@ -37,13 +37,14 @@ const pic=(n,again)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerr
    첫 화면은 첫 걸음만 끝나면 바로 뜨고, 나머지는 노는 동안 뒤에서 받는다. LD.st는 0 받는 중, 1 마을과 하던 장을 할 수 있음, 2 모두 받음.
    아직 안 온 그림이 필요한 곳(메뉴, 다른 장, 게임장)은 LOAD.need(하려던 일)로 감싼다. 다 받았으면 바로 하고, 아니면 잠깐 기다렸다가 저절로 이어서 한다 */
 /* 하던 화면으로 돌아오기: 휴대폰은 창을 내려 두면 게임을 지웠다가 처음부터 다시 연다. 새 게임이 올라와도 다시 열린다(index.html).
-   있던 화면을 따로 적어 두고(sidae1p), 30분 안에 다시 열리면 첫 화면을 건너뛰고 그 화면을 연다. 새 게임 때문에 다시 열린 것이면 up이 1이다.
+   있던 화면을 적어 두고(sidae1p), 30분 안에 다시 열리면 첫 화면을 건너뛰고 그 화면을 연다. 새 게임 때문에 다시 열린 것이면 up이 1이다.
+   sessionStorage에 적는다. 게임을 완전히 끄면 함께 지워지므로, 직접 껐다 켜면 용이 불을 뿜는 첫 화면부터 나온다. localStorage로 바꾸지 말 것
    켤 때 적은 것을 바로 지운다. 어떤 화면이 열리다가 멈추더라도 다음에는 첫 화면부터 열리게 하려는 것이다 */
-const BK=(()=>{const K='sidae1p';let on=null,up=0,was='';try{on=JSON.parse(localStorage.getItem(K));localStorage.removeItem(K);up=+sessionStorage.wup||0;sessionStorage.removeItem('wup')}catch{}
+const BK=(()=>{const K='sidae1p';let on=null,up=0,was='';try{localStorage.removeItem(K);on=JSON.parse(sessionStorage.getItem(K));sessionStorage.removeItem(K);up=+sessionStorage.wup||0;sessionStorage.removeItem('wup')}catch{}
  const ago=Date.now()-on?.at;if(!on?.k||!(ago>=0&&ago<18e5))on=null;
  return{get on(){return on},get up(){return up},done(){on=null},
   // o 있는 화면. 없으면(첫 화면) 지운다. 같은 화면이면 1분에 한 번만 다시 적는다. now는 떠나는 순간이라 꼭 적는다
-  put(o,now){const s=JSON.stringify(o)+(now?Date.now():Math.floor(Date.now()/6e4));if(s==was)return;was=s;try{o?localStorage.setItem(K,JSON.stringify({...o,at:Date.now()})):localStorage.removeItem(K)}catch{}}}})();
+  put(o,now){const s=JSON.stringify(o)+(now?Date.now():Math.floor(Date.now()/6e4));if(s==was)return;was=s;try{o?sessionStorage.setItem(K,JSON.stringify({...o,at:Date.now()})):sessionStorage.removeItem(K)}catch{}}}})();
 const LOAD=(()=>{let st=0,n=0,m=1,f=null;const e=$('lw'),pct=()=>{const p=Math.round(n/m*100);e.querySelector('b').textContent=`그림을 가져오는 중 ${p}%`;e.querySelector('u').style.width=p+'%';if(BK.on&&$('lt'))$('lt').textContent=`${BK.up?'새 게임으로 바꾸는 중':'불러오는 중'} ${p}%`},hide=()=>{f=null;e.classList.remove('on')};
  e.onclick=hide; // 기다리기 싫으면 눌러서 그만둔다
  return{get st(){return st},all(a){n=0;m=a.length||1;pct();return Promise.all(a.map(p=>p.then(()=>{n++;pct()})))},at(k,g){if(st>=k)return g();f=[k,g];pct();e.classList.add('on')},need:g=>LOAD.at(2,g),drop(k){if(f&&f[0]==k)hide()},
