@@ -1,0 +1,14 @@
+/* 그림 아이콘(img/ui.webp, 한 줄 열 칸 다섯 줄, tools/make_icons.py). 자리는 menu.js의 UIX가 --x, --y로 넘긴다. 칸 안에 다 들어가는 크기로만 쓴다. 맨 나중에 부른다 */
+.pi{background:url(img/ui.webp?v=1) calc(var(--x)*100%/9) calc(var(--y)*25%)/1000% 500% no-repeat;filter:drop-shadow(0 1px 1.5px #000c)}
+/* 위쪽 작은 탭과 장비 칸 */
+body[data-skin] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy) nav button .pi{width:calc(var(--u)*22);height:calc(var(--u)*22);font-size:1em;opacity:1;filter:brightness(.82) drop-shadow(0 1px 1.5px #000c)}
+body[data-skin] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy) nav button[aria-pressed=true] .pi{filter:brightness(1.1) drop-shadow(0 0 calc(var(--u)*4) var(--ln))}
+.sb .pi{width:calc(var(--u)*18);height:calc(var(--u)*18)}
+/* 능력치 칸, 승급 재료, 업적, 받을 보상 */
+.ib .pi{width:82%;height:82%}.cs .pi{width:calc(var(--u)*22);height:calc(var(--u)*22)}.ac>i .pi{width:calc(var(--u)*25);height:calc(var(--u)*25)}.gp .pi{width:calc(var(--u)*30);height:calc(var(--u)*30)}
+/* 금화 */
+body[data-skin] .co{width:1.2em;height:1.2em;border-radius:0;box-shadow:none;vertical-align:-.24em;background:url(img/ui.webp?v=1) calc(800%/9) 100%/1000% 500% no-repeat;filter:drop-shadow(0 1px 1px #0009)}
+/* 설정 단추 */
+#hb .pi{width:calc(var(--u)*30);height:calc(var(--u)*30)}
+/* 전투 중 고른 능력(멈춤 화면) */
+.pp{display:block;width:calc(var(--u)*var(--z));height:calc(var(--u)*var(--z));border-radius:50%;background:url(img/perks.webp?v=1) calc(var(--x)*100%/12) 50%/1300% 100% no-repeat content-box,radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--k) 58%,#0b101c),#0b101c 100%);padding:calc(var(--u)*var(--z)*.1);box-sizing:border-box;box-shadow:0 0 0 calc(var(--u)*1.5) var(--k),0 calc(var(--u)*2) calc(var(--u)*6) #000}.pks .v .pp{box-shadow:0 0 0 calc(var(--u)*2) #ffd98a,0 0 calc(var(--u)*12) var(--k)}

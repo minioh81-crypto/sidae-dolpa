@@ -30,6 +30,8 @@ const PK={
  gold:{n:'보물 냄새',m:2,e:'금화 확률',v:n=>n*15+'%',i:ic('#c8961a','M20,9 A11,11 0 1 0 20.1,9Z M16,16 H24 V24 H16Z')},
  moon:{n:'달빛 방패',m:9,e:'방패',v:n=>n?'1개':'없음',ok:P=>!P.sh,i:ic('#2a78b0','M25,8 A13,13 0 1 0 32,25 A11,11 0 1 1 25,8Z')},
  heal:{n:'샘물 한 모금',m:9,e:'하트',v:n=>g.P.hp+(n?1:0)+'개',ok:P=>P.hp<g.HP(),i:ic('#c83a58','M17,9 H23 V17 H31 V23 H23 V31 H17 V23 H9 V17 H17Z')}};
+// 능력 그림: img/perks.webp 한 줄(tools/make_icons.py), 자리는 PK에 적은 순서. 못 받으면 위의 한 색 그림을 쓴다
+const PN=Object.keys(PK),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=1');
 // 진화: n 이름, d 설명, k 카드 색. 세기는 공격력으로 치면 8~12% 정도
 const EV={
  atk:{n:'하늘 가르기',d:'칼바람 발사',k:'#ff5a3a'},
@@ -69,8 +71,8 @@ function orbTick(dt){const P=g.P;if(!orbs)return;orbs.t+=dt;let got=null,near=nu
 function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const q=PK[o.k],v=o.up&&EV[o.k],k=v?v.k:q.i.k,r=(29+(o.got?(1-o.o)*22:0))*(1+.035*sin(orbs.t*4+o.x)),y=o.y,n=pk(o.k),big=q.m>8;
   c.save();c.globalAlpha=max(0,o.o);c.translate(o.x,y);
   if(v){c.globalCompositeOperation='lighter';put(G.gold,0,0,52+4*sin(orbs.t*6),.5*o.o);c.globalCompositeOperation='source-over';c.globalAlpha=max(0,o.o)}
-  const gr=c.createRadialGradient(0,-4,2,0,0,r);gr.addColorStop(0,k);gr.addColorStop(1,'#0b101c');c.beginPath();c.arc(0,0,r,0,T);c.fillStyle='#0b101c';c.fill();c.globalAlpha*=.75;c.fillStyle=gr;c.fill();c.globalAlpha=max(0,o.o);c.lineWidth=v?3:2;c.strokeStyle=v?'#ffd98a':k;c.stroke();
-  c.save();c.scale(1.35,1.35);c.translate(-20,-20);c.shadowColor=k;c.shadowBlur=10;c.fillStyle='#fff8ea';c.fill(o.p);c.restore();
+  const gr=c.createRadialGradient(0,-4,2,0,0,r);gr.addColorStop(0,k);gr.addColorStop(1,'#0b101c');c.beginPath();c.arc(0,0,r,0,T);c.fillStyle='#0b101c';c.fill();c.globalAlpha*=PI_.naturalWidth?.48:.75;c.fillStyle=gr;c.fill();c.globalAlpha=max(0,o.o);c.lineWidth=v?3:2;c.strokeStyle=v?'#ffd98a':k;c.stroke();
+  if(PI_.naturalWidth){const z=r*1.5;c.drawImage(PI_,PN.indexOf(o.k)*132,0,132,132,-z/2,-z/2,z,z)}else{c.save();c.scale(1.35,1.35);c.translate(-20,-20);c.shadowColor=k;c.shadowBlur=10;c.fillStyle='#fff8ea';c.fill(o.p);c.restore()}
   if(o.h>0){c.beginPath();c.arc(0,0,r+5,-PI/2,-PI/2+T*o.h);c.lineWidth=4.5;c.strokeStyle='#fff';c.stroke()}
   if(!o.got){c.globalAlpha=.62*o.o;c.fillStyle='#0b101c';c.beginPath();(c.roundRect||c.rect).call(c,-54,35,108,big?36:49,8);c.fill();c.restore();
    say(v?v.n:q.n,o.x,y+49,13,v?'#ffe6a0':'#fff',o.o);say(v?v.d:`${q.e} ${q.v(big?1:n+1)}`,o.x,y+65,12.5,v?'#8fe0ff':'#ffd98a',o.o);
@@ -79,7 +81,7 @@ function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const
 const say=(s,x,y,z,f,a)=>{c.globalAlpha=a;c.font=`700 ${z}px "Noto Sans KR","Noto Sans CJK KR",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#0b101c';c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1},
  star=(x,y,r,f,a)=>{c.globalAlpha=a;c.beginPath();for(let i=0;i<10;i++){const q=i*PI/5-PI/2,z=i%2?r*.45:r;c.lineTo(x+cos(q)*z,y+sin(q)*z)}c.fillStyle=f;c.fill();c.globalAlpha=1};
 // 멈춤 화면에 보여 줄 고른 능력: 전투 중 구슬과 같은 그림, 이름, 단계. 많을수록 작게(n1, n2, n3)
-const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<span class="pks n${a.length>8?3:a.length>4?2:1}">${a.map(([k,n])=>{const q=PK[k],v=ev(k)&&EV[k];return`<span style="--k:${v?v.k:q.i.k}"${v?' class="v"':''}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${q.i.d}"/></svg><b>${v?v.n:q.n}</b>${q.m>8?'':`<i aria-label="${v?'진화':n+'단계'}">${v?'진화':'★'.repeat(n)+`<u>${'★'.repeat(q.m-n)}</u>`}</i>`}</span>`}).join('')}</span>`:''};
+const chosen=()=>{const a=Object.entries(g.P.pk).filter(q=>q[1]);return a.length?`<span class="pks n${a.length>8?3:a.length>4?2:1}">${a.map(([k,n])=>{const q=PK[k],v=ev(k)&&EV[k];return`<span style="--k:${v?v.k:q.i.k}"${v?' class="v"':''}><i class="pp" style="--x:${PN.indexOf(k)}" aria-hidden="true"></i><b>${v?v.n:q.n}</b>${q.m>8?'':`<i aria-label="${v?'진화':n+'단계'}">${v?'진화':'★'.repeat(n)+`<u>${'★'.repeat(q.m-n)}</u>`}</i>`}</span>`}).join('')}</span>`:''};
 
 /* ========== 새끼 용 ========== baby.js */
 const BY=BABY(g,{D:()=>D,pop:o=>pop(o),toast:(a,b)=>why(a,b),after:()=>{$('ug').classList.contains('on')?NAV.go('craft.baby'):g.redraw();setTimeout(pump,200)}});
