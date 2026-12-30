@@ -272,4 +272,4 @@ const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
 const seatAt=(k,m)=>g.sol.has(k)?(m.solid?m.o.at:g.sol.at(k,m.o.rk)).b[1]:kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
-return{jobs,jname,jwait,jobSet,job,promo,nudge,stats,sources,SRC,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,SHOW,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
+return{capOf,jobs,jname,jwait,jobSet,job,promo,nudge,stats,sources,SRC,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,SHOW,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
