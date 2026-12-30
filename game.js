@@ -20,9 +20,10 @@ const SIDE=(()=>{const b=$('bk'),x=b.getContext('2d'),Q=5;let w=0,h=0,X=0,Y=0,on
    새 적과 총알은 step()이 UP만큼 더 위에서 들여보내므로, 새로 만들 때는 예전처럼 y=-60쯤에 두면 된다. kind: sky 전투와 지도, menu 아래 다섯 칸이 있는 메뉴(그 위까지 채운다), set 설정, base 9:16 그대로인 첫 화면과 마을 */
 /* 위쪽 상태 표시줄 자리(TP)와 아래쪽 홈 막대 자리(DN)도 전투에서는 같은 그림을 이어 그린다. 거울처럼 비춘 흐린 띠가 일렁여 보여서 바꿨다(1-4 신고). 화면 전체를 칠하는 것은 위아래로 90 넉넉히 칠한다 */
 let UP=0,TP=0,DN=0,mode='';const LONG=210,MENUS=['ug','cf','se','rc','wr','gc','sy'],kind=()=>SIDE.id?MENUS.includes(SIDE.id)?SIDE.id=='se'?'set':'menu':'base':S=='title'||S=='load'?'base':'sky';
+let still=0; // 멈춘 화면을 마지막으로 그린 때
 const fit=()=>{if(document.activeElement?.tagName=='INPUT')return; // 이름을 적을 때 휴대폰 자판이 화면을 줄여도 게임은 그대로 둔다
  const w=min(innerWidth,innerHeight*9/16),u=w/W,safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;const free=n=>cl(floor((innerHeight-safe-top)/u)-H-n,0,LONG);mode=kind();UP=mode=='sky'?free(0):0;const more=mode=='menu'?free(54):mode=='set'?free(0):UP;
- const h=Math.round((H+more)*u),x=Math.round((innerWidth-w)/2),st=more?top:0,y=Math.round(st+max(0,innerHeight-st-(more?safe:0)-(mode=='menu'&&more?54*u:0)-h)/2);$('w').style.cssText=`left:${x}px;top:${y}px;transform:none;width:${w}px;height:${h}px;--u:${u}px;--tall:${more*u}px;--g:${min(more,96)*u*.86}px`;K=min(KM,(devicePixelRatio||1))*u;const sk=mode=='sky';TP=sk?min(80,y/u):0;DN=sk?cl((innerHeight-y-h)/u,0,80):0;const a=TP*u,b=DN*u;cv.width=W*K;cv.height=(H+UP+TP+DN)*K;cv.style.cssText=sk?`height:${h+a+b}px;margin-top:${-a}px`:'';$('w').style.overflow=sk?'visible':'';$('w').style.clipPath=sk?`inset(${-a}px 0 ${-b}px)`:'';SIDE.fit(w,h+a+b,x,y-a)};
+ const h=Math.round((H+more)*u),x=Math.round((innerWidth-w)/2),st=more?top:0,y=Math.round(st+max(0,innerHeight-st-(more?safe:0)-(mode=='menu'&&more?54*u:0)-h)/2);$('w').style.cssText=`left:${x}px;top:${y}px;transform:none;width:${w}px;height:${h}px;--u:${u}px;--tall:${more*u}px;--g:${min(more,96)*u*.86}px`;K=min(KM,(devicePixelRatio||1))*u;const sk=mode=='sky';TP=sk?min(80,y/u):0;DN=sk?cl((innerHeight-y-h)/u,0,80):0;const a=TP*u,b=DN*u;cv.width=W*K;cv.height=(H+UP+TP+DN)*K;cv.style.cssText=sk?`height:${h+a+b}px;margin-top:${-a}px`:'';$('w').style.overflow=sk?'visible':'';$('w').style.clipPath=sk?`inset(${-a}px 0 ${-b}px)`:'';SIDE.fit(w,h+a+b,x,y-a);still=0};
 addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{fit();scrollTo(0,0)},350));
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
@@ -552,7 +553,7 @@ const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['har
  boss:{haram:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['haram','날개는 빼앗는 게 아니야. 보랏빛 구슬을 노리자, {n}!']],ara:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['ara','심연에 속은 거야. 몸통의 보랏빛 구슬이 약점이야!']]}};
 // 장마다 다른 것: 이름, 음악, 보스 그림, 대사. 2장과 3장은 각 파일의 info에 있다
 const CX=[,{info:{title:'1장 고대의 하늘',mid:'수문장',boss:'이무기',LINES,warn:'강한 기운이 다가온다',bgm:'bgm',bb:'bossbgm',pic:'bh',midPic:'e3'}},C2,C3],CI=()=>CX[ch].info,stgs=c=>CX[c].ST||ST1,stOf=c=>c==3?stars3:c==2?stars2:stars;
-let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(mode!=kind())fit();NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
+let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(scrollY||visualViewport?.offsetTop)scrollTo(0,0);if(mode!=kind())fit();NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
 const told=new Set;function talk(L,f){S='say';sayQ=[...L[who]];after=f;flame(false);drag=null;next()}
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:WR.face(k)}.webp${b?'':FV}`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
@@ -679,10 +680,13 @@ function evoStep(dt){if(!(evoT>0))return;evoT-=dt;for(let i=0;i<2;i++){const a=R
  if(evoT<=0){rank=top=evoN;save();snd('evolve',1);flash=1;fx.push({x:180,y:330,r:260,l:1,g:G[CR[cr].g],ring:CR[cr].k},{x:180,y:330,r:150,l:1,g:G.white});for(let i=0;i<40;i++){const a=R()*T,v=90+R()*260;ps.push({x:180,y:330,vx:cos(a)*v,vy:sin(a)*v,l:.6+R()*.7,r:4+R()*6,g:G[CR[cr].g]})}}}
 let pz='play';
 function pause(){if(!steer()||P.out)return;pz=S;S='pause';flame(false);vol();pauseUI()}
-function pauseUI(){end('잠시 멈춤','끌어서 움직여요. 가운데를 톡톡 치면 공중제비,<br>왼쪽이나 오른쪽을 톡톡 치면 그쪽으로 돌아요.<br>움직이는 중에는 다른 손가락으로 한 번만 쳐요.<br>키보드는 방향키, 스페이스바, X키를 써요.<br><br>'+`${WP[P.wp].n} 필살기 <b>${UL.of(P.wp).n}</b><br>${UL.of(P.wp).d}`+(ed||rem||AK.m||TR.on?'':GO.now(ch,N))+PL.chosen(),'계속하기',()=>{show(null);S=pz;vol()});$('er').hidden=false;$('e2').onclick=()=>{FX.btn();quit();home();vol()}}
+// 잠시 멈춤: 글은 한 줄씩만 두고 고른 능력은 그림으로 보여 준다(plus.js의 chosen, plus.css의 data-k=p)
+function pauseUI(){end('잠시 멈춤',`<span class="pz">가운데 톡톡 공중제비 · 좌우 톡톡 회전</span><span class="pz">${WP[P.wp].n} 필살기 <b>${UL.of(P.wp).n}</b></span>`+(ed||rem||AK.m||TR.on?'':GO.now(ch,N).replace('<br>',''))+PL.chosen(),'계속하기',()=>{show(null);S=pz;vol()});$('en').dataset.k='p';$('er').hidden=false;$('e2').onclick=()=>{FX.btn();leaveAsk('전투를 그만둘까요?',HO.to+' 나가기',()=>{quit();home();vol()})}}
+// 싸우던 판이 사라지는 버튼은 한 번 묻는다. 연습은 잃을 것이 없으니 바로 나간다
+function leaveAsk(h,b,f){if(TR.on)return f();PL.pop({top:1,now:1,key:'leave',h,p:'지금 판은 여기서 끝나요.<br>모은 금화는 가져가요.',b,no:'돌아가기',f})}
 // 멈춤에서 나가도 쓰러졌을 때처럼 모은 금화를 가져온다
 function quit(){LO.settle();gold+=P.gold;P.gold=0;save()}
-$('e3').onclick=()=>{FX.btn();if(TR.on)return practice(TR.next);quit();AK.m?mgStart(AK.m.k):rem?rematch(ch,N,rem):ed?(edEnd(),edStart()):start(N);vol()};$('e4').onclick=()=>{FX.btn();settings(pauseUI)};
+$('e3').onclick=()=>{FX.btn();if(TR.on)return practice(TR.next);leaveAsk('처음부터 다시 할까요?','다시 시작',()=>{quit();AK.m?mgStart(AK.m.k):rem?rematch(ch,N,rem):ed?(edEnd(),edStart()):start(N);vol()})};$('e4').onclick=()=>{FX.btn();settings(pauseUI)};
 
 /* 설정 화면 */
 let seBack=null;
@@ -734,10 +738,11 @@ addEventListener('dragstart',e=>e.preventDefault());
 
 // 다음 프레임을 먼저 예약해서, 한 프레임이 실패해도 화면이 멈추지 않는다
 // 화면을 다 가리는 메뉴(COVER) 뒤에서는 전투 화면을 그리지 않아 버튼이 늦게 눌리지 않게 한다
+// 멈춘 동안에는 그림이 그대로이니 1초에 네 번만 그려, 멈춤 화면의 버튼이 늦게 눌리지 않게 한다
 // 전투가 1초에 40번보다 느리게 그려지면 조금 덜 촘촘하게 그려서, 손가락을 늦게 알아채지 않게 한다
 let pn=0,pt0=0;function pace(n){if(!steer()||n-last>250){pn=0;return}if(!pn++)pt0=n;if(pn>90){const f=(n-pt0)/90;pn=0;if(f>25&&KM>1.3){KM=max(1.3,min(KM,devicePixelRatio||1)*.8);fit()}}}
 const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){requestAnimationFrame(loop);if(lay){last=n;return}pace(n);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
- if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on')))draw()}
+ if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on'))){if(S=='pause'){if(n-still<250)return;still=n}draw()}}
 function ready(){const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);AK.load(s.mg);gold+=WR.load(s.wr)||0;GC.load(s.gc);VL.load(s.vb);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();S='title';requestAnimationFrame(loop)}
 if(store.get().m)setMute(true);
