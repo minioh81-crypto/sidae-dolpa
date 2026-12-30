@@ -120,6 +120,8 @@ function draw(e){const b=B[e.k],al=e.al??1,sc=1+.05*(e.sq||0);const look=(a,d)=>
 
 /* ========== 예고하고 터지는 자리: 세로줄(벼락, 광선)과 원(폭탄) ========== */
 let hz=[];
+const RUN=2600,OUT=.22;   // 입에서 뿜는 불줄기(e가 있는 광선)가 뻗는 빠르기, 끝나고 가늘어지며 사라지는 시간(이때는 맞지 않는다)
+const mouth=e=>AV().ports(e).find(q=>q.k=='m')||{x:e.x,y:e.y+84};
 const beamAt=(x,o={})=>hz.push({x:cl(x,24,W-24),w:44,t:0,T:1,hold:.16,...o}),mine=(x,y,o={})=>hz.push({o:1,x:cl(x,24,W-24),y:cl(y,230,H-40),r:42,t:0,T:1.1,...o});
 function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;
  for(const b of g.eb){                                    // 휘는 탄(cu), 멈췄다 겨누는 탄(ht), 갈라지는 탄(sp)
@@ -128,10 +130,11 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;
   if(b.sp>0){b.sp-=dt;if(b.sp<=0){b.dead=1;for(let i=0;i<7;i++)shoot(b.x,b.y,i*T/7+b.x,112,'bo');FX.shot()}}}
  if(!on||!g.en.some(e=>B[e.k]&&!e.dead)){hz=[];return}
  for(const h of hz){h.t+=dt;if(h.t<h.T)continue;if(!h.z){h.z=1;if(h.o){burst(h.x,h.y,h.r*1.15,14,G.f1);FX.boom(0);g.shake=max(g.shake,6)}else{h.hold>.3?snd('ult',.6,.9):FX.zap();g.flash=max(g.flash,.2);g.shake=max(g.shake,9)}}
-  if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:abs(P.x-h.x)<h.w*.42&&P.y>(h.e?h.e.y+30:0))g.hurtP(h.o?'bomb':h.hold>.3?'line':'bolt');if(h.o||h.t>h.T+h.hold||h.e?.dead)h.dead=1}
+  if(h.o?hypot(P.x-h.x,P.y-h.y)<h.r:h.t<=h.T+h.hold&&abs(P.x-h.x)<h.w*.42&&(!h.e||P.y>h.e.y+30&&P.y<h.e.y+90+(h.t-h.T)*RUN))g.hurtP(h.o?'bomb':h.hold>.3?'line':'bolt');if(h.o||h.t>h.T+h.hold+(h.e?OUT:0)||h.e?.dead)h.dead=1}
  hz=hz.filter(h=>!h.dead)}
-function over(){for(const h of hz){const k=h.t/h.T;if(h.o)g.Z.warnC(c,h.x,h.y,h.r,k,'#ff2a3a');else if(k<1)lane(h.x,h.w);
-  else{const y=h.e?(AV().ports(h.e).find(q=>q.k=='m')?.y??h.e.y+50):-10-g.up;g.Z.ray(c,h.x,y,PI/2,H-y+100,h.w*.92,h.gold?'plasma':h.hold>.3?'flame':'bolt',h.gold?'#ffc83c':h.hold>.3?'#ff6a30':'#ffe25a');G.white&&put(G.white,h.x,y,h.w*.9,.7)}}c.globalAlpha=1}
+function over(){for(const h of hz){const k=h.t/h.T;if(h.o)g.Z.warnC(c,h.x,h.y,h.r,k,'#ff2a3a');else if(h.e){const m=mouth(h.e);if(k<1)g.Z.warnQ(c,h.x-h.w/2,m.y+14,h.w,H+100-m.y,k,'#ff3355',1);else g.Z.breath(c,m.x,m.y-5,h.x,h.w*.92,(h.t-h.T)*RUN,'#ff6a30',cl((h.T+h.hold+OUT-h.t)/OUT,0,1))}
+  else if(k<1)lane(h.x,h.w);
+  else{const y=-10-g.up;g.Z.ray(c,h.x,y,PI/2,H-y+100,h.w*.92,h.gold?'plasma':h.hold>.3?'flame':'bolt',h.gold?'#ffc83c':h.hold>.3?'#ff6a30':'#ffe25a');G.white&&put(G.white,h.x,y,h.w*.9,.7)}}c.globalAlpha=1}
 
 /* ========== 공격 ==========  (e 보스, h 분노했는지) => 다음 공격까지 쉬는 시간 */
 const later=(e,n,gap,f)=>{(e.q=e.q||[]).push({n,gap,k:0,i:0,f})};
@@ -159,7 +162,7 @@ const A={
  mines(e,h){later(e,h?9:6,.17,i=>i%3?mine(30+R()*300,280+R()*300):mine(g.P.x,g.P.y));return h?2.4:2.5},
  carpet(e,h){const m=R()<.5,skip=floor(R()*3)*2;for(let r=0;r<(h?2:1);r++)later(e,8,.12,i=>{const j=m?i:7-i;if(j!=skip&&j!=skip+1)for(const y of[300,390,480,570])mine(24+j*44.6,y,{r:27,T:1.15+r*1.1})});return h?3.6:2.5},
  bolts(e,h){const n=h?4:3;beamAt(g.P.x,{gold:1});for(let i=1;i<n;i++)beamAt(g.P.x+(i%2?1:-1)*(76+(i>2?76:0))+(R()-.5)*20,{gold:1,T:1+i*.22});return h?1.9:2.1},
- beam(e,h){beamAt(e.x,{e,w:h?74:60,T:.95,hold:1.1});e.bm=2.05;FX.dive();later(e,h?5:3,.4,()=>fan(e.x,e.y+40,2,1.5,120,'bv',PI/2));return 2.9},
+ beam(e,h){beamAt(e.x,{e,w:h?74:60,T:.95,hold:1.1});e.br=hz[hz.length-1];e.bm=2.3;FX.dive();later(e,h?5:3,.4,()=>fan(e.x,e.y+80,2,1.5,120,'bv',PI/2));return 2.9},
  dash(e){e.ch=.01;e.cx=cl(g.P.x,80,280);FX.dive();return 1.2},
  blink(e,h){e.bk=.01;e.bx=cl(360-e.x+(R()-.5)*120,80,280);return h?1.5:1.7}};
 
@@ -173,7 +176,7 @@ function brain(k){const b=B[k];return(e,d,dt)=>{const P=g.P;e.cd=(e.cd??1.6)-d*g
  let x=180,y=b.y;if(b.mv=='sway'){x+=sin(e.ph*.9)*76;y+=sin(e.ph*1.7)*10}else if(b.mv=='eight'){x+=sin(e.ph)*84;y+=sin(e.ph*2)*26}else if(b.mv=='hold'){x+=sin(e.ph*.6)*26;y+=sin(e.ph*1.1)*8}
  else{if(!(e.wt>0)){e.wt=1.5;e.wx=cl(P.x+(R()-.5)*150,70,290);e.wy=120+R()*80}e.wt-=d*s;x=e.wx;y=e.wy}
  const lim=b.hw?max(20,180-b.hw):110;x=cl(x,180-lim,180+lim);
- if(e.bm<=0){const ox=e.x;e.x+=(x-e.x)*min(1,d*2.6);e.a=lerp(e.a,cl(-(e.x-ox)/max(d,.001)/420,-.3,.3),min(1,dt*6))}e.y+=(y-e.y)*min(1,d*2);
+ if(e.bm<=0){const ox=e.x;e.x+=(x-e.x)*min(1,d*2.6);e.a=lerp(e.a,cl(-(e.x-ox)/max(d,.001)/420,-.3,.3),min(1,dt*6))}else e.a=lerp(e.a,0,min(1,dt*5));e.y+=(y-e.y)*min(1,d*2);
  if(e.cd<0&&e.y>60&&!P.out){const L=b.pt;e.cd=A[next(e,L)](e,!!e.rg)*(e.rg?.88:1)*(g.N<3?1.15:1)/(b.q||1)}}}
 // 같은 공격을 잇달아 쓰지 않게 순서를 섞는다
 const next=(e,L)=>{let k;do k=L[floor(R()*L.length)];while(k==e.lk&&L.length>1);return e.lk=k};

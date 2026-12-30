@@ -242,8 +242,10 @@ function step(dt){frame++;who=null;const P=g.P,cur=g.cur();for(const b of g.eb)i
   for(const k in s.k)s.k[k]=max(0,s.k[k]-dt*5.5);for(const f of s.fl)f.l-=dt*8;s.fl=s.fl.filter(f=>f.l>0);
   // 쏘기까지 남은 시간을 읽어 힘을 모은다
   let ch=0;if(cur&&cur.b==e)ch=cur.t<cur.w?cur.t/cur.w:0;else if(!(e.q||[]).length&&!(e.ice>0)){const tm=d?d.sb||e.k=='lion'?e.cd:e.sh:e.md=='fight'?e.atk:9,ld=mid?.55:.38;if(tm>0&&tm<ld&&e.y>(mid?60:4)&&(mid||e.y<400)&&!SLOW.has(e.k))ch=1-tm/ld;if(/^[ezs]5$/.test(e.k)&&!e.vx)ch=min(1,e.t/.7)}
+  // 불줄기를 뿜는 동안(bosses.js의 beam): 예고 때 입에 불을 모으고, 뿜을 때는 고개를 곧게 내밀고 버틴다
+  const br=e.br&&!e.br.dead&&e.bm>0?e.br:null;if(br){const on=br.t>=br.T;ch=on?0:br.t/br.T;if(on&&br.t<br.T+br.hold)for(const p of list(e))s.k[p.i]=.75+.12*sin(g.t*34)}
   s.ch=ch>s.ch?ch:max(ch,s.ch-dt*9);
-  for(const p of list(e))if(p.rig){const u=cos(rot(e)),v=sin(rot(e)),x=e.x+p.x*u-p.y*v,y=e.y+p.x*v+p.y*u;let a=atan2(-(P.x-x),P.y-y)-rot(e)-p.r;while(a>PI)a-=T;while(a<-PI)a+=T;if(abs(a)>2)a=0;s.lk[p.i]=lerp(s.lk[p.i]||0,cl(a,-.75,.75),min(1,td*5))}}}
+  for(const p of list(e))if(p.rig){const u=cos(rot(e)),v=sin(rot(e)),x=e.x+p.x*u-p.y*v,y=e.y+p.x*v+p.y*u;let a=atan2(-(P.x-x),P.y-y)-rot(e)-p.r;while(a>PI)a-=T;while(a<-PI)a+=T;if(abs(a)>2||br)a=0;s.lk[p.i]=lerp(s.lk[p.i]||0,cl(a,-.75,.75),min(1,td*5))}}}
 
 /* ========== 그리기 ========== */
 function prep(K){const L=[],top=-g.up-90;for(const e of g.boss?[...g.en,g.boss]:g.en){const s=st(e);s.c={};if(e.gone)continue;const d=df(e),hit=e.f>0,wh=hit&&d&&!d.sb?Math.min(1,e.f/.07)*(e.big?.28:.7):0,br=hit&&!d?1.35:1;

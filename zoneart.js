@@ -75,4 +75,20 @@ function zone(c,h){const u=min(1,h.t/h.T),on=h.t>=h.T,e=el(h),wk=h.ef?EC[h.ef]:'
 // 세로줄 예고(game.js의 lane)와 세로 광선
 const lane=(c,x,w)=>warnQ(c,x-w/2,-94-g.up,w,H+190+g.up,.5+.5*sin(g.t*26),'#ff3355',1);
 const ray=(c,x,y,a,len,w,e,k,f=1,s0=0)=>{c.save();c.translate(x,y);c.rotate(a);beam(c,len,w,e,k,f,1,s0);c.restore();c.globalAlpha=1};
-return{perch,zone,lane,ray,warnQ,warnC,hotC,CO,reset(){bank=new Map},get size(){return bank.size}}};
+/* 입에서 뿜는 불줄기: (x0,y0) 입에서 가늘게 나와 굵어지며 x1 세로줄에 맞는다. w 다 자란 폭(맞는 자리), len 지금까지 뻗은 길이, f 1이면 한창이고 0으로 갈수록 가늘어지며 사라진다
+   얇은 가로 조각을 이어 붙여 휘고 굵어지는 모양을 만든다. 조각 사이에 줄이 비치지 않게 따로 둔 판(bc)의 정수 칸에 맞춰 그린 뒤 한 번에 붙인다 */
+let bc=null;const BZ=1.5;
+const ez=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)};
+function breath(c,x0,y0,x1,w,len,k,f=1){const full=H-y0+100,L=min(len,full),tip=len<full?110:0,t=g.t,mid=d=>x0+(x1-x0)*ez(d/150)+sin(d*.045-t*26)*1.6*ez(d/90),wide=d=>w*(.3+.7*ez(d/140))*(1+.05*sin(t*46-d*.05))*(.25+.75*f)*(tip&&d>L-tip?Math.sqrt(max(0,1-((d-L+tip)/tip)**2)):1);
+ c.save();if(ok()){const bw=ceil((w*1.5+abs(x1-x0)*2+24)*1.6*BZ),bh=ceil(full*BZ);if(!bc)bc=document.createElement('canvas');if(bc.width<bw||bc.height<bh){bc.width=max(bw,bc.width);bc.height=max(bh,bc.height)}
+  const x=bc.getContext('2d'),cx=bc.width/2,N=ceil(L*BZ);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,bc.width,bc.height);
+  for(const[o,m,al,sp,V,mode]of[[strip('flame','#ff3a10'),1.35,.5,520,210,'source-over'],[strip('flame',k),1,1,760,170,'source-over'],[strip('flame','#ffb040'),.72,.4,1150,240,'lighter']]){x.globalCompositeOperation=mode;x.globalAlpha=al;
+   for(let i=0;i<N;){const n=min(i<255||tip?6:14,N-i),d=(i+n/2)/BZ,q=wide(d)*m*128/80*BZ,v=(((i/BZ-t*sp)%V)+V)%V/V*256,sn=n/BZ/V*256;x.drawImage(o,0,min(v,256-sn),128,sn,cx+(mid(d)-x0)*BZ-q/2,i,q,n);i+=n}}
+  if(tip){x.globalCompositeOperation='destination-out';x.globalAlpha=1;const e=L*BZ,z=x.createLinearGradient(0,e-60*BZ,0,e);z.addColorStop(0,'#0000');z.addColorStop(1,'#000');x.fillStyle=z;x.fillRect(0,e-60*BZ,bc.width,60*BZ+2)}
+  c.globalAlpha=f;c.drawImage(bc,0,0,bc.width,max(1,N),x0-cx/BZ,y0,bc.width/BZ,max(1,N)/BZ)}
+ else{c.globalAlpha=.7*f;c.fillStyle=k;c.beginPath();for(let d=0;d<=L;d+=10)c.lineTo(mid(d)-wide(d)/2,y0+d);for(let d=L;d>=0;d-=10)c.lineTo(mid(d)+wide(d)/2,y0+d);c.fill()}
+ // 입가의 불빛과 옆으로 튀는 불티
+ c.globalCompositeOperation='lighter';put(G.f1,x0,y0+4,w*.62,.75*f);put(G.white,x0,y0+3,w*.2,.8*f);if(tip)put(G.f0,mid(L),y0+L-12,w*.9,.7*f);
+ for(let i=0;i<14;i++){const u=(t*1.7+i*.618)%1,d=u*(L-10),m=i%2?1:-1;put(G.f0,mid(d)+m*(wide(d)*.5+u*16+sin(t*9+i)*4),y0+d,(4.5-2.5*u),.85*(1-u)*f)}
+ c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+return{perch,zone,lane,ray,breath,warnQ,warnC,hotC,CO,reset(){bank=new Map},get size(){return bank.size}}};
