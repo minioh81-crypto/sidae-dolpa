@@ -189,5 +189,5 @@ const D={
 const puff=()=>px('puff',96,64,(x,y)=>{const X=x*2-1,Y=y*2-1,n=fbm(x,y,4,3,8),q=1-hypot(X,Y)*(1.05+.8*(.5-n)),s=cl(.25+.6*(1-y)+.5*(n-.5),0,1);return[...ramp([[10,8,20],[44,42,66],[120,118,150]],s),cl(q*3,0,1)]});
 const lock=()=>{const b=g.boss;if(b&&b.hp>0&&g.S=='play')return[b];return g.en.filter(e=>!e.dead&&e.y>0&&e.y<H-60).slice(0,5)};
 // 필살기가 차오르는 동안 그 무기의 그림을 한 장면에 하나씩 미리 만든다. 켤 때 화면이 멈칫하지 않게 한다. 그리다 말아도 save한 만큼 꼭 되돌린다. 다 만들었으면 참
-function warm(k,u){let n=0;const{save,restore}=c;c.save=()=>{n++;save.call(c)};c.restore=()=>{n--;restore.call(c)};hold=1;c.save();c.beginPath();c.rect(0,0,0,0);c.clip();let ok=true;try{B[k]?.(1,u);glow();D[k]?.(1,u);u.z=1;D[k]?.(1,u)}catch(e){if(e==LATER)ok=false}hold=0;while(n>0)c.restore();delete c.save;delete c.restore;c.globalAlpha=1;over();return ok}
+function warm(k,u){let n=0;const{save,restore}=c;c.save=()=>{n++;save.call(c)};c.restore=()=>{n--;restore.call(c)};hold=1;c.save();c.beginPath();c.rect(0,0,0,0);c.clip();let ok=true;try{B[k]?.(1,u);glow();D[k]?.(1,u);u.z=1;D[k]?.(1,u)}catch(e){if(e==LATER)ok=false}hold=0;while(n>0)c.restore();c.save=save;c.restore=restore;c.globalAlpha=1;over();return ok}
 return{B,D,warm}};

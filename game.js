@@ -28,10 +28,10 @@ addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{f
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},bossPic=(h,n)=>'n'+'bcd'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const I={},bossPic=(h,n)=>'n'+'bcd'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','chest1','chest2','chest3','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
 const raw={},B={};let AC,mg,sg,bus,nz,muted=false;
-// 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 빈 그림을 써서 게임이 멈추지 않게 한다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
-const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;return o};
+// 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 우선 빈 그림을 써서 게임이 멈추지 않게 한다. 빈 그림(bad)은 refill이 뒤에서 다시 받아 채운다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
+const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;o.bad=1;return o};
 const pic=(n,again)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>again?r(/_[jr]$/.test(n)?i:blank()):setTimeout(()=>r(pic(n,1)),500);i.src=`img/${n}.webp${fv(n)}${again?(fv(n)?'&':'?')+'r=1':''}`});
 /* 불러오기는 네 걸음이다. 첫 화면 그림(title.js) → 지금 하던 장과 기체에 필요한 그림(now) → 효과음 → 나머지(rest).
    첫 화면은 첫 걸음만 끝나면 바로 뜨고, 나머지는 노는 동안 뒤에서 받는다. LD.st는 0 받는 중, 1 마을과 하던 장을 할 수 있음, 2 모두 받음.
@@ -50,7 +50,7 @@ const LOAD=(()=>{let st=0,n=0,m=1,f=null;const e=$('lw'),pct=()=>{const p=Math.r
  return{get st(){return st},all(a){n=0;m=a.length||1;pct();return Promise.all(a.map(p=>p.then(()=>{n++;pct()})))},at(k,g){if(st>=k)return g();f=[k,g];pct();e.classList.add('on')},need:g=>LOAD.at(2,g),drop(k){if(f&&f[0]==k)hide()},
   to(k){st=k;if(f&&f[0]<=k){const g=f[1];hide();g()}}}})();
 // 의상과 세트인 기체(sets.js)의 그림은 의상을 산 세트만 받는다. 사면 바로 받고, 다 오면 기체가 열린다
-const got={},setPics=s=>CSET[s].c.flatMap(k=>[1,2,3,4,5].map(a=>k+a)),getSet=s=>got[s]||(got[s]=Promise.all(setPics(s).map(n=>pic(n).then(i=>{I[n]=i}))).then(()=>{got[s]=1}));
+const got={},setPics=s=>CSET[s].c.flatMap(k=>[1,2,3,4,5].map(a=>k+a)),getSet=s=>got[s]||(got[s]=Promise.all(setPics(s).map(n=>grab(n))).then(()=>{got[s]=1}));
 // 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
 // 음악은 그 장에 갔을 때만 받는다(music이 부른다)
 const sget={},getS=n=>sget[n]=sget[n]||fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{delete sget[n]});
@@ -69,7 +69,16 @@ const need=()=>{const o=store.get(),h=CX[o.ch]?o.ch:1,k=CR[o.cr]?o.cr:'mir',j=CR
  // 스테이지 보스 그림은 크다. 이번에 만날 하나만 먼저 받고 나머지는 노는 동안 하던 장부터 받는다. 아직 안 온 스테이지를 고르면 start가 기다린다
  const all=[...MBP(h),...SBP('bcd'[h-1])],st=o[h>1?'stars'+h:'stars']||{};let nx=1;while(nx<10&&st[nx])nx++;for(const l of'bcd')for(const n of SBP(l))if(n!=bossPic(h,nx))now.delete(n);now.add(`n${h}_${nx}`);const rest=IM.filter(n=>!now.has(n)),bf=n=>all.includes(n)?0:1;
  return{h,j,now:[...now],sets,mine,rest:rest.sort((a,b)=>bf(a)-bf(b))}};
-const grab=n=>pic(n).then(i=>{I[n]=i});
+const grab=n=>pic(n).then(i=>{I[n]=i;if(i?.bad)refill.soon()});
+// 못 받은 그림을 다시 받는다. 5초 뒤부터 점점 뜸하게, 그리고 인터넷이 돌아오거나 출격할 때 바로. 받으면 그 그림으로 만들어 둔 것(모양, 크기, 물든 적)을 새로 만들게 한다
+const refill=(()=>{let id=0,ms=5e3,busy=null;const bad=()=>Object.keys(I).filter(n=>I[n]?.bad),heal=(n,i)=>{I[n]=i;delete FILL[n];if(I[n+'b']?.getContext)delete I[n+'b'];
+  for(const k in CR)if(n.startsWith(k)&&/^\d?b?$/.test(n.slice(k.length))){for(let r=1;r<6;r++)delete M[k+r];for(const q of PM.keys())if(q.startsWith(k+','))PM.delete(q);for(const q in PM)if(q.startsWith(k))delete PM[q]}
+  for(const k in DEF)if(DEF[k].i==n){delete SP[k];delete SP[k+'w']}
+  if(S!='load')tints();
+  if(n=='bh')headCut();if(n=='icons')IT.icons()},
+ now=(l=bad())=>busy||(busy=Promise.all(l.map(n=>pic(n,1).then(i=>{if(!i.bad)heal(n,i)}))).then(()=>{busy=null;if(bad().length)soon();else ms=5e3})),
+ soon=()=>{if(id)return;id=setTimeout(()=>{id=0;now()},ms);ms=min(ms*2,12e4)};addEventListener('online',()=>{if(bad().length)now()});
+ return{bad,now,soon}})();
 // 한 번에 넷씩만 받아서, 그사이 마을이나 전투가 급히 찾는 그림이 밀리지 않게 한다
 const queue=l=>{const w=l.map(n=>{let r;const p=new Promise(q=>r=q);p.go=()=>grab(n).then(r);return p}),q=[...w],run=()=>q.shift()?.go().then(run);for(let i=0;i<4;i++)run();return w};
 const LV=[0,.4,1],vib=n=>{if(opt.vib)navigator.vibrate?.(n)},btnX=()=>opt.sw?{d:318,u:42}:{d:42,u:318};
@@ -186,7 +195,9 @@ let who='haram',rank=1,top=1,gold=0,stars={},stars2={},stars3={},sel=1;
  날개가 넓거나 몸통이 굵은 기체도 비슷한 크기로 보이게 그림의 넓이를 재서 너비를 정하므로, 새 기체는 따로 맞추지 않아도 된다.
  승급은 크기보다 빛으로 알린다: wakes() */
 const EQ=[30,32,35,39,43],BIG=1.75,FILL={};
-function fill(n){if(FILL[n])return FILL[n];const i=I[n],w=96,h=Math.round(w*i.naturalHeight/i.naturalWidth),x=document.createElement('canvas').getContext('2d',{willReadFrequently:true});x.canvas.width=w;x.canvas.height=h;x.drawImage(i,0,0,w,h);const a=x.getImageData(0,0,w,h).data;let k=0;for(let j=3;j<a.length;j+=4)k+=a[j]>110;return FILL[n]=Math.sqrt(k)/w}
+// 그림을 아직 못 받았거나 휴대폰이 빈 그림을 돌려주면 0이 나온다. 그대로 쓰면 크기가 끝없이 커져 전투 그림이 모두 멈추므로, 흔한 값(.6)을 쓰고 잠시 뒤 다시 잰다
+const NF={};function fill(n){if(FILL[n])return FILL[n];const now=performance.now();if(NF[n]>now)return .6;const v=I[n]&&!I[n].bad?sizeOf(n):0;if(v>.15)return FILL[n]=v;NF[n]=now+1500;return .6}
+function sizeOf(n){const i=I[n],w=96,h=Math.round(w*i.naturalHeight/i.naturalWidth),x=document.createElement('canvas').getContext('2d',{willReadFrequently:true});x.canvas.width=w;x.canvas.height=h;x.drawImage(i,0,0,w,h);const a=x.getImageData(0,0,w,h).data;let k=0;for(let j=3;j<a.length;j+=4)k+=a[j]>110;return Math.sqrt(k)/w}
 const wide=(k=cr,r=rank)=>EQ[r-1]/fill(k+art(r,k)),scale=()=>wide()/84;
 // 이무기 머리 그림 끝에 남은 흐린 목 토막을 지운다. 목은 neckOf가 몸통 그림으로 잇는다
 function headCut(){const i=I.bh;if(i.cut)return;const w=i.naturalWidth,h=i.naturalHeight,o=document.createElement('canvas'),x=o.getContext('2d');o.width=o.naturalWidth=w;o.height=o.naturalHeight=h;x.drawImage(i,0,0);const g=x.createRadialGradient(w/2,w*.04,w*.24,w/2,w*.04,w*.38);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,0,w,h);o.cut=1;I.bh=o}
@@ -501,15 +512,19 @@ function weather(){const s=ST[N],now=performance.now()/1000;if(ch>1)CX[ch].weath
  if(s.w=='storm'){c.strokeStyle='rgba(190,215,255,.32)';c.lineWidth=1;c.beginPath();for(let i=0;i<46;i++){const x=(i*53.7+now*60)%(W+40)-20,y=(i*83.1+now*900)%(H+180+UP)-90-UP;c.moveTo(x,y);c.lineTo(x-4,y+18)}c.stroke();if(bolt&&!bolt.z)lane(bolt.x,46)}}
 // 위아래 띠: 전투에서는 끝으로 갈수록 조금만 어둡게, 지도와 결과 화면에서는 그 화면의 어둡기에 맞춘다
 function edge(){if(TP<1&&DN<1)return;const m=$('mp').classList.contains('on'),v=$('en').classList.contains('on'),p=$('px')?.classList.contains('on')?.72:0,a=(v?[.85,.85]:m?[.9,.95]:[0,0]).map(q=>1-(1-q)*(1-p)),k='6,8,12';for(const[d,y,z,q]of[[TP,-UP,-UP-TP,a[0]],[DN,H,H+DN,a[1]]])if(d>=1){const g=c.createLinearGradient(0,y,0,z);g.addColorStop(0,`rgba(${k},${q})`);g.addColorStop(1,`rgba(${k},${max(q,.45)})`);c.fillStyle=g;c.fillRect(0,min(y,z),W,d+1)}}
+/* 한 부분을 그리다 오류가 나도 나머지(적, 총알, 점수, 버튼)는 그대로 그린다. 오류는 콘솔에 종류마다 한 번만 남긴다.
+ save를 몇 번 했는지 세어 두었다가 오류가 나면 그만큼 되돌린다 */
+let deep=0;{const s=c.save,r=c.restore;c.save=function(){deep++;s.call(c)};c.restore=function(){if(deep>0)deep--;r.call(c)}}
+const oops=new Set;function safe(f){const d=deep;try{f();return true}catch(e){while(deep>d)c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over';const k=e?.message+'';if(!oops.has(k)){oops.add(k);console.error(e)}return false}}
 function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#20404a';c.fillRect(0,-90-UP,W,H+180+UP);c.save();
  if(zoom>0&&opt.shk){const z=1+zoom*LV[opt.shk];c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2)}{const q=shake*LV[opt.shk];if(q>.3)c.translate((R()-.5)*q,(R()-.5)*q)};backdrop();SIDE.sky();
- if(S=='board'){c.restore();c.save();c.translate(0,-UP/2);const end=GR.board(c,bdt);c.restore();bdt=0;edge();if(end)boardEnd();return}
+ if(S=='board'){c.restore();c.save();c.translate(0,-UP/2);let end;const ok=safe(()=>{end=GR.board(c,bdt)});c.restore();bdt=0;edge();if(end||!ok)boardEnd();return}   // 타는 장면을 못 그리면 바로 전투로
  if(['title','load','map'].includes(S)||!P){if(ch>1)CX[ch].clouds();c.restore();edge();return}
  AV.prep(K);UL.back();
  // 물 위의 배를 먼저, 그 위로 구름, 그 위로 나는 적
  if(ch>1){for(const e of en)if(DEF[e.k].sea){C2.wake(e);drawE(e)}CX[ch].clouds()}else if(!/ridge|nest/.test(LAND[1][N]))for(const e of en)GX.Z.perch(e);for(const e of en)if(!DEF[e.k].sea)drawE(e);
  function drawE(e){const i=SP[e.k],d=DEF[e.k],w=d.w*(e.k=='e1'?1+.05*sin(e.t*11):1),h=i?d.w*i.height/i.width:d.w,q=e.sq||0;if(e.el)SK.aura(e);if(e.k=='ee'||d.gl){c.globalCompositeOperation='lighter';put(G.gold,e.x,e.y,58+5*sin(t*8),.55);c.globalCompositeOperation='source-over'}if(['e5','z5','s5'].includes(e.k)&&e.t<.75){c.globalCompositeOperation='lighter';put(G.red,e.x,e.y,40+8*sin(t*30),.7);c.globalCompositeOperation='source-over'}if(e.ch>0&&e.ch<.8)lane(e.cx,130);
-  if(d.sb)SB.draw(e);else{c.save();c.translate(e.x+(q?(R()-.5)*3*q:0),e.y);c.rotate(e.a);c.scale(1+q*.09,1-q*.1);c.globalAlpha=1;const live=AV.body(e);if(!live)c.drawImage(i,-w/2,-h/2,w,h);if(!live&&e.f>0){c.globalAlpha=e.f/.07*(e.big?.5:.85);c.drawImage(SP[e.k+'w'],-w/2,-h/2,w,h)}c.restore()}if(d.sea)C2.deck(e);AV.fire(e,e.al??1);if(e.slow>0){c.globalCompositeOperation='lighter';put(G.ice,e.x,e.y,d.r*1.5,.4);c.globalCompositeOperation='source-over'}
+  if(d.sb)SB.draw(e);else{c.save();c.translate(e.x+(q?(R()-.5)*3*q:0),e.y);c.rotate(e.a);c.scale(1+q*.09,1-q*.1);c.globalAlpha=1;const live=AV.body(e);if(!live&&i)c.drawImage(i,-w/2,-h/2,w,h);if(!live&&e.f>0){c.globalAlpha=e.f/.07*(e.big?.5:.85);c.drawImage(SP[e.k+'w'],-w/2,-h/2,w,h)}c.restore()}if(d.sea)C2.deck(e);AV.fire(e,e.al??1);if(e.slow>0){c.globalCompositeOperation='lighter';put(G.ice,e.x,e.y,d.r*1.5,.4);c.globalCompositeOperation='source-over'}
   if(e.ice>0){c.globalAlpha=.85;c.fillStyle='#d9f4ff';c.strokeStyle='#5aa8e8';c.lineWidth=1.4;for(let j=0;j<6;j++){const a=j*T/6+.3,r=d.r;c.beginPath();c.moveTo(e.x+cos(a)*r*1.25,e.y+sin(a)*r*1.25);c.lineTo(e.x+cos(a+.3)*r*.6,e.y+sin(a+.3)*r*.6);c.lineTo(e.x+cos(a-.3)*r*.6,e.y+sin(a-.3)*r*.6);c.closePath();c.fill();c.stroke()}}
   if(e.pn>0)venom(e.x,e.y,d.r,e.pn);
   if(e.big&&!MID(e.k)&&e.k!='tsp'&&e.hp<e.mx){const y=e.y-h/2-6;c.globalAlpha=1;c.fillStyle='#071f1ecc';c.fillRect(e.x-24,y,48,5);c.fillStyle='#ffcf6b';c.fillRect(e.x-23,y+1,46*max(0,e.hp/e.mx),3)}}
@@ -522,7 +537,7 @@ function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.glob
  c.globalCompositeOperation='source-over';
  // 어두운 스테이지에서는 상자를 어둠 위에 그린다
  const dk=ST[N].w=='dark';if(!dk)LO.draw();for(const i of it){const y=i.y+sin(i.t*5)*2;if(i.k=='coin'){c.save();c.translate(i.x,y);c.scale(max(.15,abs(cos(i.t*5))),1);c.globalAlpha=1;c.drawImage(IC[kit()?.coin||'coin'],-10,-10,20,20);c.restore();continue}IT.draw(i,t)}
- C2.over();C3.over();SB.over();SK.under();SC.over();UL.draw();PL.draw();JB.draw(c,ghost);if(P.hp>0){LV2.under(c,wide());craft();SK.onCraft()}
+ C2.over();C3.over();SB.over();SK.under();SC.over();UL.draw();PL.draw();JB.draw(c,ghost);if(P.hp>0){safe(()=>LV2.under(c,wide()));if(!safe(craft))safe(()=>drawCraft(P.x,P.y,wide(),{roll:0,pitch:0}));safe(()=>SK.onCraft())}
  c.globalCompositeOperation='lighter';for(const f of fx)if(!f.s){const q=1-f.l;put(f.g,f.x,f.y,f.r*(.5+q),f.l);put(G.white,f.x,f.y,f.r*.6*(1-q*.6),f.l);if(f.ring||f.r>34){c.globalAlpha=f.l;c.strokeStyle=f.ring||'#ffe0a0';c.lineWidth=6*f.l;c.beginPath();c.arc(f.x,f.y,f.r*(.3+q*.9),0,T);c.stroke()}}
  c.globalCompositeOperation='source-over';weather();if(dk)LO.draw();AV.shift(eb,1);for(const b of eb)if(b.fr&&!b.p)HR.bead(c,b);else if(b.p||!GX.BK.small(c,b))put(b.p?G.bn:G[b.g],b.x,b.y,12);
  if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#2dffb4'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
@@ -665,7 +680,10 @@ NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.p
 // 탑승 장면: 지도에서 출격할 때만 나오고, 화면을 누르면 건너뛴다
 let bdt=0,bdNext=null;const bdSeen=new Set;
 function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show(null);f()}
-function start(n,o,bd){if(LOAD.st<2&&[bossPic(ch,n),`n${ch}_${n}`].some(k=>IM.includes(k)&&!I[k]))return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.rr=o.rr||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at;if(o.x)put1(o.x)}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go,o?.x);if(o?.x)P.go={...GO.fresh(),...o.x.go};music(bgm(),1+N*.004,n%4*.25);if(o)mood([OPEN,.4]);else mood([SOFT,.3])};const tale=STORY[ch][n];if(!o&&!stN()[n])hear(n==1?CI().LINES.intro[who]:df||told.has(ch+'-'+n)?[]:tale);if(n==10&&!ed)hear(CI().LINES.boss[who]);const run=()=>stN()[n]||o?go():n==1?talk(CI().LINES.intro,go):tale&&!df&&!told.has(ch+'-'+n)?(told.add(ch+'-'+n),talk({[who]:tale},go)):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
+// 출격할 때 내 기체나 이 스테이지의 적 그림이 빈 것이면 다시 받아 본다. 4초까지만 기다리고, 그래도 안 오면 전투를 시작한다(오는 대로 보인다)
+let tryAt=0;function start(n,o,bd){const lost=refill.bad().filter(k=>k.startsWith(cr)||k==bossPic(ch,n)||k==`n${ch}_${n}`||FOE[ch].includes(k));
+ if(lost.length&&Date.now()-tryAt>2e4){tryAt=Date.now();const e=$('lw');e.querySelector('b').textContent='그림을 다시 가져오는 중';e.classList.add('on');return Promise.race([refill.now(lost),new Promise(f=>setTimeout(f,4e3))]).then(()=>{if(!e.classList.contains('on'))return;e.classList.remove('on');start(n,o,bd)})}
+ if(LOAD.st<2&&[bossPic(ch,n),`n${ch}_${n}`].some(k=>IM.includes(k)&&!I[k]))return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.rr=o.rr||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at;if(o.x)put1(o.x)}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go,o?.x);if(o?.x)P.go={...GO.fresh(),...o.x.go};music(bgm(),1+N*.004,n%4*.25);if(o)mood([OPEN,.4]);else mood([SOFT,.3])};const tale=STORY[ch][n];if(!o&&!stN()[n])hear(n==1?CI().LINES.intro[who]:df||told.has(ch+'-'+n)?[]:tale);if(n==10&&!ed)hear(CI().LINES.boss[who]);const run=()=>stN()[n]||o?go():n==1?talk(CI().LINES.intro,go):tale&&!df&&!told.has(ch+'-'+n)?(told.add(ch+'-'+n),talk({[who]:tale},go)):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
 // 보스전부터 바로 시작: bh 보스 체력 배수, bs 보스 공격 속도 배수
 let rem=0;                                              // 보스 재도전 단계(0이면 보통 출격)
 function rematch(c,n,l){df=0;if(c!=ch)setCh(c);sel=n;rem=l;const m=X.RM[l-1];bossRun(n,m.bh,m.bs)}
@@ -736,9 +754,9 @@ function win(){if(rem)return remWin();if(ed)return edNext();if(AK.m)return mgOve
  fl?FN.open(fl,bN,fin):fin()}   // 마지막 보스는 큰 상자를 먼저 연다(final.js)
 function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>고르면 이 기체의 마을로 가요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
 const G5=()=>[,'g5','h5','i5'][ch];
-// 승급: 예전 모습이 빛을 모으다가 새 모습으로 바뀐다
-function evolve(nx){if(!P)reset();const nr=min(5,top+1);rank=top;save();S='evo';show(null);boss=null;en=[];eb=[];fb=[];it=[];ps=[];P.out=0;P.x=P.tx=180;P.y=P.ty=330;P.hp=3;P.inv=0;P.dodge=0;P.roll=0;P.vx=0;P.big=0;P.ultT=0;t=0;evoT=1.3;evoN=nr;fx=[];FX.ready();music(null);
- setTimeout(()=>end(`${CR[cr].n} ${nr}단계`,CR[cr].ev[nr-2]+`<br>이제 부위를 ${nr*2}레벨까지 올릴 수 있어요.`,'계속하기',nx),3700)}
+// 승급: 예전 모습이 빛을 모으다가 새 모습으로 바뀐다. 지난 전투에 있던 것(새끼 용, 동료 등)이 함께 그려지지 않게 먼저 다 비운다
+function evolve(nx){reset();const nr=min(5,top+1);rank=top;save();S='evo';show(null);boss=null;en=[];eb=[];fb=[];it=[];ps=[];P.out=0;P.x=P.tx=180;P.y=P.ty=330;P.hp=3;P.inv=0;P.dodge=0;P.roll=0;P.vx=0;P.big=0;P.ultT=0;t=0;evoT=1.3;evoN=nr;fx=[];FX.ready();music(null);
+ setTimeout(()=>end(`${CR[cr].n} ${nr}단계`,CR[cr].ev[nr-2]+`<br>이제 부위를 ${GR.capOf(nr)}레벨까지 올릴 수 있어요.`,'계속하기',nx),3700)}
 let evoT=0,evoN=1;
 function evoStep(dt){if(!(evoT>0))return;evoT-=dt;for(let i=0;i<2;i++){const a=R()*T,r=150+R()*60;ps.push({x:180+cos(a)*r,y:330+sin(a)*r,vx:-cos(a)*r*2.4,vy:-sin(a)*r*2.4,l:.45,r:5+R()*5,g:G[CR[cr].g]})}
  if(evoT<=0){rank=top=evoN;save();snd('evolve',1);flash=1;fx.push({x:180,y:330,r:260,l:1,g:G[CR[cr].g],ring:CR[cr].k},{x:180,y:330,r:150,l:1,g:G.white});for(let i=0;i<40;i++){const a=R()*T,v=90+R()*260;ps.push({x:180,y:330,vx:cos(a)*v,vy:sin(a)*v,l:.6+R()*.7,r:4+R()*6,g:G[CR[cr].g]})}}}
@@ -819,7 +837,7 @@ addEventListener('dragstart',e=>e.preventDefault());
 // 전투가 1초에 40번보다 느리게 그려지면 조금 덜 촘촘하게 그려서, 손가락을 늦게 알아채지 않게 한다
 let pn=0,pt0=0;function pace(n){if(!steer()||n-last>250){pn=0;return}if(!pn++)pt0=n;if(pn>90){const f=(n-pt0)/90;pn=0;if(f>25&&KM>1.3){KM=max(1.3,min(KM,devicePixelRatio||1)*.8);fit()}}}
 const COVER=['in','ti','ho','wr','ug','cf','gc'];let last=0;function loop(n){requestAnimationFrame(loop);if(lay){last=n;return}pace(n);let dt=min(.034,(n-last)/1000);last=n;if(hs>0){hs-=dt;dt=0}else if(slow>0){slow-=dt;dt*=.35}
- if(['play','warn','bossdie','over'].includes(S)){if(dt)step(dt)}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on'))){if(S=='pause'){if(n-still<250)return;still=n}draw()}}
+ if(['play','warn','bossdie','over'].includes(S)){if(dt)safe(()=>step(dt))}else if(S=='evo'||S=='clear'){t+=dt;if(S=='evo'){evoStep(dt);for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}ps=ps.filter(p=>p.l>0)}flash=max(0,flash-dt);for(const f of fx)f.l-=dt*.8;fx=fx.filter(f=>f.l>0)}if(S=='board')bdt=dt;if(S!='load'&&!COVER.some(k=>$(k).classList.contains('on'))){if(S=='pause'){if(n-still<250)return;still=n}if(!safe(draw)&&P&&!['title','load','map','board'].includes(S))safe(hud)}}
 function ready(){const s=store.get();who=HERO[s.who]?s.who:'haram';gold=(s.gold||0)+GR.load(s);stars=s.stars||{};stars2=s.stars2||{};stars3=s.stars3||{};seen2=!!s.seen2;seen3=!!s.seen3;
  own=s.own||{mir:{r:cl(s.rank||1,1,s.top||1),t:cl(s.top||1,1,5),g5:stars[5]?1:0}};frag=s.frag??(stars[10]||0);frag2=s.frag2??(stars2[10]||0);frag3=s.frag3??(stars3[10]||0);PL.load(s.more);X.load(s.x);AK.load(s.mg);gold+=WR.load(s.wr)||0;GC.load(s.gc);VL.load(s.vb);pick(CR[s.cr]?.un()?s.cr:'mir');models();setCh(CX[s.ch]&&openC(s.ch)?s.ch:1);if(GR.refund)save();S='title';requestAnimationFrame(loop)}
 if(store.get().m)setMute(true);
