@@ -39,4 +39,4 @@ const leave=()=>{if(nest)on()?go(0):nest=0};$('tw').onclick=()=>{g.btn();g.pilot
 $('vu').onclick=()=>{g.btn();g.vil.open()};
 $('tp').onclick=()=>{g.btn();g.luck()};
 $('hgo').onclick=()=>{g.btn();nest=0;g.map()};$('hc').onclick=()=>{g.btn();g.crafts()};
-return{open,draw,on,raise,leave,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};
+return{open,draw,on,get deep(){return !!nest},dive(){go(1)},raise,leave,at:(i,c)=>HM[c].at[i],town:c=>HM[c].n,scene:SC,get n(){return HM[g.era].n},get to(){return ro(HM[g.era].n)},spot:(i,c=g.era)=>HM[c].at[i][0]}};
