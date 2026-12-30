@@ -618,7 +618,7 @@ const VL=VILLAGE({stages:c=>Object.values(stOf(c)).filter(v=>v>0).length,parts:c
  raise:(...a)=>HO.raise(...a),spot:(i,c)=>HO.spot(i,c),at:(i,c)=>HO.at(i,c),town:c=>HO.town(c),save,show:id=>show(id),btn(){audio();FX.btn()},get era(){return era()},get gold(){return gold},set gold(v){gold=v}});
 function home(){HO.open();PL.onMap();GR.nudge()}
 /* 아래 메뉴와 작은 탭이 여는 화면(nav.js의 SEC와 같은 이름) */
-NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.plv(w).l>4),tried:()=>HK.some(w=>GR.plv(w).l>1||GR.pl[w]?.x>0),home:()=>home(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
+NAV.init({josa,why:(a,b)=>PL.why(a,b),cleared:()=>CLR(),jobs:()=>HK.some(w=>GR.plv(w).l>4),tried:()=>HK.some(w=>GR.plv(w).l>1||GR.pl[w]?.x>0),home:()=>home(),leave:()=>HO.leave(),need:LOAD.need,btn(){audio();FX.btn()},show:id=>show(id),stat:()=>NAV.stat(),stats:()=>GR.stats(),gold:()=>gold.toLocaleString('en-US'),who:()=>`${NM[who]} · ${CR[cr].n}`,
  era:()=>at||ch,dot:k=>k=='shop.luck'?GC.data.k>0:k=='craft.up'?GR.dots().up:k=='hero.grow'?GR.dots().pt:k=='hero.job'?GR.dots().jb:k=='craft.baby'?PL.BY.ready():k.startsWith('log.')?X.dot(k.slice(4)):false,
  to:{'shop.jet2':b=>WR.open(b,'j'),'shop.jet3':b=>WR.open(b,'j'),'shop.suit':b=>WR.open(b,'p'),'shop.gear':b=>WR.open(b,'d'),'shop.set':b=>WR.open(b,'s'),'shop.luck':b=>GC.open(b),'craft.pick':b=>{cfBack=b;crafts()},'craft.up':b=>GR.open(b,'c'),'craft.baby':b=>GR.open(b,'b'),
   'hero.grow':b=>GR.open(b,'p'),'hero.job':b=>GR.open(b,'j'),'hero.duo':b=>GR.open(b,'s'),'log.q':b=>X.open(b,'q'),'log.a':b=>X.open(b,'a'),'log.b':b=>X.open(b,'b'),'log.t':b=>X.open(b,'t')}});
