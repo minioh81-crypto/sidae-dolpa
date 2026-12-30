@@ -5,6 +5,8 @@ const DRAGONS=g=>{
 const LM={mir:{ys:.1,yn:.38,yh:-.3,ac:'#ffb83a'},seol:{ys:.12,yn:.36,yh:-.2,ac:'#6fc4ff'},heuk:{ys:.1,yn:.36,yh:-.3,ac:'#a8f03a'},hong:{ys:.1,yn:.36,yh:-.3,ac:'#ff7a2a'},baek:{ys:.12,yn:.36,yh:-.2,ac:'#ffc85a'},simy:{ys:.1,yn:.36,yh:-.3,ac:'#c05aff'}};
 // 단계: hd 머리, wg 날개, nk 목, tl 꼬리, sp 뿔과 가시, bd 몸 굵기, tone [짙기, 밝기, 무늬 빛]
 const ST=[,{hd:1.2,wg:.84,nk:.76,tl:.6,sp:.1,bd:.88,tone:[.68,1.2,0]},{hd:1.12,wg:.9,nk:.86,tl:.77,sp:.4,bd:.94,tone:[.85,1.1,.05]},{hd:1.08,wg:.96,nk:.95,tl:.92,sp:.85,bd:1.03,tone:[1,1,.25]},{hd:1.13,wg:1.02,nk:1,tl:1.02,sp:1.5,bd:1.17,tone:[1.1,.97,.7]},{hd:1.24,wg:1.08,nk:1.08,tl:1.12,sp:2.3,bd:1.36,tone:[1.22,.92,1.25]}];
+// 둥지에서 나는 모습(단계 'h'): 앉은 그림(img/lie_<용>.webp)과 나란히 보이므로 단계와 상관없이 그 체격에 맞춰 머리, 뿔, 몸통을 키운다
+ST.h={hd:1.62,wg:.98,nk:.92,tl:.95,sp:1.35,bd:1.5,tone:[1.12,1.08,.6]};
 const RAW={},ON={};
 const load=k=>{let s=RAW[k];if(!s||s.x&&performance.now()-s.x>8000){s=RAW[k]={};Promise.all([fetch(`img/d3_${k}.m3d?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()),new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=`img/d3_${k}.webp?v=1`})]).then(([b,i])=>{s.r=Craft3D.raw(b,i)}).catch(()=>{s.x=performance.now()})}return s.r};
 // 용 k의 r단계 모형. 받는 동안과 못 받았을 때는 null이고, 그때는 그림으로 세운 용이 나온다. 휴대폰 메모리를 아끼려고 마지막에 쓴 넷만 둔다
