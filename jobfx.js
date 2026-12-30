@@ -2,7 +2,7 @@
 // 그림은 처음 쓸 때 한 번만 그려 두고(SP) 그 뒤에는 찍기만 해서 휴대폰에서도 가볍다
 const JOBFX=g=>{
 const{sin,cos,PI,min,max,hypot,atan2,random:R}=Math,T=PI*2,{G}=g;let L=[];
-const CA={},SP=(n,w,h,f)=>{let o=CA[n];if(!o){o=CA[n]=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'),w,h)}return o};
+const CA=JOBFX.CA=JOBFX.CA||{},SP=(n,w,h,f)=>{let o=CA[n];if(!o){o=CA[n]=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'),w,h)}return o};
 const lin=(x,a,b,c,d,...k)=>{const q=x.createLinearGradient(a,b,c,d);k.forEach((s,i)=>q.addColorStop(i/(k.length-1),s));return q},rad=(x,a,b,r,...k)=>{const q=x.createRadialGradient(a,b,0,a,b,r);k.forEach((s,i)=>q.addColorStop(i/(k.length-1),s));return q},poly=(x,P)=>{x.beginPath();P.forEach(p=>x.lineTo(...p));x.closePath()};
 const at=(c,i,x,y,w,a=0,o=1,sx=1,sy=1)=>{if(o<=0||w<=0)return;c.save();c.translate(x,y);if(a)c.rotate(a);c.scale(sx,sy);c.globalAlpha=min(1,o);const h=w*i.height/i.width;c.drawImage(i,-w/2,-h/2,w,h);c.restore()};
 /* ---------- 결정, 불꽃, 깃날 ---------- */
