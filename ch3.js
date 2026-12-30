@@ -58,7 +58,7 @@ const well=(x,y,o={})=>{tone(260,50,1.1,'sine',.16);hz.push({k:'w',x:cl(x,60,W-6
 const mine=(x,y,o={})=>hz.push({k:'m',x:cl(x,24,W-24),y:cl(y,190,H-40),r:42,t:0,T:1.1,...o});
 const pull=(o,x,y,f,dt,r=250)=>{const a=x-o.x,b=y-o.y,q=hypot(a,b)||1;if(q>r)return 0;const k=f*(1-q/r)*dt/q;return[a*k,b*k]};
 function reset(){hz=[];fw=3;hole=null}
-function tick(dt){const P=g.P,s=ST[g.N],on=g.S=='play'&&!P.out;P.clone=max(0,(P.clone||0)-dt);
+function tick(dt){const P=g.P,s=g.sky1(),on=g.S=='play'&&!P.out;P.clone=max(0,(P.clone||0)-dt);
  if(P.wp=='sat')P.sa=(P.sa||0)+dt*3.4;
  for(const b of g.fb)if(b.k=='phot'){const q=g.target(b.x,b.y);if(q&&b.l<b.L-.12){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*9,dt*9),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}}
  if(P.clone>0&&on&&P.dodge<=0&&g.t>1){P.ck=(P.ck||0)-dt;while(P.ck<=0){P.ck+=.12;for(const m of[-1,1])g.fb.push(ray(P.x+m*50*g.scale(),P.y-14,g.dps()*.12*.42))}}
@@ -165,11 +165,11 @@ const EY=.487;                                               // abyss.webp에서
 /* ========== 그리기 ========== */
 const tile=(i,y,v)=>{const w=W+16,h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h*2;k<H+90;k+=h)c.drawImage(i,-8,k-1,w,h+2)};
 const SR=Array.from({length:70},(_,i)=>[(i*97.31)%W,(i*61.73*1.4)%(H+230),.5+(i*37%100)/70]);
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1],v=g.boss?1.7:1;g.sky(I.space,26*v);c.fillStyle=s.c;c.fillRect(-20,-90-g.up,W+40,H+180+g.up);g.base();
+function backdrop(){const now=performance.now()/1000,s=g.sky1()||ST[1],v=g.boss?1.7:1;g.sky(I.space,26*v);c.fillStyle=s.c;c.fillRect(-20,-90-g.up,W+40,H+180+g.up);g.base();
  c.globalAlpha=1;for(const[x,y,z]of SR){const Y=(y+now*46*z*v)%(H+180+g.up)-90-g.up,l=z>1.6?7*v:z;c.fillStyle=z>1.6?'rgba(190,230,255,.55)':`rgba(230,240,255,${.35+.3*sin(now*2+x)})`;c.fillRect(x,Y,z*.8,l)}}
 function clouds(){for(const h of hz)if(h.k=='w'){const u=min(1,h.t/h.T,(h.T+h.hold-h.t)*3);spin(h.x,h.y,max(0,u))}}
 function spin(x,y,u){if(u<=0)return;c.globalCompositeOperation='lighter';put(G.vio,x,y,100*u,.55);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.scale(u,u);for(let i=0;i<5;i++){c.globalAlpha=.75-i*.12;c.strokeStyle=i%2?'#d88aff':'#7a4aff';c.lineWidth=3.4-i*.5;const r=22+i*15;c.beginPath();c.arc(0,0,r,g.t*(5-i*.7)+i,g.t*(5-i*.7)+i+4.1);c.stroke()}c.globalAlpha=1;c.fillStyle='#030108';c.beginPath();c.arc(0,0,17,0,T);c.fill();c.strokeStyle='#ffd9a0';c.lineWidth=1.8;c.stroke();c.restore();c.globalAlpha=1}
-function weather(){const s=ST[g.N],P=g.P;if(s.w=='dark'){const r=c.createRadialGradient(P.x,P.y-40,70,P.x,P.y-40,330),k=g.en.some(e=>g.DEF[e.k].mid)?.42:.74;r.addColorStop(0,'rgba(2,2,12,0)');r.addColorStop(1,`rgba(2,2,12,${k})`);c.globalAlpha=1;c.fillStyle=r;c.fillRect(-20,-90-g.up,W+40,H+180+g.up)}}
+function weather(){}   // 어둠은 game.js의 weather가 어느 장에서나 그린다
 function over(){const P=g.P,fk=.2+.2*sin(g.t*26);
  for(const h of hz){const k=h.t/h.T,on=k>=1,w=h.w*.5*min(1,(h.t-h.T)*12,(h.T+h.hold-h.t)*8);
   if(h.k=='h'){if(!on)g.Z.warnQ(c,-20,h.y-h.w/2,W+40,h.w,k,'#ff3355',1);else if(w>1)g.Z.ray(c,-20,h.y,0,W+40,w*2,'plasma','#ff5a90')}

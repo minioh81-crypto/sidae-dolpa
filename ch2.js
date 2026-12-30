@@ -56,7 +56,7 @@ function add(k,x,y){const hp=DEF[k].hp*g.HM;g.en.push({k,x,x0:x,y,hp,mx:hp,t:0,f
 let bz=[],fw=2.5,raid=null,bolts=0;
 const mark=(x,y,r=44,T0=1.05,o={})=>bz.push({x:cl(x,24,W-24),y:cl(y,150,H-40),r,t:0,T:T0,...o});
 function reset(){bz=[];fw=3;raid=null;bolts=4}
-function tick(dt){const P=g.P,s=ST[g.N];
+function tick(dt){const P=g.P,s=g.sky1();
  if(P.fuel>0){P.cd=max(0,P.cd-dt);g.ps.push({x:P.x+(R()<.5?-20:20)*g.scale(),y:P.y+26,vx:(R()-.5)*20,vy:240,l:.3,r:11,g:R()<.5?G.cyan:G.f0})}
  if(g.ch==2&&(s.w=='flak'||s.flak)&&g.S=='play'&&!P.out&&g.t>3&&!g.boss){fw-=dt;if(fw<0){fw=2.5-g.N*.08;mark(P.x+(R()-.5)*30,P.y+(R()-.5)*30);mark(50+R()*260,240+R()*330,38,1.25)}}
  for(const b of bz){b.t+=dt;if(b.t>=b.T){b.dead=1;burst(b.x,b.y,b.r*1.15,14,G.f1);cannon();g.shake=max(g.shake,6);if(hypot(P.x-b.x,P.y-b.y)<b.r)g.hurtP('bomb');if(b.n)ring(b.x,b.y,b.n,110,'bo',R())}}bz=bz.filter(b=>!b.dead);
@@ -133,12 +133,12 @@ function drawBoss(b){if(b.gone)return;WF=WF||white(I.fort);EF=EF||white(I.feng);
 
 /* ========== 그리기 ========== */
 const tile=(i,y,v,x=0,w=W)=>{const h=w*i.naturalHeight/i.naturalWidth;for(let k=(y*v)%h-h*2;k<H+90;k+=h)c.drawImage(i,x,k-1,w,h+2)};
-function backdrop(){const now=performance.now()/1000,s=ST[g.N]||ST[1];g.sky(I.ocean,g.boss?86:52,-8,W+16);g.base();c.fillStyle=s.c;c.fillRect(-20,-90-g.up,W+40,H+180+g.up);c.fillStyle='rgba(6,18,30,.24)';c.fillRect(-20,-90-g.up,W+40,H+180+g.up)}
-function clouds(){const now=performance.now()/1000,s=ST[g.N]||ST[1];c.globalAlpha=s.w=='night'?.25:.5;tile(I.storm,now,g.boss?170:112,-8,W+16);c.globalAlpha=1;
+function backdrop(){const now=performance.now()/1000,s=g.sky1()||ST[1];g.sky(I.ocean,g.boss?86:52,-8,W+16);g.base();c.fillStyle=s.c;c.fillRect(-20,-90-g.up,W+40,H+180+g.up);c.fillStyle='rgba(6,18,30,.24)';c.fillRect(-20,-90-g.up,W+40,H+180+g.up)}
+function clouds(){const now=performance.now()/1000,s=g.sky1()||ST[1];c.globalAlpha=s.w=='night'?.25:.5;tile(I.storm,now,g.boss?170:112,-8,W+16);c.globalAlpha=1;
  if(s.w=='night'){c.globalCompositeOperation='lighter';for(const[x,p]of[[20,0],[340,2]]){const a=sin(now*.6+p)*.5+(x<180?.35:-.35);c.save();c.translate(x,H+90);c.rotate(a);const q=c.createLinearGradient(0,0,0,-(H+g.up)*1.15);q.addColorStop(0,'rgba(200,225,255,.30)');q.addColorStop(1,'rgba(200,225,255,0)');c.fillStyle=q;c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.lineTo(70,-(H+g.up)*1.15);c.lineTo(-70,-(H+g.up)*1.15);c.fill();c.restore()}c.globalCompositeOperation='source-over'}
  const f=(now*.37)%1;if(f<.02&&s.w!='night'&&floor(now*.37)%3==0){c.fillStyle='rgba(210,228,255,.14)';c.fillRect(-20,-90-g.up,W+40,H+180+g.up)}
  for(const b of bz)g.Z.warnC(c,b.x,b.y,b.r,b.t/b.T,'#ff2a3a')}
-function weather(){const now=performance.now()/1000,s=ST[g.N];if(s.w=='storm')return;c.globalAlpha=1;c.strokeStyle='rgba(190,215,240,.17)';c.lineWidth=1;c.beginPath();for(let i=0;i<26;i++){const x=(i*53.7+now*70)%(W+40)-20,y=(i*83.1+now*820)%(H+180+g.up)-90-g.up;c.moveTo(x,y);c.lineTo(x-4,y+17)}c.stroke()}
+function weather(){const now=performance.now()/1000,s=g.sky1();if(s.w=='storm')return;c.globalAlpha=1;c.strokeStyle='rgba(190,215,240,.17)';c.lineWidth=1;c.beginPath();for(let i=0;i<26;i++){const x=(i*53.7+now*70)%(W+40)-20,y=(i*83.1+now*820)%(H+180+g.up)-90-g.up;c.moveTo(x,y);c.lineTo(x-4,y+17)}c.stroke()}
 // 물 위의 배: 물살과 포탑
 function wake(e){const d=DEF[e.k];c.globalCompositeOperation='lighter';if(e.k=='z4'){for(let i=0;i<9;i++)for(const m of[-1,1])put(G.white,e.x+m*(9+i*2.4),e.y+66-i*20,5+i*1.3,.15*(1-i/10));}else if(e.k=='wship')for(let i=0;i<16;i++)put(G.white,e.x-160+i*21,e.y+31+sin(g.t*4+i)*2,9,.16);c.globalCompositeOperation='source-over';c.globalAlpha=1}
 function deck(e){if(e.k=='z4')for(const i of[0,1])tur(e.x,e.y+(i?-1:1)*51,e['a'+i]||0,20,g.AV.back(e,i));else if(e.k=='wship')TS.forEach((q,i)=>tur(e.x+q*338,e.y+sin(e.a)*q*338,e['a'+i]||0,33,g.AV.back(e,i)))}
