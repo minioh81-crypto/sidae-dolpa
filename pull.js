@@ -78,4 +78,4 @@ function draw(dt){const v=x.canvas,z=max(v.width/W,v.height/H),col=HUE[top],hot=
   x.fillStyle='#fff';x.globalAlpha=max(cl(1-a*3.2)*.95,io(seg(t,END-.28,END)));x.fillRect(-80,-80,W+160,H+160);x.globalAlpha=1}
  // 처음에는 어둠에서 열린다
  if(t<.22){x.fillStyle=`rgba(4,5,12,${1-t/.22})`;x.fillRect(-60,-60,W+120,H+120)}}
-return{need,play,end,stop,get on(){return on},get at(){return t}}};
+return{files:c=>FILES[c].map(n=>`img/${n}.webp`),need,play,end,stop,get on(){return on},get at(){return t}}};
