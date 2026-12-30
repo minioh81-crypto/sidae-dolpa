@@ -19,3 +19,5 @@ return{get,wear,plate,icon,bar,get col(){return C[cur]},get font(){return FN[cur
 /* 지금은 쓸 수 없는 버튼: 회색으로 두되 disabled로 막지 않고 까닭(data-why)을 적어 둔다. 누르면 game.js가 까닭을 알려 준다 */
 const WHY=(t,s)=>`aria-disabled="true" data-why="${t}|${s}"`,
  SHORT=(have,need)=>have<need?WHY(`지금 금화 ${have.toLocaleString('en-US')}개`,`금화가 ${(need-have).toLocaleString('en-US')}개 모자라요`):'';
+// 이미 있는 버튼을 까닭과 함께 잠그거나 푼다
+const LOCK=(b,on,t,s)=>{if(on){b.setAttribute('aria-disabled',true);b.dataset.why=t+'|'+s}else{b.removeAttribute('aria-disabled');delete b.dataset.why}};

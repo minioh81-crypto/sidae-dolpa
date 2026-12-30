@@ -24,7 +24,8 @@ function cards(){if(!on)return;const r=$('fcr');r.hidden=false;if(q.big)$('fc').
  q.list.forEach((o,i)=>setTimeout(()=>on&&FX.star(i),i*220));$('fco').onclick=shut;$('fco').focus({preventScroll:true})}
 function shut(){if(!on)return;on=0;cancelAnimationFrame(raf);FX.btn();$('fc').classList.remove('on');$('fc').innerHTML='';document.body.classList.remove('fco');const f=done;done=null;f();setTimeout(g.pump,900)}
 function loop(n){if(!on)return;const dt=min(.05,(n-last)/1000);last=n;t+=dt;draw(dt);raf=requestAnimationFrame(loop)}
-function draw(dt){const v=$('fcc');if(!v)return;const k=min(2,devicePixelRatio||1),W=v.width=Math.round(v.clientWidth*k),H=v.height=Math.round(v.clientHeight*k),x=v.getContext('2d'),op=to>=0,u=op?t-to:0,z=min(W*.98,H*.62),X=W/2,Y=H*.47,m=calm?0:1;
+function draw(dt){const v=$('fcc');if(!v)return;const k=min(2,devicePixelRatio||1),W=Math.round(v.clientWidth*k),H=Math.round(v.clientHeight*k),x=v.getContext('2d'),op=to>=0,u=op?t-to:0,z=min(W*.98,H*.62),X=W/2,Y=H*.47,m=calm?0:1;
+ if(v.width!=W||v.height!=H){v.width=W;v.height=H}else{x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H)} // 크기를 매번 다시 정하면 휴대폰이 그림판을 새로 만드느라 느려진다
  const put=(i,a,b,r,o)=>{x.globalAlpha=max(0,o);x.drawImage(i,a-r,b-r,r*2,r*2)};
  // 뒤의 빛살과 빛기둥
  x.globalCompositeOperation='lighter';const e=op?min(1,u*3):.35*min(1,t*2),c=q.big?'#ff9ae0':'#ffcf6a',f=x.createRadialGradient(X,Y,0,X,Y,H*.62);f.addColorStop(0,c+'cc');f.addColorStop(1,c+'00');x.fillStyle=f;x.save();x.translate(X,Y);x.rotate(t*.18*m);x.translate(-X,-Y);x.globalAlpha=.42*e;for(let i=0;i<14;i++){const a=i*T/14;x.beginPath();x.moveTo(X,Y);x.arc(X,Y,H*.62,a-.09,a+.09);x.fill()}x.restore();

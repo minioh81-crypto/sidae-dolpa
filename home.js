@@ -24,7 +24,7 @@ function raise(i,old,h,p){nest=0;hold=old;open();setTimeout(()=>{hold=null;if(!o
 const on=()=>$('ho').classList.contains('on');
 function say(){const q=g.CR[g.cr].n,m=HM[g.era],n=g.next();return g.up()?`${g.josa(q,'을','를')} 더 강하게 할 수 있어. ${ro(m.at[0][0])} 가자!`:n?`다음은 ${g.ch}-${n} ${g.josa(g.name(n),'이야','야')}. 준비됐지?`:'이 하늘은 우리가 다 지켜 냈어!'}
 function draw(){const c=g.era,m=HM[c],L=lvs(c),l=L[6],u=v=>`calc(var(--u)*${v})`;SC.set(c,l,nest?0:1,L);$('ho').classList.toggle('nest',!!nest);
- $('hc3').innerHTML=[1,2,3].map(i=>`<button id="hh${i}" data-h="${i}" aria-pressed="${i==c}" ${g.openC(i)?'':'disabled'} aria-label="${ERA[i]}, ${HM[i].t}${g.openC(i)?'':' 잠김'}">${ERA[i]}</button>`).join('');
+ $('hc3').innerHTML=[1,2,3].map(i=>`<button id="hh${i}" data-h="${i}" aria-pressed="${i==c}" ${g.openC(i)?'':WHY(`${i}장은 아직 잠겨 있어요`,`${i-1}장을 끝까지 돌파하면 열려요`)} aria-label="${ERA[i]}, ${HM[i].t}${g.openC(i)?'':' 잠김'}">${ERA[i]}</button>`).join('');
  $('hg').textContent='금화 '+g.gold.toLocaleString('en-US');$('hn').textContent=nest?m.b:m.t;$('hl').textContent=nest?`${m.at[6][0]} ${l}단계`:`마을 ${Math.min(...L)}단계 · 건물 합 ${L.reduce((a,b)=>a+b,0)}/28`;$('vu').innerHTML=MI('up')+'건물 승급';$('vu').classList.toggle('nw',g.vil.ready(c));
  BD.forEach(([id,d],i)=>{const[t,x,y,w,h,top]=m.at[i],o=$(id);o.innerHTML=`<span>${t}<em>${L[i]}</em>${WHAT[i]&&`<small>${WHAT[i]}</small>`}</span>`;o.style.cssText=`left:${u(x-w/2)};top:${u(y-h/2)};width:${u(w)};height:${u(h)}`;o.classList.toggle('vr',g.vil.can(c,i));o.setAttribute('aria-label',`${t} ${L[i]}단계`+(t==d?'':', '+d))});$('tv').textContent=ro(m.n);
  const q=$('hc'),s=q.firstElementChild;q.setAttribute('aria-label',`기체 고르기, 지금 ${g.CR[g.cr].n} ${g.rank}단계`);s.textContent=`${g.CR[g.cr].n} ${g.rank}단계`;s.style.top=u(252);
