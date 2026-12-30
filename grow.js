@@ -144,14 +144,19 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;c
 // 고른 주인공에게는 '선택됨', 나머지에는 '선택하기'가 붙는다. hot은 방금 고른 주인공(한 번만 번쩍인다)
 let hot='';
 const who2=(f=w=>plv(w).l+'레벨')=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${f(w)}</i></button>`).join('')}</div>`;
-const SKI={a:'a',b:'h',c:'h',d:'t',e:'m',f:'e',r:'b'};   // 기량의 그림 글자
+// 능력 그림: img/skills.webp 한 줄에 6칸(tools/make_skills.py의 ORDER와 같은 순서). SKP는 [특기, b, c]와 모두가 함께 쓰는 것
+const SKO=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','save'],SKP={haram:{z:'zfire',b:'blast',c:'charge'},ara:{z:'zwind',b:'guard',c:'parry'},seorin:{z:'zice',b:'spike',c:'eye'},ure:{z:'zbolt',b:'thunder',c:'ghost'}},SKC={a:'aim',d:'luck',e:'tome',f:'bond',r:'save'},
+ skpic=(w,q)=>{const i=SKO.indexOf(SKP[w][q]||SKC[q]);return`<i class="kp" style="background-position:${i%6*20}% ${(i/6|0)*50}%"></i>`};
+// 기량 다시 고르기: 금화가 들고, 먼저 창으로 묻는다
+const RCOST=300,respent=w=>plv(w).l-1-pts(w);
+function respec(w){const n=respent(w);if(n<1||g.gold<RCOST)return;g.plus.pop({now:1,key:'respec',h:'기량 다시 고르기',p:`${PILOT[w].n}의 기량을 모두 처음으로 돌리고<br>기량 점수 <b class="ck">${n}점</b>을 돌려받아요.<br><span class="pay">${CO}<b>${num(RCOST)}</b> 금화를 써요</span><small>지금 금화 ${num(g.gold)} → 쓰고 나면 ${num(g.gold-RCOST)}</small>`,b:'다시 고르기',no:'그만두기',f:()=>{if(g.gold<RCOST||respent(w)<1)return;g.gold-=RCOST;pilot(w).s={a:0,b:0,c:0};g.save();g.FX.power();g.plus.toast('기량 다시 고르기',`기량 점수 ${n}점을 돌려받았어요`);if($('ug').classList.contains('on'))draw()}})}
 function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
- return`${who2()}<div class="cd lv"><i class="lb">${v.l}</i><section><b>${title(w)}</b><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<PMAX?`경험 ${v.x}/${v.n} · 출격하면 쌓여요`:'가장 높은 레벨이에요'}</small></section><span class="pt">기량 점수<b>${n}</b>${v.l-1-n>0?'<button class="rs" id="g-rs" data-rs="1">다시 고르기</button>':''}</span></div>
+ return`${who2()}<div class="cd lv"><i class="lb">${v.l}</i><section><b>${title(w)}</b><s class="xb"><i style="width:${v.l<PMAX?v.x/v.n*100:100}%"></i></s><small>${v.l<PMAX?`경험 ${v.x}/${v.n} · 출격하면 쌓여요`:'가장 높은 레벨이에요'}</small></section><span class="pt">기량 점수<b>${n}</b>${v.l-1-n>0?`<button class="rs" id="g-rs" data-rs="1" ${SHORT(g.gold,RCOST)}>다시 고르기</button>`:''}</span></div>
  ${skUI(w,s,n)}`}
 // 능력: 특기와 기량 일곱을 작은 칸으로, 고른 것만 아래에 자세히
 let skS='a';
-function skUI(w,s,n){const A={...PILOT[w].s,...COM},k=skS,cell=q=>{const l=s[q]||0;return`<button class="kc" data-ks="${q}" id="g-k${q}" aria-pressed="${q==k}" style="--q:${HEX[SKI[q]]||'#1fa87a'}">${MI(q=='z'?'p':SKI[q])}<b>${q=='z'?'특기':A[q][0]}</b>${q=='z'?'<small>타고난 힘</small>':pips(l,SMAX(q))}${q!='z'&&n>0&&l<SMAX(q)?'<u>+</u>':''}</button>`};let d;
- if(k=='z')d=`<div class="cd kd"><section><b>${PILOT[w].n}의 특기</b><p class="ha">${g.about(w)}</p></section></div>`;else{const[nm,f]=A[k],l=s[k]||0,m=SMAX(k);d=`<div class="cd sk kd" style="--q:${HEX[SKI[k]]||'#1fa87a'}"><i class="ib">${MI(SKI[k])}</i><section><b>${nm} <em>${l}/${m}</em></b><small>${l?`지금 ${f(l)}`:'아직 배우지 않았어요'}${l<m?`<br><em>다음 ${f(l+1)}</em>`:''}</small></section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}
+function skUI(w,s,n){const A={...PILOT[w].s,...COM},k=skS,cell=q=>{const l=s[q]||0;return`<button class="kc" data-ks="${q}" id="g-k${q}" aria-pressed="${q==k}">${skpic(w,q)}<b>${q=='z'?'특기':A[q][0]}</b>${q=='z'?'<small>타고난 힘</small>':pips(l,SMAX(q))}${q!='z'&&n>0&&l<SMAX(q)?'<u>+</u>':''}</button>`};let d;
+ if(k=='z')d=`<div class="cd sk kd kz">${skpic(w,'z')}<section><b>${PILOT[w].n}의 특기</b><p class="ha">${g.about(w)}</p></section></div>`;else{const[nm,f]=A[k],l=s[k]||0,m=SMAX(k);d=`<div class="cd sk kd">${skpic(w,k)}<section><b>${nm} <em>${l}/${m}</em></b><small>${l?`지금 ${f(l)}`:'아직 배우지 않았어요'}${l<m?`<br><em>다음 ${f(l+1)}</em>`:''}</small></section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}
  return`<h3 class="kh"><span>${PILOT[w].n}만의 능력</span></h3><div class="kg">${['z','a','b','c'].map(cell).join('')}</div><h3 class="kh"><span>모든 주인공 공통 능력</span></h3><div class="kg">${['d','e','f','r'].map(cell).join('')}</div>${d}`}
 
 /* 직업 탭: 한 줄에 두 갈래씩 네 줄. 누르면 아래에 설명이 나오고, 거기서 고르거나 바꾼다 */
@@ -199,7 +204,7 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.pf){const p=pilot(g.who);if(+d.pf)p.pf=1;else delete p.pf;g.save()}
  else if(d.mok){pilot(g.who).m=js[1];g.save();g.FX.power()}
  else if(d.jok){if(jobSet(g.who,...js)&&jwait(g.who)>=0){draw();return promo(g.who,draw)}}
- else if(d.rs){pilot(g.who).s={a:0,b:0,c:0};g.save()}
+ else if(d.rs)return respec(g.who);
  else if(d.ev){const k=g.cr,o=own(k);if(!canUp(k))return;g.gold-=upCost(o.t);o.m--;return g.evolve(()=>{g.idle();open(back,'c')})}
  else g.plus.babyClick(d);
  const y=$('g-sc')?.scrollTop||0;draw();hot='';if($('g-sc'))$('g-sc').scrollTop=y;$(id)?.focus({preventScroll:true})};

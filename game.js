@@ -401,13 +401,14 @@ function step(dt){t+=dt;shake=max(0,shake-dt*34);flash=max(0,flash-dt*1.8);zoom=
  for(const i of it){i.t+=dt;if(i.k!='wp'){i.vy=min(100,i.vy+190*dt);i.y+=i.vy*dt}i.x=cl(i.x+(i.vx||0)*dt,14,W-14);i.vx*=1-dt*2;const d=hypot(i.x-P.x,i.y-P.y),far=i.k=='wp'?0:P.mag>0||P.out?700:GR.val.pull();   // 무기는 골라 먹도록 끌어당기지 않는다
   if(i.t>.4&&d<far){const k=min(1,dt*(P.out?7:9));i.x+=(P.x-i.x)*k;i.y+=(P.y-i.y)*k}
   if(i.k=='wp'?IT.touch(i,d<34,dt):i.t>.3&&d<26){i.dead=1;if(i.k=='coin'){P.gold+=PL.val.coin();X.add('coin');P.score+=20;FX.coin()}
+   else if(P.lv>4&&IT.power(i.k)){P.score+=200;IT.pay(i);say(`화력 최대! 금화 +${IT.PAY}`)}
    else if(C2.eat(i.k,say)||C3.eat(i.k,say)){}
    else if(i.k=='peach'){P.hp=min(HP(),P.hp+1);FX.eat();FX.heal();say('체력 회복!')}
    else if(i.k=='pearl'){P.lv=min(5,P.lv+1);P.score+=200;FX.power();say(P.lv>4?'화력 최대!':'화력 상승!')}
    else if(i.k=='cake'){P.mag=12;FX.eat();say('금화 자석: 금화를 끌어당겨요')}
    else if(i.k=='ginseng'){P.big=6;FX.eat();snd('evolve',.8,1.2);flash=.3;say('거대 변신: 거대한 '+CR[cr].n+'!')}
    else if(i.k=='moon'){P.sh=1;FX.eat();FX.ready();say('방패: 한 번 막아 줘요')}
-   else{X.add('orb');IT.take(i);const w=IT.weapon(i);if(P.wp==w){P.lv=min(5,P.lv+1);say(P.lv>4?WP[w].n+' 최고 단계!':`${WP[w].n} 강화! ${P.lv}단계`)}else{P.wp=w;P.shot=0;say(WP[w].n+'!');fx.push({x:P.x,y:P.y-28,l:1.5,s:'필살 '+UL.of(w).n})}FX.swap();fx.push({x:P.x,y:P.y,r:70,l:1,g:G[WP[w].g],ring:WP[w].k})}}}
+   else{X.add('orb');IT.take(i);const w=IT.weapon(i);if(P.wp==w&&P.lv>4){IT.pay(i);say(`${WP[w].n} 최고 단계! 금화 +${IT.PAY}`)}else if(P.wp==w){P.lv=min(5,P.lv+1);say(P.lv>4?WP[w].n+' 최고 단계!':`${WP[w].n} 강화! ${P.lv}단계`)}else{P.wp=w;P.shot=0;say(WP[w].n+'!');fx.push({x:P.x,y:P.y-28,l:1.5,s:'필살 '+UL.of(w).n})}FX.swap();fx.push({x:P.x,y:P.y,r:70,l:1,g:G[WP[w].g],ring:WP[w].k})}}}
  for(const p of ps){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*2;p.l-=dt}for(const q of sh){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.a+=q.va*dt;q.l-=dt}for(const q of fx)q.l-=dt*(q.s?1:2.5);for(const q of nm){q.l-=dt*1.7;q.y-=44*dt*q.l}for(const q of arc)q.l-=dt;
  en=en.filter(e=>!e.dead);eb=eb.filter(o=>!o.dead&&o.y>-30-UP&&o.y<H+30&&(o.x>-30&&o.x<W+30||o.y<0&&o.x>-30-UP&&o.x<W+30+UP));fb=fb.filter(o=>o.l>0);it=it.filter(o=>!o.dead&&o.y<H+30);ps=ps.filter(o=>o.l>0);if(ps.length>240)ps.splice(0,ps.length-240);if(sh.length>70)sh.splice(0,sh.length-70);if(nm.length>26)nm.splice(0,nm.length-26);sh=sh.filter(o=>o.l>0);nm=nm.filter(o=>o.l>0);arc=arc.filter(o=>o.l>0);fx=fx.filter(o=>o.l>0);
  if(P.out&&S=='play'){P.out+=dt;P.inv=1;if(P.out>1.7){P.ty=-120-UP;P.y-=dt*(520+UP)}if(P.out>2.7)win()}
@@ -526,7 +527,7 @@ const AV=GX.AV=ALIVE(Object.create(GX,Object.getOwnPropertyDescriptors({SP,piece
  extraPorts:e=>e.k=='z4'||e.k=='wship'||e.kind=='fort'?C2.guns(e):e.kind=='abyss'?C3.guns(e):!e.k&&!e.kind?GEM.map(i=>e.n[i]).filter(q=>q&&q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H).map(q=>[q[0],q[1],'o',9]):[]})));
 for(const q of[C2,C3,AR,SC]){Object.assign(DEF,q.DEF);Object.assign(WP,q.WP);Object.assign(IC,q.IC)}
 const LO=LOOT({T,W,G,I,IC,c,put,tx,cl,FX,snd,drop,save:()=>save(),special:()=>special(),name:k=>IT.NAME[k]||'',egg:{pick:n=>PL.BY.pick(n),give:k=>PL.BY.give(k),shard:k=>PL.BY.shard(k)},get N(){return N},get ch(){return ch},get P(){return P},get ps(){return ps},get fx(){return fx}});
-const IT=ITEMS({T,W,get H(){return H},get up(){return UP},get ch(){return ch},get boss(){return boss},G,I,IC,CR,WP,c,put,tx,cl,kit:()=>cr,scale:GX.scale,get P(){return P},get ps(){return ps},get fx(){return fx}});
+const IT=ITEMS({T,W,FX,get H(){return H},get up(){return UP},get ch(){return ch},get boss(){return boss},G,I,IC,CR,WP,c,put,tx,cl,kit:()=>cr,scale:GX.scale,get P(){return P},get ps(){return ps},get fx(){return fx}});
 Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,SB.AI);Object.assign(SB.ATK,C3.ATK);I.tp=C2.TPI;
 
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */
