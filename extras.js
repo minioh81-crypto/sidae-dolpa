@@ -34,12 +34,12 @@ const quests=()=>{let h=7;for(const ch of D.day)h=(h*31+ch.charCodeAt(0))>>>0;re
 const ACH=[['clear','돌파','스테이지 돌파',[1,30,150],[30,200,600],'시대의 돌파자'],['kill','사냥꾼','적 격파',[300,3000,15000],[60,300,800],'하늘의 지배자'],
  ['boss','거인 사냥','보스 격파',[1,20,100],[50,250,600],'거인 사냥꾼'],['graze','종이 한 장 차이','회피로 총알 흘리기',[300,2000,8000],[120,300,600],'바람의 춤꾼'],
  ['combo','멈추지 않는 돌파','연속 격파',[40,70,120],[120,250,500],'폭풍의 심장'],['ult','필살의 달인','필살기 쓰기',[30,150,500],[100,250,500],'필살의 달인'],['neat','깔끔한 비행','피격 2번 이하로 돌파',[10,40,120],[150,300,600],'흠집 없는 날개'],
- ['star','별 수집가','지도에서 별 모으기',[30,60,90],[200,400,800],'별을 모은 자'],['hstar','험한 길','어려움과 악몽에서 별 모으기',[9,45,120],[200,500,1000],'악몽을 넘은 자'],['wave','끝없는 비행','끝없는 비행에서 넘은 하늘',[3,8,15],[100,300,800],'끝을 모르는 자'],
+ ['star','별 수집가','지도에서 별 모으기',[30,60,90],[200,400,800],'별을 모은 자'],['hstar','험한 길','어려움부터 초월까지 별 모으기',[9,45,120],[200,500,1000],'악몽을 넘은 자'],['wave','끝없는 비행','끝없는 비행에서 넘은 하늘',[3,8,15],[100,300,800],'끝을 모르는 자'],
  ['save','구조대','동료 구출',[10,50,200],[80,250,700],'하늘의 구원자'],['lvl','성장하는 조종사','주인공 레벨',[5,15,30],[80,300,1000],'전설의 조종사'],['pick','갈고닦은 힘','출격 중 능력 고르기',[20,150,600],[60,200,500],'천 가지 재주'],
  ['craft','격납고 가득','기체 만나기',[2,4,5],[60,150,300],'다섯 날개의 주인'],['baby','어린 날개','새끼 용 만나기',[1,2,4],[80,200,500],'용의 어버이'],['day','꾸준한 발걸음','출석',[3,14,50],[60,200,600],'시간의 벗'],['fleet','하늘의 함대','기체 만나기',[8,14,21],[200,400,1000],'함대의 주인'],['perf','스치지도 않은 비행','한 번도 맞지 않고 돌파',[1,8,25],[150,400,1000],'닿을 수 없는 자'],
  ['night','악몽 사냥','보스 다시 도전에서 악몽 이기기',[3,10,30],[200,500,1000],'악몽을 거둔 자'],['four','네 날개의 스승','네 주인공 모두의 레벨',[4,10,20],[200,500,1000],'네 속성의 스승'],['coin','부자의 꿈','금화 모으기',[3000,15000,60000],[200,400,800],'황금의 주인'],
- ['tower','시련의 탑','넘은 층',[10,30,60],[300,800,2000],'탑의 정복자'],['rift','균열을 닫는 자','오늘의 균열 닫기',[3,14,50],[200,600,1500],'균열의 수호자']];
-const TN=['동','은','금'],LIVE=['star','craft','hstar','wave','lvl','baby','day','fleet','four','tower','rift'],have=k=>k=='night'?Object.values(D.rm).filter(v=>v>2).length:LIVE.includes(k)?g[k]():D.tot[k]||0;
+ ['tower','시련의 탑','넘은 층',[10,30,60],[300,800,2000],'탑의 정복자'],['rift','균열을 닫는 자','오늘의 균열 닫기',[3,14,50],[200,600,1500],'균열의 수호자'],['byd','초월한 날개','초월로 돌파한 스테이지',[1,10,30],[500,1200,3000],'시대를 초월한 자']];
+const TN=['동','은','금'],LIVE=['star','craft','hstar','wave','lvl','baby','day','fleet','four','tower','rift','byd'],have=k=>k=='night'?Object.values(D.rm).filter(v=>v>2).length:LIVE.includes(k)?g[k]():D.tot[k]||0;
 // 이루는 순간 알린다. 이미 이룬 것은 불러올 때 표시해 두어 다시 알리지 않는다
 let seen=new Set;const reach=(quiet,k0)=>{for(const[k,t,,n]of ACH){if(k0&&k!=k0)continue;const v=have(k);n.forEach((m,i)=>{if(v>=m&&!seen.has(k+m)){seen.add(k+m);if(!quiet)g.toast('업적 달성 · '+TN[i],t)}})}},check=()=>reach(false);
 const tier=q=>q[3].filter(m=>D.ach[q[0]+m]).length,trails=()=>ACH.filter(q=>tier(q)>1).map(q=>q[0]),titles=()=>ACH.filter(q=>tier(q)>2).map(q=>q[5]);
@@ -64,8 +64,8 @@ let tab='q',back=null;
 // 한눈에 보기(#xg, tidy.css): 위는 작은 칸, 아래는 고른 칸의 설명. V: 화면마다 고른 칸(a 업적 탭, -1이면 받을 것이 있는 탭, q 임무(0 오늘, 1 이번 주), b 도감 장, k 도감 적, r 게임장 탭, c 재도전 장, n 재도전 보스)
 const V={a:-1,b:0,k:'',r:'m',c:0,n:0,q:0};
 // 업적의 그림 글자, 탭마다 일곱 가지
-const AI={clear:'clear',kill:'kill',boss:'boss',graze:'graze',combo:'combo',ult:'h',neat:'neat',perf:'perf',star:'star',hstar:'peak',night:'moon',wave:'wave',save:'save',pick:'rune',lvl:'lvl',four:'four',craft:'c',fleet:'fleet',baby:'e',day:'gift',coin:'t',tower:'cup',rift:'moon'},
- AG=[['전투',['kill','boss','graze','combo','ult','neat','perf']],['여정',['clear','star','hstar','night','wave','save','pick']],['모으기',['lvl','four','craft','fleet','baby','day','coin']]],SPC=['tower','rift'];
+const AI={clear:'clear',kill:'kill',boss:'boss',graze:'graze',combo:'combo',ult:'h',neat:'neat',perf:'perf',star:'star',hstar:'peak',night:'moon',wave:'wave',save:'save',pick:'rune',lvl:'lvl',four:'four',craft:'c',fleet:'fleet',baby:'e',day:'gift',coin:'t',tower:'cup',rift:'moon',byd:'peak'},
+ AG=[['전투',['kill','boss','graze','combo','ult','neat','perf']],['여정',['clear','star','hstar','night','wave','save','pick']],['모으기',['lvl','four','craft','fleet','baby','day','coin']]],SPC=['tower','rift','byd'];
 const bar=(v,n)=>`<s><i style="width:${min(1,v/n)*100}%"></i></s>`,num=n=>n.toLocaleString('en-US');
 const row=(id,t,d,v,n,p,got,al=t)=>`<div class="${got?'dn':''}"><b>${t}</b><p>${d?d+' · ':''}${num(min(v,n))}/${num(n)}</p>${bar(v,n)}<button data-get="${id}" id="x-${id}" ${got?WHY(al,'이미 받은 보상이에요'):v<n?WHY(al,`${num(n-v)}만 더 채우면 받아요`):''} aria-label="${al} 보상 ${p} ${got?'받음':v<n?'아직':'받기'}">${got?'받음':v<n?p:p+' 받기'}</button></div>`;
 // 업적 건물의 단계만큼 보상이 는다

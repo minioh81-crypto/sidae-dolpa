@@ -146,7 +146,8 @@ function zones(dt){const P=g.P;for(const h of hz){h.t+=dt;if(h.b){h.x=h.b.x+(h.o
 const drawZones=c=>{for(const h of hz)h.pt?h.pt(c,h,h.t/h.T,h.t>=h.T):g.Z.zone(c,h);IM.draw(c)};   // 그림은 zoneart.js
 
 /* ========== 특수 기술 ==========  n 이름, h 도움말, d 전체 시간, w 이름만 먼저 보이는 시간, f(s): s.at(때, 할 일), s.ev(때, 간격, 번수, 할 일), s.dark 어둠, s.wind [x,y] 바람, s.h 체력이 절반 아래 */
-const IM=IMUGI(g,{add,C,L,hz:()=>hz});
+const IM=IMUGI(g,{add,C,L,hz:()=>hz,by:()=>g.byd&&X.imugi});
+const X=BEYOND(g,{add,V,L,C,B,O,hz:()=>hz});   // 초월 난이도에서 더 쓰는 기술(beyond.js)
 const pick=(n,m)=>{const a=[...Array(n).keys()].sort(()=>R()-.5);return a.slice(0,m)};
 const SKL={
  b1:{n:'어둠의 날개',h:'기체 둘레만 보여요. 깃털 사이로 비켜서세요',d:5,f(s){s.dark=4.6;s.ev(.4,.17,24,i=>s.p(R()*W,-10,D+(R()-.5)*.4,115+R()*40,{wv:[16,3]}))}},
@@ -209,9 +210,9 @@ const SKL={
  m3_8:{n:'격자 재가동',h:'타일이 번갈아 켜져요. 꺼진 칸으로 옮기세요',d:4,f(s){s.ev(0,.95,s.h?4:3,k=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)if((i+j+k)%2)add('q',{x:60+i*120,y:290+j*120,w:118,h:118,T:.95,hold:.32,qt:i+j>1,col:'#70ffc0'})})}},
  m3_9:{n:'암흑 물질',h:'분홍 고리에 닿으면 방향이 뒤집혀요. 회피하세요',d:4.2,f(s){O(s.b.x,s.b.y,{ef:'rev',T:1.1,v:430,hold:1.6});s.ev(2,.45,4,()=>C(s.P.x,s.P.y,48,{T:.9,hold:.25}))}},
  m3_10:{n:'심연의 촉수',h:'아래에서 솟는 촉수 사이 빈자리로',d:4,f(s){s.ev(0,1.05,s.h?4:3,()=>{const k=floor(R()*5);for(let i=0;i<5;i++)if(i!=k)add('q',{x:36+i*72,y:H+10-150,w:52,h:s.h?430:370,T:.95,hold:.35,col:'#ff60b0'})})}}};
-const skills=b=>{const l=SKL[id(b)];return Array.isArray(l)?l:l?[l]:[]};
+const skills=b=>{const k=id(b),l=[SKL[k]||[]].flat();return g.byd&&X[k]?[X[k],...l]:l};
 
 /* ========== 도감에 적는 말 ========== */
 const TIPS={};for(const k in SKL)TIPS[k]=(Array.isArray(SKL[k])?SKL[k]:[SKL[k]]).map(q=>`${q.n}: ${q.h||(q.storm?'탄막의 틈을 따라가세요':'끌어들인 뒤 옆으로 피하세요')}`).join('. ')+'.';
 BOSSKIT.TIPS=TIPS;
-return{IM,small,pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[];IM.reset()},set stun(f){fall=f}}};
+return{IM,BY:X,small,pool,LOOK,SIG,SKL,TIPS,id,skills,draw,dress,move,status,zones,drawZones,affect,hz:()=>hz,inside,reset(){hz=[];IM.reset()},set stun(f){fall=f}}};

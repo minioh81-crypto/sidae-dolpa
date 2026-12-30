@@ -5,8 +5,8 @@ const BABY=(g,h)=>{
 const $=i=>document.getElementById(i),{sin,cos,PI,min,max,floor,round,abs,hypot,atan2,random:R}=Math,T=PI*2,{I,G,c,put,FX,Craft3D}=g,num=n=>n.toLocaleString('en-US'),bb=()=>h.D().bb;
 /* ========== 등급 ========== need 알 하나에 드는 조각, m 공격 배수, sh 남는 조각 하나의 값(금화), dr 새끼 용의 값, lv 레벨마다 더하는 값 */
 const GD=[,{n:'일반',k:'#c3ccd6',need:10,m:1,sh:10,dr:150,lv:20},{n:'희귀',k:'#6fc4ff',need:20,m:1.15,sh:12,dr:350,lv:40},{n:'영웅',k:'#d08cff',need:35,m:1.3,sh:15,dr:800,lv:80},{n:'전설',k:'#ffc04a',need:60,m:1.5,sh:20,dr:1800,lv:150}];
-// 보스를 이길 때 받는 조각: 스테이지의 단계(보통, 어려움, 악몽), 보스 다시 도전의 단계
-const DROP=[2,3,4],REDO=[1,2,3],XP=6;   // XP 남는 조각 하나를 먹이면 오르는 경험
+// 보스를 이길 때 받는 조각: 스테이지의 단계(보통, 어려움, 악몽, 초월), 보스 다시 도전의 단계
+const DROP=[2,3,4,5],REDO=[1,2,3],XP=6;   // XP 남는 조각 하나를 먹이면 오르는 경험
 /* ========== 용 ========== r 등급, b 밑그림, tint 물들이는 색, hd 머리가 끝나는 높이, p 쏘는 간격(초), at 조각을 주는 보스 [장, 스테이지], qn 퀘스트로 받는 조각, ho 퀘스트, un [지금, 필요], sp 특별한 힘 */
 // n 이름(고대 그리스어), me 이름의 뜻. 저장에는 ember 같은 열쇠만 쓰므로 이름은 바꿔도 된다
 const mean=q=>`고대 그리스어로 '${q.me}'`;

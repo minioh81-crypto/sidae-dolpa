@@ -3,7 +3,7 @@
 //  live 지금 몸을 움직이는 기술. 이것이 있는 동안 bossTick은 머리를 움직이지 않는다. BK.reset이 지운다
 //  체력이 단계 아래로 내려가면 포효하고, 그 단계의 첫 기술(SIG)이 끝날 때까지 비늘이 단단하다(arm). 강화를 많이 해도 기술을 보지 못한 채 끝나지 않게 한다
 //  한 단계를 HURRY초보다 빨리 넘기면 화가 나서(rg) 기술을 더 자주 쓴다. 강화를 적게 한 사람은 오래 걸리므로 더 어려워지지 않는다
-const IMUGI=(g,{add,C,L,hz})=>{
+const IMUGI=(g,{add,C,L,hz,by=()=>0})=>{
 const{sin,cos,PI,abs,min,max,hypot,atan2,random:R}=Math,{T,W,H,G,put,tx,snd,FX,cl,lerp}=g,D=PI/2;
 const LIM=[.68,.36,0],HARD=.3,HURRY=21,LEN=624;
 let live=null,q=[],mark=null;
@@ -59,7 +59,7 @@ const stop=()=>{if(mark){mark.b.gm=0;mark.s.d=0;for(const e of mark.o)if(!e.dead
 
 /* ========== 단계와 분노 ========== */
 function init(b){b.pt=0;b.rg=0;b.sw=.4;b.ro=-1;b.sg=SIG[0];
- b.pick=()=>{if(b.sg){const k=b.sg;b.sg=null;b.sgo=1;return k}const l=ROLL[b.ph];return l[b.ro=(b.ro+1)%l.length]};
+ b.pick=()=>{if(b.sg){const k=b.sg;b.sg=null;b.sgo=1;return k}const q=by(),l=q?[q,...ROLL[b.ph]]:ROLL[b.ph];return l[b.ro=(b.ro+1)%l.length]};
  b.gap=()=>[7,6.2,5.6][b.ph]-b.rg*1.7}
 // 단계가 바뀌는 순간
 function phase(b){if(b.t-b.pt<HURRY)b.rg=min(2,b.rg+1);b.pt=b.t;b.arm=1;b.at=0;b.sg=SIG[b.ph];b.sgo=0;b.ro=-1;b.sw=.05;b.fall=0;b.gm=0;stop();live=null;q=[];say(180,300,b.rg?'이무기가 분노했다!':'비늘이 단단해졌다!')}

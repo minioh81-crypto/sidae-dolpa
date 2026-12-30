@@ -4,7 +4,7 @@ const SKILLS=g=>{
 const{sin,cos,PI,abs,min,max,hypot,atan2,floor,random:R}=Math,{T,W,H,G,c,put,tx,shoot,fan,ring,aim,snd,FX,cl}=g;
 
 /* ========== 기술 ==========  보스마다 하나뿐인 기술은 patterns.js의 SKL에 있다. 모두 먼저 이름과 신호를 보여 준 뒤에 터진다 */
-const BK=g.BK,TXT=Object.values(BK.SKL).flat().map(k=>k.n+(k.h||'')).join('')+'얼었다겁에질렸다느려졌다방향이뒤집혔다눈앞이캄캄하다화면을톡탄막의틈을따라가세요끌어들인뒤옆으로피하세요!. ';
+const BK=g.BK,TXT=[...Object.values(BK.SKL),...Object.values(BK.BY)].flat().map(k=>k.n+(k.h||'')).join('')+'얼었다겁에질렸다느려졌다방향이뒤집혔다눈앞이캄캄하다화면을톡탄막의틈을따라가세요끌어들인뒤옆으로피하세요!. ';
 for(const f of['Black Han Sans','Song Myung'])document.fonts?.load(`20px "${f}"`,[...new Set(TXT)].join('')).catch(()=>{});   // 글자가 늦게 바뀌지 않게 미리 받는다
 let cur=null,seen=new Set;
 function reset(){cur=null;BK.reset()}
@@ -20,7 +20,7 @@ const ready=b=>b.kind||b.md?b.md=='fight'&&!b.beam:b.y>90&&!b.ch&&!b.bk&&!(b.bm>
 const hold=b=>{if(b.md){b.atk=max(b.atk,.6);b.mt=min(b.mt,4);b.spin=0}else{b.cd=max(b.cd??0,.6);b.sh=max(b.sh??0,.6)}};
 const STORM={w:1,d:4.6,h:'탄막의 틈을 따라가세요'},HOMING={w:.7,d:3.2,h:'끌어들인 뒤 옆으로 피하세요'};
 function begin(b,k){const o=k.storm?STORM:k.homing?HOMING:k;cur={b,k,id:k.storm?'storm':k.homing?'homing':k.n,nm:k.n,t:0,w:o.w||.6,d:(o.w?0:.6)+o.d,k_:0,i:0,u:0,h:b.hp/b.mx<.5,p:R()*T,m:R()<.5?1:-1,P:g.P,q:[],
-  at(t,f){this.q.push([t,f])},ev(t,gap,n,f){for(let i=0;i<n;i++)this.q.push([t+i*gap,()=>f(i)])},am(){return aim(b.x,b.y+30)},p(x,y,a,v,o={}){shoot(x,y,a,v,'none',o.r||5);Object.assign(g.eb[g.eb.length-1],{ss:BK.LOOK[BK.id(b)],ci:o.c||0},o,o.hm?{ss:null,g:'red'}:{})}};
+  at(t,f){this.q.push([t,f])},ev(t,gap,n,f){for(let i=0;i<n;i++)this.q.push([t+i*gap,()=>f(i)])},am(){return aim(b.x,b.y+30)},p(x,y,a,v,o={}){shoot(x,y,a,v,'none',o.r||5);Object.assign(g.eb[g.eb.length-1],{ss:BK.LOOK[BK.id(b)],ci:o.c||0},o,o.hm?{ss:null,g:'red'}:{});return g.eb[g.eb.length-1]}};
  b.q=[];snd('warn',.7);if(!seen.has(k.n)){seen.add(k.n);cur.tip=o.h}
  // 이름과 안내 글의 높이. 능력 구슬이 내려와 있으면 구슬의 위나 아래로 비킨다
  const q=g.orbs;cur.ty=!q||q.end?250:q[0].y<255?max(165,q[0].y)+167:min(250,q[0].y-78)}
@@ -37,7 +37,7 @@ function tick(dt){const P=g.P,on=g.S=='play'&&!P.out;P.stun=max(0,(P.stun||0)-dt
  const lk=BK.LOOK[BK.id(b)];for(const o of g.eb)BK.dress(o,lk);
  if(cur){const s=cur;s.t+=dt;hold(b);g.AV.at(b);if(b.hp<=0||b.md&&b.md!='fight'){cur=null;BK.reset();return}
   const u=s.t-s.w;g.castBy=BK.id(b);if(u>0){if(s.k.f){if(!s.go){s.go=1;s.k.f(s)}s.u=u;for(const e of s.q)if(!e.z&&u>=e[0]){e.z=1;e[1]()}}else A[s.id](s,b,dt,u);
-   if(s.wind){P.tx=cl(P.tx+s.wind[0]*dt,22,W-22);if(s.wind[1])P.ty=cl(P.ty+s.wind[1]*dt,90,H-46);if(R()<.6)g.ps.push({x:R()*W,y:R()*H,vx:s.wind[0]*5,vy:s.wind[1]*5,l:.4,r:5,g:G.white})}
+   s.run?.(dt,u);if(s.wind){P.tx=cl(P.tx+s.wind[0]*dt,22,W-22);if(s.wind[1])P.ty=cl(P.ty+s.wind[1]*dt,90,H-46);if(R()<.6)g.ps.push({x:R()*W,y:R()*H,vx:s.wind[0]*5,vy:s.wind[1]*5,l:.4,r:5,g:G.white})}
    if(s.hole){const[x,y,v]=s.hole,q=hypot(x-P.x,y-P.y)||1,k=min(1,q/40)*v*dt*(q<260?1:.4);P.tx=cl(P.tx+(x-P.x)/q*k,22,W-22);P.ty=cl(P.ty+(y-P.y)/q*k,90,H-46)}}
   if(s.t>s.d&&!BK.hz().some(h=>h.t<h.T))cur=null;return}
  const mid=!!(b.k&&g.DEF[b.k].half);b.sl=b.sl||BK.skills(b);b.sw=(b.sw??(mid?3:4))-dt*g.BS;
@@ -57,7 +57,7 @@ function under(){BK.drawZones(c);const s=cur;if(s){const u=min(1,s.t/s.w),b=s.b;
 // 쫓아오는 탄은 미사일 모양으로 그린다. 붉은 불이 켜져 있는 동안만 쫓아온다
 function missiles(){for(const b of g.eb){if(b.hm==null||b.p)continue;const on=b.hm>0;c.save();c.translate(b.x,b.y);c.rotate(atan2(b.vy,b.vx));c.globalAlpha=1;c.fillStyle='#1a0a0a';c.beginPath();c.moveTo(13,0);c.lineTo(4,-6);c.lineTo(-10,-6);c.lineTo(-10,6);c.lineTo(4,6);c.fill();c.fillStyle=on?'#ff4a3a':'#c0a090';c.beginPath();c.moveTo(11,0);c.lineTo(3,-4);c.lineTo(-9,-4);c.lineTo(-9,4);c.lineTo(3,4);c.fill();c.fillStyle='#fff';c.fillRect(1,-1.5,6,3);c.restore()}}
 function over(){missiles();BK.draw(c);const s=cur;
- if(s&&s.t<1.7&&g.S!='pause'){const a=min(1,s.t*6,(1.7-s.t)*4);tx(s.nm+'!',180,s.ty,26,'#ffd0f0','center',a);if(s.tip)tx(s.tip,180,s.ty+26,14,'#fff4dc','center',a)}}
+ if(s&&s.t<1.7&&g.S!='pause'){const a=min(1,s.t*6,(1.7-s.t)*4);if(s.k.z)tx('초월',180,s.ty-26,15,'#5ff0dc','center',a);tx(s.nm+'!',180,s.ty,26,s.k.z?'#d8fff8':'#ffd0f0','center',a);if(s.tip)tx(s.tip,180,s.ty+26,14,'#fff4dc','center',a)}}
 // 얼음이나 공포가 기체를 덮은 모습
 function onCraft(){const P=g.P,wh=P.slw>0&&P.slk;if(wh)BK.pool(c,P.x,P.y,42*g.scale(),min(.6,P.slw));const q=P.slw>0&&!wh?'#70d870':P.rvs>0?'#ff70d0':0;if(q){c.globalAlpha=.8;c.strokeStyle=q;c.lineWidth=3;for(const m of[0,PI]){c.beginPath();c.arc(P.x,P.y,40,g.t*5*(P.rvs>0?-1:1)+m,g.t*5*(P.rvs>0?-1:1)+m+2);c.stroke()}c.globalAlpha=1}if(!(P.stun>0))return;const r=34*g.scale();c.save();c.translate(P.x+sin(g.t*50)*1.5,P.y);
  if(P.stk=='ice'){c.globalAlpha=.62;c.fillStyle='#bfeaff';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let i=0;i<8;i++){const a=i*T/8+.2,q=r*(i%2?1.05:1.35);c[i?'lineTo':'moveTo'](cos(a)*q,sin(a)*q)}c.closePath();c.fill();c.stroke();c.globalAlpha=.8;c.beginPath();c.moveTo(-r*.5,-r*.6);c.lineTo(-r*.1,-r*.1);c.lineTo(-r*.35,r*.4);c.stroke()}
