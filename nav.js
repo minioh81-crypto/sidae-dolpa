@@ -9,8 +9,8 @@ const SEC={shop:{n:'상점',i:'bag',t:[['jet2','전투기','jet',2],['jet3','우
  log:{n:'기록',i:'cup',t:[['q','임무','q'],['a','업적','cup'],['b','도감','book'],['t','출석','gift']]}},
  ON=['ho','ug','wr','rc','cf','gc','sy'],$=i=>document.getElementById(i);
 /* ========== 하나씩 열리는 메뉴 ========== 돌파한 스테이지 수(세 장을 모두 더한 수)가 이만큼이 되면 열린다. 표에 없는 탭은 처음부터 열려 있다.
-   news의 글은 새로 열렸을 때 알리는 말. vil 건물 승급, arena 게임장은 홈에 있는 버튼 */
-NEED={'craft.up':1,'log.q':1,'log.t':1,'log.a':2,'log.b':2,'shop.suit':3,'shop.gear':3,'shop.jet2':3,'shop.jet3':3,'shop.set':3,'craft.baby':3,arena:3,'shop.luck':4,'hero.job':4,'hero.duo':5,vil:5},
+   news의 글은 새로 열렸을 때 알리는 말. vil 건물 승급, arena 게임장은 홈에 있는 버튼, rift와 tower는 게임장 안의 놀이(열리면 trial.js의 tell이 알린다) */
+NEED={'craft.up':1,'log.q':1,'log.t':1,'log.a':2,'log.b':2,'shop.suit':3,'shop.gear':3,'shop.jet2':3,'shop.jet3':3,'shop.set':3,'craft.baby':3,arena:3,'shop.luck':4,'hero.job':4,'hero.duo':5,vil:5,rift:6,tower:8},
 NEWS={1:['강화와 임무','기체를 강하게 만들고 날마다 임무 보상을 받아요.'],2:['업적과 도감','지금까지 해낸 일과 만난 적을 볼 수 있어요.'],3:['상점, 새끼 용, 게임장','옷과 장비를 사고, 알 조각을 모으고, 미니 게임을 즐겨요.'],4:['뽑기와 직업','금화로 장비를 뽑고, 주인공의 직업을 골라요.'],5:['단짝과 건물 승급','주인공과 기체의 짝을 맞추고, 마을을 키워요.']};
 const need=k=>k=='craft.up'&&g.tried()||k=='hero.job'&&g.jobs()?0:NEED[k]||0,isOpen=k=>k=='home'||k=='stat'||(k.includes('.')||k in NEED?g.cleared()>=need(k):SEC[k].t.some(q=>isOpen(k+'.'+q[0]))),
  left=k=>(k in NEED?need(k):Math.min(...SEC[k].t.map(q=>need(k+'.'+q[0]))))-g.cleared(),why=(k,n)=>[g.josa(n,'은','는')+' 아직 잠겨 있어요',`스테이지를 ${left(k)}곳 더 돌파하면 열려요`];

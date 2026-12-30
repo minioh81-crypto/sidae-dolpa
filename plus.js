@@ -143,7 +143,7 @@ function draw(){RS.draw();if(g.S!='pause')orbDraw();reDraw();BY.draw();
  const P=g.P,a=P.nx||P.out||g.S!='play'?0:ev('rate')&&storm<3?['#ffa02a',min(1,3-storm)]:ev('cd')&&wind>0?['#3ae8a0',min(1,wind)]:0;   // 힘이 나는 동안 기체 둘레에 고리
  if(a){c.save();c.globalAlpha=.55*a[1];c.lineWidth=2.5;c.strokeStyle=a[0];for(let i=0;i<3;i++){const q=g.t*5+i*T/3;c.beginPath();c.arc(P.x,P.y,g.scale()*40+8,q,q+1.3);c.stroke()}c.restore()}}
 function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
- if(g.ed)tx(g.ed+'번째 하늘',346,g.boss||g.half?128:104,14,'#ffe6a8','right',P.combo>4?0:.9)}
+ if(g.ed&&!g.trial)tx(g.ed+'번째 하늘',346,g.boss||g.half?128:104,14,'#ffe6a8','right',P.combo>4?0:.9)}
 
 /* ========== 끝없는 비행 ========== 하늘(장)이 차례로 바뀌고, 하늘마다 적 무리와 보스가 나온다. 다섯 번째마다 마지막 보스 */
 const plan=w=>({ch:(w-1)%3+1,N:w%5==0?10:min(9,2+floor(w/2)+floor(R()*4)),hm:.9+.07*w,v:min(1.2,.97+.012*w),r:min(1.3,.98+.015*w),bh:.5+.07*w,bs:min(1.4,.95+.02*w)});
