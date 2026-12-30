@@ -185,11 +185,13 @@ AI.lion=(e,d,dt)=>{const P=g.P,h=e.hp/e.mx<.5;e.cd=(e.cd??1.6)-d*g.BS;
  if(e.cd<0&&e.y>90&&!P.out){const k=next(e,['claw','mane','cubs']);if(k=='claw')e.cd=BK.SIG.lion(e,h);else if(k=='mane'){later(e,h?4:3,.5,i=>{const n=h?30:26;for(let j=0;j<n;j++)if(j%5)shoot(e.x,e.y,j*T/n+i*.1,96+(j%5)*16,i%2?'bo':'bv');FX.shot()});e.cd=2.6}else{for(const x of h?[50,180,310]:[50,310])add('e5',x,-40);e.cd=1.8}}
  if(e.t2>(h?7:9)&&!(e.q||[]).length){e.ch=.01;e.cx=cl(P.x,80,280);FX.dive()}};
 
-/* ========== 새 대형: x 엇갈려 지나기, u 크게 돌아 나가기, c 원을 그리며 내려오기, z 뱀처럼 줄지어 ========== */
+/* ========== 대형의 움직임: x 엇갈려 지나기, u 크게 돌아 나가기, c 원을 그리며 내려오기(cx 가운데, cr 반지름), l 공중제비 한 바퀴, w 도약해 나타났다가 떠나기, z 뱀처럼 줄지어 ========== */
 function fly(e,d){const ox=e.x,m=e.m||1;
  if(e.mv=='x'){e.x+=m*150*d;e.y+=125*d}
  else if(e.mv=='u'){const s=e.t*165;if(s<360){e.x=180-130*m;e.y=-60+s}else{const h=(s-360)/130;if(h<PI){e.x=180-130*m*cos(h);e.y=300+130*sin(h)}else{e.x=180+130*m;e.y=300-(s-360-130*PI);if(e.y<-60-g.up)e.dead=2}}}
- else if(e.mv=='c'){const a=e.ph0+e.t*1.5*m;e.x=180+cos(a)*82;e.y=-100+e.t*78+sin(a)*82}
+ else if(e.mv=='c'){const a=e.ph0+e.t*1.5*m;r=e.cr||82;e.x=(e.cx||180)+cos(a)*r;e.y=-100+e.t*78+sin(a)*r}
+ else if(e.mv=='l'){const r=58,s=e.t*150,k=(s-230)/r;e.x=e.x0;if(k<0)e.y=-60+s;else if(k<T){e.x=e.x0-m*r*(1-cos(k));e.y=170+r*sin(k)}else e.y=170+s-230-T*r}
+ else if(e.mv=='w'){const u=e.t-1.9,k=1-Math.min(1,e.t/.55);e.y=e.hy-(e.hy+60)*k*k*k+(u>0?u*u*330:0);e.x=e.x0+(u>0?0:sin(e.t*2.6)*10*m)}
  else{e.x=180+m*sin(e.t*1.7)*132;e.y=-40+e.t*96}
  e.a=cl(-(e.x-ox)/max(d,.001)/330,-.6,.6);
  if(e.sh<0&&e.y>24&&e.y<340){e.sh=2.2*g.CM;shoot(e.x,e.y+14,aim(e.x,e.y),156,'bo',4);FX.shot()}}

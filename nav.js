@@ -8,18 +8,25 @@ const SEC={shop:{n:'상점',i:'bag',t:[['jet2','전투기','jet',2],['jet3','우
  hero:{n:'주인공',i:'p',t:[['grow','능력','up'],['job','직업','job'],['duo','단짝','s']]},
  log:{n:'기록',i:'cup',t:[['q','임무','q'],['a','업적','cup'],['b','도감','book'],['t','출석','gift']]}},
  ON=['ho','ug','wr','rc','cf','gc','sy'],$=i=>document.getElementById(i);
+/* ========== 하나씩 열리는 메뉴 ========== 돌파한 스테이지 수(세 장을 모두 더한 수)가 이만큼이 되면 열린다. 표에 없는 탭은 처음부터 열려 있다.
+   news의 글은 새로 열렸을 때 알리는 말. vil 건물 승급, arena 게임장은 홈에 있는 버튼 */
+NEED={'craft.up':1,'log.q':1,'log.t':1,'log.a':2,'log.b':2,'shop.suit':3,'shop.gear':3,'shop.jet2':3,'shop.jet3':3,'shop.set':3,'craft.baby':3,arena:3,'shop.luck':4,'hero.job':4,'hero.duo':5,vil:5},
+NEWS={1:['강화와 임무','기체를 강하게 만들고 날마다 임무 보상을 받아요.'],2:['업적과 도감','지금까지 해낸 일과 만난 적을 볼 수 있어요.'],3:['상점, 새끼 용, 게임장','옷과 장비를 사고, 알 조각을 모으고, 미니 게임을 즐겨요.'],4:['뽑기와 직업','금화로 장비를 뽑고, 주인공의 직업을 골라요.'],5:['단짝과 건물 승급','주인공과 기체의 짝을 맞추고, 마을을 키워요.']};
+const need=k=>k=='craft.up'&&g.tried()||k=='hero.job'&&g.jobs()?0:NEED[k]||0,isOpen=k=>k=='home'||k=='stat'||(k.includes('.')||k in NEED?g.cleared()>=need(k):SEC[k].t.some(q=>isOpen(k+'.'+q[0]))),
+ left=k=>(k in NEED?need(k):Math.min(...SEC[k].t.map(q=>need(k+'.'+q[0]))))-g.cleared(),why=(k,n)=>[g.josa(n,'은','는')+' 아직 잠겨 있어요',`스테이지를 ${left(k)}곳 더 돌파하면 열려요`];
 let g,cur='home',ret=null,bar;
 const last={},sec=()=>cur.split('.')[0],
 // 마을의 시대에 맞는 탭만(넷째 칸이 시대, 없으면 늘 보인다)
-tabs=s=>SEC[s].t.filter(q=>!q[3]||q[3]==g.era());
+tabs=s=>SEC[s].t.filter(q=>(!q[3]||q[3]==g.era())&&isOpen(s+'.'+q[0]));
 // ret: 결과 화면이나 지도에서 들어왔을 때 돌아갈 곳. 없으면 뒤로 버튼은 홈으로 간다
-function go(k,b){if(b)ret=b;if(k=='home'){ret=null;return g.home()}return g.need(()=>to(k))}
+const name=k=>k.includes('.')?SEC[k.split('.')[0]].t.find(q=>q[0]==k.split('.')[1])[1]:SEC[k].n;
+function go(k,b){if(b)ret=b;if(k=='home'){ret=null;return g.home()}if(!isOpen(k))return g.why(...why(k,name(k)));return g.need(()=>to(k))}
 function to(k){if(!k.includes('.')){const q=tabs(k);k+='.'+(q.find(z=>z[0]==last[k])||q[0])[0]}cur=k;g.to[k](out)}
 const out=()=>{const f=ret||g.home;ret=null;f()};
 // 화면이 그려질 때마다 HEAD가 부른다
 function sub(k){cur=k;const[s,t]=cur.split('.');last[s]=t;paint();
  return`<nav class="nv">${tabs(s).map(([q,n,i])=>`<button data-nv="${s}.${q}" id="v-${q}" aria-pressed="${q==t}">${MI(i)}<span>${n}</span>${g.dot(s+'.'+q)?'<u></u>':''}</button>`).join('')}</nav>`}
-function paint(){if(!bar)return;const s=sec();for(const b of bar.children){const k=b.dataset.nv,on=k==s;b.setAttribute('aria-pressed',on);b.classList.toggle('nw',k!='home'&&tabs(k).some(q=>g.dot(k+'.'+q[0])))}}
+function paint(){if(!bar)return;const s=sec();for(const b of bar.children){const k=b.dataset.nv,on=k==s,ok=isOpen(k);b.setAttribute('aria-pressed',on);LOCK(b,!ok,...(ok?['','']:why(k,name(k))));b.classList.toggle('nw',k!='home'&&tabs(k).some(q=>g.dot(k+'.'+q[0])))}}
 // 숨은 화면에 남은 탭은 지운다(같은 id가 둘이 되지 않게)
 function show(id){if(!bar)return;document.querySelectorAll('.o:not(.on) :is(.nv,.sb)').forEach(e=>e.remove());const on=ON.includes(id);bar.classList.toggle('on',on);if(id=='ho')cur='home';if(!on&&id!='se')ret=id=='en'||id=='mp'||id=='ti'?null:ret;$('w').classList.toggle('nav',on);if(on)paint()}
 // 긴 휴대폰에서는 게임 화면 아래의 빈 곳에 메뉴를 놓고, 자리가 모자란 만큼만 화면을 줄인다(--nb)
@@ -29,6 +36,6 @@ function init(o){g=o;bar=document.createElement('nav');bar.id='nb';bar.setAttrib
  fit();addEventListener('resize',fit);new ResizeObserver(fit).observe($('w'))}
 /* ========== 내 능력치(#sy) ========== 모든 능력치의 합과, 어디에서 얼마나 오르는지. 작은 칸을 누르면 그곳으로 간다. 값은 grow.js의 stats */
 function stat(){$('sy').innerHTML=BAR('내 능력치',g.gold()).replace('data-back','data-nv="back" data-x')+`<p class="sw">${g.who()}</p><div class="sc">${g.stats().map(([n,i,c,v,a])=>`<div class="cd sr" style="--q:${c}"><i class="ib">${MI(i)}</i><b>${n}</b><strong>${v}</strong><p>${a.map(([t,x,k,z])=>`<button data-nv="${k}" class="${z?'':'z'}">${t}<em>${x}</em></button>`).join('')}</p></div>`).join('')}</div>`;g.show('sy')}
-return{SEC,first:s=>s+'.'+tabs(s)[0][0],go,sub,show,init,fit,stat,paint,title:k=>SEC[k.split('.')[0]].n,get cur(){return cur},set cur(v){cur=v}}})();
+return{SEC,NEWS,isOpen,why,first:s=>s+'.'+tabs(s)[0][0],go,sub,show,init,fit,stat,paint,title:k=>SEC[k.split('.')[0]].n,get cur(){return cur},set cur(v){cur=v}}})();
 // 맨 윗줄: 메뉴 이름, 능력치 버튼(기체와 주인공), 금화. 그 아래에 작은 탭
 const HEAD=(k,gold,id='')=>{const n=NAV.sub(k),s=NAV.cur.split('.')[0];return BAR(NAV.title(k),gold,id).replace('<span class="au"',(s=='craft'||s=='hero'?`<button class="sb" data-nv="stat" id="v-stat">${MI('bars')}능력치</button>`:'')+'<span class="au"')+n};

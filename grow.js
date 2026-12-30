@@ -35,14 +35,15 @@ const josa=(...a)=>g.josa(...a),kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o
  o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k]/2;
 
 /* ========== 조종사 ========== 출격하면 경험을 얻고, 레벨이 오를 때마다 기량 점수 1점과 금화. 30레벨이면 기량을 모두 끝까지 올린다.
+ 필요한 경험(need)은 보통 30곳을 별 3개로 한 번씩 깨면 15레벨, 어려움과 악몽까지 깨면 30레벨이 되게 맞췄다. 쉬는 주인공도 BENCH만큼 함께 얻는다.
  공격력 상한을 지키려고 COM(모든 조종사 공통 기량)에는 공격력을 넣지 않는다 */
 const COM={d:['행운',l=>`금화 +${l*2}%`],e:['깨우침',l=>`출격 중 능력 경험 +${l*6}%`],f:['유대',l=>`새끼 용의 힘 +${l*8}%`],r:['구조술',l=>`동료 구하기가 ${l*12}% 쉬워지고 금화 ${l}개 더`]};
 const PILOT={haram:{n:'하람',t:'견습 비행사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
  ara:{n:'아라',t:'견습 항법사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['방패술',l=>`방패가 ${l*6}% 빨리 다시 차요`],c:['반격술',l=>`방패 반격 피해 +${l*30}%`]}},
  seorin:{n:'서린',t:'견습 저격수',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['서릿발',l=>`얼음 조각 범위 +${l*8}%, 피해 +${l*12}%`],c:['차가운 눈',l=>`언 총알이 ${55+l*6}% 작아져요`]}},
  ure:{n:'우레',t:'견습 곡예사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['벼락술',l=>`회피 벼락 피해 +${l*12}%`],c:['잔상',l=>`회피 벼락이 적 ${3+l}마리에게 떨어져요`]}}},PMAX=30,SMAX=k=>k in COM?5:3;
-let pl={};
-const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
+const BENCH=.3;let pl={};
+const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>8+8*l,
  plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,
  // 직업(jobs.js): j는 5, 10, 15, 20레벨에 고른 번호(안 고르면 null), jf는 바꾼 횟수
  job=w=>{const p=pilot(w);p.j=p.j||[null,null,null,null];return p.j},jopen=w=>[1,2,3,4].filter(i=>plv(w).l>=GRADE[i][1]).length,jrow=(w,b)=>JROW(w,b??job(w)[0]??0),
@@ -52,7 +53,9 @@ const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>20*l,
  jname=w=>{const j=job(w),n=jopen(w);return!n||j[0]==null?'':jrow(w)[n>2&&j[2]!=null?2:0][n>2&&j[2]!=null?j[2]:j[0]][2]},
  title=w=>{const l=plv(w).l,G=GRADE.filter(q=>q[1]<=l).pop()[0];return l<5?PILOT[w].t:`${G} ${jname(w)||HERO[w].t}`};
 // 경험을 더하고, 레벨이 올랐으면 결과 화면에 넣을 말을 돌려준다
-function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l;if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=GRADE.find(q=>q[1]>b),up=GRADE.filter(q=>q[1]>a&&q[1]<=b).pop();g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,job:jwait(w)>=0?()=>promo(w,()=>g.redraw()):null,next:[a<30&&b>=30&&job(w)[0]!=null?`전설 기술 <b class="ck">${JM[w][job(w)[0]][2][0]}</b>, 배웠어요!`:'',up?`<b class="ck">${up[0]} 등급</b>이 되었어요!`:'',g.honor.gained(a,b),nx?`${nx[1]}레벨에 ${nx[0]} 등급이 돼요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}`}
+function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x+=n;const b=plv(w).l,m=Math.round(n*BENCH);
+ for(const k of HK)if(k!=w){const c=plv(k).l;pilot(k).x+=m;for(let i=plv(k).l;i>c;i--)g.gold+=30+i*10}
+ if(b>a){let p=0;for(let i=a+1;i<=b;i++)p+=30+i*10;g.gold+=p;const nx=GRADE.find(q=>q[1]>b),up=GRADE.filter(q=>q[1]>a&&q[1]<=b).pop();g.plus.levelUp(w,PILOT[w].n,b,p,{title:title(w),pts:b-a,job:jwait(w)>=0?()=>promo(w,()=>g.redraw()):null,next:[a<30&&b>=30&&job(w)[0]!=null?`전설 기술 <b class="ck">${JM[w][job(w)[0]][2][0]}</b>, 배웠어요!`:'',up?`<b class="ck">${up[0]} 등급</b>이 되었어요!`:'',g.honor.gained(a,b),nx?`${nx[1]}레벨에 ${nx[0]} 등급이 돼요.`:''].filter(Boolean).join('<br>')})}return`<br>${PILOT[w].n} 경험 +${n}${b>a?` · ${b}레벨! 기량 점수 +${b-a}`:''}${m?` · 쉬는 주인공도 +${m}`:''}`}
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
