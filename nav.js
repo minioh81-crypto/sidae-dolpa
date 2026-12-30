@@ -30,12 +30,15 @@ function paint(){if(!bar)return;const s=sec();for(const b of bar.children){const
 // 숨은 화면에 남은 탭은 지운다(같은 id가 둘이 되지 않게)
 function show(id){if(!bar)return;document.querySelectorAll('.o:not(.on) :is(.nv,.sb)').forEach(e=>e.remove());const on=ON.includes(id);bar.classList.toggle('on',on);if(id=='ho')cur='home';if(!on&&id!='se')ret=id=='en'||id=='mp'||id=='ti'?null:ret;$('w').classList.toggle('nav',on);if(on)paint()}
 // 긴 휴대폰에서는 게임 화면 아래의 빈 곳에 메뉴를 놓고, 자리가 모자란 만큼만 화면을 줄인다(--nb)
-function fit(){if(!bar)return;const w=$('w'),r=w.getBoundingClientRect(),u=r.width/360,free=innerHeight-r.bottom,H=54*u;bar.style.cssText=`--u:${u}px;left:${r.left}px;width:${r.width}px;top:${Math.min(r.bottom,innerHeight-H)}px`;document.documentElement.style.setProperty('--nb',Math.max(0,H-free)+'px')}
+// (화면이 짧아 메뉴 내용이 잘릴 때는 내용이 먼저라 덜 비운다)
+// 아이폰의 홈 막대와 둥근 모서리 자리(low)는 비우고 그 위에 버튼을 놓는다. 비운 곳은 메뉴 바탕이 끝까지 채운다. safe: 그 높이(홈 화면에 추가한 아이폰이 0이라고 알리면 34, 주소창 없이 긴 다른 휴대폰은 10으로 본다)
+function safe(){const v=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0;return v||(innerHeight>innerWidth*1.9?navigator.standalone?34:10:0)}
+function fit(){if(!bar)return;const w=$('w'),r=w.getBoundingClientRect(),u=r.width/360,free=innerHeight-r.bottom,H=54*u,s=Math.min(safe(),Math.max(0,innerHeight-640*u)),top=Math.min(r.bottom,innerHeight-H-s);bar.style.cssText=`--u:${u}px;--low:${innerHeight-top-H}px;left:${r.left}px;width:${r.width}px;top:${top}px`;document.documentElement.style.setProperty('--nb',Math.max(0,H+s-free)+'px')}
 function init(o){g=o;bar=document.createElement('nav');bar.id='nb';bar.setAttribute('aria-label','메뉴');bar.innerHTML=Object.entries(SEC).map(([k,q])=>`<button data-nv="${k}" id="nb-${k}">${MI(q.i)}<span>${q.n}</span></button>`).join('');$('w').after(bar);(new Image).src='img/nav.webp?v=1';
  addEventListener('click',e=>{const b=e.target.closest?.('[data-nv]');if(!b)return;e.stopImmediatePropagation();const k=b.dataset.nv,id=b.id;g.btn();if(k=='home')g.leave();if(k=='stat')g.stat();else if(k=='back')go(cur);else if(k!=cur||!$('ho').classList.contains('on'))go(k);$(id)?.focus({preventScroll:true})},true);
  fit();addEventListener('resize',fit);new ResizeObserver(fit).observe($('w'))}
 /* ========== 내 능력치(#sy) ========== 모든 능력치의 합과, 어디에서 얼마나 오르는지. 작은 칸을 누르면 그곳으로 간다. 값은 grow.js의 stats */
 function stat(){$('sy').innerHTML=BAR('내 능력치',g.gold()).replace('data-back','data-nv="back" data-x')+`<p class="sw">${g.who()}</p><div class="sc">${g.stats().map(([n,i,c,v,a])=>`<div class="cd sr" style="--q:${c}"><i class="ib">${MI(i)}</i><b>${n}</b><strong>${v}</strong><p>${a.map(([t,x,k,z])=>`<button data-nv="${k}" class="${z?'':'z'}">${t}<em>${x}</em></button>`).join('')}</p></div>`).join('')}</div>`;g.show('sy')}
-return{SEC,NEWS,isOpen,why,first:s=>s+'.'+tabs(s)[0][0],go,sub,show,init,fit,stat,paint,title:k=>SEC[k.split('.')[0]].n,get cur(){return cur},set cur(v){cur=v}}})();
+return{safe,SEC,NEWS,isOpen,why,first:s=>s+'.'+tabs(s)[0][0],go,sub,show,init,fit,stat,paint,title:k=>SEC[k.split('.')[0]].n,get cur(){return cur},set cur(v){cur=v}}})();
 // 맨 윗줄: 메뉴 이름, 능력치 버튼(기체와 주인공), 금화. 그 아래에 작은 탭
 const HEAD=(k,gold,id='')=>{const n=NAV.sub(k),s=NAV.cur.split('.')[0];return BAR(NAV.title(k),gold,id).replace('<span class="au"',(s=='craft'||s=='hero'?`<button class="sb" data-nv="stat" id="v-stat" aria-label="능력치">${MI('bars')}<span>능력치</span></button>`:'')+'<span class="au"')+n};
