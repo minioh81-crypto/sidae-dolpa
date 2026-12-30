@@ -176,6 +176,7 @@
 - `turn3d.js`: 옷장에서 한 벌을 돌려 보는 코드. 앞 그림과 뒤 그림으로 부풀린 입체를 만들어 돌린다(옆모습 그림은 없어 빨리 지나가게 함).
 - `heroes.js`: 주인공 표(`HERO`), 속성별 무기(`ELEM`), 특기, 서린과 우레의 대사, 고르는 화면. 얼굴 그림(`img/<이름>.webp`, 의상마다 `img/<이름>_p_<의상>.webp`)은 `tools/make_busts.cjs`가 3D 모형을 찍어 만들고(바꾸면 `FV` 숫자를 올립니다), 서 있기, 타기, 뛰기 그림은 `tools/make_poses.cjs`가 3D 모형을 찍어 만듭니다. 3D 모형은 `tools/unpack_glb.mjs`, `tools/make_heads.py`(의상을 입을 때 쓰는 꾸민 머리 다듬기), `tools/stitch_head.py`(그 머리를 의상에 붙이기), `tools/make_model.py`, `tools/bare_legs.py`(아라와 서린의 네 의상) 차례로 만듭니다. 주인공을 더하는 법은 파일 맨 위에 있습니다
 - `ending.js`, `ending.css`: 엔딩. 3-10을 처음 이기면 나오고 기록 > 도감 > 이야기에서 다시 본다. 같은 곳에서 돌파한 스테이지의 대사도 다시 읽는다(`extras.js`의 `taleUI`)
+- `sw.js`: 인터넷이 끊겨도 한 번 받은 그림과 소리로 게임을 연다. 늘 인터넷에서 먼저 받으므로 올린 것이 늦게 보이지 않는다. `#dev`에서는 켜지 않는다. 저장이 깨지면 지난번에 켤 때의 사본(`sidae1b`)으로 되돌린다
 - `items.js`: 아이템과 무기 아이콘, 강화 알림, 번개 줄기. 그림 `img/icons.webp`, `img/supply.webp`(보급지 셋과 무기)는 `tools/make_items.py`가 Blender로 만듭니다
 - `rescue.js`: 장마다 다른 구출
 - `plus.js`, `plus.css`: 능력 고르기, 어려움 단계, 끝없는 비행, 출석, 축하 창과 알림
