@@ -125,6 +125,7 @@ const solid=(R,G,o)=>{const{h,p,n,t,e}=R,v=new Float32Array(h.n*12),ss=(a,b,x)=>
  return{top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs,far:1,end,sl,sy:y=>Y1(y)*rs}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
 const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}},dropJet=m=>{for(const k of[m.top,m.bot]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb);gl.deleteTexture(k.t)}},dropTex=R=>{if(R.tex){gl.deleteTexture(R.tex);R.tex=null}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
+const part=(m,draw)=>{const v=[],e=[];draw({...m.top.k,...tools(v,e)});return upload(v,e,null,m.top.t)},dropPart=k=>{if(k){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}};   // 겉그림 없이 색만 있는 부품(park.js의 바퀴와 프로펠러)
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
 // 탄 사람(body3d.js): 자세가 바뀔 때마다 꼭짓점을 다시 올린다. put(p) 사람 자리를 기체 자리로, pn(n) 방향
 // 1초에 서른 번 하는 일이라 새 배열을 만들지 않는다(만들면 1초에 100MB가 넘게 버려져 휴대폰이 멈칫한다). put과 pn은 곧은 변환이므로 네 점만 재어 행렬로 쓰고, 담는 곳(w.buf)은 다시 쓴다
@@ -140,7 +141,7 @@ let last=null,rode=false;
 const lay=(m,o)=>{if(!m.top)return{w:[0,0,9,0],fd:[0,0,0,0],nk:[0,0,9,-9],tl:[0,0,0,0],bd:[0,0,0,0]};const k=m.top.k,f=o.fold||[0,0],n=o.neck||[0,0],t=o.tail||[0,0,0,0],L=m.o.one?1:0,Y=v=>k.Y(v*k.ny);if(m.o.sway)return{w:[0,0,9,0],fd:[0,0,0,0],nk:[0,0,9,Y(m.o.sway)],tl:[0,0,performance.now()/420%(PI*20),0],bd:[0,0,0,-1]};return{w:[(o.flap||0)+(m.o.dih||0),o.curl||0,m.o.sh,0],fd:[f[0]*1.15*L,f[1]*1.15*L,Y(.33),0],nk:[n[0],n[1],Y(.3),Y(.56)],tl:t,bd:[o.br||0,o.leg||0,t[1]*.45,L]}};
 function render(m,o={}){const{roll=0,pitch=0,yaw=0,tilt=0,tint=null,px=S}=o,z=lay(m,o),mn=o.man?o.man(m,z,o):m.man;rode=!!mn;last={z,roll,pitch,yaw,tilt};gl.viewport(0,0,px,px);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniform4f(u.rot,roll,pitch,yaw,tilt);for(const i of['w','fd','nk','tl','bd'])gl.uniform4f(u[i],...z[i]);gl.uniform4f(u.tint,...(tint||[0,0,0,0]));gl.uniform4f(u.belly,...(m.belly||[0,0,0,0]));
- const up=cos(roll)*cos(pitch)>0;for(const k of[...up?[m.bot,m.top]:[m.top,m.bot],m.gear,mn,...mn?.more||[]]){if(!k)continue;const q=m.tone&&k==m.top;gl.uniform4f(u.tone,...(q?m.tone:[1,1,0]),q?1:0);if(q)gl.uniform3f(u.ac,...m.ac);gl.bindTexture(gl.TEXTURE_2D,k.t);gl.bindBuffer(gl.ARRAY_BUFFER,k.vb);let f=0;for(const[a,z]of AT){gl.vertexAttribPointer(a,z,gl.FLOAT,false,48,f);f+=z*4}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,k.eb);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_SHORT,0)}
+ const up=cos(roll)*cos(pitch)>0;for(const k of[...up?[m.bot,m.top]:[m.top,m.bot],m.gear,...o.add||[],mn,...mn?.more||[]]){if(!k)continue;const q=m.tone&&k==m.top;gl.uniform4f(u.tone,...(q?m.tone:[1,1,0]),q?1:0);if(q)gl.uniform3f(u.ac,...m.ac);gl.bindTexture(gl.TEXTURE_2D,k.t);gl.bindBuffer(gl.ARRAY_BUFFER,k.vb);let f=0;for(const[a,z]of AT){gl.vertexAttribPointer(a,z,gl.FLOAT,false,48,f);f+=z*4}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,k.eb);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_SHORT,0)}
  return cv}
 // 셰이더와 같은 식으로 쉬는 자세의 한 점 p가 어디로 가는지 계산한다
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -207,4 +208,4 @@ const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:
  abys:{lim:.5,cap:.12,thin:.6,nh:0,sh:.9,dih:0,sway:.5,zc:flat,up:()=>.6,dn:()=>.5,st:[{},{lim:.55},{lim:.6},{lim:.62},{lim:.62}]}};
 // 사람의 꼭짓점만 비운다(겉그림은 남긴다)
 const unbuf=b=>{for(const k of['vb','eb'])if(b[k]){gl.deleteBuffer(b[k]);b[k]=null}};
-return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,where,rim,life,KIND}})();
+return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,part,dropPart,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,where,rim,life,KIND}})();
