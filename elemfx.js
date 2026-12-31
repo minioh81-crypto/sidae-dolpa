@@ -83,7 +83,7 @@ function burn(x,y,r){const t=g.t;over();const n=r>40?6:3;for(let i=0;i<n;i++){co
 /* ========== 새끼 용의 공격 ========== w 너비(다 자라면 커진다), h 적에게 닿을 때 터지는 모습, s 도는 빠르기, g 빛 */
 const PET={ember:{i:()=>comet('e',['#8a1804','#ff6a14','#ff3a0a','#ffd84a']),w:21,h:'fire',g:'f1'},frost:{i:crystal,w:18,h:'ice',g:'ice'},shade:{i:venomD,w:22,h:'psn',g:'psn'},dusk:{i:()=>comet('d',['#5a0c04','#ff4a0a','#c81a0a','#ff9a2a']),w:27,h:'fire',g:'f1'},moon:{i:feather,w:21,h:'moon',g:'ice'},night:{i:dark,w:26,h:'vio',g:'vio',s:7},dawn:{i:ray,w:18,h:'gold',g:'gold'}};
 function pet(b){const q=PET[b.fx||b.pt],o=min(1,b.l*4);if(!q){over();at(tracer(b.g),b.x,b.y,12,atan2(b.vy,b.vx)+PI/2,o);glow();return}
- const a=atan2(b.vy,b.vx)+PI/2,w=q.w*(b.z||1),i=q.i(),h=q.s?0:w*i.height/i.width*.24;glow();put(G[q.g],b.x,b.y,w*1.05,.55*o);
+ const a=atan2(b.vy,b.vx)+PI/2,w=q.w*1.35*(b.z||1),i=q.i(),h=q.s?0:w*i.height/i.width*.24;glow();put(G[q.g],b.x,b.y,w*1.05,.55*o);
  over();for(let j=3;j>0;j--)at(i,b.x-b.vx*.02*j,b.y-b.vy*.02*j,w*(1-j*.16),a,(.42-j*.09)*o);
  at(i,b.x-b.vx/460*h,b.y-b.vy/460*h,w,q.s?g.t*q.s:a,o);glow()}
 // 구한 동료가 쏘는 빛: 속성 색에 짙은 테두리
