@@ -6,15 +6,17 @@ const $=i=>document.getElementById(i),{min,max,floor,random:R}=Math,num=n=>n.toL
 const ONE=150,TEN=1350,PITY0=30,PURSE=80,SPARE=100;   // SPARE 다 모아서 뽑을 것이 없을 때 뽑기권 한 장의 값
 // k 종류, p 확률(%), n 이름, s 상점 세트(wear.js의 SETS)
 const pity=()=>PITY0-g.vil.steps(4); // 뽑기 건물의 단계만큼 빨라진다
-const RT=[{k:'l',p:4,n:'전설 장비',s:'king'},{k:'r',p:16,n:'고급 장비',s:'star'},{k:'c',p:40,n:'일반 장비',s:'sky'},{k:'f',p:20,n:'기체 조각'},{k:'g',p:20,n:'금화 주머니'}],RK={l:'전설',r:'고급',c:'일반',f:'조각',g:'금화'};
+const RT=[{k:'l',p:4,n:'전설 장비',s:'king'},{k:'r',p:16,n:'고급 장비',s:'star'},{k:'c',p:40,n:'일반 장비',s:'sky'},{k:'f',p:20,n:'기체 조각'},{k:'g',p:18,n:'금화 주머니'},{k:'e',p:2,n:'전설 조각'}],RK={l:'전설',r:'고급',c:'일반',f:'조각',g:'금화',e:'전설 조각'};
 const NAME=[,['소원의 샘','샘에 금화를 던지면 하늘이 선물을 돌려줘요'],['보급 상자','낙하산을 단 상자에 무엇이 들었을까요'],['차원의 문','문 너머의 물건을 불러와요']];
-const PU=PULL(g);let D={n:0,p:0,k:0},back=null,got=null,odds=0,busy=0,tm=0,go=0;const load=o=>{D={...D,...o}};
+const PU=PULL(g);let D={n:0,p:0,k:0,e:0},back=null,got=null,odds=0,busy=0,tm=0,go=0;const load=o=>{D={...D,...o}};
 const pool=k=>g.wear.SETS[RT.find(q=>q.k==k).s].i,left=k=>pool(k).filter(i=>!g.wear.has(i)),cash=g.wear.cash,shards=()=>g.shards().filter(q=>q.open&&q.v<q.max);
-const full=()=>!shards().length&&!['l','r','c'].some(k=>left(k).length),pick=a=>a[floor(R()*a.length)];
+const legs=()=>D.e<LEG*g.legs();   // 전설 조각(D.e)이 더 필요한지: 아직 없는 합성 기체의 수만큼
+const full=()=>!shards().length&&!legs()&&!['l','r','c'].some(k=>left(k).length),pick=a=>a[floor(R()*a.length)];
 // 한 번 뽑아 바로 넣어 준다. min1: 고급 장비부터 나오게(열 번 뽑기의 마지막 한 번)
 function one(up){D.n++;D.p++;let k;if(D.p>=pity())k='l';else{const T=up?RT.slice(0,2):RT;let v=R()*T.reduce((a,q)=>a+q.p,0);k=T.find(q=>(v-=q.p)<0)?.k||T[T.length-1].k}
  if(k=='l')D.p=0;
- if(k=='g'){g.gold+=PURSE;return{k,n:`금화 ${PURSE}`}}
+ if(k=='e'&&legs()){D.e++;return{k,n:'전설 조각',t:`${D.e%LEG||LEG}/${LEG}`,nw:D.e%LEG==0}}
+ if(k=='g'||k=='e'){g.gold+=PURSE;return{k:'g',n:`금화 ${PURSE}`}}
  if(k=='f'){const a=shards();if(!a.length){g.gold+=PURSE;return{k:'g',n:`금화 ${PURSE}`}}const q=pick(a);q.add();return{k,id:q.id,n:q.n+' 조각',t:`${q.v+1}/${q.max}`,nw:q.v+1>=q.max}}
  const a=left(k),i=pick(a.length?a:pool(k));g.wear.give(i);return{k,id:i,n:g.wear.IT[i].n,nw:a.length,t:'겹침'}}
 /* ========== 팔기 ========== 겹친 것(x: 하나만 남기고 전부)과 안 입은 마지막 하나(l)를 따로 고른다. 팔 수 있는 개수와 값은 wear.js의 spare, cash */
@@ -38,19 +40,22 @@ function show(a){got=a;
  const o=$('gc');o.classList.remove('rolled');draw();void o.offsetWidth;o.classList.add('rolled');g.FX.swap();tm=setTimeout(()=>{busy=0;const top=a.some(q=>q.k=='l');top?g.FX.win():g.FX.power();btns()},matchMedia('(prefers-reduced-motion:reduce)').matches?60:700+a.length*70)}
 function open(b){if(full()&&D.k){g.gold+=D.k*SPARE;D.k=0;g.save()}back=b;got=null;odds=0;sl=0;busy=0;go++;clearTimeout(tm);PU.stop();g.show('gc');draw();PU.need(g.ch)}
 const btns=()=>{const f=full();for(const[i,c]of[['gc-1',ONE],['gc-10',TEN]]){const b=$(i);b.disabled=!!(busy||f);if(!b.disabled&&g.gold<c&&!(c==ONE&&D.k>0)){b.dataset.why=SHORT(g.gold,c).match(/data-why="(.*)"/)[1];b.setAttribute('aria-disabled',true)}else{delete b.dataset.why;b.removeAttribute('aria-disabled')}}$('gc-b').disabled=!!busy};
-function body(){if(sl)return sellBody();if(odds)return`<div class="gt" tabindex="0"><table>${RT.map(q=>`<tr class="k-${q.k}"><th>${q.n}</th><td>${q.p}%</td><td>${q.s?`${pool(q.k).length-left(q.k).length}/${pool(q.k).length}개 모음`:q.k=='f'?g.shards().filter(z=>z.open).map(z=>`${z.n} ${z.v}/${z.max}`).join('<br>'):PURSE+'개'}</td></tr>`).join('')}</table>
-  <p>일반과 고급 장비는 뽑기에서만 나와요. 전설 장비는 상점에서 골라 살 수도 있어요.</p><p>아직 없는 장비가 먼저 나와요. 한 등급을 다 모은 뒤에 나온 겹친 장비는 '팔기'에서 금화로 바꿔요(${['c','r','l'].map(k=>`${RK[k]} ${min(...pool(k).map(cash))}~${max(...pool(k).map(cash))}개`).join(', ')}).</p><p>열 번 뽑으면 고급이나 전설 장비가 하나는 꼭 나와요. ${pity()}번 안에 전설 장비가 꼭 한 번 나와요.</p><p> 조각을 다 모으면 새 기체를 만나요.</p></div>`;
+function body(){if(sl)return sellBody();if(odds)return`<div class="gt" tabindex="0"><table>${RT.map(q=>`<tr class="k-${q.k}"><th>${q.n}</th><td>${q.p}%</td><td>${q.s?`${pool(q.k).length-left(q.k).length}/${pool(q.k).length}개 모음`:q.k=='f'?g.shards().filter(z=>z.open).map(z=>`${z.n} ${z.v}/${z.max}`).join('<br>'):q.k=='e'?(g.legs()?`${D.e}/${LEG}`:'다 모음'):PURSE+'개'}</td></tr>`).join('')}</table>
+  <p>일반과 고급 장비는 뽑기에서만 나와요. 전설 장비는 상점에서 골라 살 수도 있어요.</p><p>아직 없는 장비가 먼저 나와요. 한 등급을 다 모은 뒤에 나온 겹친 장비는 '팔기'에서 금화로 바꿔요(${['c','r','l'].map(k=>`${RK[k]} ${min(...pool(k).map(cash))}~${max(...pool(k).map(cash))}개`).join(', ')}).</p><p>열 번 뽑으면 고급이나 전설 장비가 하나는 꼭 나와요. ${pity()}번 안에 전설 장비가 꼭 한 번 나와요.</p><p>기체 조각을 다 모으면 새 기체를 만나요. 전설 조각 ${LEG}개는 기체 고르기에서 심연룡, 이클립스, 어비스 가운데 하나로 바꿔요.</p></div>`;
  if(!got)return`<p class="gi">${full()?'모든 장비와 조각을 다 모았어요!':NAME[g.ch][1]+'.'}</p>`;
- return`<div class="gr n${got.length}" aria-live="polite">${got.map((q,i)=>`<div class="k-${q.k}" style="--i:${i}"><em>${RK[q.k]}</em>${q.k=='g'?'<i class="gp"></i>':`<canvas width="150" height="120" data-j="${i}"></canvas>`}<b>${q.n}</b><small>${q.nw?(q.k=='f'?'새 기체!':'새 장비'):q.t||''}</small></div>`).join('')}</div>`}
+ return`<div class="gr n${got.length}" aria-live="polite">${got.map((q,i)=>`<div class="k-${q.k}" style="--i:${i}"><em>${RK[q.k]}</em>${q.k=='g'?'<i class="gp"></i>':`<canvas width="150" height="120" data-j="${i}"></canvas>`}<b>${q.n}</b><small>${q.nw?(q.k=='f'?'새 기체!':q.k=='e'?'기체로 바꾸기!':'새 장비'):q.t||''}</small></div>`).join('')}</div>`}
+// 전설 조각: 금빛 수정
+function gem(x){const P=(k,a)=>{x.fillStyle=k;x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo'](...q));x.closePath();x.fill()},r=x.createRadialGradient(75,60,4,75,60,62);r.addColorStop(0,'#ffe9a0cc');r.addColorStop(1,'#ffb03000');x.fillStyle=r;x.fillRect(0,0,150,120);
+ P('#8a4a08',[[75,6],[101,40],[92,92],[70,114],[50,82],[52,36]]);P('#ffd873',[[75,10],[78,58],[70,109],[54,80],[56,38]]);P('#f0a020',[[75,10],[97,41],[89,90],[70,109],[78,58]]);P('#fff6d0',[[75,10],[78,58],[63,50],[57,38]]);P('#ffe9a8',[[78,58],[97,41],[89,90]]);P('#c87410',[[78,58],[89,90],[70,109]])}
 function draw(){const f=full();$('gc').className=$('gc').className.replace(/ ?(res|od)\b/g,'')+(got?' res':'')+(odds||sl?' od':'');$('gc').style.setProperty('--gb',`url(img/draw${g.ch}.webp)`);$('gc').dataset.c=g.ch;
  $('gc').innerHTML=`<i class="gl"></i>${HEAD('shop.luck',num(g.gold),'gc-b')}<div class="gv"><button id="gc-s" aria-pressed="${!!sl}">${sl?'닫기':'장비 팔기'}${!sl&&extra()?`<u>${extra()}</u>`:''}</button><button id="gc-o" aria-pressed="${!!odds}">${odds?'닫기':'나올 확률'}</button></div><section>${body()}</section>
  ${sl?`<p class="gn" aria-live="polite"></p><div class="gy"><button class="go" id="gc-x">겹친 것 모두<i>고르기</i></button><button class="go" id="gc-y"></button></div>`:`<p class="gn">${f?'더 뽑을 것이 없어서 문을 닫아 두었어요.':g.gold<ONE&&!D.k?`금화 ${ONE}개부터 뽑을 수 있어요.`:`전설 장비까지 많아도 ${max(1,pity()-D.p)}번`}</p>
  <div class="gy"><button class="go" id="gc-1">한 번<i>${D.k>0?`뽑기권 ${D.k}장`:CO+num(ONE)}</i></button><button class="go" id="gc-10">열 번<i>${CO}${num(TEN)}</i></button></div>`}`;
  g.wear.self();if(sl){for(const v of $('gc').querySelectorAll('[data-ic]'))g.wear.ico(v,v.dataset.ic);return sum()}
- for(const v of $('gc').querySelectorAll('canvas')){const q=got[v.dataset.j];if(q.k!='f')g.wear.ico(v,q.id);else{const i=g.I[q.id+'1'],k=min(130/i.naturalWidth,112/i.naturalHeight);v.getContext('2d').drawImage(i,75-i.naturalWidth*k/2,60-i.naturalHeight*k/2,i.naturalWidth*k,i.naturalHeight*k)}}btns()}
+ for(const v of $('gc').querySelectorAll('canvas')){const q=got[v.dataset.j];if(q.k=='e')gem(v.getContext('2d'));else if(q.k!='f')g.wear.ico(v,q.id);else{const i=g.I[q.id+'1'],k=min(130/i.naturalWidth,112/i.naturalHeight);v.getContext('2d').drawImage(i,75-i.naturalWidth*k/2,60-i.naturalHeight*k/2,i.naturalWidth*k,i.naturalHeight*k)}}btns()}
 $('gc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;g.btn();if(b.id=='gc-s'){if(busy)return;if(sl){sl=0;draw()}else sell();$('gc-s').focus({preventScroll:true})}
  else if(b.dataset.k){const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);sure=0;sold='';b.setAttribute('aria-pressed',on.has(k));sum()}
  else if(b.id=='gc-x'){for(const q of list().x)on.add(q.key);sure=0;sold='';for(const e of $('gc').querySelectorAll('[data-k]'))e.setAttribute('aria-pressed',on.has(e.dataset.k));sum()}
  else if(b.id=='gc-y')sellGo();
  else if(b.id=='gc-1')roll(1);else if(b.id=='gc-10')roll(10);else if(b.id=='gc-o'){sl=0;odds^=1;draw();$('gc-o').focus({preventScroll:true})}else back()};
-return{SPARE,give(n){D.k+=n},open,sell,load,roll,RT,ONE,TEN,get PITY(){return pity()},full,one,PU,get got(){return got},get data(){return D}}};
+return{get legs(){return D.e},useLeg(){if(D.e<LEG)return false;D.e-=LEG;return true},legOver(){const v=D.e*PURSE;D.e=0;return v},SPARE,give(n){D.k+=n},open,sell,load,roll,RT,ONE,TEN,get PITY(){return pity()},full,one,PU,get got(){return got},get data(){return D}}};

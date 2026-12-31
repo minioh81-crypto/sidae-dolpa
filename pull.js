@@ -4,7 +4,7 @@
 // 자리는 모두 720x1280 그림 위의 값이다. 그림은 tools/make_pull.py로 만든다(img/pull<장>.webp, img/p_*.webp)
 const PULL=g=>{
 const{sin,cos,PI,min,max,abs,random:R}=Math,T=PI*2,{G,FX}=g,W=720,H=1280,X=360;
-const FILES=[,['pull1','p_fount','p_gem'],['pull2','p_plane','p_chute','p_crate','p_crateo'],['pull3','p_gate','p_dial','p_pod','p_swirl']],HUE={l:'#ffc73a',f:'#c070ff',r:'#4f9dff',c:'#74e6a6',g:'#fff0d0'},ERA=[,'#5cc8ff','#ffb45a','#9a6bff'],RANK='lfrcg';
+const FILES=[,['pull1','p_fount','p_gem'],['pull2','p_plane','p_chute','p_crate','p_crateo'],['pull3','p_gate','p_dial','p_pod','p_swirl']],HUE={l:'#ffc73a',e:'#ff9a4a',f:'#c070ff',r:'#4f9dff',c:'#74e6a6',g:'#fff0d0'},ERA=[,'#5cc8ff','#ffb45a','#9a6bff'],RANK='lefrcg';
 const I={},wait={},cl=(v,a=0,b=1)=>min(b,max(a,v)),ease=u=>1-(1-u)**3,io=u=>u*u*(3-2*u),seg=(t,a,b)=>cl((t-a)/(b-a));
 const need=c=>wait[c]=wait[c]||Promise.all(FILES[c].map(async n=>{I[n]=await g.pic(n);return I[n].naturalWidth>8})).then(a=>{const ok=a.every(Boolean);if(!ok)wait[c]=null;return ok});
 let el=null,x=null,raf=0,on=0,t=0,last=0,c=1,q=[],top='c',B=2.3,END=3.3,ps=[],fin=null,did={},shake=0,L=0;

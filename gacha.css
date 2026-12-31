@@ -10,7 +10,7 @@
 #gc>.s{width:60%;height:calc(var(--u)*42)}#gc>.s:disabled{opacity:.5}
 /* 결과 카드 */
 .gr{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--u)*7);width:100%}.gr.n10>div{width:calc(var(--u)*76);padding:calc(var(--u)*3) calc(var(--u)*2) calc(var(--u)*4)}.gr.n10 :is(canvas,.gp){width:78%}.gr.n10 b{min-height:2.4em;line-height:1.2}.gr>div{--k:#aeb7c4;position:relative;width:calc(var(--u)*78);padding:calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*6);display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(#0b0c12e8,#0b0c12e8) padding-box,linear-gradient(var(--k),#0006) border-box;border:calc(var(--u)*1.5) solid #0000;border-radius:calc(var(--u)*5)}
-.gr .k-l{--k:#ffcf4a}.gr .k-r{--k:#5fa8ff}.gr .k-f{--k:#c98aff}.gr .k-g{--k:#c8962e}.gr .k-l,.gr .k-f,.gr .k-r{box-shadow:0 0 calc(var(--u)*12) color-mix(in srgb,var(--k) 55%,#0000)}
+.gr .k-l{--k:#ffcf4a}.gr .k-r{--k:#5fa8ff}.gr .k-f{--k:#c98aff}.gr .k-g{--k:#c8962e}.gr .k-e{--k:#ff9a4a;box-shadow:0 0 calc(var(--u)*14) #ff9a4a99}.gr .k-l,.gr .k-f,.gr .k-r{box-shadow:0 0 calc(var(--u)*12) color-mix(in srgb,var(--k) 55%,#0000)}
 .gr em{font:700 .72em/1.2 "Noto Sans KR",sans-serif;color:var(--k);position:relative;z-index:1;text-shadow:0 1px 3px #000,0 0 4px #000}.gr canvas,.gr .gp{width:100%;height:auto;aspect-ratio:5/4}.gr b{font:700 .8em/1.25 "Noto Sans KR",sans-serif;word-break:keep-all;min-height:2.5em;display:flex;align-items:center}.gr small{font:700 .72em/1.3 "Noto Sans KR",sans-serif;color:var(--k);min-height:1.3em}
 .gr .gp{background:radial-gradient(circle at 38% 62%,#fff3b8,#f0b432 13%,#8a5510 21%,#0000 22%),radial-gradient(circle at 62% 62%,#fff3b8,#f0b432 13%,#8a5510 21%,#0000 22%),radial-gradient(circle at 50% 38%,#fff3b8,#f0b432 13%,#8a5510 21%,#0000 22%)}
 .gr.n1>div{width:calc(var(--u)*190);padding:calc(var(--u)*12)}.gr.n1 :is(b,em,small){font-size:1.2em}
@@ -34,3 +34,5 @@ body[data-skin] #gc .gsg button[aria-pressed=true]{box-shadow:inset 0 0 0 calc(v
 body[data-skin] #wr .it .wsl{display:inline-block;width:auto;height:calc(var(--u)*28);margin-left:.6em;padding:0 .8em;font:700 .68em/1 var(--f);vertical-align:.12em;border-radius:0;color:var(--ct)!important;text-shadow:none;background:color-mix(in srgb,var(--bg) 80%,#0000)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ln) 60%,#0000)!important}
 /* 뽑는 장면(pull.js) */
 #pls{position:absolute;inset:0;z-index:6;overflow:hidden;background:#04050c;cursor:pointer}#pls canvas{display:block;width:100%;height:100%}#gc #pls button{position:absolute;right:calc(var(--u)*12);bottom:calc(var(--u)*14);width:auto;height:calc(var(--u)*40);padding:0 1.1em;font-size:1em;--b:var(--sub2)}
+
+body #gc .gt .k-e th{color:#ffa45a}
