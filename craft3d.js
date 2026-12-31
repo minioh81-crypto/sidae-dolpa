@@ -25,7 +25,7 @@ const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;un
 vec3 turn(vec3 v){float a=rot.x,c=cos(a),k=sin(a);v=vec3(v.x*c+v.z*k,v.y,v.z*c-v.x*k);a=rot.w;c=cos(a);k=sin(a);v=vec3(v.x,v.y*c-v.z*k,v.z*c+v.y*k);a=rot.z;c=cos(a);k=sin(a);v=vec3(v.x*c-v.y*k,v.y*c+v.x*k,v.z);a=rot.y;c=cos(a);k=sin(a);return vec3(v.x,v.y*c-v.z*k,v.z*c+v.y*k);}
 void main(){tx=turn(vec3(1.,0.,0.));ty=turn(vec3(0.,1.,0.));vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);
  // 엔진 불꽃: g는 [가장 길게 뻗을 배율, 길이, 엔진마다 다른 박자]. 뿌리는 그대로 두고 끝으로 갈수록 뻗고 휜다
- if(k.a>6.5){float e=min(g.x+(zm-1.)*1.66/g.y,jt.z*(1.+.1*sin(jt.x*2.+g.z)+.07*sin(jt.y+g.z*2.)));q.y-=h.y*g.y*e;q.x+=h.y*h.y*g.y*(jt.w+.05*sin(jt.x-h.y*3.+g.z));n=vec3(0.,0.,1.);}
+ if(k.a>6.5){float e=min(g.x+(zm-1.)*1.15/g.y,jt.z*(1.+.1*sin(jt.x*2.+g.z)+.07*sin(jt.y+g.z*2.)));q.y-=h.y*g.y*e;q.x+=h.y*h.y*g.y*(jt.w+.05*sin(jt.x-h.y*3.+g.z));n=vec3(0.,0.,1.);}
  if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
  // 살아 있는 용의 움직임. 아래 bend()가 같은 식을 자바스크립트로 쓴다. 고칠 때는 함께 고친다
  float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-max(bd.w,0.)*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));W*=1.+min(k.a,0.);   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
@@ -49,8 +49,8 @@ vec2 spin(vec2 q,vec4 r,float s){if(r.w<=0.||q.y<r.z||q.y>r.w)return q;float X=q
 float lm(vec2 q){vec4 c=texture2D(t,q);return dot(c.rgb,vec3(.4,.4,.2));}
 void main(){
  if(kc.a>6.5){float x=uv.x,y=uv.y,p=b.x,a=js.x*3.,d=js.y*3.,m=.5+.25*sin(y*9.+p-a+x*2.)+.25*sin(y*16.+p*2.-d-x*3.),o=.5+.5*sin(y*23.-a-d+p*3.+x*4.);   // 아래에서 위로 흐르는 결 두 겹
-  x+=(m-.5)*y*(.5-.2*y);float w=.456*js.w*(1.+.25*sin(min(y*2.2,1.)*3.14))*pow(max(1.-y,0.),.7)+.001,r=abs(x)/w,f=smoothstep(1.,.15,r)*smoothstep(0.,.45,1.-y-.4*y*o*m)*smoothstep(0.,.06,y),i=smoothstep(.75,0.,r)*smoothstep(.72,.05,y+.18*o)*(.8+.2*sin(y*30.-d));
-  f+=.22*smoothstep(1.,0.,length(vec2(uv.x,(y-.25)*1.35)))*smoothstep(0.,.1,y);
+  x+=(m-.5)*y*(.5-.2*y);float w=.326*js.w*(1.+.25*sin(min(y*2.2,1.)*3.14))*pow(max(1.-y,0.),.7)+.001,r=abs(x)/w,f=smoothstep(1.,.15,r)*smoothstep(0.,.45,1.-y-.4*y*o*m)*smoothstep(0.,.06,y),i=smoothstep(.75,0.,r)*smoothstep(.72,.05,y+.18*o)*(.8+.2*sin(y*30.-d));
+  f+=.22*smoothstep(1.,0.,length(vec2(uv.x*1.4/js.w,(y-.25)*1.35)))*smoothstep(0.,.1,y);
   gl_FragColor=vec4((kc.rgb*f+mix(kc.rgb,vec3(1.),.8)*i*.8)*js.z,f*.45*js.z);return;}
  vec2 U=uv;if(kc.a<1.5){U=spin(spin(U,pa,pq.x),pb,pq.x);if(pq.y>0.){float v=smoothstep(pq.y,1.,uv.y);U+=v*vec2(.016*sin(uv.y*34.-js.x*3.)+.01*sin(uv.y*61.-js.y*3.+uv.x*9.),.02*sin(uv.y*21.-js.x*3.+uv.x*14.));}}   // 프로펠러, 몸이 불길인 기체
  if(U.x<0.)discard;vec4 c=texture2D(t,U,uv.y<max(pa.w,pb.w)+.02?-5.:0.);if(pq.y>0.&&kc.a<1.5)c.rgb*=1.+.3*smoothstep(pq.y,1.,uv.y)*sin(uv.y*18.-js.y*3.+uv.x*8.);if(kc.a>5.5)c=vec4(kc.rgb,1.);else if(kc.a>4.5){vec4 e=texture2D(t,vec2(kc.r,uv.y))*kc.b;c=c*(1.-e.a)+e;};if(kc.a>1.5&&kc.a<3.5)c=vec4(kc.rgb,1.);if(c.a<(kc.a>4.5?.45:.25))discard;if(kc.a>4.5)c=vec4(c.rgb/c.a,1.);vec3 N=normalize(n);
@@ -136,7 +136,7 @@ function half(im,cy,o,side){const G=o.steel,F=G?.soft?0:G,NX=G?140:NX0,as=im.nat
 const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+=a[i];r[1]+=a[i+1];r[2]+=a[i+2];n++}return r.map(z=>z/n/255)};
 /* 엔진 불꽃(o.burn.fire, paint.js의 burn이 만든다): 엔진마다 판 세 장을 엇갈려 세워 어느 쪽에서 봐도 불길로 보인다. 모양과 흐름은 셰이더가 그린다 */
 const flames=(o,T)=>{const L=o.burn?.fire;if(!L?.length)return null;const v=[],e=[],{put}=tools(v,e),{Y,ny,zc}=T.k,N=8;
- L.forEach(({x,v0,v1,hw,c},n)=>{const y0=Y((v0+(v1-v0)*.05)*ny),len=(y0-Y(v1*ny))*1.3,mx=max(.6,(1.66+y0)/len),w=hw*5,z=zc(v0*ny);
+ L.forEach(({x,v0,v1,hw,c},n)=>{const y0=Y((v0+(v1-v0)*.05)*ny),len=(y0-Y(v1*ny))*1.3,mx=max(.6,(1.66+y0)/len),w=hw*7,z=zc(v0*ny);
   for(let a=0;a<3;a++){const C=cos(a*PI/3),S=sin(a*PI/3),b=v.length/12;for(let j=0;j<=N;j++)for(const s of[-1,1])put([x*2-1+s*w*C,y0,z+s*w*S],[mx,len,n*2.1],[s,j/N],[...c,7]);for(let j=0;j<N;j++){const k=b+j*2;e.push(k,k+1,k+2,k+1,k+3,k+2)}}});
  return upload(v,e,null,T.t)};
 // 용은 등 그림 한 장으로 등과 배를 모두 만들어 위에서 본 머리와 아래에서 본 머리가 이어진다. 배는 비늘판을 입힌다
