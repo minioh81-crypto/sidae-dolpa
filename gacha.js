@@ -15,7 +15,7 @@ const full=()=>!shards().length&&!['l','r','c'].some(k=>left(k).length),pick=a=>
 function one(up){D.n++;D.p++;let k;if(D.p>=pity())k='l';else{const T=up?RT.slice(0,2):RT;let v=R()*T.reduce((a,q)=>a+q.p,0);k=T.find(q=>(v-=q.p)<0)?.k||T[T.length-1].k}
  if(k=='l')D.p=0;
  if(k=='g'){g.gold+=PURSE;return{k,n:`금화 ${PURSE}`}}
- if(k=='f'){const a=shards();if(!a.length){g.gold+=PURSE;return{k:'g',n:`금화 ${PURSE}`}}const q=pick(a);q.add();return{k,b:q.buy,id:q.id,n:q.n+' 조각',t:`${q.v+1}/${q.max}`,nw:q.v+1>=q.max}}
+ if(k=='f'){const a=shards();if(!a.length){g.gold+=PURSE;return{k:'g',n:`금화 ${PURSE}`}}const q=pick(a);q.add();return{k,id:q.id,n:q.n+' 조각',t:`${q.v+1}/${q.max}`,nw:q.v+1>=q.max}}
  const a=left(k),i=pick(a.length?a:pool(k));g.wear.give(i);return{k,id:i,n:g.wear.IT[i].n,nw:a.length,t:'겹침'}}
 /* ========== 팔기 ========== 겹친 것(x: 하나만 남기고 전부)과 안 입은 마지막 하나(l)를 따로 고른다. 팔 수 있는 개수와 값은 wear.js의 spare, cash */
 let sl=0,on=new Set,sure=0,sold='';
@@ -39,9 +39,9 @@ function show(a){got=a;
 function open(b){if(full()&&D.k){g.gold+=D.k*SPARE;D.k=0;g.save()}back=b;got=null;odds=0;sl=0;busy=0;go++;clearTimeout(tm);PU.stop();g.show('gc');draw();PU.need(g.ch)}
 const btns=()=>{const f=full();for(const[i,c]of[['gc-1',ONE],['gc-10',TEN]]){const b=$(i);b.disabled=!!(busy||f);if(!b.disabled&&g.gold<c&&!(c==ONE&&D.k>0)){b.dataset.why=SHORT(g.gold,c).match(/data-why="(.*)"/)[1];b.setAttribute('aria-disabled',true)}else{delete b.dataset.why;b.removeAttribute('aria-disabled')}}$('gc-b').disabled=!!busy};
 function body(){if(sl)return sellBody();if(odds)return`<div class="gt" tabindex="0"><table>${RT.map(q=>`<tr class="k-${q.k}"><th>${q.n}</th><td>${q.p}%</td><td>${q.s?`${pool(q.k).length-left(q.k).length}/${pool(q.k).length}개 모음`:q.k=='f'?g.shards().filter(z=>z.open).map(z=>`${z.n} ${z.v}/${z.max}`).join('<br>'):PURSE+'개'}</td></tr>`).join('')}</table>
-  <p>일반과 고급 장비는 뽑기에서만 나와요. 전설 장비는 상점에서 골라 살 수도 있어요.</p><p>아직 없는 장비가 먼저 나와요. 한 등급을 다 모은 뒤에 나온 겹친 장비는 '팔기'에서 금화로 바꿔요(${['c','r','l'].map(k=>`${RK[k]} ${min(...pool(k).map(cash))}~${max(...pool(k).map(cash))}개`).join(', ')}).</p><p>열 번 뽑으면 고급이나 전설 장비가 하나는 꼭 나와요. ${pity()}번 안에 전설 장비가 꼭 한 번 나와요.</p><p>흑린과 혜성은 조각을 다 모으면 만나고, 블레이즈는 조각을 모은 뒤 금화로 사요.</p></div>`;
+  <p>일반과 고급 장비는 뽑기에서만 나와요. 전설 장비는 상점에서 골라 살 수도 있어요.</p><p>아직 없는 장비가 먼저 나와요. 한 등급을 다 모은 뒤에 나온 겹친 장비는 '팔기'에서 금화로 바꿔요(${['c','r','l'].map(k=>`${RK[k]} ${min(...pool(k).map(cash))}~${max(...pool(k).map(cash))}개`).join(', ')}).</p><p>열 번 뽑으면 고급이나 전설 장비가 하나는 꼭 나와요. ${pity()}번 안에 전설 장비가 꼭 한 번 나와요.</p><p> 조각을 다 모으면 새 기체를 만나요.</p></div>`;
  if(!got)return`<p class="gi">${full()?'모든 장비와 조각을 다 모았어요!':NAME[g.ch][1]+'.'}</p>`;
- return`<div class="gr n${got.length}" aria-live="polite">${got.map((q,i)=>`<div class="k-${q.k}" style="--i:${i}"><em>${RK[q.k]}</em>${q.k=='g'?'<i class="gp"></i>':`<canvas width="150" height="120" data-j="${i}"></canvas>`}<b>${q.n}</b><small>${q.nw?(q.k=='f'?(q.b?'조각 완성':'새 기체!'):'새 장비'):q.t||''}</small></div>`).join('')}</div>`}
+ return`<div class="gr n${got.length}" aria-live="polite">${got.map((q,i)=>`<div class="k-${q.k}" style="--i:${i}"><em>${RK[q.k]}</em>${q.k=='g'?'<i class="gp"></i>':`<canvas width="150" height="120" data-j="${i}"></canvas>`}<b>${q.n}</b><small>${q.nw?(q.k=='f'?'새 기체!':'새 장비'):q.t||''}</small></div>`).join('')}</div>`}
 function draw(){const f=full();$('gc').className=$('gc').className.replace(/ ?(res|od)\b/g,'')+(got?' res':'')+(odds||sl?' od':'');$('gc').style.setProperty('--gb',`url(img/draw${g.ch}.webp)`);$('gc').dataset.c=g.ch;
  $('gc').innerHTML=`<i class="gl"></i>${HEAD('shop.luck',num(g.gold),'gc-b')}<div class="gv"><button id="gc-s" aria-pressed="${!!sl}">${sl?'닫기':'장비 팔기'}${!sl&&extra()?`<u>${extra()}</u>`:''}</button><button id="gc-o" aria-pressed="${!!odds}">${odds?'닫기':'나올 확률'}</button></div><section>${body()}</section>
  ${sl?`<p class="gn" aria-live="polite"></p><div class="gy"><button class="go" id="gc-x">겹친 것 모두<i>고르기</i></button><button class="go" id="gc-y"></button></div>`:`<p class="gn">${f?'더 뽑을 것이 없어서 문을 닫아 두었어요.':g.gold<ONE&&!D.k?`금화 ${ONE}개부터 뽑을 수 있어요.`:`전설 장비까지 많아도 ${max(1,pity()-D.p)}번`}</p>

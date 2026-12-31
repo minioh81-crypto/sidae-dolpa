@@ -13,7 +13,7 @@ const pay=k=>Math.round(PAY[k]*g.vil.plus(5)); // 게임장 건물의 단계만�
 const PAID=3,PAY={run:40,ship:60,day:100},left=k=>{const d=g.day();if(D.w.d!=d)D.w={d};return(k=='day'?1:PAID)-(D.w[k]||0)},prize=k=>{if(left(k)<1)return 0;D.w[k]=(D.w[k]||0)+1;return pay(k)};
 
 /* ========== 오늘의 도전 ========== */
-const CRAFTS=['mir','seol','heuk','hawk','tri','star','kite','come','rag'];
+const CRAFTS=['mir','seol','heuk','tri','swal','byeo','kite','turt','come','rag'];
 const HARD=[['one','하트 둘'],['fast','빠른 총알'],['iron','단단한 적']],HELP=[['max','화력 최대'],['ult','필살기가 저절로 참'],['roll','회피가 금방 돌아옴'],['sh','방패를 들고 시작']];
 function today(){let h=9;for(const ch of g.day()+'w')h=(Math.imul(h,16777619)^ch.charCodeAt(0))>>>0;const r=n=>{h=(Math.imul(h^h>>>15,2246822519)+0x9e3779b9)>>>0;return((h^h>>>13)>>>0)%n};
  const cr=CRAFTS[r(CRAFTS.length)],cs=[1,2,3].filter(n=>g.openC(n)),ch=cs[r(cs.length)],N=2+r(7);return{cr,ch,N,a:HARD[r(3)],b:HELP[r(4)]}}
