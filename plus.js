@@ -79,7 +79,9 @@ function take(k){const P=g.P,up=ripe(k);cards=[];P.pk[k]=pk(k)+1;if(up){storm=0;
 /* 날아가서 고르기: 전투를 멈추지 않는다. 구슬 세 개가 천천히 내려오고 0.35초 대고 있으면 골라진다. 하나를 고르면 나머지는 사라진다.
  스쳐 지나가거나 회피하는 동안에는 골라지지 않는다. 모두 놓치면 경험은 그대로 남아 6초 뒤에 다시 온다. 적이 많으면 최대 8초까지 기다렸다 나온다 */
 // 화면 위쪽에 무기 보급지가 있거나 보스 기술 이름이 떠 있으면 비켜 갈 때까지 기다린다. 보급지는 구슬보다 빨라서 300 아래로 가면 다시 겹치지 않는다
-const jam=()=>g.pads().some(p=>!p.i.dead&&p.y<300)||g.tell();
+const jam=()=>g.pads().some(p=>!p.i.dead&&p.y<300)||g.tell()||$('ts').classList.contains('on')||g.en.some(e=>e.t<2&&!e.dead&&g.mid(e.k));
+// 중간 보스 이름 띠의 자리: 구슬이 내려오는 중이면 겹치지 않게 아래나 위로 비킨다
+const bandY=()=>{const y=orbs&&!orbs.end?orbs[0].y:999;return y>388?262:y<232?354:112};
 const busy=()=>g.en.filter(e=>!e.dead&&e.y>0&&e.y<520).length>3;
 function send(old){const up=deal(old);if(!cards.length){g.P.xp-=need(g.P.xl);g.P.xl++;gap=4;return}orbs=cards.map((k,i)=>({k,up:k==up,x:66+i*114,y:-40-g.gx.up-i*8,h:0,o:1,p:PK[k].i.p}));orbs.t=0;FX.power()}
 // 다시 뽑기: 한 판에 한 번, 구슬이 내려오는 동안 아래 가운데 단추를 누르면 다른 능력이 온다. 진화는 그대로 남는다
@@ -202,7 +204,8 @@ function tshut(){cancelAnimationFrame(spf);spf=0;$('ts').classList.remove('on');
 // 못 쓰는 버튼을 누른 까닭은 기다리지 않고 바로 보여 준다
 let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);tsay(t,s);wt=setTimeout(()=>{if(!tb)tshut()},2200)}
 // 큰 창(축하, 승급, 알, 보물 상자)이 떠 있으면 닫힐 때까지 기다린다
-const held=()=>document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
+// 싸울 때는 구슬의 안내 글과 구출할 동료의 말도 끝날 때까지 기다린다
+const held=()=>g.S=='play'&&(!!orbs&&!orbs.end&&orbs.t<3.4||RS.talking)||document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
 function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
-return{RS,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
+return{RS,bandY,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
