@@ -179,7 +179,7 @@ const NEED=5,CR={
  come:{n:'혜성',wp:['twin','laser','plasma','sat'],cy:[.5,.48,.48],kind:'come',jet:3,g:'vio',k:'#dba8ff',un:()=>frag3>=NEED,ho:()=>`심연의 눈 조각을 모아요<br>조각 ${min(frag3,NEED)}/${NEED}개`,d:'분신 둘이 함께 쏴요',ev:['수정에 보랏빛이 차올랐어요.','초승달 날개와 수정 조각을 둘렀어요.','호위선 두 척이 양옆에서 함께 날아요.','수정 별무리를 거느린 혜성이 됐어요.']},
  rag:{n:'라그나로크',sp:1,wp:['doom','plasma','laser','sat'],five:1,wk:[[.3],[.33],[.45],[.47],[.48]],cy:[.47,.5,.47,.5,.48],kind:'rag',jet:3,g:'vio',k:'#ffd98a',un:()=>starAll()>=RAG,ho:()=>`1, 2, 3장의 별 ${RAG}개로 만나요<br>별 ${min(starAll(),RAG)}/${RAG}개`,d:'3연장 포탄이 적을 겨눠요',ev:['뱃머리가 두 갈래로 벌어지고 옆에 3연장포를 달았어요.','옆 갑판에 3연장 주포를 더 얹었어요.','황금 첨탑의 요새가 되고 호위선 두 척을 거느려요.','보랏빛 심장이 타오르는 검은 태양이 됐어요.']},
  /* 시대의 미르: 한 기체가 세 모습이다. 하는 장(ch)에 맞춰 form()이 cr을 바꾼다. fo 1, 2, 3장의 모습, of 기록(own)을 함께 쓰는 기체. 무기 넷은 세 모습이 같고 시작 무기만 다르다 */
- ...Object.fromEntries([['tmir',['fire','gun','laser','bolt'],{kind:'mir',cy:{}}],['tmig',['gun','laser','fire','bolt'],{kind:'tmig',jet:2,cy:[.474,.524,.484,.579,.454],wk:[[.48],[.48],[.48],[.48],[.42]]}],['tmis',['laser','fire','gun','bolt'],{kind:'tmis',jet:3,cy:[.507,.513,.521,.502,.471],wk:[[.46],[.46],[.48],[.48],[.4]]}]].map(([k,wp,o],i)=>[k,{n:'시대의 미르',sp:1,five:1,wp,...o,of:'tmir',fo:EM,g:'gold',k:'#fff0b0',un:()=>tm,ho:()=>`용, 전투기, 우주선을 하나씩<br>5단계까지 키우면 만나요<br>${['용','전투기','우주선'].map((n,i)=>`${n} ${peak(i+1)}/5`).join(' · ')}`,d:'시대마다 모습이 바뀌어요',ev:EVT[i]}])),
+ ...Object.fromEntries([['tmir',['fire','gun','laser','bolt'],{kind:'mir',cy:{}}],['tmig',['gun','laser','fire','bolt'],{kind:'tmig',jet:2,cy:[.474,.524,.484,.579,.454],wk:[[.48],[.48],[.48],[.48],[.42]]}],['tmis',['laser','fire','gun','bolt'],{kind:'tmis',jet:3,cy:[.507,.513,.521,.502,.471],wk:[[.46],[.46],[.48],[.48],[.4]]}]].map(([k,wp,o],i)=>[k,{n:'시대의 미르',sp:1,five:1,wp,...o,of:'tmir',fo:EM,g:'gold',k:'#fff0b0',un:()=>tm,ho:()=>`세 기체를 모두 5단계, 강화 만렙까지<br>${ROOT3.map(k=>{const[t,n]=grown(k);return`<span class="${t>4&&n>99?'y':''}">${CR[k].n} ${t}/5단계 · 강화 ${n}/100</span>`}).join('<br>')}`,d:'시대마다 모습이 바뀌어요',ev:EVT[i]}])),
  ...setCrafts(k=>cb.includes(k)&&got[k]===1)};
 // 사는 기체의 조건: cnt 지금 수, met 다 채웠는지. newBuy는 새로 살 수 있게 된 기체를 한 번만 알려 준다
 const cnt=k=>CR[k].buy.v({tot:X.tot,won:X.won,hstar:PL.hstar(),mat:m=>CR[m].un()&&(own[m]?.t||0)>=FUSE_LV}),met=k=>cnt(k)>=CR[k].buy.n,
@@ -192,8 +192,8 @@ for(const k in CR)if(Array.isArray(CR[k].cy))CR[k].cy=Object.fromEntries((CR[k].
 let cr='mir',frag=0,frag2=0,frag3=0,own={},seen2=false,seen3=false,seen4=false;                              // own[기체]={r:고른 단계,t:오른 단계,g5:수문장 승급을 받았는지}
 const mine=k=>own[k=CR[k]?.of||k]||(own[k]={r:1,t:1,g5:0}),josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
 const pick=k=>{cr=k;rank=mine(k).r;top=mine(k).t};
-// peak 장 j의 기체가 가장 높이 오른 단계(시대의 미르는 빼고), trio 세 가지를 모두 5단계까지 키웠는지, base 세 모습을 하나로 본 열쇠
-const base=k=>CR[k].of||k,peak=j=>max(0,...Object.keys(own).filter(k=>CR[k]&&!CR[k].of&&(CR[k].jet||1)==j).map(k=>own[k].t||0)),trio=()=>peak(1)>4&&peak(2)>4&&peak(3)>4;
+// base 세 모습을 하나로 본 열쇠. 시대의 미르는 시대마다 일반 기체(ROOT3)를 5단계까지, 다섯 부위를 모두 20레벨(합 100)까지 키우면 만난다. grown [단계, 부위 레벨의 합]
+const base=k=>CR[k].of||k,ROOT3=['mir','tri','kite'],grown=k=>{const o=own[k]||{};return[o.t||1,Object.values(o.p||{}).reduce((a,b)=>a+b,0)*(o.p&&!o.v?2:1)]},trio=()=>ROOT3.every(k=>{const[t,n]=grown(k);return CR[k].un()&&t>4&&n>99});
 const form=()=>{const f=CR[cr].fo;return!!f&&!!f[ch-1]&&f[ch-1]!=cr&&(cr=f[ch-1],true)};   // 지금 장의 모습으로. 바뀌었으면 true
 
 // 단계(1~5)마다 모형 하나. 2, 4단계는 grow.js의 dress가 앞 단계 그림에 빛나는 무늬를 새긴다
@@ -809,10 +809,10 @@ function win(){if(rem)return remWin();if(ed)return edNext();if(AK.m)return mgOve
  const fin=()=>{if(ev)end(N==10?bN+' 격파!':CI().mid+' 격파!',p+RW('승급 재료',`<b>${mt}</b> <i>${top+1}단계 승급</i>`,'on'),'승급하러 가기',()=>LOAD.need(()=>{S='map';GR.open(nx,'c')}),'w');else end(N==10?bN+' 격파!':`${ch}-${N}${df?' '+q.n:''} 돌파!`,p,N<10?'다음 스테이지':'지도로',nx,'w');if(got.length)$('e2').onclick=()=>{FX.btn();nx()}};
  fl?FN.open(fl,bN,fin):fin()}   // 마지막 보스는 큰 상자를 먼저 연다(final.js)
 function meet(k,nx){snd('evolve',1);FX.power();end(`${josa(CR[k].n,'과','와')} 만났어요`,`<img class="mt" src="img/${k}1.webp" alt=""><br>${WP[CR[k].wp[0]].n}: ${CR[k].d}<br>고르면 이 기체의 마을로 가요.`,`${josa(CR[k].n,'으로','로')} 바꾸기`,()=>{pick(k);save();nx()});$('e2').textContent='나중에';$('e2').onclick=()=>{FX.btn();nx()}}
-// 시대의 미르를 만나는 장면: 세 가지를 5단계까지 키우고 마을에 오면 나온다. 그림을 다 받은 뒤에 보여 준다. 처음부터 3단계다
+// 시대의 미르를 만나는 장면: ROOT3을 끝까지 키우고 마을에 오면 나온다. 그림을 다 받은 뒤에 보여 준다. 처음부터 3단계다
 let tmGo=null;function tmCome(){if(tm||!trio()||LOAD.st<2||tmGo)return;let ok=0;const idle=y=>{ok=document.querySelector('#px.on,#jp.on,#hx.on')?0:ok+1;!HO.on()||ok>2?y():setTimeout(idle,350,y)}; // 다른 알림 창이 모두 닫힌 뒤에 나온다
  tmGo=Promise.all(EMP.map(n=>grab(n))).then(()=>new Promise(idle)).then(()=>{tmGo=null;if(tm||!HO.on()||EMP.some(n=>!I[n]||I[n].bad))return;tm=true;IM.push(...EMP);own.tmir={r:3,t:3,g5:0};store.set({tm:1});save();
- snd('evolve',1);FX.power();S='map';const k=EM[era()-1],go=()=>{FX.btn();home()};end('시대의 미르',`<span class="tm3">${EM.map((k,i)=>`<img src="img/${k}3.webp" alt="${['용','전투기','우주선'][i]} 모습">`).join('')}</span><br>새 기체를 만났어요!<br>세 시대의 기체를 끝까지 키우면 와요.<br>1장에서는 용, 2장에서는 전투기, 3장에서는 우주선이 돼요.`,'시대의 미르 타기',()=>{pick(k);save();home()});$('e2').textContent='나중에';$('e2').onclick=go})}
+ snd('evolve',1);FX.power();S='map';const k=EM[era()-1],go=()=>{FX.btn();home()};end('시대의 미르',`<span class="tm3">${EM.map((k,i)=>`<img src="img/${k}3.webp" alt="${['용','전투기','우주선'][i]} 모습">`).join('')}</span><br>새 기체를 만났어요!<br>미르, 크림슨 데빌, 이지스를 끝까지 키웠어요.<br>1장에서는 용, 2장에서는 전투기, 3장에서는 우주선이 돼요.`,'시대의 미르 타기',()=>{pick(k);save();home()});$('e2').textContent='나중에';$('e2').onclick=go})}
 // 날던 중에 하늘의 시대가 바뀌면 모습이 바뀌는 빛
 function tmTurn(c0){if(cr==c0||!CR[cr].fo)return;snd('evolve',.7);flash=max(flash,.6);const y=P.y;fx.push({x:P.x,y,r:170,l:1,g:G.gold,ring:'#fff0b0'},{x:P.x,y,r:90,l:.8,g:G.white},{x:180,y:372,l:1.9,s:['용','전투기','우주선'][EM.indexOf(cr)]+'의 모습으로!'});for(let i=0;i<26;i++){const a=R()*T,v=70+R()*190;ps.push({x:P.x,y,vx:cos(a)*v,vy:sin(a)*v,l:.5+R()*.6,r:3+R()*5,g:G.gold})}}
 const G5=()=>[,'g5','h5','i5','j5'][ch];
