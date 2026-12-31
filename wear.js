@@ -181,7 +181,9 @@ suits=()=>Object.keys(IT).some(i=>IT[i].s=='suit'&&has(i,vw));
 const cover=(on,s)=>!!on.suit&&s!='suit';
 // 고른 장비를 입어 본 모습
 const tryOn=()=>{if(tab=='s')return{};const o={...worn()};if(pickd){if(tab=='p'&&slot.p!='suit')delete o.suit;o[slot[tab]]=pickd}else if(pickd==='')delete o[slot[tab]];return o};
-function open(b,t){back=b;if(t)tab=t;cx?.clearRect(0,0,cv.width,cv.height);if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr;pickd=null;note=paid?`투구를 없애고 금화 ${num(paid)}을 돌려 드렸어요`:'';paid=0;zoom=0;if(tab=='j'){const a=jets();vk=a.includes(g.cr)?g.cr:a[0];if(JE[slot.j]!=g.era)slot.j=g.era==2?'jp':'sp'}face();g.show('wr');draw()}
+// 장비 그림에 쓸 주인공과 용을 지금 것으로 맞춘다. 전투기나 우주선을 타고 있으면 용 장비는 가진 용에 붙여 보여 준다. 뽑기(gacha.js)도 그림을 그리기 전에 부른다
+const self=()=>{if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr};
+function open(b,t){back=b;if(t)tab=t;cx?.clearRect(0,0,cv.width,cv.height);self();pickd=null;note=paid?`투구를 없애고 금화 ${num(paid)}을 돌려 드렸어요`:'';paid=0;zoom=0;if(tab=='j'){const a=jets();vk=a.includes(g.cr)?g.cr:a[0];if(JE[slot.j]!=g.era)slot.j=g.era==2?'jp':'sp'}face();g.show('wr');draw()}
 const WD=()=>tab=='j'?['쓰는 중','원래대로','쓰기']:['착용 중','벗기','착용'];
 // 등급: 뽑기(gacha.js)와 같은 이름
 const RAR=i=>{const k=Object.keys(SETS).find(k=>SETS[k].i.includes(i));if(SLOT.j[IT[i].s])return[IT[i].p<300?'q1':IT[i].p<700?'q2':'q3',{sm:'연기',fl:'불꽃'}[IT[i].s]||'무늬'];return k=='king'?['q3','전설']:k=='star'?['q2','고급']:k=='sky'?['q1','일반']:['q4','의상']};
@@ -222,7 +224,7 @@ function jicon(x,id,s,W,H){const e=JE[s],k=CR[vk].jet==e?vk:Object.keys(CR).find
  const[c0,c1]=g.PN.FL[id];for(const[w,h,c,y]of[[.3,.98,c0,0],[.2,.76,c1,.04],[.09,.5,'#ffffff',.08]]){const f=x.createLinearGradient(0,H*y,0,H*(y+h));f.addColorStop(0,c);f.addColorStop(.45,c);f.addColorStop(1,c+'00');x.fillStyle=f;x.beginPath();x.moveTo(W*(.5-w*.6),H*y);x.quadraticCurveTo(W*(.5-w*1.1),H*(y+h*.45),W/2,H*(y+h));x.quadraticCurveTo(W*(.5+w*1.1),H*(y+h*.45),W*(.5+w*.6),H*y);x.fill()}}
 // 장비 그림이나 용 모형을 아직 받는 중이면 두지 않고, 1초마다(열다섯 번까지) 다시 그린다
 let late=0,lt=0;const whole=()=>inked()&&!!g.model(vk,1)?.solid;
-function ico(o,id){const k=kk(id);if(SLOT.p[IT[id].s]){const s=IT[id].s,full=s!='suit'&&s!='arm'||suitIm(vw,IT[id].f?'f':'s',id);if(!full)return icon(o,id);if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id)}const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0);return}if(!Craft3D.ok)return icon(o,id);if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id);if(SLOT.d[IT[id].s]&&!whole()&&late<15){o.getContext('2d').drawImage(q,0,0);delete kept[k];o.wait=1;return}}o.wait=0;const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0)}
+function ico(o,id){const k=kk(id);if(SLOT.p[IT[id].s]){const s=IT[id].s,full=s!='suit'&&s!='arm'||suitIm(vw,IT[id].f?'f':'s',id);if(!full)return icon(o,id);if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id)}const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0);return}if(!Craft3D.ok)return icon(o,id);if(!kept[k]){const q=kept[k]=document.createElement('canvas');q.width=o.width;q.height=o.height;icon(q,id);if(SLOT.d[IT[id].s]&&!whole()&&late<15){o.getContext('2d').drawImage(q,0,0);delete kept[k];o.wait=1;if(!o.closest('#wr')&&(o.n=(o.n||0)+1)<15)setTimeout(()=>o.isConnected&&ico(o,id),700);return}}o.wait=0;const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.drawImage(kept[k],0,0)}
 // 미리 보기를 그리는 데 오래 걸리는 휴대폰에서는 드물게 그려 버튼을 받을 틈을 남긴다
 let lp=0,pc=0;
 let was=Craft3D.ok;
@@ -268,4 +270,4 @@ const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,data.j,...Object.
 function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
 // 상점에서 처음 보이는 옷 그림. AHEAD가 미리 받는다
 const faces=w=>Object.keys(IT).filter(i=>(IT[i].s=='suit'||IT[i].s=='arm')&&has(i,w)).map(i=>`img/${w}_${IT[i].f?'f':'s'}_${i}.webp${FV}`);
-return{faces,face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,icon,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{faces,face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,self,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
