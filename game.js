@@ -55,7 +55,7 @@ const got={},setPics=k=>[1,2,3,4,5].map(a=>k+a),getSet=k=>got[k]||(got[k]=Promis
 boughtOf=s=>(s.cb||Object.keys(CSET).filter(q=>s.wr?.o?.[q]).flatMap(q=>CSET[q].c)).filter(k=>CR[k]?.buy);let cb=[],ct=[];   // ct 살 수 있게 됐다고 알린 기체
 // 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
 // 음악은 그 장에 갔을 때만 받는다(music이 부른다)
-const sget={},getS=n=>sget[n]=sget[n]||fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{delete sget[n]});
+const sget={},getS=n=>sget[n]=sget[n]||fetch(`snd/${n}.mp3${LP[n]?'?v=2':''}`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{raw[n]=b;if(AC)dec(n);else if(['bossbgm','roar','big','fire'].includes(n))pre(n)}).catch(()=>{delete sget[n];if(n==want)setTimeout(()=>n==want&&getS(n),4e3)});   // 틀려던 곡을 못 받았으면 다시 받아 본다
 // 저장이 깨지거나 사라졌으면 지난번에 켤 때 남긴 사본(sidae1b)으로 되돌린다
 {const ok=s=>{try{const o=JSON.parse(s);return o&&typeof o=='object'&&Object.keys(o).length>0}catch{return false}};try{const a=localStorage.getItem('sidae1'),b=localStorage.getItem('sidae1b');if(ok(a)){if(JSON.parse(a).nm||JSON.parse(a).stars)localStorage.setItem('sidae1b',a)}else if(ok(b))localStorage.setItem('sidae1',b)}catch{}}
 const store={get(){try{return JSON.parse(localStorage.getItem('sidae1')||'{}')}catch{return{}}},set(o){try{localStorage.setItem('sidae1',JSON.stringify({...store.get(),...o}))}catch{}}};
@@ -101,9 +101,11 @@ function audio(){if(lay)return;if(AC){AC.resume();return}try{AC=new(window.Audio
 // 첫 화면의 소리는 누르기 전에 미리 풀어 두어 누르는 순간 바로 나온다
 const pre=n=>{try{new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1,44100).decodeAudioData(raw[n].slice(0),b=>{B[n]??=b},()=>{})?.catch?.(()=>{})}catch{}};
 const dec=n=>AC.decodeAudioData(raw[n].slice(0),b=>{B[n]=b;if(n==want)music(want,wantR,off)},()=>{}).catch(()=>{});
+// 곡마다 한 바퀴의 길이(초). 파일은 앞뒤로 .1초씩 이어지는 소리를 더 갖고 있어, .1초부터 한 바퀴만 되풀이하면 mp3의 빈틈이 들리지 않는다(tools/make_loops.py)
+const LP={home:80/3,bgm:720/19,bossbgm:38.4,bgm2:38.4,boss2:240/7,bgm3:960/29,boss3:38.4,bgm4:800/23,boss4:42};
 const OPEN=19000,SOFT=1500;let mf,off=0,want=null,wantR=1,cur=null,lastS={},fl=null;
-function music(n,rate=1,from=0){want=n;wantR=rate;off=from;if(n)getS(n);if(n!=bgm())mood([OPEN,.4]);if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);o.s.stop(AC.currentTime+1.2);cur=null}
- if(!n)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.loop=true;s.playbackRate.value=rate;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+.6);s.connect(g).connect(mf);s.start(0,off*B[n].duration);cur={n,s,g}}
+function music(n,rate=1,from=0){want=n;wantR=rate;off=from;if(n)getS(n);if(n==bgm())getS(CI().bb);if(n!=bgm())mood([OPEN,.4]);if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);o.s.stop(AC.currentTime+1.2);cur=null}
+ if(!n)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.loop=true;s.playbackRate.value=rate;g.gain.setValueAtTime(0,AC.currentTime);g.gain.setTargetAtTime(1,AC.currentTime,.2);s.connect(g).connect(mf);const L=LP[n];s.loopStart=.1;s.loopEnd=.1+L;s.start(0,.1+off*L);cur={n,s,g}}
 // 비행곡의 변화(한 판 4분 동안 같은 곡만 되풀이되지 않게): 첫 구간은 멀리서 들리듯 부드럽게, 구간이 바뀔 때 한 번 잠겼다가 열리고, 중간 보스는 보스곡으로 바뀐다.
 // off는 곡을 어디서부터 틀지(0~1). 네 마디 단위로 떨어지게 4분의 1씩만 쓴다
 function mood(...q){if(!AC)return;const f=mf.frequency,n=AC.currentTime;f.cancelScheduledValues(n);f.setValueAtTime(f.value,n);let t=n;for(const[hz,d]of q)f.exponentialRampToValueAtTime(hz,t+=d)}
@@ -330,6 +332,8 @@ addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 addEventListener('keydown',e=>{key[e.code]=1;if(S=='board'&&!e.repeat&&GR.bt>.25&&['Space','Enter','Escape'].includes(e.code)){e.preventDefault();return boardEnd()}if(S=='play'){if(e.code=='Space'){e.preventDefault();dodge()}if(e.code=='KeyX')ult();if(e.code=='KeyP'||e.code=='Escape')pause()}else if(S=='say'&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();next()}});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0;drag=null;ptrs.clear()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S=='play'||S=='warn')pause();if(S!='load')save();hurt1();AC?.suspend()}else if(!lay)AC?.resume()});
+// 전화나 알람이 소리를 끊어 놓았으면 다음 터치에 다시 켠다(켜는 것은 audio()만 한다)
+addEventListener('pointerup',()=>{if(AC&&!lay&&!document.hidden&&AC.state!='running')AC.resume()},true);
 // k가 없으면(회피 버튼, 스페이스바) 움직이던 방향을 따른다
 function dodge(k){if(P?.out)return true;if(S!='play'||P.dodge>0||P.cd>0||P.ds<dmin())return P.dodge>0;if(P.stun>0)return SK.shake();if(P.dl===0)return false;if(P.dl>0)P.dl--;P.dk=k??(P.vx<-55?-1:P.vx>55?1:0);P.dodge=1;P.cd=P.cdm=dcd();P.ds=0;PL.dodged();if(P.dk)P.tx=cl(P.tx+P.dk*62,22,W-22);P.gr=0;snd('roll',.8);HR.dodge();TR.on||(JB.dodge(),QT.dodge());return true}
 function ult(){if(S!='play'||P.out||P.ult<100||P.ultT>0||noU())return;P.ult=PL.val.again();P.rd=false;P.ultT=UL.TIME;UL.start();HN.ult();X.add('ult');GO.add('u');P.inv=max(P.inv,2.6);snd('ult',1);flash=.5;shake=12;hs=.12;eb.forEach(b=>ps.push({x:b.x,y:b.y,vx:0,vy:-60,l:.5,r:8,g:G.gold}));eb=[];return true}
@@ -631,7 +635,7 @@ const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['har
  boss:{haram:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['haram','날개는 빼앗는 게 아니야. 보랏빛 구슬을 노리자!']],ara:[['boss','용이 되지 못한 천 년의 한… 네 날개를 내놓아라!'],['ara','심연에 속은 거야. 몸통의 보랏빛 구슬이 약점이야!']]}};
 // 장마다 다른 것: 이름, 음악, 보스 그림, 대사. 2장과 3장은 각 파일의 info에 있다
 const CX=[,{info:{title:'1장 고대의 하늘',mid:'수문장',boss:'이무기',LINES,warn:'강한 기운이 다가온다',bgm:'bgm',bb:'bossbgm',pic:'bh',midPic:'e3'}},C2,C3,C4],CI=()=>CX[ch].info,stgs=c=>CX[c].ST||ST1,stOf=c=>c==4?stars4:c==3?stars3:c==2?stars2:stars;
-let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(scrollY||visualViewport?.offsetTop)scrollTo(0,0);if(mode!=kind())fit();NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
+let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(scrollY||visualViewport?.offsetTop)scrollTo(0,0);if(mode!=kind())fit();if(id&&S=='map'&&!want)music('home');NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
 const told=new Set;function talk(L,f){S='say';PL.tshut();sayQ=[...L[who]];hear(sayQ);after=f;flame(false);drag=null;next()}
 function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){told0();show(null);const f=after;after=null;f();return}show('dl');tell1(l);const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:WR.face(k)}.webp${b?'':FV}`;$('di').className=b?'':'h';$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2&&!tkS)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
