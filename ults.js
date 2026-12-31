@@ -140,7 +140,33 @@ const U={
    for(const e of alive()){if(mid(e)||DEF[e.k].sea)continue;const X=u.x-e.x,Y=u.y-e.y,q=hypot(X,Y);if(q>300||q<16)continue;const v=min(210*dt,q);e.x+=X/q*v;e.x0+=X/q*v;e.y+=Y/q*v}
    every(.1,'a',dt,()=>{hit((x,y,r)=>hypot(x-u.x,y-u.y)<104+r,.46,G.vio);g.shake=max(g.shake,5)});for(let i=0;i<2;i++){const b=R()*T,r=170+R()*60;g.ps.push({x:u.x+cos(b)*r,y:u.y+sin(b)*r,vx:-cos(b)*r*2-sin(b)*260,vy:-sin(b)*r*2+cos(b)*260,l:.42,r:6+R()*5,g:i?G.vio:G.white})}
    if(u.t>1.95){u.z=1;hit((x,y,r)=>hypot(x-u.x,y-u.y)<250+r,8.8,G.vio);burst(u.x,u.y,190,46,G.vio);g.fx.push({x:u.x,y:u.y,r:260,l:1,g:G.white,ring:'#d79bff'});FX.boom(1);snd('big',1,.6);g.shake=max(g.shake,20);g.flash=max(g.flash,.45)}},
-  draw(){if(!u.z)g.SC().hole(u.x,u.y,100*min(1,u.t*2.2,max(.15,(1.95-u.t)*7)),u.t)}}};
+  draw(){if(!u.z)g.SC().hole(u.x,u.y,100*min(1,u.t*2.2,max(.15,(1.95-u.t)*7)),u.t)}},
+ /* 4장: 시간 무기 */
+ sand:{n:'모래 폭풍',d:'금빛 모래가 하늘을 덮어 모든 적을 느리게 해요',
+  tick(dt,on){if(!on)return;every(.12,'a',dt,n=>{hit(()=>true,.92,G.gold,{e:e=>{e.slow=max(e.slow||0,1.6)},b:b=>{b.slow=max(b.slow||0,1)}});if(n%2)noise(.2,3800,900,.16,'bandpass',.8);g.shake=max(g.shake,5)});
+   for(let i=0;i<2;i++){const s=R()<.5?1:-1;g.ps.push({x:s>0?-20:W+20,y:R()*(H-60),vx:s*(500+R()*500),vy:-60-R()*160,l:.8,r:4+R()*6,g:R()<.12?G.white:G.gold})}},
+  draw(a){for(let i=0;i<9;i++){const y=(i*83+u.t*46)%(H+80)-40,s=i%2?1:-1,q=(u.t*(.7+i%3*.2)+i*.37)%1.4-.2,x=s>0?q*W:W-q*W;put(G.gold,x,y,150,.3*a);put(G.f1,x-s*70,y+14,110,.2*a);line('#ffe2a0',1.5,()=>{for(let k=0;k<4;k++){const Y=y-24+k*16;c.moveTo(x-s*90,Y+8);c.quadraticCurveTo(x-s*20,Y-10,x+s*70,Y+2)}})}
+   c.globalAlpha=a;const x=180,y=230,r=78,f=(u.t*.75)%1;c.translate(x,y);c.rotate(sin(u.t*3)*.12);line('#ffe9b8',3,()=>{c.moveTo(-r*.6,-r);c.lineTo(r*.6,-r);c.bezierCurveTo(r*.6,-r*.3,6,-r*.2,6,0);c.bezierCurveTo(6,r*.2,r*.6,r*.3,r*.6,r);c.lineTo(-r*.6,r);c.bezierCurveTo(-r*.6,r*.3,-6,r*.2,-6,0);c.bezierCurveTo(-6,-r*.2,-r*.6,-r*.3,-r*.6,-r)});put(G.gold,0,r*.75,70*(.4+f*.6),.8*a);put(G.gold,0,-r*.6,70*(1-f*.6),.8*a);line('#fff2c8',4,()=>{c.moveTo(0,-r*.4);c.lineTo(0,r*.8)})}},
+ sic:{n:'열두 시의 칼날',d:'칼날 열두 개가 시계처럼 펼쳐졌다가 적을 베어요',
+  go(){const P=g.P;for(let i=0;i<12;i++)u.L.push({i,a:i*T/12-PI/2,x:P.x,y:P.y,l:3,v:0,n:0,h:new Set});tone(700,1900,.5,'triangle',.12)},
+  tick(dt,on){const P=g.P;for(const l of u.L){l.l-=dt;const st=.3+l.i*.045;if(u.t<st){const r=94*min(1,u.t*5);l.x=P.x+cos(l.a+u.t*2)*r;l.y=P.y-30+sin(l.a+u.t*2)*r;l.r=l.a+u.t*2+PI/2;continue}
+    if(!l.go||l.k<=0){l.go=1;if(l.n>=6||!on){l.l=0;continue}l.n++;const m=marks(6),q=m[(l.i+l.n)%(m.length||1)],a=q?atan(q,l):R()*T;l.r=a;l.k=.3;l.h.clear();if(gate('ul',.06)){tone(1500,600,.1,'triangle',.06);noise(.09,6500,2600,.09,'highpass')}}
+    l.k-=dt;l.px=l.x;l.py=l.y;l.x+=sin(l.r)*1250*dt;l.y-=cos(l.r)*1250*dt;if(l.x<-30||l.x>W+30||l.y<-30||l.y>H)l.k=0;hit((x,y,r)=>hypot(x-l.x,y-l.y)<26+r,.36,G.cyan,{seen:l.h})}},
+  draw(a){const P=g.P;if(u.t<.9){const k=min(1,u.t*5)*min(1,(.9-u.t)*4);c.globalAlpha=k;line('#7ff5e6',2.5,()=>c.arc(P.x,P.y-30,112,0,T));line('#d8fffa',2,()=>{for(let i=0;i<12;i++){const q=i*T/12;c.moveTo(P.x+cos(q)*104,P.y-30+sin(q)*104);c.lineTo(P.x+cos(q)*120,P.y-30+sin(q)*120)}})}
+   for(const l of u.L){c.save();c.translate(l.x,l.y);c.rotate(l.r||0);c.globalAlpha=1;put(G.cyan,0,0,44,.6);const s=l.go?c.createLinearGradient(0,0,0,110):null;if(s){s.addColorStop(0,'#8ffff0cc');s.addColorStop(1,'#1fa89a00');c.fillStyle=s;c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.lineTo(0,110);c.fill()}c.fillStyle='#eafffb';c.beginPath();c.moveTo(0,-32);c.lineTo(7,2);c.lineTo(3,18);c.lineTo(-3,18);c.lineTo(-7,2);c.fill();c.restore()}}},
+ echo:{n:'메아리 군단',d:'지난 순간의 내가 여섯이 되어 함께 쏴요',
+  go(){tone(500,1500,.6,'sine',.12)},
+  tick(dt,on){const P=g.P;u.L.length||(u.L=[0,1,2,3,4,5].map(i=>({i,x:P.x,y:P.y,l:9})));for(const l of u.L){const s=l.i%2?1:-1,k=1+floor(l.i/2),X=cl(P.x+s*k*50,16,W-16),Y=P.y+k*17-6;l.x+=(X-l.x)*min(1,dt*(9-k*2));l.y+=(Y-l.y)*min(1,dt*(9-k*2));if(!on)l.l=0}
+   if(on)every(.08,'a',dt,n=>{for(const l of u.L)g.fb.push({x:l.x,y:l.y-20,vx:(l.i%2?-1:1)*(n%3)*22,vy:-900,d:bul(.112),r:9,l:1,k:'echo',g:G.ice});if(gate('ul',.08))tone(900+n%4*120,480,.07,'triangle',.06)})},
+  draw(a){for(const l of u.L){put(G.ice,l.x,l.y,96,.35*a);c.globalCompositeOperation='source-over';g.ghost(l.x,l.y,(.72-floor(l.i/2)*.14)*a);c.globalCompositeOperation='lighter';c.globalAlpha=.4*a;line('#c9d6ff',1.6,()=>c.arc(l.x,l.y,30+3*sin(u.t*8+l.i),0,T))}}},
+ rift:{n:'갈라진 하늘',d:'하늘이 세 갈래로 찢어졌다가 한꺼번에 터져요',
+  go(){const m=marks(3);for(let i=0;i<3;i++){const x=m[i]?m[i].x:80+i*100;u.L.push({l:9,x,a:(i-1)*.34+(R()-.5)*.2,y:m[i]?cl(m[i].y,90,420):220+i*50,p:Array.from({length:15},(_,k)=>(R()-.5)*(k%14?34:0))})}snd('big',.6,1.5);g.flash=max(g.flash,.3)},
+  tick(dt,on){for(const l of u.L){l.far=(x,y)=>abs((x-l.x)*cos(l.a)+(y-l.y)*sin(l.a));if(u.t>=2.05)l.l=0}
+   if(u.t<1.9)every(.1,'a',dt,()=>{u.h=new Set;hit((x,y,r)=>u.L.some(l=>l.far(x,y)<34+r),.4,G.vio,{seen:u.h});g.shake=max(g.shake,4);if(gate('ul',.2))noise(.16,1800,500,.13,'bandpass',1.4)});
+   else if(!u.z){u.z=1;hit((x,y,r)=>u.L.some(l=>l.far(x,y)<90+r),6.4,G.vio);hit(()=>true,3,G.vio);for(const l of u.L)for(let k=-3;k<4;k++){const x=l.x-sin(l.a)*k*90,y=l.y+cos(l.a)*k*90;burst(x,y,150,9,G.vio)}FX.boom(1);snd('big',1,.7);g.shake=max(g.shake,20);g.flash=max(g.flash,.5)}},
+  draw(a){for(const l of u.L){c.save();c.translate(l.x,l.y);c.rotate(l.a);const w=(u.t<1.7?3+5*min(1,u.t*3)+1.2*sin(u.t*26):3+(u.t-1.7)*90),z=k=>1.15-abs(k-7)/8+.3*sin(k*5+l.x),L=q=>{for(let k=0;k<15;k++)c.lineTo(l.p[k]-q*z(k),(k-7)*62);for(let k=14;k>=0;k--)c.lineTo(l.p[k]+q*z(k),(k-7)*62)};for(const[q,k,o]of[[w*3.2,'#6a2bd0',.35],[w*1.8,'#b06bff',.6],[w,'#f6e8ff',1]]){c.globalAlpha=o;c.fillStyle=k;c.beginPath();L(q);c.fill()}
+    if(u.t<1.9){c.globalCompositeOperation='source-over';c.globalAlpha=.85;c.fillStyle='#0b0520';c.beginPath();L(w*.7);c.fill()}c.restore()}}}};
+const atan=(q,l)=>Math.atan2(q.x-l.x,l.y-q.y);
 
 for(const f of['Black Han Sans','Song Myung'])document.fonts?.load(`20px "${f}"`,Object.values(U).map(q=>q.n+q.d).join('')+'필살기').catch(()=>{});   // 글자가 늦게 바뀌지 않게 미리 받는다
 

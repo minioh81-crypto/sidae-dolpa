@@ -25,8 +25,16 @@ const STORY=[,
  6:[['ure','태양이 재채기한다! 다들 위아래로 피해!'],['haram','이럴 때는 네 말이 제일 알아듣기 쉬워!']],
  7:[['ara','중력이 우리를 안쪽으로 당겨. 붙잡으려는 것 같아.'],['seorin','외로운 쪽이 더 세게 당기는 법이지.']],
  8:[['haram','이 함대, 전부 우리보다 먼저 온 배들이야.'],['ara','아무도 부서지지 않았어. 그냥 잠들어 있어.']],
- 9:[['seorin','아무것도 안 보여. 그런데 저쪽은 우리를 보고 있어.'],['haram','목소리가 내 이름을 불렀어. 우리를 아는 누군가야.']]}];
+ 9:[['seorin','아무것도 안 보여. 그런데 저쪽은 우리를 보고 있어.'],['haram','목소리가 내 이름을 불렀어. 우리를 아는 누군가야.']]},
+{2:[['seorin','모래가 위로 떨어져. 여기선 아래가 어디인지 믿지 마.'],['ure','그럼 나는 지금 거꾸로 멋있는 거네?']],
+ 3:[['ara','방금 지나온 구름이야. 시간이 잠깐 되감겼어.'],['haram','어쩐지 똑같은 하품을 두 번 했어!']],
+ 4:[['haram','하늘에 톱니바퀴가 굴러다녀. 부딪히면 크게 다치겠는데.'],['seorin','쏘면 부서져. 이도 다 빠진 고물이야.']],
+ 5:[['ara','용과 전투기와 우주선이 한 몸이 됐어. 세 시대가 엉켜 버린 괴물이야.'],['ure','취향 한번 복잡하네. 하나만 고르지!']],
+ 6:[['seorin','안개 속에 우리랑 똑같은 그림자가 있어.'],['haram','어제의 우리야. 손 흔들면 인사해 줄까?']],
+ 7:[['ure','거울이 하늘을 반으로 접었어. 내가 둘이라니, 최고의 무대야!'],['ara','총알도 둘이야. 빛나는 선이 보이면 비켜.']],
+ 8:[['haram','종소리가 울릴 때마다 가슴이 덜컹해.'],['ara','고리에 끊어진 틈이 있어. 그 틈으로만 지나가.']],
+ 9:[['seorin','바늘이 멈추면 하늘도 멈춰. 그때 자리를 잡아.'],['ara','크로노스가 가까워. 미르를 울린 목소리의 주인이야.']]}];
 
 // 대화 목소리가 있는 줄의 번호. tools/make_talk.cjs가 적는다. 번호는 말하는 이와 글로 만든다
 const vid=([k,s])=>{let h=5381;for(const c of k+'|'+s)h=(h*33^c.codePointAt(0))>>>0;return 't_'+h.toString(36)};
-const VOX=new Set('t_rcodo t_r59let t_16bvw39 t_1h2cxwg t_kkt8d6 t_xcszf4 t_1c9ktjv t_h8gt7o t_10puvmv t_55pkvu t_981pll t_1hj5vt1 t_qq112b t_1trdn7x t_1x3m5u8 t_z67hwi t_qgo8v4 t_u8lnkh t_anhs5c t_m85w9r t_1sqbqf t_wmki0g t_8hz6eu t_1l4wp62 t_p20pl9 t_mksgh t_4ui24x t_is5g1s t_gh19l5 t_1c1qco3 t_n3qm3g t_16srnq9 t_16f3ner t_6yhxxs t_1oc3dut t_1fdu1fs t_7jetws t_crukoe t_j6o47h t_pdspot t_1xulbem t_14ee09u t_14rmp4w t_11gvpbh t_1mfg1y0 t_n7m4e t_1yuag9u t_rwqhze t_6w4qih t_kiou3k t_1t7r9dx t_p1z0e2 t_19ucn9i t_1wogimi t_1l2suik t_152z79w t_1bfrxvb t_1bdzta1 t_8gscoq t_1ojpzp2 t_1o7jnzr t_1xg1c58 t_fzwugt t_16fna91 t_1rpo2ih t_12gyon7 t_t6u9tk t_xekadi t_yoisq8 t_pu7si0 t_l5eriz t_4lubc2 t_16wly32 t_14s43os t_3jmuit t_12ahsv2 t_3qvd0w t_1kqcj5g t_bm9yvz t_1l6q3sz t_bdxep5 t_r8ya71 t_1avawc1 t_1dzscmk t_1wn6p8x t_44wmsv t_1gtdbel t_161sc2s t_1h7lkh3 t_1mau9u2 t_ed8g88 t_16a0mw7'.split(' ').filter(Boolean));
+const VOX=new Set('t_rcodo t_r59let t_16bvw39 t_1h2cxwg t_kkt8d6 t_xcszf4 t_1c9ktjv t_h8gt7o t_10puvmv t_55pkvu t_981pll t_1hj5vt1 t_qq112b t_1trdn7x t_1x3m5u8 t_z67hwi t_qgo8v4 t_u8lnkh t_anhs5c t_m85w9r t_1sqbqf t_wmki0g t_8hz6eu t_1l4wp62 t_p20pl9 t_mksgh t_4ui24x t_is5g1s t_gh19l5 t_1c1qco3 t_n3qm3g t_16srnq9 t_16f3ner t_6yhxxs t_1oc3dut t_1fdu1fs t_7jetws t_crukoe t_j6o47h t_pdspot t_1xulbem t_14ee09u t_14rmp4w t_11gvpbh t_1mfg1y0 t_n7m4e t_1yuag9u t_rwqhze t_6w4qih t_kiou3k t_1t7r9dx t_p1z0e2 t_19ucn9i t_1wogimi t_1l2suik t_152z79w t_1bfrxvb t_1bdzta1 t_8gscoq t_1ojpzp2 t_1o7jnzr t_1xg1c58 t_fzwugt t_16fna91 t_1rpo2ih t_12gyon7 t_t6u9tk t_xekadi t_yoisq8 t_pu7si0 t_l5eriz t_4lubc2 t_16wly32 t_14s43os t_3jmuit t_12ahsv2 t_3qvd0w t_1kqcj5g t_bm9yvz t_1l6q3sz t_bdxep5 t_r8ya71 t_1avawc1 t_1dzscmk t_1wn6p8x t_44wmsv t_1gtdbel t_161sc2s t_1h7lkh3 t_1mau9u2 t_ed8g88 t_16a0mw7 t_1scrdif t_xq7rki t_1thtm6z t_1ujq1sn t_16xpuld t_48z4d6 t_12rw3x2 t_1r4fnf7 t_1nhbvc6 t_37079v t_a37c45 t_1mb2rx5 t_196g2j3 t_1euf3h9 t_15nwzq7 t_1s98wkz t_11yu1xx t_cdbgg1 t_zc801k t_1sjdc6h t_sfohzc t_85uds2 t_1gyj08f t_1y0oq0b t_o6g5fq t_rg2sho t_cvupfw t_hk5f4g t_10vp3un t_k1v8za t_l2j66p t_1do8qsv t_g0brdq t_1k74fvo t_1570x1t'.split(' ').filter(Boolean));

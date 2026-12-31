@@ -10,7 +10,7 @@ function perch(e){const w=PERCH[e.k];if(!w||g.ch!=1||!pr.naturalWidth)return;con
  for(let i=0;i<7;i++){const a=i*T/7+t*.05;put(G.fog,e.x+cos(a)*w*.36,y+w*.05+sin(a)*w*.36,w*.24,.3)}
  c.globalAlpha=1;c.save();c.translate(e.x,y);if((e.pf??=e.x)>180)c.scale(-1,1);c.rotate(.2*sin(e.pf));c.drawImage(pr,-w/2,-w/2,w,w);c.restore();
  for(let i=0;i<9;i++){const a=i*T/9-t*.07+.4;put(G.fog,e.x+cos(a)*w*.47,y+sin(a)*w*.47,w*.17,.24)}c.globalAlpha=1}
-const EL={b1:'mist',b2:'mist',b3:'water',b4:'plasma',lion:'mist',b6:'flame',b7:'mist',b8:'bolt',b9:'mist',imugi:'mist',c1:'plasma',c2:'flame',c3:'water',c4:'flame',wship:'flame',c6:'flame',c7:'bolt',c8:'mist',c9:'plasma',fort:'flame',d2:'plasma',d3:'flame',d6:'flame',d7:'plasma',
+const EL={t1:'mist',t2:'mist',t3:'water',t4:'plasma',gmon:'flame',t6:'mist',t7:'plasma',t8:'flame',t9:'mist',chro:'plasma',b1:'mist',b2:'mist',b3:'water',b4:'plasma',lion:'mist',b6:'flame',b7:'mist',b8:'bolt',b9:'mist',imugi:'mist',c1:'plasma',c2:'flame',c3:'water',c4:'flame',wship:'flame',c6:'flame',c7:'bolt',c8:'mist',c9:'plasma',fort:'flame',d2:'plasma',d3:'flame',d6:'flame',d7:'plasma',
  m1_1:'mist',m1_2:'flame',m1_3:'water',m1_4:'flame',m1_5:'plasma',m1_6:'flame',m1_7:'mist',m1_8:'bolt',m1_9:'mist',m1_10:'mist',m2_1:'plasma',m2_3:'flame',m2_4:'flame',m2_5:'flame',m2_6:'flame',m2_7:'bolt',m2_8:'flame',m2_9:'plasma',m2_10:'plasma',m3_2:'flame',m3_3:'flame',m3_5:'flame',m3_6:'flame',m3_9:'mist'};
 const CO={flame:'#ff7a1e',bolt:'#ffe25a',water:'#3fb4ff',mist:'#b070ff',ice:'#7fd0ff',plasma:'#ff6a90'},EC={ice:'#7fd0ff',fear:'#b060ff',slow:'#70d870',rev:'#ff70d0',blind:'#ffe890'};
 const rgb=k=>[1,3,5].map(i=>parseInt(k.substr(i,2),16)),mk=(w,h,f)=>{const o=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'),o);return o};
@@ -29,6 +29,7 @@ const nine=(c,o,x,y,w,h)=>{const s=min(32,w/2,h/2),X=[0,32,64,96],D=[0,s,w-s,w],
 // 네모 안의 무늬: 1장 비늘 룬, 2장 빗금, 3장 격자
 const weave=(ch,k)=>keep('w'+ch+k,()=>mk(48,48,c=>{c.strokeStyle=c.fillStyle=k;if(ch==2){c.lineWidth=5;c.globalAlpha=.5;for(let i=-48;i<96;i+=16){c.beginPath();c.moveTo(i,50);c.lineTo(i+52,-2);c.stroke()}}
  else if(ch==3){c.lineWidth=1;c.globalAlpha=.75;for(let i=0;i<48;i+=12){c.beginPath();c.moveTo(i+.5,0);c.lineTo(i+.5,48);c.moveTo(0,i+.5);c.lineTo(48,i+.5);c.stroke()}c.globalAlpha=1;for(let i=0;i<48;i+=12)for(let j=0;j<48;j+=12)c.fillRect(i-.5,j-.5,2,2)}
+ else if(ch==4){c.lineWidth=1.3;c.globalAlpha=.75;for(const[x,y]of[[12,12],[36,36]]){c.beginPath();c.arc(x,y,9,0,T);c.stroke();c.beginPath();c.moveTo(x,y);c.lineTo(x,y-7);c.moveTo(x,y);c.lineTo(x+4.5,y+2);c.stroke()}}   // 4장 시계
  else{c.lineWidth=1.3;c.globalAlpha=.7;for(const[x,y]of[[12,12],[36,36]]){c.beginPath();c.moveTo(x,y-9);c.lineTo(x+7,y);c.lineTo(x,y+9);c.lineTo(x-7,y);c.closePath();c.moveTo(x,y-4);c.lineTo(x,y+4);c.stroke()}}}));
 const tile=(c,o,x,y,w,h,sz,ox,oy)=>{const mod=(a,b)=>(a%b+b)%b;for(let a=x-mod(x-ox,sz);a<x+w;a+=sz)for(let b=y-mod(y-oy,sz);b<y+h;b+=sz){const l=max(a,x),t=max(b,y),r=min(a+sz,x+w),d=min(b+sz,y+h),q=o.width/sz;if(r-l>.3&&d-t>.3)c.drawImage(o,(l-a)*q,(t-b)*q,(r-l)*q,(d-t)*q,l,t,r-l,d-t)}};
 const chev=(c,x,y,s,k)=>{c.strokeStyle=k;c.lineWidth=max(2.4,s*.2);c.lineJoin='miter';c.beginPath();c.moveTo(x-s,y-s*.42);c.lineTo(x,y+s*.42);c.lineTo(x+s,y-s*.42);c.stroke()};
@@ -38,6 +39,7 @@ function warnQ(c,x,y,w,h,u,k='#ff3040',lane=0){const l=max(x,-34),t=max(y,-94-g.
 const mark=(ch,k)=>keep('m'+ch+k,()=>mk(256,256,c=>{c.translate(128,128);const R=(r,a=0,b=T)=>{c.beginPath();c.arc(0,0,r,a,b);c.stroke()};const q=c.createRadialGradient(0,0,20,0,0,118);q.addColorStop(0,k+'30');q.addColorStop(.7,k+'44');q.addColorStop(1,k+'a8');c.fillStyle=q;c.beginPath();c.arc(0,0,118,0,T);c.fill();c.strokeStyle=k;c.shadowColor=k;c.shadowBlur=9;c.lineWidth=4.5;R(118);
  if(ch==2){c.strokeStyle='#ffd8d0';c.lineWidth=7;for(let i=0;i<4;i++)R(104,i*PI/2+.42,i*PI/2+1.15);c.lineWidth=3.5;for(let i=0;i<4;i++){c.rotate(PI/2);c.beginPath();c.moveTo(112,0);c.lineTo(58,0);for(const a of[72,86,100]){c.moveTo(a,-7);c.lineTo(a,7)}c.stroke()}c.lineWidth=3;R(26)}
  else if(ch==3){c.lineWidth=9;c.globalAlpha=.8;for(let i=0;i<12;i++)R(103,i*T/12+.06,(i+1)*T/12-.1);c.globalAlpha=1;c.strokeStyle='#ffd8e0';c.lineWidth=3;for(const r of[84,48]){c.beginPath();for(let i=0;i<7;i++)c[i?'lineTo':'moveTo'](cos(i*T/6)*r,sin(i*T/6)*r);c.stroke()}for(let i=0;i<6;i++){const a=i*T/6;c.beginPath();c.moveTo(cos(a)*48,sin(a)*48);c.lineTo(cos(a)*84,sin(a)*84);c.stroke()}}
+ else if(ch==4){c.lineWidth=2.6;R(92);c.strokeStyle='#ffe0d0';for(let i=0;i<12;i++){c.save();c.rotate(i*T/12);c.lineWidth=i%3?3:7;c.beginPath();c.moveTo(i%3?100:96,0);c.lineTo(112,0);c.stroke();c.restore()}c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(0,-62);c.moveTo(0,0);c.lineTo(38,22);c.stroke();R(10)}
  else{c.lineWidth=2.6;R(94);c.strokeStyle='#ffd8c8';c.lineWidth=3;for(let i=0;i<16;i++){c.save();c.rotate(i*T/16);c.translate(106,0);c.rotate(PI/2);c.beginPath();const z=i%4;c.moveTo(0,-7);c.lineTo(0,7);if(z==0){c.moveTo(-6,-3);c.lineTo(0,2);c.lineTo(6,-3)}if(z==1){c.moveTo(0,-7);c.lineTo(6,-1);c.lineTo(0,3)}if(z==2){c.moveTo(-5,-5);c.lineTo(5,5)}if(z==3){c.moveTo(-5,4);c.lineTo(0,-1);c.lineTo(5,4)}c.stroke();c.restore()}c.lineWidth=2.8;for(const o of[0,PI/3]){c.beginPath();for(let i=0;i<4;i++)c[i?'lineTo':'moveTo'](cos(o+i*T/3)*92,sin(o+i*T/3)*92);c.stroke()}R(42)}}));
 function warnC(c,x,y,r,u,k='#ff3040'){const o=mark(g.ch,k),z=r*128/118;c.save();c.translate(x,y);c.globalAlpha=.6+.4*u;c.save();c.rotate(g.ch==2?0:g.t*(g.ch==3?1.3:.7));c.drawImage(o,-z,-z,z*2,z*2);c.restore();const q=r*(1.55-.55*min(1,u));c.globalAlpha=.25+.7*u;c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.arc(0,0,q,0,T);c.stroke();c.restore()}
 
@@ -56,7 +58,7 @@ function hotO(c,x,y,r,a0,a1,e,k,f){if(!ok()){c.globalAlpha=f;c.strokeStyle=k;c.l
  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5*f;c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.arc(x,y,r,a0,a1);c.stroke();c.restore()}
 
 /* ========== 보스 기술의 위험한 자리 (patterns.js의 hz) ========== */
-const el=h=>h.ef=='ice'?'ice':EL[h.id]||(g.ch==3?'plasma':g.ch==2?'flame':'mist');
+const el=h=>h.ef=='ice'?'ice':EL[h.id]||(g.ch>2?'plasma':g.ch==2?'flame':'mist');
 function zone(c,h){const u=min(1,h.t/h.T),on=h.t>=h.T,e=el(h),wk=h.ef?EC[h.ef]:'#ff3040',k=h.ef?EC[h.ef]:h.col||CO[e],f=on?min(1,(h.T+h.hold-h.t)*8):1,age=h.t-h.T,sp=h.id=='b3'||h.id=='m1_6'?-1:1;c.save();
  if(h.k=='q'){const x=h.x-h.w/2,y=h.y-h.h/2;
   if(!on||h.wo){if(h.id=='m3_10')warnQ(c,x,y,h.w,h.h,u,wk,-1);else warnQ(c,x,y,h.w,h.h,u,wk,min(h.w,h.h)<=84&&!h.vx&&!h.vy?1:0)}

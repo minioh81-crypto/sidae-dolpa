@@ -16,11 +16,11 @@ const REDRAW=(()=>{const go=(a,b)=>{const B=[...b.childNodes];while(a.childNodes
  if(n.classList.contains('hot')&&o.classList.contains('hot')){o.classList.remove('hot');void o.offsetWidth}
  for(const{name}of[...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name);for(const{name,value}of n.attributes)if(o.getAttribute(name)!==value)o.setAttribute(name,value);go(o,n)})};return(e,h)=>{const t=document.createElement('template');t.innerHTML=h;go(e,t.content)}})();
 const SKIN=c=>{
-const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'gold','steel','ceramic'],FN={gold:'"Song Myung",',steel:'"Song Myung",',ceramic:'"Song Myung",'},C={gold:['#f0d59c','#ffb45a','#d9b878'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
+const {sin,cos,PI,max}=Math,T=PI*2,of=[0,'gold','steel','ceramic','ceramic'],FN={gold:'"Song Myung",',steel:'"Song Myung",',ceramic:'"Song Myung",'},C={gold:['#f0d59c','#ffb45a','#d9b878'],steel:['#ffcf5e','#ffb53a','#c4d0d4'],ceramic:['#a8f4ff','#35c8e0','#d6e4ec']};
 const IM={},NAMES=['go','go2','sub','sub2','tab','tabon','row','board','card','cardon','emb','n','nsel','nlock','b','bsel','block','act','acton','hud','hud2'];
-for(const k of of.slice(1))IM[k]=Object.fromEntries(NAMES.map(n=>[n,new Image]));
-// 장(1~3)의 버튼 그림을 받는다. 이미 받은 장은 건너뛴다
-const had=new Set,get=l=>[...l].filter(c=>!had.has(c)&&had.add(c)).flatMap(c=>NAMES.map(n=>new Promise(r=>{const k=of[c],i=IM[k][n];i.onload=i.onerror=()=>r();i.src=`skin/${k}/${n}.webp${k=='gold'?'':'?v=3'}`})));
+for(const k of of.slice(1,4))IM[k]=Object.fromEntries(NAMES.map(n=>[n,new Image]));
+// 장의 버튼 그림을 받는다(4장은 3장 것을 같이 쓴다). 이미 받은 장은 건너뛴다
+const had=new Set,get=l=>[...l].map(c=>c>3?3:+c).filter(c=>!had.has(c)&&had.add(c)).flatMap(c=>NAMES.map(n=>new Promise(r=>{const k=of[c],i=IM[k][n];i.onload=i.onerror=()=>r();i.src=`skin/${k}/${n}.webp${k=='gold'?'':'?v=3'}`})));
 let cur='gold';const wear=ch=>{cur=of[ch]||'gold';document.body.dataset.skin=cur};
 const plate=(n,x,y,w,h)=>{const i=IM[cur][n];if(i.naturalWidth)c.drawImage(i,x-5,y-5,w+10,h+10)}; // 그림 둘레 5칸은 그림자 자리
 const ICO={roll:x=>{x.beginPath();x.arc(0,0,8.2,-2.5,1.9);x.stroke();x.beginPath();x.moveTo(-11.5,-6.5);x.lineTo(-2.2,-9.2);x.lineTo(-5,0);x.fill();x.beginPath();x.arc(0,0,2.6,0,T);x.fill()},burst:x=>{x.beginPath();for(let i=0;i<16;i++){const a=i*PI/8-PI/2,r=i%2?4.6:i%4?8.5:12.5;x.lineTo(cos(a)*r,sin(a)*r)}x.fill()}};

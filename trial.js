@@ -2,7 +2,7 @@
 // game.js가 TRIAL(g)로 불러 쓴다. 층의 규칙은 FLOOR, 규칙의 뜻은 RULE, 세기는 abs, 상은 prize만 고치면 된다. 기록은 저장 칸 xt에 들어간다.
 //  make(k,f,day) 한 판을 정함(k 't' 탑, 'r' 균열), enter(s) 하늘의 날씨와 보스를 바꿈, begin(first) 시작할 때의 모습, step(dt) 매 프레임, more() 보스가 더 있는지, has(q) 지금 그 규칙인지
 const TRIAL=g=>{
-const{min,max,floor,round,random:R}=Math,num=n=>floor(n).toLocaleString('en-US'),TOP=60,ERA=['','고대','1945년','우주'];
+const{min,max,floor,round,random:R}=Math,num=n=>floor(n).toLocaleString('en-US'),TOP=60,ERA=['','고대','1945년','우주','시간의 끝'];
 let D={t:0,r:{d:'',s:0,w:0,n:0,b:0},tell:0},m=null;
 
 /* ========== 규칙 ========== [짧은 이름, 설명, 난이도에서 빼 주는 층수(규칙이 어려울수록 적과 보스는 조금 약하게), 셋이 겹칠 때 쓰는 더 짧은 이름] */
@@ -29,7 +29,7 @@ const text=q=>[`금화 ${num(q.g)}`,q.t&&`뽑기권 ${q.t}장`,q.e&&`알 조각 
 /* ========== 오늘의 균열 ========== 날짜로 정해진다. 하루에 몇 번이든 날 수 있고, 처음 이긴 때만 상이 있다. 세기는 지금까지 모은 별에 맞춘다 */
 const rng=s=>{let h=9;for(const ch of s)h=(Math.imul(h,16777619)^ch.charCodeAt(0))>>>0;return n=>{h=(Math.imul(h^h>>>15,2246822519)+0x9e3779b9)>>>0;return((h^h>>>13)>>>0)%n}};
 const HARD=['d4','many','noult','fast','rage','iron','nofood','wp'];
-function rift(day=g.day()){const r=rng(day+'균열'),c=[1,2,3],s=[];while(c.length)s.push({ch:c.splice(r(c.length),1)[0]});const a=HARD[r(HARD.length)],bs=Object.keys(BOON).filter(k=>!(k=='ult'&&a=='noult')),b=bs[r(bs.length)];
+function rift(day=g.day()){const r=rng(day+'균열'),c=[1,2,3,...g.open4()?[4]:[]],s=[];while(s.length<3)s.push({ch:c.splice(r(c.length),1)[0]});const a=HARD[r(HARD.length)],bs=Object.keys(BOON).filter(k=>!(k=='ult'&&a=='noult')),b=bs[r(bs.length)];
  s.forEach((q,i)=>{q.N=i<2?2+r(7):r(3)?10:9;q.w=['',...WX][r(4)];q.d2=i==2&&q.N<10?1+r(8):0});return{day,s,a,b}}
 const level=()=>4+min(270,g.stars())*.1,RP={g:200,t:1,e:5},SEVEN=7;
 const best=()=>D.r.d==g.day()?D.r:{s:0,w:0};

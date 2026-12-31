@@ -6,7 +6,7 @@ const FINAL=g=>{
 const $=i=>document.getElementById(i),{sin,cos,PI,min,max,random:R}=Math,T=PI*2,{G,I,FX}=g,C=640,D=420,num=n=>n.toLocaleString('en-US'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const{FIRST,RT}=FINAL;
 // 장마다 상자의 보석: 상자 바닥에서의 높이(그림 너비의 몇 배), 빛깔, 내려앉는 소리의 높낮이
-const GEM=[,{y:.24,k:'#ff4a3a',s:.62},{y:.31,k:'#ffc860',s:.5},{y:.31,k:'#a06aff',s:.75}];
+const GEM=[,{y:.24,k:'#ff4a3a',s:.62},{y:.31,k:'#ffc860',s:.5},{y:.31,k:'#a06aff',s:.75},{y:.31,k:'#5ff0dc',s:.42}];
 // 보상을 정하고 바로 넣어 준다. 상자를 열기 전에 게임을 꺼도 잃지 않는다. want는 시험용
 function make(ch,df,want){const f=g.flags,id=ch+'-'+df,first=want?want=='first':!f[id],q=first?FIRST:(R0=>RT.find(q=>(R0-=q.p)<0)||RT[0])(R()*100),w=!first&&want?RT.find(q=>q.k==want):q,o=[];if(first)f[id]=1;
  if(w.gold){const n=Math.round(w.gold*g.df(df).g);g.gold(n);o.push({t:'gold',n:'금화',v:num(n)+'개',c:'#ffd76a'})}

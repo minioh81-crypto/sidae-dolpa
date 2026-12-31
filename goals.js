@@ -5,7 +5,8 @@ const GOALS=g=>{
 const GL=[0,
  [0,['kill',90],['save'],['graze',30],['hit',2],['combo',25],['noult'],['save'],['ult',4],['kill',95],['one']],
  [0,['graze',40],['noult'],['save'],['combo',28],['hit',2],['kill',95],['ult',4],['save'],['graze',50],['one']],
- [0,['combo',35],['save'],['hit',1],['graze',60],['noult'],['kill',95],['ult',6],['save'],['hit',1],['one']]],PAY=[0,60,80,100],ALL=500;
+ [0,['combo',35],['save'],['hit',1],['graze',60],['noult'],['kill',95],['ult',6],['save'],['hit',1],['one']],
+ [0,['graze',40],['kill',95],['noult'],['save'],['hit',2],['combo',30],['ult',5],['graze',60],['save'],['one']]],PAY=[0,60,80,100,120],ALL=500;
 const KIND={save:[()=>'동료 모두 구하기',P=>[P.sv,g.total()]],
  noult:[()=>'필살기 없이 깨기',P=>P.go.u?0:1],
  kill:[n=>`적 ${n}% 이상 격파`,(P,n)=>[Math.floor(Math.min(1,P.kill/g.tot())*100),n,'%']],

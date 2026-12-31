@@ -72,5 +72,6 @@ const K={
  m3_8:{n:'함께 걷는 격자',h:'격자가 옆으로 걸어요. 칸 안에서 같이 움직이세요',d:5.4,f(s){const l=[],m=side();s.ev(0,.56,s.h?8:6,k=>{for(let i=-1;i<6;i++)l.push(s.p(i*82+(k%2)*41,-10,D,128,{r:7,c:k%2,dl:.01}))});s.run=(dt,u)=>{const v=m*(s.h?88:72)*(floor(u/1.05)%2?1:-1);for(const b of l)if(!(b.dl>0))b.vx=v}}},
  m3_9:{n:'거꾸로 흐르는 비',h:'내려온 비가 다시 올라가요. 멈추는 높이를 피하세요',d:5,f(s){s.ev(0,.085,s.h?44:36,i=>{const x=((i*139)%352)+4;s.p(x,-8,D,300+((i*53)%100),{gy:-150,c:i%2})})}},
  m3_10:{n:'먹물 웅덩이',h:'먹물에 닿으면 앞이 안 보여요. 밝은 곳으로 다니세요',d:5.2,f(s){const o=mix(9);s.ev(0,.2,s.h?7:5,i=>{const k=o[i];C(62+(k%3)*118,290+floor(k/3)*118,46,{ef:'blind',T:.95,hold:3.3})});s.ev(1.2,.6,6,i=>{for(let j=-1;j<2;j++)s.p(s.b.x,s.b.y+30,s.am()+j*(i%2?.13:.3),160,{c:j?1:0})})}}};
+Object.assign(K,BOSS4.K(g,{add,V,L,C,B,O,hub}));
 for(const k in K)K[k].z=1;
 return K};
