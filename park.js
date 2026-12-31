@@ -1,6 +1,6 @@
 // 격납고에 세워 둔 전투기: 착륙 바퀴와 입체 프로펠러를 더하고, 위에서 본 그림에 납작하게 그려진 프로펠러와 엔진 불꽃을 지운 모형을 만든다. 그림 파일 없이 코드로만 만든다.
 // 더할 때: 바퀴 자리는 GEAR, 프로펠러가 있으면 PROP에 '기체+그림 번호'로 한 줄. 우주선은 바퀴 없이 떠 있다(scene.js의 craft)
-const PARK=g=>{const C3=g.C3,{sin,cos,PI,max,min,atan2}=Math;
+const PROPS={},PARK=g=>{const C3=g.C3,{sin,cos,PI,max,min,atan2}=Math;
 // [꼬리바퀴면 1 앞바퀴면 0, 큰 바퀴의 가로(가운데에서, 그림 너비가 1), 세로, 작은 바퀴의 세로, 다리 길이]
 const GEAR={tmig1:[1,.13,.38,.9,.38],tmig2:[1,.13,.42,.88,.38],tmig3:[1,.205,.38,.88,.36],tmig4:[0,.1,.68,.34,.3],hawk1:[1,.13,.37,.86,.36],hawk3:[1,.13,.37,.86,.36],hawk5:[1,.13,.42,.86,.36],
  tri1:[0,.16,.62,.24,.42],tri2:[0,.12,.64,.36,.3],tri3:[0,.12,.68,.36,.3],tri4:[0,.1,.68,.36,.3],tri5:[0,.12,.66,.34,.3],
@@ -14,6 +14,7 @@ const F='#d9a94a',B='#c9b06a',V='#8a6ad0',PROP={tmig1:[F,3,[0,.034,.2,.032,0,.05
  blaz1:[F,3,[0,.175,.19,.05,.128,.205,.07]],blaz2:[F,3,[0,.165,.18,.05,.12,.19,.06]],blaz3:[F,3,[0,.13,.15,.07,.1,.15,.03],[.21,.175,.13,.04,.148,.197,.09]],
  valk1:[F,3,[0,.105,.18,.042,0,.13]],valk2:[F,3,[0,.095,.17,.042,0,.12]],valk3:[F,3,[0,.09,.15,.042,0,.115],[.21,.185,.14,.037,.13,.205]],
  ecli1:[V,3,[0,.082,.22,.034,0,.1]],ecli2:[V,3,[0,.066,.19,.034,0,.085]],ecli3:[V,3,[0,.067,.2,.034,0,.085]],ecli4:[V,3,[0,.095,.17,.036,.035,.112,0,[.12,.165]]],ecli5:[V,3,[0,.067,.18,.034,0,.085]]};
+Object.assign(PROPS,PROP);
 const both=u=>u?[-u,u]:[0];
 // 그림에서 프로펠러와 엔진 불꽃(cold)을 지운다. 원뿔은 남긴다
 function wipe(im,id,cold){const w=im.naturalWidth,h=im.naturalHeight,o=document.createElement('canvas'),q=o.getContext('2d');o.width=o.naturalWidth=w;o.height=o.naturalHeight=h;q.drawImage(im,0,0,w,h);q.globalCompositeOperation='destination-out';
@@ -37,6 +38,6 @@ let now=null;const SP=5;
 const free=n=>{if(!n)return;C3.dropPart(n.legs);n.pr.forEach(C3.dropPart);for(const m of n.own)C3.dropJet(m)};
 /* m 바탕 모형, id 기체+그림 번호. run 엔진이 도는 중, down 바퀴가 나와 있음, t 시각(초). 돌려주는 것: m 그릴 모형, add 함께 그릴 바퀴와 프로펠러, set 세우는 자세 */
 return(m,id,{run,down,t})=>{const G=GEAR[id],P=PROP[id];if(!G)return null;if(now?.m!=m||now.id!=id){free(now);now={m,id,own:[],pr:[]};
-  const mk=c=>{const n=C3.make(wipe(m.top.t.im,id,c),wipe(m.bot.t.im,id,c),m.o);now.own.push(n);return n},fire=g.fire(id).length;now.hot=P?mk(0):m;now.cold=fire?mk(1):now.hot;
+  const mk=c=>{const n=C3.make(wipe(m.top.t.im,id,c),wipe(m.bot.t.im,id,c),{...m.o,burn:c?null:{fire:m.o.burn?.fire}});now.own.push(n);return n},fire=g.fire(id).length;now.hot=P?mk(0):m;now.cold=fire?mk(1):now.hot;
   now.legs=C3.part(now.cold,q=>{now.set=legs(q,G)});if(P)for(let i=0;i<SP;i++)now.pr.push(C3.part(now.cold,q=>blades(q,P,i/SP,now.set)));const k=m.top.k;now.set.len=k.Y(0)-k.Y(k.ny)}
  const M=run?now.hot:now.cold;for(const p of[now.legs,...now.pr])p.t=M.top.t;return{m:M,set:now.set,add:[...(down?[now.legs]:[]),...(P?[now.pr[run?Math.floor(t*37)%SP:0]]:[])]}}};

@@ -20,10 +20,13 @@ gl.bufferData=(t,d,u)=>{const o=held[t];o.d=d;o.u=u;G.bufferData(t,d,u)};
 gl.bindTexture=(t,o)=>{const n=live(o,'createTexture');G.bindTexture(t,o.o);if(n&&o.im)paint(o)};
 gl.deleteBuffer=o=>{if(o?.gen==GEN)G.deleteBuffer(o.o);if(o)o.o=o.d=o.gen=null};
 gl.deleteTexture=o=>{if(o?.gen==GEN)G.deleteTexture(o.o);if(o)o.o=o.im=o.gen=null};
-// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림, 5 탄 사람, 5.3 탄 사람의 갑옷, 6 고삐. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸)
-const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;uniform vec4 rot;uniform vec4 w;uniform vec4 fd;uniform vec4 nk;uniform vec4 tl;uniform vec4 bd;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;varying vec3 tx;varying vec3 ty;
+// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림, 5 탄 사람, 5.3 탄 사람의 갑옷, 6 고삐, 7 엔진 불꽃. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸)
+const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;uniform vec4 rot;uniform vec4 w;uniform vec4 fd;uniform vec4 nk;uniform vec4 tl;uniform vec4 bd;uniform vec4 jt;uniform float zm;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;varying vec3 tx;varying vec3 ty;
 vec3 turn(vec3 v){float a=rot.x,c=cos(a),k=sin(a);v=vec3(v.x*c+v.z*k,v.y,v.z*c-v.x*k);a=rot.w;c=cos(a);k=sin(a);v=vec3(v.x,v.y*c-v.z*k,v.z*c+v.y*k);a=rot.z;c=cos(a);k=sin(a);v=vec3(v.x*c-v.y*k,v.y*c+v.x*k,v.z);a=rot.y;c=cos(a);k=sin(a);return vec3(v.x,v.y*c-v.z*k,v.z*c+v.y*k);}
-void main(){tx=turn(vec3(1.,0.,0.));ty=turn(vec3(0.,1.,0.));vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
+void main(){tx=turn(vec3(1.,0.,0.));ty=turn(vec3(0.,1.,0.));vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);
+ // 엔진 불꽃: g는 [가장 길게 뻗을 배율, 길이, 엔진마다 다른 박자]. 뿌리는 그대로 두고 끝으로 갈수록 뻗고 휜다
+ if(k.a>6.5){float e=min(g.x+(zm-1.)*1.66/g.y,jt.z*(1.+.1*sin(jt.x*2.+g.z)+.07*sin(jt.y+g.z*2.)));q.y-=h.y*g.y*e;q.x+=h.y*h.y*g.y*(jt.w+.05*sin(jt.x-h.y*3.+g.z));n=vec3(0.,0.,1.);}
+ if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
  // 살아 있는 용의 움직임. 아래 bend()가 같은 식을 자바스크립트로 쓴다. 고칠 때는 함께 고친다
  float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-max(bd.w,0.)*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));W*=1.+min(k.a,0.);   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
  if(bd.w>0.){q.xz*=1.+bd.x*m;float lg=max(0.,-p.z-.1)*m;q.y+=lg*bd.y;}                    // 숨쉬기, 다리 흔들기
@@ -39,10 +42,18 @@ void main(){tx=turn(vec3(1.,0.,0.));ty=turn(vec3(0.,1.,0.));vec3 q=p;n=g;uv=h;kc
  if(rot.w!=0.){a=rot.w;c=cos(a);k=sin(a);q=vec3(q.x,q.y*c-q.z*k,q.z*c+q.y*k);n=vec3(n.x,n.y*c-n.z*k,n.z*c+n.y*k);}                  // 머리 들기, 숙이기(홈 화면)
  if(rot.z!=0.){a=rot.z;c=cos(a);k=sin(a);q.xy=vec2(q.x*c-q.y*k,q.y*c+q.x*k);n.xy=vec2(n.x*c-n.y*k,n.y*c+n.x*k);}   // 바닥에서 보는 쪽으로 돌기(홈 화면)
  a=rot.y;c=cos(a);k=sin(a);q=vec3(q.x,q.y*c-q.z*k,q.z*c+q.y*k);n=vec3(n.x,n.y*c-n.z*k,n.z*c+n.y*k);          // 앞뒤로 돌기
- float D=4.2,f=D/(D-q.z);gl_Position=vec4(q.xy*f/${EXT.toFixed(2)},-q.z*.3,1.);}`;
-const FS=`precision mediump float;uniform sampler2D t;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;uniform vec4 tint;uniform vec4 belly;uniform vec4 tone;uniform vec3 ac;uniform vec3 bp;varying vec3 tx;varying vec3 ty;
+ float D=4.2,f=D/(D-q.z);gl_Position=vec4(q.xy*f/${EXT.toFixed(2)}/zm,-q.z*.3,1.);}`;
+const FS=`precision mediump float;uniform sampler2D t;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;uniform vec4 tint;uniform vec4 belly;uniform vec4 tone;uniform vec3 ac;uniform vec3 bp;uniform vec4 js;uniform vec4 pa;uniform vec4 pb;uniform vec2 pq;varying vec3 tx;varying vec3 ty;
+// 도는 프로펠러: 그림의 날을 축 쪽으로 줄였다 폈다 한다. r은 [가운데에서의 거리, 축의 반너비, 시작 세로, 끝 세로]
+vec2 spin(vec2 q,vec4 r,float s){if(r.w<=0.||q.y<r.z||q.y>r.w)return q;float X=q.x-.5,o=X<0.?-1.:1.,e=X*o-r.x;if(r.x==0.){e=abs(X);if(e>.24)return q;}else if(abs(e)>.17)return q;float g=e<0.?-1.:1.,d=e*g-r.y;if(d>0.){if(d/s+r.y>.24)return vec2(-1.);e=g*(r.y+d/s);}return vec2(.5+o*(r.x+e),q.y);}
 float lm(vec2 q){vec4 c=texture2D(t,q);return dot(c.rgb,vec3(.4,.4,.2));}
-void main(){vec4 c=texture2D(t,uv);if(kc.a>5.5)c=vec4(kc.rgb,1.);else if(kc.a>4.5){vec4 e=texture2D(t,vec2(kc.r,uv.y))*kc.b;c=c*(1.-e.a)+e;};if(kc.a>1.5&&kc.a<3.5)c=vec4(kc.rgb,1.);if(c.a<(kc.a>4.5?.45:.25))discard;if(kc.a>4.5)c=vec4(c.rgb/c.a,1.);vec3 N=normalize(n);
+void main(){
+ if(kc.a>6.5){float x=uv.x,y=uv.y,p=b.x,a=js.x*3.,d=js.y*3.,m=.5+.25*sin(y*9.+p-a+x*2.)+.25*sin(y*16.+p*2.-d-x*3.),o=.5+.5*sin(y*23.-a-d+p*3.+x*4.);   // 아래에서 위로 흐르는 결 두 겹
+  x+=(m-.5)*y*(.5-.2*y);float w=.456*js.w*(1.+.25*sin(min(y*2.2,1.)*3.14))*pow(max(1.-y,0.),.7)+.001,r=abs(x)/w,f=smoothstep(1.,.15,r)*smoothstep(0.,.45,1.-y-.4*y*o*m)*smoothstep(0.,.06,y),i=smoothstep(.75,0.,r)*smoothstep(.72,.05,y+.18*o)*(.8+.2*sin(y*30.-d));
+  f+=.22*smoothstep(1.,0.,length(vec2(uv.x,(y-.25)*1.35)))*smoothstep(0.,.1,y);
+  gl_FragColor=vec4((kc.rgb*f+mix(kc.rgb,vec3(1.),.8)*i*.8)*js.z,f*.45*js.z);return;}
+ vec2 U=uv;if(kc.a<1.5){U=spin(spin(U,pa,pq.x),pb,pq.x);if(pq.y>0.){float v=smoothstep(pq.y,1.,uv.y);U+=v*vec2(.016*sin(uv.y*34.-js.x*3.)+.01*sin(uv.y*61.-js.y*3.+uv.x*9.),.02*sin(uv.y*21.-js.x*3.+uv.x*14.));}}   // 프로펠러, 몸이 불길인 기체
+ if(U.x<0.)discard;vec4 c=texture2D(t,U,uv.y<max(pa.w,pb.w)+.02?-5.:0.);if(pq.y>0.&&kc.a<1.5)c.rgb*=1.+.3*smoothstep(pq.y,1.,uv.y)*sin(uv.y*18.-js.y*3.+uv.x*8.);if(kc.a>5.5)c=vec4(kc.rgb,1.);else if(kc.a>4.5){vec4 e=texture2D(t,vec2(kc.r,uv.y))*kc.b;c=c*(1.-e.a)+e;};if(kc.a>1.5&&kc.a<3.5)c=vec4(kc.rgb,1.);if(c.a<(kc.a>4.5?.45:.25))discard;if(kc.a>4.5)c=vec4(c.rgb/c.a,1.);vec3 N=normalize(n);
  if(bp.x>0.&&kc.a<.5){float X=lm(uv+vec2(bp.y,0.))-lm(uv-vec2(bp.y,0.)),Y=lm(uv-vec2(0.,bp.z))-lm(uv+vec2(0.,bp.z));N=normalize(N-(tx*X+ty*Y)*bp.x);}   // 그림의 밝고 어두운 곳을 판금의 높낮이로 읽는다
  if(tone.w>0.&&kc.a<.5)c.rgb=max(vec3(0.),mix(vec3(dot(c.rgb,vec3(.3,.59,.11))),c.rgb,tone.x))*tone.y;   // 통째 모형의 단계 빛깔: 짙기, 밝기
  if(kc.a>.5&&kc.a<1.5&&belly.a>0.){float e=smoothstep(.25,.6,-b.x),y=fract(b.y*17.),r=smoothstep(0.,.16,y)*(1.-.35*y);c.rgb=mix(c.rgb,(belly.rgb*(.45+.55*r)+c.rgb*.25)*c.a,e*belly.a);}   // 용의 배 비늘판
@@ -53,7 +64,7 @@ void main(){vec4 c=texture2D(t,uv);if(kc.a>5.5)c=vec4(kc.rgb,1.);else if(kc.a>4.
  gl_FragColor=vec4(mix(k,tint.rgb*c.a,tint.a),c.a);}`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
 let u,AT;const boot=()=>{const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);gl.useProgram(P);
- u={};for(const n of['bp','rot','w','tint','belly','tone','ac','fd','nk','tl','bd'])u[n]=gl.getUniformLocation(P,n);AT=[['p',3],['g',3],['h',2],['k',4]].map(([n,z])=>[gl.getAttribLocation(P,n),z]);
+ u={};for(const n of['zm','jt','js','pa','pb','pq','bp','rot','w','tint','belly','tone','ac','fd','nk','tl','bd'])u[n]=gl.getUniformLocation(P,n);AT=[['p',3],['g',3],['h',2],['k',4]].map(([n,z])=>[gl.getAttribLocation(P,n),z]);
  for(const[a]of AT)gl.enableVertexAttribArray(a);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)};
 start();
 const NX0=90,{min,max,abs,sin,cos,sqrt,PI}=Math,lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>max(a,min(b,v)),hump=(v,m,w)=>Math.exp(-(((v-m)/w)**2));
@@ -120,10 +131,16 @@ function half(im,cy,o,side){const G=o.steel,F=G?.soft?0:G,NX=G?140:NX0,as=im.nat
  // 장비(wear.js)를 붙일 때 쓰는 자리: 몸 너비 hw, 등 높이 dep, 날개 앞뒤 가장자리 edge, 날개 두께 wing
  const edge=(X,b)=>{const i=Math.round((X+1)/2*NX);for(let n=0;n<H;n++){const j=b?H-1-n:n;if(In(i,j))return j/ny}return .5};
  let far=0;while(far<m-1&&!Array.from({length:H},(_,j)=>j).some(j=>In(far,j)))far++;
- return{...upload(v,e,im,G?texture(im,512,1024):undefined),avg:avg(a),k:side>0&&{far:1-far*q,hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
+ const wi=o.burn?.wipe?.(im)||im;   // 모양은 원래 그림으로 세우고, 겉그림에서만 굳은 불꽃을 지운다
+ return{...upload(v,e,wi,G?texture(wi,512,1024):undefined),avg:avg(a),k:side>0&&{far:1-far*q,hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
 const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+=a[i];r[1]+=a[i+1];r[2]+=a[i+2];n++}return r.map(z=>z/n/255)};
+/* 엔진 불꽃(o.burn.fire, paint.js의 burn이 만든다): 엔진마다 판 세 장을 엇갈려 세워 어느 쪽에서 봐도 불길로 보인다. 모양과 흐름은 셰이더가 그린다 */
+const flames=(o,T)=>{const L=o.burn?.fire;if(!L?.length)return null;const v=[],e=[],{put}=tools(v,e),{Y,ny,zc}=T.k,N=8;
+ L.forEach(({x,v0,v1,hw,c},n)=>{const y0=Y((v0+(v1-v0)*.05)*ny),len=(y0-Y(v1*ny))*1.3,mx=max(.6,(1.66+y0)/len),w=hw*5,z=zc(v0*ny);
+  for(let a=0;a<3;a++){const C=cos(a*PI/3),S=sin(a*PI/3),b=v.length/12;for(let j=0;j<=N;j++)for(const s of[-1,1])put([x*2-1+s*w*C,y0,z+s*w*S],[mx,len,n*2.1],[s,j/N],[...c,7]);for(let j=0;j<N;j++){const k=b+j*2;e.push(k,k+1,k+2,k+1,k+3,k+2)}}});
+ return upload(v,e,null,T.t)};
 // 용은 등 그림 한 장으로 등과 배를 모두 만들어 위에서 본 머리와 아래에서 본 머리가 이어진다. 배는 비늘판을 입힌다
-const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
+const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,fire:flames(o,T),o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
 // 통째로 만든 3D 모형(img/d3_<용>.m3d, tools/make_dragon.py). 움직임은 그림으로 세운 용과 같은 식을 쓴다
 const raw=(buf,im)=>{const l=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,l)));let a=4+l;const p=new Int16Array(buf,a,h.n*4);a+=h.n*8;const n=new Int8Array(buf,a,h.n*4);a+=h.n*4;const t=new Uint16Array(buf,a,h.n*2);a+=h.n*4;return{h,p,n,t,e:new Uint16Array(buf,a,h.m*3),im,tex:null}};
 /* 다 자란 모형 하나를 단계에 맞게 빚는다. G: ys 어깨, yn 목 끝(머리 시작), yh 엉덩이의 앞뒤 자리와
@@ -149,7 +166,7 @@ const solid=(R,G,o)=>{const{h,p,n,t,e}=R,v=new Float32Array(h.n*12),ss=(a,b,x)=>
  // 부위 자리(grow.js의 at과 같은 비율): h 머리, a 뒷발톱, w 날개, t 꼬리, b 등에 앉는 자리
  const E=(X,b)=>(b?E1:E0)[Math.round(X*NG)],hd=Vf(lerp(ya*rs,y0,.45)),at={h:[.5,hd],a:[.5-.05*rs*G.bd,Vf(-.2*rs)],w:[.84,Vf((E(.68)+E(.68,1))/2)],t:[.5,.93],b:[.5,Vf(.05*rs)]};
  return{top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs,far:1,end,sl,sy:y=>Y1(y)*rs}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
-const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}},dropJet=m=>{for(const k of[m.top,m.bot]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb);gl.deleteTexture(k.t)}},dropTex=R=>{if(R.tex){gl.deleteTexture(R.tex);R.tex=null}};
+const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}},dropJet=m=>{dropPart(m.fire);for(const k of[m.top,m.bot]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb);gl.deleteTexture(k.t)}},dropTex=R=>{if(R.tex){gl.deleteTexture(R.tex);R.tex=null}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const part=(m,draw)=>{const v=[],e=[];draw({...m.top.k,...tools(v,e)});return upload(v,e,null,m.top.t)},dropPart=k=>{if(k){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}};   // 겉그림 없이 색만 있는 부품(park.js의 바퀴와 프로펠러)
 const shared=new WeakMap(),gear=(m,tex,draw)=>{if(!shared.has(tex))shared.set(tex,texture(tex,1024));const v=[],e=[];draw({...m.top.k,...tools(v,e),e:(...i)=>e.push(...i)});return upload(v,e,tex,shared.get(tex))};
@@ -167,7 +184,9 @@ let last=null,rode=false;
 const lay=(m,o)=>{if(!m.top)return{w:[0,0,9,0],fd:[0,0,0,0],nk:[0,0,9,-9],tl:[0,0,0,0],bd:[0,0,0,0]};const k=m.top.k,f=o.fold||[0,0],n=o.neck||[0,0],t=o.tail||[0,0,0,0],L=m.o.one?1:0,Y=v=>k.Y(v*k.ny);if(m.o.sway)return{w:[0,0,9,0],fd:[0,0,0,0],nk:[0,0,9,Y(m.o.sway)],tl:[0,0,performance.now()/420%(PI*20),0],bd:[0,0,0,-1]};return{w:[(o.flap||0)+(m.o.dih||0),o.curl||0,m.o.sh,0],fd:[f[0]*1.15*L,f[1]*1.15*L,Y(.33),0],nk:[n[0],n[1],Y(.3),Y(.56)],tl:t,bd:[o.br||0,o.leg||0,t[1]*.45,L]}};
 function render(m,o={}){const{roll=0,pitch=0,yaw=0,tilt=0,tint=null,px=S}=o,z=lay(m,o),mn=o.man?o.man(m,z,o):m.man;rode=!!mn;last={z,roll,pitch,yaw,tilt};gl.viewport(0,0,px,px);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.uniform4f(u.rot,roll,pitch,yaw,tilt);for(const i of['w','fd','nk','tl','bd'])gl.uniform4f(u[i],...z[i]);gl.uniform3f(u.bp,...(m.o?.steel?[m.o.steel.bump||1.5,1/512,1/1024]:[0,0,0]));gl.uniform4f(u.tint,...(tint||[0,0,0,0]));gl.uniform4f(u.belly,...(m.belly||[0,0,0,0]));
- const up=cos(roll)*cos(pitch)>0;for(const k of[...up?[m.bot,m.top]:[m.top,m.bot],m.gear,...o.add||[],mn,...mn?.more||[]]){if(!k)continue;const q=m.tone&&k==m.top;gl.uniform4f(u.tone,...(q?m.tone:[1,1,0]),q?1:0);if(q)gl.uniform3f(u.ac,...m.ac);gl.bindTexture(gl.TEXTURE_2D,k.t);gl.bindBuffer(gl.ARRAY_BUFFER,k.vb);let f=0;for(const[a,z]of AT){gl.vertexAttribPointer(a,z,gl.FLOAT,false,48,f);f+=z*4}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,k.eb);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_SHORT,0)}
+ // jet: p 불꽃의 세기(1 보통), s 옆으로 휘는 정도. w 굵기. 비우면 잔잔하게 탄다. zm은 긴 불꽃이 잘리지 않게 둘레를 넓혀 그리는 배율(그만큼 크게 붙여야 한다). tm은 초
+ const J=o.jet||{},tm=performance.now()/1000,j1=tm*7%(PI*2),j2=tm*11%(PI*2),bu=m.o?.burn,pr=bu?.prop||[],fa=1-(tint?.[3]||0),z4=[0,0,0,0];gl.uniform4f(u.jt,j1,j2,J.p??1,J.s||0);gl.uniform4f(u.js,j1,j2,fa,J.w||1);gl.uniform1f(u.zm,o.zm||1);gl.uniform4f(u.pa,...(pr[0]||z4));gl.uniform4f(u.pb,...(pr[1]||z4));gl.uniform2f(u.pq,.3+.7*abs(cos(tm*21)),bu?.wave||0);
+ const up=cos(roll)*cos(pitch)>0;for(const k of[...up?[m.bot,m.top]:[m.top,m.bot],m.gear,...o.add||[],mn,...mn?.more||[],fa>0&&m.fire]){if(!k)continue;if(k==m.fire)gl.depthMask(false);const q=m.tone&&k==m.top;gl.uniform4f(u.tone,...(q?m.tone:[1,1,0]),q?1:0);if(q)gl.uniform3f(u.ac,...m.ac);gl.bindTexture(gl.TEXTURE_2D,k.t);gl.bindBuffer(gl.ARRAY_BUFFER,k.vb);let f=0;for(const[a,z]of AT){gl.vertexAttribPointer(a,z,gl.FLOAT,false,48,f);f+=z*4}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,k.eb);gl.drawElements(gl.TRIANGLES,k.n,gl.UNSIGNED_SHORT,0)}gl.depthMask(true);
  return cv}
 // 셰이더와 같은 식으로 쉬는 자세의 한 점 p가 어디로 가는지 계산한다
 const sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
