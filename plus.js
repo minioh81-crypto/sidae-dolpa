@@ -47,7 +47,7 @@ const PK={
  moon:{n:'달빛 방패',m:9,e:'방패',v:n=>n?'1개':'없음',ok:P=>!P.sh,i:ic('#2a78b0','M25,8 A13,13 0 1 0 32,25 A11,11 0 1 1 25,8Z')},
  heal:{n:'샘물 한 모금',m:9,e:'하트',v:n=>g.P.hp+(n?1:0)+'개',ok:P=>P.hp<g.HP(),i:ic('#c83a58','M17,9 H23 V17 H31 V23 H23 V31 H17 V23 H9 V17 H17Z')}};
 // 능력 그림: img/perks.webp 한 줄(tools/make_icons.py), 자리는 PK에 적은 순서, 그 뒤에 주인공 넷과 무기 속성 넷. 못 받으면 위의 한 색 그림을 쓴다
-const PN=Object.keys(PK).filter(k=>k!='own'&&k!='wpn'),PX=k=>k=='own'?PN.length+Math.max(0,Object.keys(WHO).indexOf(g.gx.who)):k=='wpn'?PN.length+4+Object.keys(ELW).indexOf(mel()):PN.indexOf(k),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=1');
+const PN=Object.keys(PK).filter(k=>k!='own'&&k!='wpn'),PX=k=>k=='own'?PN.length+Math.max(0,Object.keys(WHO).indexOf(g.gx.who)):k=='wpn'?PN.length+4+Object.keys(ELW).indexOf(mel()):PN.indexOf(k),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=2');
 // 진화: n 이름, d 설명, k 카드 색. 세기는 공격력으로 치면 8~12% 정도
 const EV={
  get own(){const q=mwho();return{n:'으뜸 '+q.n,d:q.d,k:q.c}},
@@ -122,17 +122,17 @@ const RS=RESCUE(g,g.gx),total=RS.total;
 let ot=0,wpT=0;const tgt=(x,y,r=1e9)=>[...(g.boss&&g.boss.md!='in'?[g.boss]:[]),...g.en].filter(e=>!e.dead&&e.y>-10&&e.y<600&&hypot(e.x-x,e.y-y)<r).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y));
 const hurt=(e,d,q)=>e==g.boss?g.S=='play'&&g.hurtB(d,e.x,e.y+20,q):g.hurtE(e,d,e.x,e.y,q,.4);
 // 3초(진화 2.2초)마다 주인공의 힘이 저절로 나온다
-function ownTick(dt){const n=pk('own'),P=g.P,E=ev('own');if(!n||g.S!='play'||P.out||P.dodge>0||P.stun>0||P.ultT>0||g.t<1)return;if((ot-=dt)>0)return;const D=g.dps()*.18*n*(E?1.05:1),w=g.gx.who,L=tgt(P.x,P.y);if(!L.length){ot=.4;return}ot=E?2.2:3;
- if(w=='seorin'){const r=E?250:190;g.fx.push({x:P.x,y:P.y,r,l:1,g:G.ice,ring:'#bfe6ff'});const near=tgt(P.x,P.y,r+30),A=(near.length?near:L.slice(0,1)).slice(0,5);for(const e of A){hurt(e,D/Math.sqrt(A.length),G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,E?1.8:1.1)}g.snd('shield',.35,1.6)}
- else if(w=='ure'){const k=E?4:2;for(let i=0;i<k;i++){const e=L[i%L.length];if(e.dead)continue;g.arc(e.x+(R()-.5)*60,-10-g.gx.up,e.x,e.y);g.fx.push({x:e.x,y:e.y,r:36,l:.8,g:G.bolt,ring:'#e6c4ff'});hurt(e,D/k,G.bolt)}FX.bolt()}
+function ownTick(dt){const n=pk('own'),P=g.P,E=ev('own');if(n&&g.gx.who=='haram')g.gx.EX.warm();if(!n||g.S!='play'||P.out||P.dodge>0||P.stun>0||P.ultT>0||g.t<1)return;if((ot-=dt)>0)return;const D=g.dps()*.18*n*(E?1.05:1),w=g.gx.who,L=tgt(P.x,P.y);if(!L.length){ot=.4;return}ot=E?2.2:3;
+ if(w=='seorin'){const r=E?250:190;g.fx.push({x:P.x,y:P.y,r,l:1,el:'ice',wave:1});const near=tgt(P.x,P.y,r+30),A=(near.length?near:L.slice(0,1)).slice(0,5);for(const e of A){g.fx.push({x:e.x,y:e.y,r:26,l:.85,el:'ice'});hurt(e,D/Math.sqrt(A.length),G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,E?1.8:1.1)}g.snd('shield',.35,1.6)}
+ else if(w=='ure'){const k=E?4:2;for(let i=0;i<k;i++){const e=L[i%L.length];if(e.dead)continue;g.arc(e.x+(R()-.5)*60,-10-g.gx.up,e.x,e.y,{lv:6,l:.32});g.fx.push({x:e.x,y:e.y,r:40,l:.9,el:'vio'});hurt(e,D/k,G.bolt)}FX.bolt()}
  else if(w=='ara'){const k=E?4:2;for(let i=0;i<k;i++){const s=i%2?1:-1,j=i>>1;g.fb.push({x:P.x+s*(26+j*30),y:P.y-20,vx:s*(j?95:40),vy:-430,d:D/2*(E?.85:1),r:20,l:1.7,L:1.7,k:'pk',tw:1,g:G.wind,p:9,hit:new Set})}g.snd('roll',.4,1.4)}
  else{const k=E?2:1;for(let i=0;i<k;i++)g.fb.push({x:P.x+(k>1?(i?26:-26):0),y:P.y-24,vx:k>1?(i?90:-90):0,vy:-300,d:D/k,r:E?20:15,l:2.4,L:2.4,k:'pk',ho:6,bird:1,g:G.f0});g.snd('fire',.35,1.3)}}
 // 든 무기가 맞힐 때, 1.2초마다 한 번 그 속성의 힘이 터진다. heroes.js의 hit이 부른다
 function weapon(e){const n=pk('wpn');if(!n||wpT>0||g.P.ultT>0||g.S!='play'||e.dead)return;const E=ev('wpn'),D=g.dps()*.072*n*(E?1.15:1),k=mel(),x=e.x,y=e.y+(e==g.boss?20:0);wpT=E?1:1.2;
- if(k=='fire'){const r=E?95:62;g.fx.push({x,y,r,l:.9,g:G.f0,ring:'#ff9a4a'});hurt(e,D*.8,G.f0);for(const o of tgt(x,y,r).filter(o=>o!=e).slice(0,4))hurt(o,D*.35,G.f0)}
- else if(k=='bolt'){let a=e,h=new Set([e]);hurt(e,D*.8,G.bolt);for(let i=0;i<(E?4:2);i++){const o=tgt(a.x,a.y,170).find(o=>!h.has(o));if(!o)break;g.arc(a.x,a.y,o.x,o.y);h.add(o);hurt(o,D*.4,G.bolt);a=o}g.fx.push({x,y,r:30,l:.7,g:G.bolt,ring:'#fff0a0'})}
- else if(k=='ice'){hurt(e,D,G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,1.2);g.fx.push({x,y,r:34,l:.8,g:G.ice,ring:'#d5f4ff'});if(E)for(let i=0;i<4;i++)shard(x,y,i*PI/2+.8,D*.2,G.ice,e)}
- else{hurt(e,D*.6,G.wind);const m=E?4:2;for(let i=0;i<m;i++)shard(x,y,(i%2?0:PI)+(i>1?-.7*(i%2?1:-1):-.15*(i%2?1:-1)),D*.4,G.wind,e)}}
+ if(k=='fire'){const r=E?95:62;g.fx.push({x,y,r:r*.8,l:.9,el:'fire'});hurt(e,D*.8,G.f0);for(const o of tgt(x,y,r).filter(o=>o!=e).slice(0,4))hurt(o,D*.35,G.f0)}
+ else if(k=='bolt'){let a=e,h=new Set([e]);hurt(e,D*.8,G.bolt);for(let i=0;i<(E?4:2);i++){const o=tgt(a.x,a.y,170).find(o=>!h.has(o));if(!o)break;g.arc(a.x,a.y,o.x,o.y,{lv:7,l:.3});g.fx.push({x:o.x,y:o.y,r:22,l:.7,el:'bolt'});h.add(o);hurt(o,D*.4,G.bolt);a=o}g.fx.push({x,y,r:32,l:.85,el:'bolt'})}
+ else if(k=='ice'){hurt(e,D,G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,1.2);g.fx.push({x,y,r:36,l:.9,el:'ice'});if(E)for(let i=0;i<4;i++)shard(x,y,i*PI/2+.8,D*.2,G.ice,e)}
+ else{g.fx.push({x,y,r:32,l:.8,el:'wind'});hurt(e,D*.6,G.wind);const m=E?4:2;for(let i=0;i<m;i++)shard(x,y,(i%2?0:PI)+(i>1?-.7*(i%2?1:-1):-.15*(i%2?1:-1)),D*.4,G.wind,e)}}
 const shard=(x,y,a,d,q,no)=>g.fb.push({x,y,vx:cos(a)*330,vy:sin(a)*330,d,r:9,l:.8,L:.8,k:'pk',g:q,p:3,hit:new Set([no])});
 
 /* ========== 한 프레임 ========== */
@@ -145,9 +145,8 @@ function tick(dt){const P=g.P;BY.tick(dt);RS.tick(dt);
  gap-=dt;orbTick(dt);wpT-=dt;ownTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if(((wait+=dt)>8||!busy())&&!jam()){wait=0;send()}}}
 function draw(){RS.draw();if(g.S!='pause')orbDraw();reDraw();BY.draw();
  for(const b of g.fb)if(b.cut&&b.l>0){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const[w,k]of[[15,'#c8201a88'],[8,'#ff7a3acc'],[2.6,'#fff2dc']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(b.x,b.y+34,54,PI*1.17,PI*1.83);c.stroke()}c.restore()}
- for(const b of g.fb)if(b.l>0&&(b.bird||b.tw)){c.save();c.translate(b.x,b.y);const u=g.t*(b.tw?9:14);
-  if(b.tw){c.globalCompositeOperation='lighter';c.lineCap='round';for(let i=0;i<4;i++){const z=6+i*6;c.globalAlpha=.85*min(1,b.l*2);c.strokeStyle=i%2?'#eafff4':'#4df0a8';c.lineWidth=i%2?2:4;c.beginPath();c.ellipse(sin(u+i)*2.5,12-i*8,z,z*.34,0,u+i,u+i+4.4);c.stroke()}}
-  else{c.rotate(atan2(b.vy,b.vx)+PI/2);c.globalCompositeOperation='lighter';const z=b.r/15,f=.72+.28*sin(u);put(G.f0,0,0,b.r*2.2,.55);for(let i=1;i<4;i++)put(G.f1,sin(u*.6+i)*3,i*9*z,b.r*(1.1-i*.22),.45);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.scale(z,z);for(const[k,m]of[['#ff5a1a',1.12],['#ffd05a',.8]]){c.fillStyle=k;c.beginPath();c.moveTo(0,-14*m);c.quadraticCurveTo(5*m,-6,24*f*m,-9*m);c.quadraticCurveTo(15*f*m,5*m,4*m,6*m);c.lineTo(7*m,18*m);c.lineTo(0,11*m);c.lineTo(-7*m,18*m);c.lineTo(-4*m,6*m);c.quadraticCurveTo(-15*f*m,5*m,-24*f*m,-9*m);c.quadraticCurveTo(-5*m,-6,0,-14*m);c.fill()}}c.restore()}
+ for(const b of g.fb)if(b.l>0&&b.bird)g.gx.EX.drawBird(b);else if(b.l>0&&b.tw){c.save();c.translate(b.x,b.y);const u=g.t*9;
+  c.globalCompositeOperation='lighter';c.lineCap='round';for(let i=0;i<4;i++){const z=6+i*6;c.globalAlpha=.85*min(1,b.l*2);c.strokeStyle=i%2?'#eafff4':'#4df0a8';c.lineWidth=i%2?2:4;c.beginPath();c.ellipse(sin(u+i)*2.5,12-i*8,z,z*.34,0,u+i,u+i+4.4);c.stroke()}c.restore()}
  const P=g.P,a=P.nx||P.out||g.S!='play'?0:ev('rate')&&storm<3?['#ffa02a',min(1,3-storm)]:ev('cd')&&wind>0?['#3ae8a0',min(1,wind)]:0;   // 힘이 나는 동안 기체 둘레에 고리
  if(a){c.save();c.globalAlpha=.55*a[1];c.lineWidth=2.5;c.strokeStyle=a[0];for(let i=0;i<3;i++){const q=g.t*5+i*T/3;c.beginPath();c.arc(P.x,P.y,g.scale()*40+8,q,q+1.3);c.stroke()}c.restore()}}
 function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
