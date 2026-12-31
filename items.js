@@ -12,10 +12,15 @@ function icons(){const s=I.icons;if(s.naturalWidth<CELL*7)return;SHEET.forEach((
 const COIN=16,CZ=96,okC=()=>I.coin?.naturalWidth>=CZ*COIN;
 function coinIC(){if(okC())IC.coin=IC.medal=IC.dust=mk(CZ,CZ,q=>q.drawImage(I.coin,0,0))}
 let GL=null;const glint=()=>GL=GL||mk(48,48,q=>{q.translate(24,24);q.fillStyle='#fffbe0';q.beginPath();for(let i=0;i<8;i++){const a=i*T/8,r=i%2?3.4:23;q.lineTo(cos(a)*r,sin(a)*r)}q.fill()});
-function coin(x,y,t,z=26){c.globalAlpha=1;
+function coin(x,y,t,z=26,al=1){c.globalAlpha=al;
  if(!okC()){c.save();c.translate(x,y);c.scale(max(.15,Math.abs(cos(t*4))),1);c.drawImage(IC.coin,-z/2,-z/2,z,z);c.restore();return}
  const f=t*22,i=floor(f)%COIN;c.drawImage(I.coin,i*CZ,0,CZ,CZ,x-z/2,y-z/2,z,z);
- const k=f%(COIN*2);if(k>=1&&k<5){const s=z*.62*sin((k-1)/4*PI);c.drawImage(glint(),x-z*.22-s/2,y-z*.24-s/2,s,s)}}   // 한 바퀴에 한 번 반짝
+ const k=f%(COIN*2);if(al>.9&&z>23&&k>=1&&k<5){const s=z*.62*sin((k-1)/4*PI);c.drawImage(glint(),x-z*.22-s/2,y-z*.24-s/2,s,s)}}   // 한 바퀴에 한 번 반짝
+/* ========== 총알이 먼저 보이게 ========== 적 총알이 가까이 오면 금화와 아이템이 흐려진다. 금화가 많이 떨어지면 작게 그린다(26에서 20까지). 아이템 이름은 처음 NAMED초만 보인다. 먹는 거리는 그대로다 */
+const NAMED=2.2;
+const near=(x,y,r)=>{for(const b of g.eb)if(Math.abs(b.x-x)<r&&Math.abs(b.y-y)<r&&hypot(b.x-x,b.y-y)<r)return true;return false};
+function drops(it,t){let n=0;for(const i of it)if(i.k=='coin')n++;const z=26-6*cl((n-8)/14,0,1);
+ for(const i of it){const co=i.k=='coin',y=i.y+(co?sin(i.t*5)*2:0),to=near(i.x,y,co?24:38)?co?.3:.36:1;i.al=i.al==null?to:i.al+(to-i.al)*.22;if(co)coin(i.x,y,i.t,z,i.al);else draw(i,t)}c.globalAlpha=1}
 // 먹을 때 튀는 금빛 조각
 function got(x,y){for(let j=0;j<4;j++){const a=R()*T,v=50+R()*70;g.ps.push({x,y,vx:cos(a)*v,vy:sin(a)*v-30,l:.22+R()*.14,r:2+R()*2,g:G.gold,sp:1})}}
 const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peach:'체력 회복',tool:'체력 회복',bot:'체력 회복',cake:'금화 자석',ginseng:'거대 변신',moon:'방패',fuel:'빠른 연사',raid:'폭격 지원',hole:'블랙홀',clone:'분신'},HUE={power:'#ff9a5a',heal:'#ff8a98',magnet:'#ffd76a',shield:'#7ab8ff',big:'#ffd23a',rapid:'#ffe23a',strike:'#ff7a5a',hole:'#c89aff',clone:'#7ae0ff'};
@@ -52,15 +57,15 @@ function base(){if(!pads.length||!ready())return;const t=now();for(const p of pa
   if(n==0)for(let j=0;j<8;j++){const q=j*T/8+.2+.12*sin(t*.4+j*2);put(G.fog,p.x+cos(q)*52,y+sin(q)*52,30+j*5%3*5,.5)}
   c.globalAlpha=1}}
 // 무기 빛과 그림, 이름은 총알 위에 그려 늘 잘 보인다
-function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k;
- c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=1;c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
- c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,.16+.06*sin(t*7));c.globalCompositeOperation='source-over';const py=full()&&power(i.k);tx(py?'금화 +'+PAY:NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,py?'#ffd76a':HUE[a]||'#fff2c8','center')}
+function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k,al=i.al??1,na=al*cl((NAMED-i.t)*3,0,1);
+ c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38*al;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=al;c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
+ c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,(.16+.06*sin(t*7))*al);c.globalCompositeOperation='source-over';const py=full()&&power(i.k);if(na>.03)tx(py?'금화 +'+PAY:NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,py?'#ffd76a':HUE[a]||'#fff2c8','center',na)}
 function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,y=i.y+(n==1?1.4*sin(now()*1.6+i.x):0);if(y<-40-g.up)return;
  c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,r*1.7+2*sin(t*5),.4);c.globalCompositeOperation='source-over';
  c.globalAlpha=.6;c.fillStyle='#0b0d14';c.beginPath();c.arc(i.x,y,r-2,0,T);c.fill();
  c.strokeStyle=k;c.lineWidth=2.2;for(let j=0;j<3;j++){const a=t*1.2+j*T/3;c.globalAlpha=.95;c.beginPath();c.arc(i.x,y,r,a,a+1.35);c.stroke()}const u=t*.7%1;c.lineWidth=1.6;c.globalAlpha=.7*(1-u);c.beginPath();c.arc(i.x,y,r+u*24,0,T);c.stroke();
  if(i.hd>0){c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(i.x,y,r+5,-PI/2,-PI/2+T*min(1,i.hd/HOLD));c.stroke()}
- c.globalAlpha=1;sym(w,i.x,y,40+1.5*sin(t*5));const py=same&&full();tx(py?'금화 +'+PAY:WP[w].n+(same?' 강화':''),cl(i.x,40,W-40),y+LY[n],12.5,py?'#ffd76a':same?'#8effd8':k,'center')}
+ c.globalAlpha=1;sym(w,i.x,y,40+1.5*sin(t*5));const py=same&&full();tx(py?'금화 +'+PAY:WP[w].n+(same?' 강화':''),cl(i.x,40,W-40),y+LY[n],12.5,py?'#ffd76a':same?'#8effd8':k,'center',i.al??1)}
 // 얻는 순간: 무기가 떠올라 기체로 빨려 든다. 보급지는 빈 채로 흘러간다
 let tk=[];const take=i=>{tk.push({w:weapon(i),x:i.x,y:i.y,t:0})};
 function takes(){const P=g.P;for(const p of pads)if(p.t<.8&&!p.i.dead){const u=p.t/.8,e=u*(2-u),k=G[WP[p.w].g];c.globalCompositeOperation='lighter';for(let j=0;j<7;j++){const v=max(0,e-j*.04),x=p.fx+(p.x-p.fx)*v,y=p.fy+(12-p.fy)*v;put(k,x,y,15-j*1.6,(1-j/7)*(1-u*u))}c.globalCompositeOperation='source-over'}
@@ -97,4 +102,4 @@ function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34
  if(!L.length){const o=(R()-.5)*50;L=[{x:P.x+o,y:-24}]}
  L.forEach((e,j)=>out.push(arcAt(0,0,0,0,{v:1,lv,l,j,from:j?pt(L[j-1]):muz(),to:pt(e)})));
  if(lv>3)for(const m of[-1,1])out.push(arcAt(0,0,0,0,{v:1,lv:lv-2,l,j:1,from:muz(m),to:pt(L[0])}));return out}
-return{coin,got,NAME,PAY,power,pay,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
+return{coin,drops,got,NAME,PAY,power,pay,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
