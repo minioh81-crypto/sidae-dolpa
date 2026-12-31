@@ -2,7 +2,7 @@
  프로필, 메뉴, 대화, 결과, 필살기 장면이 입은 의상 그대로 보여 주는 그림이다. 모형이나 의상을 바꾸면 다시 돌리고 heroes.js의 FV 숫자를 올린다.
  쓰는 법: node tools/make_busts.cjs [이름_의상 ...]   필요한 것: playwright와 크롬 */
 const http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),{chromium}=require('playwright'),OUT=process.env.OUT||path.join(root,'img');
-const OF={pad:'abys',plate:'fire',scale:'sera'},JOBS=['haram_ram','ara_eng','seorin_snipe','ure_clone'],all=[...JOBS,...['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera','abys','emp','hero','pad','plate','scale'].map(s=>w+'_'+s))],list=process.argv.slice(2).length?process.argv.slice(2):all;
+const OF={pad:'abys',plate:'fire',scale:'sera'},JOBS=['haram_ram','ara_eng','seorin_snipe','ure_clone','haram_bomb','ara_guard','seorin_frost','ure_thun'],all=[...JOBS,...['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera','abys','emp','hero','pad','plate','scale'].map(s=>w+'_'+s))],list=process.argv.slice(2).length?process.argv.slice(2):all;
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.js':'text/javascript','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 srv.listen(0,async()=>{const url=`http://localhost:${srv.address().port}/`,br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await br.newPage();
 await p.route('**/blank',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}));await p.goto(url+'blank');for(const s of['craft3d.js','body3d.js'])await p.addScriptTag({url:url+s});
@@ -10,7 +10,7 @@ for(const n of list){const out=await p.evaluate(async([n,OF])=>{const[who,suit]=
  const ax=(x,y,z,a)=>{const s=sin(a/2);return[x*s,y*s,z*s,cos(a/2)]},mul=([a,b,c,d],[e,f,g,h])=>[d*e+a*h+b*g-c*f,d*f-a*g+b*h+c*e,d*g+a*f-b*e+c*h,d*h-a*e-b*f-c*g];
  // 저마다의 자세: a 몸을 돌린 만큼, y 고개를 되돌린 만큼, t 고개를 기울인 만큼, x 턱(+ 숙임), z 크기
  const P={haram:{a:-.26,y:.03,t:.02,x:-.03,z:1.04},ara:{a:.5,y:-.36,t:-.03,x:-.04,z:1.02},seorin:{a:-.36,y:.3,t:.07,x:.05,z:1.04},ure:{a:.4,y:-.26,t:.09,x:-.02,z:1}}[who],RIM={haram:[255,170,80],ara:[120,240,215],seorin:[150,215,255],ure:[190,120,255]}[who];
- const low=(who=='ara'||who=='seorin')&&!['base','dark','emp','hero','eng','snipe'].includes(suit),TY=low?.375:.41,im=new Image;im.src=`img/${n}_m.webp`;await im.decode();const b=BODY.model(await(await fetch(`img/${who}_${OF[suit]||suit}.m3d`)).arrayBuffer(),im),pose=BODY.standPose(0),hd=b.m.h.joints.head;
+ const low=(who=='ara'||who=='seorin')&&!['base','dark','emp','hero','eng','snipe','guard','frost'].includes(suit),TY=low?.375:.41,im=new Image;im.src=`img/${n}_m.webp`;await im.decode();const b=BODY.model(await(await fetch(`img/${who}_${OF[suit]||suit}.m3d`)).arrayBuffer(),im),pose=BODY.standPose(0),hd=b.m.h.joints.head;
  pose.head=mul(ax(0,1,0,P.y),mul(ax(0,0,1,P.t),ax(1,0,0,P.x)));
  const S=1/130*P.z*(low?.9:1),cy=hd[1]+2,o=BODY.build(b,pose),c=C.render({man:C.man(b,o,(x,y,z)=>[x*S,(y-cy)*S,z*S],(x,y,z)=>[x,y,z])},{roll:P.a});
  const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0);x.clearRect(0,0,W,H);

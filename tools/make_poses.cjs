@@ -6,7 +6,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),root=path.join(
 // 갑옷(tools/paint_armor.py)은 의상의 모형을 빌려 쓴다. 그림의 크기와 자리도 그 의상 그림에 맞춘다
 const OF={pad:'abys',plate:'fire',scale:'sera'};
 // 직업 의상은 그 주인공만 입는다
-const JOBS=['haram_ram','ara_eng','seorin_snipe','ure_clone'],all=[...JOBS,...['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera','abys','emp','hero','pad','plate','scale'].map(s=>w+'_'+s))],list=process.argv.slice(2).length?process.argv.slice(2):all;
+const JOBS=['haram_ram','ara_eng','seorin_snipe','ure_clone','haram_bomb','ara_guard','seorin_frost','ure_thun'],all=[...JOBS,...['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera','abys','emp','hero','pad','plate','scale'].map(s=>w+'_'+s))],list=process.argv.slice(2).length?process.argv.slice(2):all;
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 srv.listen(0,async()=>{const url=`http://localhost:${srv.address().port}/`,br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await br.newPage();
 await p.route('**/blank',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}));await p.goto(url+'blank');

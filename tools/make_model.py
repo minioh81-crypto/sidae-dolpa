@@ -15,7 +15,7 @@ _,W=np.unique(np.round(V*4).astype(int),axis=0,return_inverse=True);W=W.ravel();
 X=np.stack([np.bincount(W,V[:,k],n)/cnt for k in range(3)],1);F=W[E]
 im=Image.open(src+'.jpg').convert('RGB');T=np.asarray(im)/255.;c=T[(UV[:,1]%1*2047).astype(int),(UV[:,0]%1*2047).astype(int)];C=np.stack([np.bincount(W,c[:,k],n)/cnt for k in range(3)],1)
 # 관절 (x, y): 그림에서 잰 자리. z는 그 둘레 점의 가운데
-base=suit=='base';job=suit in('ram','eng','snipe','clone');hero=suit=='hero' or job;prop=np.bincount(W[own==3],minlength=n)>0;hdm=np.bincount(W[own==1],minlength=n)>0;hair=(np.bincount(W[own==2],minlength=n)>0)&~hdm;hdm&=~(np.bincount(W[own==0],minlength=n)>0)|base
+base=suit=='base';job=suit in('ram','eng','snipe','clone','bomb','guard','frost','thun');hero=suit=='hero' or job;prop=np.bincount(W[own==3],minlength=n)>0;hdm=np.bincount(W[own==1],minlength=n)>0;hair=(np.bincount(W[own==2],minlength=n)>0)&~hdm;hdm&=~(np.bincount(W[own==0],minlength=n)>0)|base
 tail=hair|(hdm&(X[:,2]<-50)) # 깊이를 잴 때 묶은 머리는 뺀다
 def z(x,y,r=26):
     m=(abs(X[:,1]-y)<12)&(abs(X[:,0]-x)<r)&~(tail&(y>90))&~prop;q=X[m,2];return (q.min()+q.max())/2 if m.any() else 0
@@ -39,6 +39,8 @@ JO={'haram_dark':{**M,'kn':(62,-150),'an':(74,-335)},'haram_emp':{**M,'wr':(128,
  # 직업 의상
  'haram_ram':dict(sh=(82,215),el=(138,112),wr=(212,-18),th=(42,-10),kn=(52,-180),an=(58,-345),head=258,arm=.32),'ara_eng':dict(sh=(72,208),el=(122,108),wr=(198,-8),th=(40,0),kn=(48,-165),an=(45,-345),head=250,arm=.32),
  'seorin_snipe':dict(sh=(64,215),el=(105,112),wr=(182,-12),th=(34,-5),kn=(34,-165),an=(30,-350),head=255,arm=.24),'ure_clone':dict(sh=(72,212),el=(128,110),wr=(216,-22),th=(42,-10),kn=(55,-185),an=(60,-345),head=255,arm=.32),
+ 'haram_bomb':dict(sh=(78,222),el=(128,130),wr=(198,-8),th=(42,-10),kn=(50,-185),an=(56,-340),head=262,arm=.3),'ara_guard':dict(sh=(70,215),el=(112,125),wr=(170,-8),th=(36,0),kn=(40,-165),an=(42,-345),head=250,arm=.2),
+ 'seorin_frost':dict(sh=(60,210),el=(105,110),wr=(170,-12),th=(32,-5),kn=(30,-165),an=(28,-350),head=250,arm=.22),'ure_thun':dict(sh=(75,192),el=(117,98),wr=(185,-27),th=(43,-20),kn=(50,-174),an=(56,-342),head=226,arm=.27),
  # 처음 옷: dx는 두 다리의 가운데, hem은 윗옷 끝, arm은 팔을 몸 쪽으로 내리는 각도
  'haram_base':dict(sh=(88,205),el=(130,92),wr=(166,-8),th=(44,-6),kn=(56,-190),an=(58,-335),head=248,dx=15,hem=-98,arm=.2),'ara_base':dict(sh=(72,200),el=(112,85),wr=(152,-8),th=(37,2),kn=(42,-172),an=(47,-332),head=232,dx=3,arm=.2),
  'seorin_base':dict(sh=(80,198),el=(126,88),wr=(170,-6),th=(36,2),kn=(40,-182),an=(44,-335),head=242,dx=10,hem=-146,arm=.2),'ure_base':dict(sh=(75,195),el=(126,75),wr=(162,-4),th=(40,2),kn=(50,-190),an=(52,-335),head=218,dx=6,hem=-120,arm=.18)}
@@ -79,7 +81,7 @@ if suit=='dark':
 zl=np.interp(y,[J['caL'][1],J['thL'][1]],[J['caL'][2],J['thL'][2]]);low=(y<20)&(y>-300)&~hand
 if name=='haram_fire' or name=='ure_fire':coat=low&((leg>50)|(red&(leg>14)&(y>-165))|(red&(leg>27)))
 elif suit=='fire':coat=low&((far>1.5)|(red&(leg>12)))&(y>-240)
-elif job:coat=low&((y>-135)&((red&(leg>12))|(far>1.6)) if suit=='ram' else (y>-190)&(abs(x)>np.interp(y,[-185,-150,-100,-50,0],[112,108,93,80,82]))&(zz<15) if suit=='clone' else (y>-80)&(zz<-30)&(b>1.15*r)&(b>.1) if suit=='snipe' else False)
+elif job:coat=low&((y>-135)&((red&(leg>12))|(far>1.6)) if suit=='ram' else (y>-190)&(abs(x)>np.interp(y,[-185,-150,-100,-50,0],[112,108,93,80,82]))&(zz<15) if suit=='clone' else (y>-80)&(zz<-30)&(b>1.15*r)&(b>.1) if suit=='snipe' else (y>-140)&(((r>.42)&(r>1.7*b)&(leg>8))|(far>1.5)&(y>-95)) if suit=='thun' else False)
 elif hero: # 앞자락은 허벅지를 따르고 옆과 뒤의 자락만 바람에 날린다
     teal=(g>1.2*r)&(b>1.05*r);ice=(b>1.12*r)&(b>.35);pur=(b>1.25*g)&(b>1.05*r)
     coat=low&{'ara':teal&(leg>8)&((zz<zl+6)|(abs(x)>66))&~((zz>zl+4)&(y>-68)&(abs(x)<62)),'seorin':((ice&(leg>14)&(y>-212)&((zz<zl)|(abs(x)>62)))|((far>1.3)&(y>-212)))&((y>-125)|(abs(x)>50)|(zz<zl-42)),'haram':((far>np.interp(y,[-245,-225],[1.75,1.18]))|(red&(leg>14)))&(y>-290),'ure':(pur&(leg>17)|(far>1.35))&(y>-130)&(zz<zl+26)}[who]
@@ -110,8 +112,8 @@ R[prop]=0;R[prop,1]=1 # 등에 진 것은 휘지 않는다
 f=np.clip((24-y)/42,0,1);coat*=f*f*(3-2*f) # 허리 쪽은 천천히 옷자락으로 넘어간다
 if hair.any():
     f=np.clip((y-170)/110,0,1);f=f*f*(3-2*f);R[hair]=0;R[hair,B.index('head')]=f[hair];R[hair,B.index('chest')]=1-f[hair]
-if name in('ara_emp','seorin_emp') or 'hem' in o: # 치마는 두 허벅지를 따라 벌어진다
-    top=85 if base else 78;sk=(y<top)&(y>(o['hem'] if base else -24 if name=='ara_emp' else -64))&(coat<.5)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&(base|(D[:,B.index('hips')]>.72)|(y<20))
+if name in('ara_emp','seorin_emp','seorin_frost') or 'hem' in o: # 치마는 두 허벅지를 따라 벌어진다
+    top=85 if base else 78;sk=(y<top)&(y>(o['hem'] if base else -24 if name=='ara_emp' else -76 if suit=='frost' else -64))&(coat<.5)&~np.isin(hard,[B.index(k) for k in('upL','upR','foL','foR')])&(base|(D[:,B.index('hips')]>.72)|(y<20))
     f=np.clip((top-y)/(150 if base else 75),0,1);f=f*f*(3-2*f);q=np.clip(.5+(x-o.get('dx',0))/(110 if base else 70),0,1);q=q*q*(3-2*q);R[sk]=0;R[sk,B.index('hips')]=1-f[sk];R[sk,B.index('thL')]=(f*(1-q))[sk];R[sk,B.index('thR')]=(f*q)[sk]
     for _ in range(3):R=.5*R+.5*(Ad@R)
 if 'arm' in o: # 팔을 의상 모형들과 같은 각도로 내린다(자세를 함께 쓰려고)
