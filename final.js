@@ -14,7 +14,7 @@ function make(ch,df,want){const f=g.flags,id=ch+'-'+df,first=want?want=='first':
  if(w.egg){const e=g.egg.pick(ch);g.egg.give(e.k,w.egg);o.push({t:'egg',e:e.k,n:e.n+'의 알 조각',v:w.egg+'개',c:e.c})}
  return{ch,first,big:w.k=='big',list:o}}
 let on=0,q=null,t=0,to=-1,raf=0,last=0,ps=[],du=[],hit=0,done=null;
-function open(o,boss,f){const no=['final','chest'+o.ch].filter(n=>!I[n]);if(no.length)return void Promise.all(no.map(n=>g.pic(n).then(i=>I[n]=i))).then(()=>open(o,boss,f));q=o;done=f;t=0;to=-1;ps=[];du=[];hit=0;last=performance.now();on=1;g.show(null);const s=$('fc');
+function open(o,boss,f){const no=['final','chest'+o.ch,...o.list.some(q=>q.t=='jew')?['ui']:[]].filter(n=>!I[n]);if(no.length)return void Promise.all(no.map(n=>g.pic(n).then(i=>I[n]=i))).then(()=>open(o,boss,f));q=o;done=f;t=0;to=-1;ps=[];du=[];hit=0;last=performance.now();on=1;g.show(null);const s=$('fc');
  s.innerHTML=`<canvas id="fcc" aria-hidden="true"></canvas><button id="fct" aria-label="상자 열기"></button><h2>${boss}의 보물</h2><p id="fcp">${o.first?'처음 이긴 특별 보상! ':''}상자를 눌러서 열어 보세요</p><div id="fcr" hidden aria-live="polite"></div>`;
  s.classList.add('on');document.body.classList.add('fco');$('fct').onclick=tap;$('fct').focus({preventScroll:true});cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function tap(){if(to>=0||t<.45)return;to=t;FX.win();g.snd('evolve',.9,1.05);g.boom();$('fct').hidden=true;$('fcp').hidden=true;
@@ -22,7 +22,7 @@ function tap(){if(to>=0||t<.45)return;to=t;FX.win();g.snd('evolve',.9,1.05);g.bo
  setTimeout(cards,calm?60:650)}
 function cards(){if(!on)return;const r=$('fcr');r.hidden=false;if(q.big)$('fc').querySelector('h2').textContent='대박!';
  r.innerHTML=`<div>${q.list.map((o,i)=>`<section style="--k:${o.c};--i:${i}"><canvas width="200" height="170" data-j="${i}"></canvas><b>${o.v}</b><small>${o.n}</small></section>`).join('')}</div>${q.list.some(o=>o.t=='tick')?'<p>뽑기권은 상점의 뽑기에서 금화 대신 써요</p>':''}<button class="go" id="fco">받기</button>`;
- for(const v of r.querySelectorAll('canvas')){const o=q.list[v.dataset.j],x=v.getContext('2d');x.globalCompositeOperation='lighter';x.drawImage(G.gold,0,-15,200,200);x.globalCompositeOperation='source-over';if(o.t=='egg')x.drawImage(g.egg.shard(o.e),28,12,144,144);else x.drawImage(I.final,(o.t=='gold'?1:0)*D,0,D,D,12,-3,176,176)}
+ for(const v of r.querySelectorAll('canvas')){const o=q.list[v.dataset.j],x=v.getContext('2d');x.globalCompositeOperation='lighter';x.drawImage(G.gold,0,-15,200,200);x.globalCompositeOperation='source-over';if(o.t=='jew')x.drawImage(I.ui,I.ui.naturalWidth/2,0,I.ui.naturalWidth/10,I.ui.naturalHeight/5,30,12,140,140);else if(o.t=='egg')x.drawImage(g.egg.shard(o.e),28,12,144,144);else x.drawImage(I.final,(o.t=='gold'?1:0)*D,0,D,D,12,-3,176,176)}
  q.list.forEach((o,i)=>setTimeout(()=>on&&FX.star(i),i*220));$('fco').onclick=shut;$('fco').focus({preventScroll:true})}
 function shut(){if(!on)return;on=0;cancelAnimationFrame(raf);FX.btn();$('fc').classList.remove('on');$('fc').innerHTML='';document.body.classList.remove('fco');const f=done;done=null;f();setTimeout(g.pump,900)}
 function loop(n){if(!on)return;const dt=min(.05,(n-last)/1000);last=n;t+=dt;draw(dt);raf=requestAnimationFrame(loop)}
