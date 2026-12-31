@@ -57,15 +57,15 @@ const spokes=(e,o={})=>{hum();hz.push({k:'s',e,n:4,a:0,va:.4,w:17,t:0,T:1.2,hold
 const well=(x,y,o={})=>{tone(260,50,1.1,'sine',.16);hz.push({k:'w',x:cl(x,60,W-60),y:cl(y,230,H-110),t:0,T:.9,hold:3.6,p:78,...o})};
 const mine=(x,y,o={})=>hz.push({k:'m',x:cl(x,24,W-24),y:cl(y,190,H-40),r:42,t:0,T:1.1,...o});
 const pull=(o,x,y,f,dt,r=250)=>{const a=x-o.x,b=y-o.y,q=hypot(a,b)||1;if(q>r)return 0;const k=f*(1-q/r)*dt/q;return[a*k,b*k]};
-function reset(){hz=[];fw=3;hole=null}
-function tick(dt){const P=g.P,s=g.sky1(),on=g.S=='play'&&!P.out;P.clone=max(0,(P.clone||0)-dt);
+function reset(){hz=[];fw=3;hole=null;g.BH.reset()}
+function tick(dt){g.BH.tick(dt);const P=g.P,s=g.sky1(),on=g.S=='play'&&!P.out;P.clone=max(0,(P.clone||0)-dt);
  if(P.wp=='sat')P.sa=(P.sa||0)+dt*3.4;
  for(const b of g.fb)if(b.k=='phot'){const q=g.target(b.x,b.y);if(q&&b.l<b.L-.12){let a=atan2(q.y-b.y,q.x-b.x)-atan2(b.vy,b.vx);while(a>PI)a-=T;while(a<-PI)a+=T;const k=cl(a,-dt*9,dt*9),u=cos(k),v=sin(k),x=b.vx;b.vx=x*u-b.vy*v;b.vy=x*v+b.vy*u}}
  if(P.clone>0&&on&&P.dodge<=0&&g.t>1){P.ck=(P.ck||0)-dt;while(P.ck<=0){P.ck+=.12;for(const m of[-1,1])g.fb.push(ray(P.x+m*50*g.scale(),P.y-14,g.dps()*.12*.42))}}
- if(hole){const h=hole;h.t+=dt;h.y=max(150,h.y-dt*50);for(const b of g.eb){const q=pull(b,h.x,h.y,900,dt,230);if(q){b.x+=q[0];b.y+=q[1];if(hypot(b.x-h.x,b.y-h.y)<34)b.dead=1}}
+ if(hole){const h=hole;h.t+=dt;h.y=max(150,h.y-dt*50);for(const b of g.eb){const q=pull(b,h.x,h.y,900,dt,230);if(q){b.x+=q[0];b.y+=q[1];if(hypot(b.x-h.x,b.y-h.y)<34){b.dead=1;g.BH.gulp(b,h)}}}
   h.k=(h.k||0)-dt;const hit=h.k<=0;if(hit)h.k=.12;for(const e of g.en)if(!e.dead&&!DEF[e.k]?.mid){const q=pull(e,h.x,h.y,150,dt,200);if(q){e.x+=q[0];e.x0+=q[0];e.y+=q[1]}}
   if(hit){const D=g.dps()*.12*1.5;for(const e of g.en)if(!e.dead&&hypot(e.x-h.x,e.y-h.y)<100)g.hurtE(e,D,e.x+(R()-.5)*20,e.y,G.vio,0);const b=g.boss;if(b&&g.S=='play'&&b.md!='in'&&hypot(b.x-h.x,b.y-h.y)<170)g.hurtB(D*.7,b.x+(R()-.5)*60,b.y+20,G.vio)}
-  if(h.t>3.4){burst(h.x,h.y,100,24,G.vio);FX.boom(1);hole=null}}
+  if(h.t>3.4){g.BH.blow(h);g.shake=max(g.shake,7);burst(h.x,h.y,100,24,G.vio);FX.boom(1);hole=null}}
  if(g.ch!=3)return;
  if(s.w&&on&&g.t>3&&!g.boss&&!g.en.some(e=>e.k!='stn'&&g.DEF[e.k].mid)){fw-=dt;if(fw<0){
   if(s.w=='rock'){fw=1.5-g.N*.05+R()*.5;add('rk',30+R()*300,-50)}
@@ -168,14 +168,15 @@ const SR=Array.from({length:70},(_,i)=>[(i*97.31)%W,(i*61.73*1.4)%(H+230),.5+(i*
 function backdrop(){const now=performance.now()/1000,s=g.sky1()||ST[1],v=g.boss?1.7:1;g.sky(I.space,26*v);c.fillStyle=s.c;c.fillRect(-20,-90-g.up,W+40,H+180+g.up);g.base();
  c.globalAlpha=1;for(const[x,y,z]of SR){const Y=(y+now*46*z*v)%(H+180+g.up)-90-g.up,l=z>1.6?7*v:z;c.fillStyle=z>1.6?'rgba(190,230,255,.55)':`rgba(230,240,255,${.35+.3*sin(now*2+x)})`;c.fillRect(x,Y,z*.8,l)}}
 function clouds(){for(const h of hz)if(h.k=='w'){const u=min(1,h.t/h.T,(h.T+h.hold-h.t)*3);spin(h.x,h.y,max(0,u))}}
-function spin(x,y,u){if(u<=0)return;c.globalCompositeOperation='lighter';put(G.vio,x,y,100*u,.55);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.scale(u,u);for(let i=0;i<5;i++){c.globalAlpha=.75-i*.12;c.strokeStyle=i%2?'#d88aff':'#7a4aff';c.lineWidth=3.4-i*.5;const r=22+i*15;c.beginPath();c.arc(0,0,r,g.t*(5-i*.7)+i,g.t*(5-i*.7)+i+4.1);c.stroke()}c.globalAlpha=1;c.fillStyle='#030108';c.beginPath();c.arc(0,0,17,0,T);c.fill();c.strokeStyle='#ffd9a0';c.lineWidth=1.8;c.stroke();c.restore();c.globalAlpha=1}
+function spin(x,y,u){if(u<=0)return;if(g.BH.ok()){g.BH.under(x,y,17*u,g.t,u);c.globalCompositeOperation='lighter';put(G.red,x,y,96*u,.75);g.BH.suck(x,y,14*u,g.t,u);return g.BH.core(x,y,20*u,g.t,min(1,u*1.5))}   // 적의 소용돌이는 붉은 기운으로 아이템과 구별한다
+ c.globalCompositeOperation='lighter';put(G.vio,x,y,100*u,.55);c.globalCompositeOperation='source-over';c.save();c.translate(x,y);c.scale(u,u);for(let i=0;i<5;i++){c.globalAlpha=.75-i*.12;c.strokeStyle=i%2?'#d88aff':'#7a4aff';c.lineWidth=3.4-i*.5;const r=22+i*15;c.beginPath();c.arc(0,0,r,g.t*(5-i*.7)+i,g.t*(5-i*.7)+i+4.1);c.stroke()}c.globalAlpha=1;c.fillStyle='#030108';c.beginPath();c.arc(0,0,17,0,T);c.fill();c.strokeStyle='#ffd9a0';c.lineWidth=1.8;c.stroke();c.restore();c.globalAlpha=1}
 function weather(){}   // 어둠은 game.js의 weather가 어느 장에서나 그린다
 function over(){const P=g.P,fk=.2+.2*sin(g.t*26);
  for(const h of hz){const k=h.t/h.T,on=k>=1,w=h.w*.5*min(1,(h.t-h.T)*12,(h.T+h.hold-h.t)*8);
   if(h.k=='h'){if(!on)g.Z.warnQ(c,-20,h.y-h.w/2,W+40,h.w,k,'#ff3355',1);else if(w>1)g.Z.ray(c,-20,h.y,0,W+40,w*2,'plasma','#ff5a90')}
   else if(h.k=='s'){c.save();c.translate(h.e.x,h.e.y);for(let i=0;i<h.n;i++){c.save();c.rotate(h.a+i*T/h.n);if(!on){c.globalAlpha=fk+.1;c.fillStyle='#ff3355';c.fillRect(h.r0,-h.w/2,900,h.w);c.globalAlpha=.9;for(const m of[-1,1])c.fillRect(h.r0,m*h.w/2-.7,900,1.4)}else if(w>1)g.Z.ray(c,0,0,0,800,w*2.2,'plasma','#ff5a90',1,h.r0);c.restore()}c.restore();c.globalAlpha=1}
   else if(h.k=='m')g.Z.warnC(c,h.x,h.y,h.r,k,'#ff2a3a')}
- if(hole)spin(hole.x,hole.y,min(1,hole.t*4,(3.4-hole.t)*4)*1.15);
+ if(g.BH.ok())g.BH.item(hole);else if(hole)spin(hole.x,hole.y,min(1,hole.t*4,(3.4-hole.t)*4)*1.15);
  if(P.ultT>0&&!P.uw&&g.kit()=='star'){const w=44*min(1,(2.3-P.ultT)*8,P.ultT*5)*(1+.06*sin(g.t*50)),y=P.y-30*g.scale();c.globalCompositeOperation='lighter';c.globalAlpha=1;for(const[q,s]of[[1.9,'rgba(40,160,255,.22)'],[1.25,'rgba(80,230,255,.45)'],[.6,'#eafdff']]){c.fillStyle=s;c.beginPath();c.moveTo(P.x-8*q,y);c.lineTo(P.x-w*q,y-70);c.lineTo(P.x-w*q,-90-g.up);c.lineTo(P.x+w*q,-90-g.up);c.lineTo(P.x+w*q,y-70);c.lineTo(P.x+8*q,y);c.fill()}put(G.cyan,P.x,y,70,.9);put(G.white,P.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
 const spr=(i,x,y,w,a=1)=>{const h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=a;c.drawImage(i,x-w/2,y-h*.55,w,h);c.globalAlpha=1};
 // 4단계부터 함께 나는 호위선, 분신, 위성
@@ -202,4 +203,4 @@ return{ST,WP,info:{title:'3장 별들의 바다',mid:'방어 정거장',boss:'�
  body:b=>pics().b[b.ph],guns:b=>b.sh.filter(s=>s.hp>0).map(s=>{const p=at(b,s);return[p.x,p.y,'o',9]}),
  ATK:{well(e,h){well(g.P.x+(g.P.x<180?80:-80),g.P.y-70);later(e,h?5:4,.55,i=>ring(e.x,e.y,12,108,i%2?'bo':'bv',i*.2));return 3},lines(e,h){hline(g.P.y);later(e,h?3:2,.5,()=>hline(210+R()*350));return h?2.3:2.5},spokes(e,h){spokes(e,{n:h?4:3,a:PI/2+PI/(h?4:3),va:(R()<.5?1:-1)*.38,hold:2.3,r0:30});return 3.7},
   rocks(e,h){later(e,h?9:7,.2,()=>add('rk',24+R()*312,-50,{vv:170+R()*90}));return 2.6}},
- DEF,KEY,AI,IC,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,drawB,over,escort,hz:()=>hz,get hole(){return hole}}};
+ DEF,KEY,AI,IC,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,under:()=>g.BH.itemUnder(hole),weather,drawB,over,escort,hz:()=>hz,get hole(){return hole}}};
