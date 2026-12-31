@@ -51,7 +51,7 @@ const poly=(x,P)=>{x.beginPath();P.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p
 const TMP=document.createElement('canvas');TMP.width=480;TMP.height=600;
 // 알 한 장: fr 모은 만큼 밝아지는 조각(0~1), cr 금이 간 정도(0~3), gl 금에서 새는 빛
 function eggArt(k,fr=1,cr=0,gl=1){const i=egg(k),x=TMP.getContext('2d');x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,480,600);if(!i)return TMP;x.drawImage(i,0,0,480,600);
- if(fr<1){x.globalCompositeOperation='source-atop';const n=floor(fr*CELL.length);x.fillStyle='#070910d2';x.beginPath();for(const j of ORD.slice(n)){const P=CELL[j];P.forEach((p,a)=>a?x.lineTo(...p):x.moveTo(...p));x.closePath()}x.fill();
+ if(fr<1){x.globalCompositeOperation='source-atop';const n=floor(fr*CELL.length);x.fillStyle='#1a2138b0';x.beginPath();for(const j of ORD.slice(n)){const P=CELL[j];P.forEach((p,a)=>a?x.lineTo(...p):x.moveTo(...p));x.closePath()}x.fill();
   x.strokeStyle=BB[k].k;x.lineWidth=2.5;x.globalAlpha=.5;for(const j of ORD.slice(0,n)){poly(x,CELL[j]);x.closePath();x.stroke()}x.globalAlpha=1}
  if(cr>0){x.lineJoin=x.lineCap='round';for(const[w,s,a,o]of[[13,'#000',.55,'source-atop'],[11,BB[k].k,.55*gl,'lighter'],[4.5,'#fff',.95*gl,'lighter']])for(const[n,P]of CRK){const u=min(1,cr-n+1);if(u<=0)continue;x.globalCompositeOperation=o;x.globalAlpha=a;x.strokeStyle=s;x.lineWidth=w*(.6+.4*u);poly(x,P.slice(0,max(2,round(P.length*u))));x.stroke()}
   x.globalCompositeOperation='destination-in';x.globalAlpha=1;x.drawImage(i,0,0,480,600)}
