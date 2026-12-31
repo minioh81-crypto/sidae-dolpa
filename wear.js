@@ -177,13 +177,13 @@ function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.ran
 
 /* ========== 화면 ========== */
 const LF=Craft3D.ok&&Craft3D.life();
-let hot=false,back,tab='d',vw='haram',vk='mir',slot={p:'job',d:'sad',j:'jp'},jn=null,look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
+let jw={},hot=false,back,tab='d',vw='haram',vk='mir',slot={p:'job',d:'sad',j:'jp'},jn=null,look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
 let vs='sky';const missing=q=>q.i.filter(i=>!data.o[i]),price=i=>Math.round(IT[i].p*g.vil.off(1)),cost=q=>Math.round(missing(q).reduce((a,i)=>a+price(i),0)*.9),setOn=(q,t)=>{const o={};for(const i of q.i)if(SLOT[t][IT[i].s])o[IT[i].s]=i;return o};
 const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:tab=='j'?data.j:data.d,ofCraft=()=>tab=='d'||tab=='j',
 // 이 마을의 시대에 맞는 전투기나 우주선. 가진 것이 없으면 모두 보여 준다
 jets=()=>{const a=Object.keys(CR).filter(k=>CR[k].jet==g.era),o=a.filter(k=>CR[k].un());return o.length?o:a.filter(k=>!CR[k].set)},fleet=()=>tab=='j'?jets():dragons(),has=(i,w)=>!IT[i].w||IT[i].w.includes(w),items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]&&!IT[i].j&&has(i,vw)),
-// 보고 있는 주인공의 직업 의상. 지금 칸이 입히는 자리(직업 의상도 한 벌이다)
-mine1=(w=vw)=>Object.keys(JSUIT).find(i=>JSUIT[i].w.includes(w)),spot=()=>tab=='p'&&slot.p=='job'?'suit':slot[tab],
+// 보고 있는 주인공의 직업 의상(두 벌 가운데 고른 것, 입은 것, 지금 직업 순서). 지금 칸이 입히는 자리(직업 의상도 한 벌이다)
+jobsOf=w=>Object.keys(JSUIT).filter(i=>JSUIT[i].w.includes(w)),mine1=(w=vw)=>{const L=jobsOf(w),s=data.p[w]?.suit,p=g.jobOf(w);return L.includes(jw[w])?jw[w]:L.includes(s)?s:L.includes(p)?p:L[0]},spot=()=>tab=='p'&&slot.p=='job'?'suit':slot[tab],
 // 한 벌은 그 옷을 입은 그림이 있는 주인공(w)에게만 보인다
 suits=()=>Object.keys(IT).some(i=>IT[i].s=='suit'&&has(i,vw));
 // 한 벌을 입으면 갑옷과 망토는 가려진다(한 벌을 벗으면 다시 보인다)
@@ -201,7 +201,7 @@ const slots=()=>`<nav class="sl">${Object.entries(SLOT[tab]).filter(([k])=>tab==
 /* ========== 직업 의상과 의상의 등급 ========== 표와 조건은 jobsuit.js. data.x 의상마다 먹은 경험치, data.q 직업 의상을 사려고 채운 횟수 */
 const full=i=>data.p[g.who]?.suit==i?max(0,stage(i)-2):0,did=i=>min(JBUY[1],data.q[i]?.[0]||0),jcost=()=>Math.round(JBUY[0]*g.vil.off(1)),
 // 아직 안 산 직업 의상: 그 직업으로 스테이지를 깰 때마다 센다
-won=()=>{const i=mine1(g.who);if(!i||stage(i)||!g.jobKeys().includes(i))return null;const q=data.q[i]=data.q[i]||[0],b=did(i);q[0]++;return did(i)>b?[IT[i].n,did(i),JBUY[1]]:null},
+won=()=>{const i=jobsOf(g.who).find(i=>g.jobKeys().includes(i));if(!i||stage(i))return null;const q=data.q[i]=data.q[i]||[0],b=did(i);q[0]++;return did(i)>b?[IT[i].n,did(i),JBUY[1]]:null},
 // 입고 있는 의상이 경험치 n을 먹는다. 결과 화면의 한 줄을 돌려주고, 등급이 오르면 알림을 띄운다
 eat=n=>{const i=data.p[g.who]?.suit,l=stage(i);n=Math.round(n);if(!l||l>3||n<1)return'';const a=data.x[i]||0,b=data.x[i]=min(SUITG[3][2],a+n),m=stage(i),t=SUITG[min(3,m)][2],k=SUITG[m-1];
  if(m>l){const w=g.who;setTimeout(()=>g.pop({now:1,h:`${k[0]} 등급 달성!`,im:v=>gradePic(v,w,i,m),p:`<b style="color:${k[1]}">${IT[i].n}</b><br>${news(i,m)}`,b:'좋아요',s:()=>g.FX.power()}),2300)}
@@ -214,7 +214,7 @@ gradePic=(v,w,i,l)=>{const x=v.getContext('2d'),p=suitIm(w,'f',i),go=()=>{const 
 let hc;function halo(c,im,x,y,w,h,l){if(l<2)return;const W=96,H=Math.round(96*h/w);hc=hc||document.createElement('canvas');if(hc.width!=W||hc.height!=H){hc.width=W;hc.height=H}const q=hc.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,W,H);q.drawImage(im,0,0,W,H);q.globalCompositeOperation='source-in';q.fillStyle=SUITG[l-1][1];q.fillRect(0,0,W,H);
  c.save();c.globalCompositeOperation='lighter';const u=h*[0,0,.008,.013,.019][l]*(1+.15*sin(performance.now()/500));for(let r=1;r<3;r++){c.globalAlpha=r>1?.1:.2;for(let k=0;k<8;k++)c.drawImage(hc,x+cos(k*PI/4)*u*r,y+sin(k*PI/4)*u*r,w,h)}c.restore()}
 function jobUI(){const i=mine1(),q=IT[i],l=stage(i),n=jn??max(1,l),on=data.p[vw].suit==i,c=jcost(),k=did(i),ok=k>=JBUY[1],v=data.x[i]||0,mineJob=vw==g.who?g.jobKeys().includes(i):null;
- return`${slots()}<div class="wl wj">${SUITG.map(([a,,t],z)=>`<button data-jn="${z+1}" id="w-j${z+1}" class="zg${z+1}" aria-pressed="${z+1==n}" aria-label="${a} 등급${z<l?', 켜졌어요':''}"><u>${a}</u><p>${z>1?z>2?q.ys:q.xs:efs({e:z?q.e2:q.e}).replace(/(필살기|회피|금화)가 (\d+%).*/,'$1<br>$2')}</p><b${z<l?' class="ok">켜졌어요':z?`>경험 ${num(t)}`:`>${ok?CO+num(c):`돌파 ${k}/${JBUY[1]}`}`}</b></button>`).join('')}</div>
+ return`${slots()}<div class="wl wj">${SUITG.map(([a,,t],z)=>`<button data-jn="${z+1}" id="w-j${z+1}" class="zg${z+1}" aria-pressed="${z+1==n}" aria-label="${a} 등급${z<l?', 켜졌어요':''}"><u>${a}</u><p>${z>1?z>2?q.ys:q.xs:(z?q.e2s:q.es)||efs({e:z?q.e2:q.e}).replace(/(필살기|회피|금화)가 (\d+%).*/,'$1<br>$2')}</p><b${z<l?' class="ok">켜졌어요':z?`>경험 ${num(t)}`:`>${ok?CO+num(c):`돌파 ${k}/${JBUY[1]}`}`}</b></button>`).join('')}</div>
  <div class="cd it jc zg${l||1}"><section><b>${q.n}<u>${l?SUITG[l-1][0]:'입어 본 모습'}</u></b>${note?`<p class="ok">${note}</p>`:`<p>${news(i,n)}</p>`}${l?`<small>${n>2?`${q.j}일 때 켜지는 효과예요`:l>3?'가장 높은 등급이에요':'입고 싸우면 경험을 먹어요'}</small>${xbar(v,SUITG[min(3,l)][2],SUITG[l-1][1])}`:n>1?`<small>산 뒤에 입고 싸우면 자라요</small>`:`<small>${mineJob===false?`직업을 ${g.josa(q.j,'으로','로')} 바꾸면 세요`:`${g.josa(q.j,'으로','로')} 스테이지 깨기`}</small><s class="jb"><i style="width:${k/JBUY[1]*100}%"></i><em>${k}/${JBUY[1]}</em></s>`}</section><div class="wg">${l?`<button class="go" id="w-go" data-go="${i}">${on?'벗기':'착용'}</button>`:`<button class="go" id="w-jup" data-jup="${i}" ${ok?SHORT(g.gold,c):WHY(`지금 ${k}번 채웠어요`,`${g.josa(q.j,'으로','로')} 스테이지 깨기 ${JBUY[1]}번을 채워 주세요`)}>구매<i>${CO}${num(c)}</i></button>`}</div></div>`}
 function itemUI(){if(tab=='p'&&slot.p=='job')return jobUI();const on=worn(),sl=slot[tab],cur=cover(on,sl)||IT[on[sl]]?.j?'':on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel],st=q&&Object.values(SETS).find(z=>z.i.includes(sel)),cs=CSET[sel];
  return`${slots()}
@@ -232,7 +232,7 @@ function turn(){if(grab==null){if(aim!=null){ang+=(aim-ang)*.16;if(Math.abs(aim-
 const stand=()=>{if(tab!='p')return'';const i=wearing(tryOn());return i?IT[i].f?i:'':'base'};
 function draw(){if(slot.p=='suit'&&!suits())slot.p='arm';if(slot.p=='job'&&!mine1())slot.p='suit';
  const old=cv?.isConnected?cv:null;$('wr').dataset.t=tab;$('wr').dataset.v=look;$('wr').innerHTML=`${HEAD({p:'shop.suit',d:'shop.gear',s:'shop.set',j:'shop.jet'+g.era}[tab],num(g.gold))}
- <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${TURNER(!ofCraft()?HERO[vw].n:CR[vk].n,'w-l','w-r')}${ofCraft()?'':vw==g.who?`<div class="wpk${hot?' hot':''}" style="--k:${HERO[vw].k}">${HIT}${PICKED}</div>`:`<button class="wpk" id="w-who" data-pw="${vw}">${HERO[vw].n}<br>선택하기</button>`}${stand()&&look!='r'&&!turned&&Craft3D.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
+ <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${TURNER(!ofCraft()?HERO[vw].n:CR[vk].n,'w-l','w-r')}${ofCraft()?'':vw==g.who?`<div class="wpk${hot?' hot':''}" style="--k:${HERO[vw].k}">${HIT}${PICKED}</div>`:`<button class="wpk" id="w-who" data-pw="${vw}">${HERO[vw].n}<br>선택하기</button>`}${stand()&&look!='r'&&!turned&&Craft3D.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}${tab=='p'&&slot.p=='job'?`<div class="wq">${jobsOf(vw).map(i=>`<button data-jw="${i}" id="w-q${i}" aria-pressed="${i==mine1()}">${IT[i].j}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}`;
  cancelAnimationFrame(raf);if(old)$('wv').replaceWith(old);cv=$('wv');cx=cv.getContext('2d');cv.onpointerdown=e=>{grab=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch{}};cv.onpointermove=e=>{if(grab!=null){const d=e.clientX-grab;if(stand()&&look!='r'){aim=null;spin=max(-.12,min(.12,d*.012));last=e.timeStamp;ang+=d*.012;if(!turned&&Math.abs(ang)>.5){turned=1;$('wr').querySelector('.wtn')?.remove()}}else roll=max(-.75,min(.75,roll+d*.011));grab=e.clientX}};cv.onpointerup=cv.onpointercancel=e=>{grab=null;if(e.timeStamp-last>90)spin=0};
  for(const c of $('wr').querySelectorAll('[data-ic]'))kept[kk(c.dataset.ic)]?ico(c,c.dataset.ic):SOON(()=>c.isConnected&&ico(c,c.dataset.ic));lp=0;raf=requestAnimationFrame(()=>raf=requestAnimationFrame(tick))}
@@ -283,6 +283,7 @@ $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(d.sell)return g.sell(d.sell);
  if(d.sl){slot[tab]=d.sl;pickd=jn=null;face()}
  else if(d.jn)jn=+d.jn;
+ else if(d.jw){jw[vw]=d.jw;jn=null}
  else if(d.jup){const i=d.jup,c=jcost();if(stage(i)||did(i)<JBUY[1]||g.gold<c)return;g.gold-=c;data.o[i]=1;data.p[vw].suit=i;jn=null;g.FX.power();note='샀어요! 바로 착용했어요.';g.save()}
  else if(d.look){if(look=='r'||d.look=='r'){face();look=d.look;if(look=='b')ang=Math.PI}else{const n=Math.round(ang/Math.PI);aim=(Math.abs(n%2)==(d.look=='b')?n:n+1)*Math.PI;spin=0;for(const q of $('wr').querySelectorAll('[data-look]'))q.setAttribute('aria-pressed',q==b);return}}
  else if(d.set)vs=d.set;
