@@ -68,7 +68,7 @@ function tick(dt){const P=g.P,s=g.sky1(),on=g.S=='play'&&!P.out;arms(dt);flow(dt
  if(g.ch!=4)return;
  if(s.w&&on&&g.t>3&&!g.boss&&!g.en.some(e=>g.DEF[e.k].mid)){fw-=dt;if(fw<0){const q=1-g.N*.02;
   if(s.w=='gear'){fw=1.7*q+R()*.6;add('yk',50+R()*260,-50)}
-  else if(s.w=='sand'){fw=4.6*q;const m=R()<.5?1:-1;hz.push({k:'c',x:cl(P.x-m*70,30,W-30),vx:m*52,w:46,t:0,T:1.15,hold:1.5})}
+  else if(s.w=='sand'){fw=5*q;const m=R()<.5?1:-1,d=62+R()*44;hz.push({k:'c',x:cl(P.x-m*d,-10,W+10),vx:m*44,w:46,t:0,T:1.2,hold:1.5})}
   else if(s.w=='rewind'){fw=7*q;rewind(.8)}else if(s.w=='stop'){fw=6.4*q;stop(.9)}
   else if(s.w=='mirror'){fw=4.4*q;hz.push({k:'g',t:0,T:1.1,hold:1.1,x:W-P.x})}
   else if(s.w=='bell'){fw=5.4*q;const x=R()<.5?40:320;hz.push({k:'b',x,y:120,t:0,T:1.2,hold:3,v:210,gp:.5,ga:cl(atan2(P.y-120,P.x-x)+(R()-.5)*1.1,x<180?.25:1.2,x<180?1.9:2.9)});tone(180,170,1.4,'sine',.2)}else fw=9}}
