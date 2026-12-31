@@ -1,0 +1,27 @@
+/* 어둡거나 묻히는 곳을 또렷하게. 맨 나중에 부른다.
+   바탕(--bot)과 옅은 글씨(--dim)는 장마다 한 줄, --lk는 잠긴 칸의 바탕. 잠긴 것은 어둡게 지우지 말고 이 바탕 위에 흐린 색으로 보여 준다 */
+body[data-skin=gold] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy,#px,#jp,#nd,#ts,#ho,#ti,#mp,#en){--bot:#1b2130;--dim:#cbbfa6;--lk:linear-gradient(#39415a,#262c40);--pk1:#ffe9b0;--pk2:#e8b04c}
+body[data-skin=steel] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy,#px,#jp,#nd,#ts,#ho,#ti,#mp,#en){--bot:#25211d;--dim:#cdbfae;--lk:linear-gradient(#4a443c,#312c27);--pk1:#ffd9a8;--pk2:#e08a42}
+body[data-skin=ceramic] :is(#ug,#wr,#rc,#cf,#se,#gc,#sy,#px,#jp,#nd,#ts,#ho,#ti,#mp,#en){--bot:#161e3a;--dim:#bccae6;--lk:linear-gradient(#36456f,#232d50);--pk1:#e2f2ff;--pk2:#8fc0f6}
+/* 잠긴 칸: 도감, 시련의 탑, 기체, 새끼 용 알, 옷장, 직업 */
+#xg .gg .bc.no:not([aria-pressed=true]){background:var(--lk)!important}.bc.no canvas,.bd.no>canvas{filter:grayscale(1) brightness(1.15) opacity(.75)}
+#rc .twr button.no:not([aria-pressed=true]){background:var(--lk)!important}.twr .no canvas{filter:grayscale(1) brightness(1.5) opacity(.9)}
+body[data-skin] #cf #cl .no{opacity:1}body[data-skin] #cf #cl .no:not([aria-pressed=true]){background:var(--lk)!important}body[data-skin] #cf #cl .no img,body[data-skin] #cn.no img{filter:grayscale(.35)}
+#ug .bb.b8 .no{background:var(--lk)!important}
+body[data-skin] #wr .wc .no canvas{filter:brightness(.85) grayscale(.35) opacity(.9)}
+.ch .ji{filter:grayscale(.45) brightness(.9)}.mb i{filter:grayscale(.8) brightness(.6)}
+/* 도감의 보스: 빨간 테 대신 오른쪽 위 구석 표시 */
+#xg .g6 .bs:not([aria-pressed=true]){box-shadow:inset 0 0 0 1px var(--ce2)!important}#xg .g6 .bs::after{content:"";position:absolute;right:0;top:0;border:calc(var(--u)*5) solid #e0694f;border-left-color:#0000;border-bottom-color:#0000}
+/* 작은 탭: 뒤 그림 위에 어두운 띠 */
+#rc nav.gt3,#rc nav.nv{background:color-mix(in srgb,var(--bg) 86%,#0000)}#rc nav.gt3 button:not([aria-pressed=true]){color:var(--tx)!important}
+/* 지도: 못 간 곳도 테와 번호가 보이고, 잠긴 어려움에는 자물쇠 */
+#mp #mv button:is(:disabled,[data-why]){--b:none;color:#e3e8f2;background:#38425ccc!important;box-shadow:inset 0 0 0 calc(var(--u)*1.4) #8b9abb;border-radius:50%}#mp #mv button.b:is(:disabled,[data-why]) img{filter:grayscale(.6) brightness(.85)}
+#dfr{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20'%3E%3Cpath d='M1 9h16v11H1z'/%3E%3Cpath d='M4.5 9V6a4.5 4.5 0 0 1 9 0v3' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E")}
+#dfr button:is(:disabled,[data-why]){opacity:.85;color:var(--dim)!important}#dfr button:is(:disabled,[data-why])::before{content:"";position:static;display:inline-block;width:.72em;height:.8em;margin-right:.35em;vertical-align:-.04em;background:currentColor;-webkit-mask:var(--lock) 50%/contain no-repeat;mask:var(--lock) 50%/contain no-repeat}
+/* '선택됨'은 장의 색으로 */
+.pkd{background:linear-gradient(var(--pk1,#ffe9b0),var(--pk2,#e8b04c))}
+/* 설정: 짧은 화면에서도 마지막 줄까지 */
+#se #sl>div,#se #sl section>div{min-height:calc(var(--u)*45);padding-block:calc(var(--u)*1.5)}#se #sl{gap:calc(var(--u)*3)!important}#sl section b{white-space:nowrap;letter-spacing:-.06em!important}#sl section>div{padding-inline:calc(var(--u)*9)}#sl i{white-space:nowrap;letter-spacing:-.05em}
+/* 마을과 능력치의 작은 글씨 */
+#ho #lc{width:calc(var(--u)*126)}#lc i{font-size:.64em;letter-spacing:-.05em}#ho .sp span em{font-size:1em}#hgo small{opacity:1}
+#sy .sv b.lg{font-size:1em;letter-spacing:-.04em}
