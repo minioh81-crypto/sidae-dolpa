@@ -69,7 +69,7 @@ function cliffs(){if(!EDGE)return;const k=m.ch-1;
 function rocks(){const z=I.rock;if(!z.naturalWidth)return;for(const o of m.ob){const w=o.r*2.55;c.globalAlpha=.11;c.fillStyle='#04060a';for(const z of[1.05,.92,.78]){c.beginPath();c.ellipse(o.x+o.r*.3,o.y+o.r*.42,o.r*z,o.r*z*.95,0,0,T);c.fill()}c.globalAlpha=1;c.save();c.translate(o.x,o.y);
   if(o.f>1){c.globalCompositeOperation='lighter';for(let i=1;i<4;i++)put(G.f1,0,-i*14,o.r*(1.3-i*.2),.4);c.globalCompositeOperation='source-over';c.globalAlpha=1}c.rotate(sin(o.a)*.5);c.drawImage(z,o.k*160,(m.ch-1)*160,160,160,-w/2,-w/2,w,w);c.restore()}
  for(const w of m.warn)if(w.t>=0)g.lane(w.x,42);
- for(const q of m.co){c.save();c.translate(q.x,q.y);c.scale(max(.15,abs(cos(q.t*4))),1);c.drawImage(IC[g.coin()],-9,-9,18,18);c.restore()}}
+ for(const q of m.co){g.coin(q.x,q.y,q.t,22)}}
 // 빠르기가 느껴지게 스치는 바람 줄
 function wind(){c.strokeStyle='#fff';c.lineWidth=1;const v=speed();for(let i=0;i<9;i++){const x=60+(i*71)%240,y=mod(i*173+m.s*1.9,H+160+UPG())-80-UPG();c.globalAlpha=.10+.12*prog();c.beginPath();c.moveTo(x,y);c.lineTo(x,y+v*.14);c.stroke()}c.globalAlpha=1}
 
