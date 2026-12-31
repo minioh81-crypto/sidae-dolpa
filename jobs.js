@@ -73,7 +73,7 @@ function blow(b){J.add('boom',b.x,b.y,{r:b.r*.8,l:.62});g.snd('big',.5,1.2);g.sh
 
 /* ---------- 게임에서 부르는 곳 ---------- */
 // 적이 쓰러졌을 때
-function kill(e){if(!K.size||e.xt)return;const P=g.P;if(st.sh&&g.suit('snipe')){g.coins(e.x,e.y,g.DEF[e.k].g+(e.el?3:0));g.fx.push({x:e.x,y:e.y-20,l:.9,s:'금화 두 배!'})}
+function kill(e){if(!K.size||e.xt)return;const P=g.P;if(st.sh&&g.suit('snipe')){const l=g.suit('snipe');g.coins(e.x,e.y,(g.DEF[e.k].g+(e.el?3:0))*l);g.fx.push({x:e.x,y:e.y-20,l:.9,s:l>1?'금화 세 배!':'금화 두 배!'})}
  if(has('bomb')&&!BB()&&++st.n>=Math.ceil((has('often')?6:8)*half())){st.n=0;bomb()}
  if(has('fix')&&!P.sh){P.sc-=.5;for(const w of[-60,50])J.add('mote',e.x,e.y,{w,l:.6})}
  if(has('thun')&&P.combo&&P.combo%(has('early')?9:12)==0)thunder(5)}
@@ -112,6 +112,8 @@ function frostDraw(c){const fz=st.fz||1;c.globalCompositeOperation='source-over'
   else if(o.k=='b'){const u=1-o.l/.2;c.globalCompositeOperation='lighter';g.put(G.ice,o.x,o.y,95*(.5+u*.5),(1-u)*.8);c.globalCompositeOperation='source-over'}}
  const q=st.dg;if(q){const i=g.I.seol5||g.I.seol3||g.I.seol1;if(i){const w=236,h=w*i.naturalHeight/i.naturalWidth;c.globalCompositeOperation='lighter';g.put(G.ice,q.x,q.y,150,.55);for(let k=4;k>=0;k--){c.globalCompositeOperation=k?'lighter':'source-over';c.globalAlpha=k?.16:.92;c.drawImage(i,q.x-w/2,q.y-h/2+k*26,w,h)}c.globalCompositeOperation='lighter';c.globalAlpha=.4;c.drawImage(i,q.x-w/2,q.y-h/2,w,h);for(const m of[-1,1])spk(c,q.x+m*20,q.y-h*.62,PI+m*.12,50,.9)}}
  c.globalCompositeOperation='source-over';c.globalAlpha=1}
+// 하람의 직업 의상: 불꽃 고리가 둘레의 적을 밀어낸다
+const push=(x,y,e)=>{J.add('fwave',x,y,{r:150,l:.6});for(const o of mob())if(o!=e&&!g.DEF[o.k].half&&!o.big&&hypot(o.x-x,o.y-y)<140)o.ky=(o.ky||0)-110};
 function tick(dt){if(!K.size)return;J.tick(dt);casts(dt);if(st.line?.l>0)st.line.l-=dt;if(st.mz>0)st.mz-=dt;const P=g.P,q=P.ultT>0;if(st.ult&&!q){if(has('fin')){const y=P.y-210;J.add('pillar',P.x,y,{r:120,l:.95});g.snd('big',.9);g.shake=16;area(P.x,y,165,D()*1.5,G.f1)}if(has('encore')){st.enc=6;P.cd*=.5}}st.ult=q;
  for(const k of['rip','slow','eye','enc','wind'])st[k]=max(0,st[k]-dt);
  for(const e of g.en)if(e.jm>0)e.jm-=dt;if(g.boss?.jm>0)g.boss.jm-=dt;
@@ -120,7 +122,8 @@ function tick(dt){if(!K.size)return;J.tick(dt);casts(dt);if(st.line?.l>0)st.line
  if(P.out||g.S!='play'||P.stun>0)return;const b=B(),bb=BB(),go=!q&&g.t>1;
  if(go&&has('bomb')&&bb&&(st.bt+=dt)>(has('often')?4:5)*half()){st.bt=0;bomb()}
  if(st.go&&(st.go.l-=dt)>0){st.go.y-=dt*st.go.v;if(R()<dt*60)g.ps.push({x:st.go.x+(R()-.5)*22,y:st.go.y+22,vx:(R()-.5)*50,vy:90,l:.35,r:9+R()*7,g:R()<.5?G.f1:G.f2})}else st.go=null;
- if((P.dodge>0||st.go)&&st.ram){const hit=(e,z,x,y)=>{st.ram.add(e);if(g.suit('ram')&&!st.rg){st.rg=1;J.add('fwave',x,y,{r:150,l:.6});for(const o of mob())if(o!=e&&!g.DEF[o.k].half&&!o.big&&hypot(o.x-x,o.y-y)<140)o.ky=(o.ky||0)-110}z(D()*.55);J.add(has('wave')?'fwave':'boom',x,y,{r:has('wave')?95:40,l:.42});g.snd('big',.4,1.5);g.shake=max(g.shake,7);if(has('brand'))e.jm=3;if(has('wave'))area(x,y,100,D()*.2,G.f1,60,e);if(has('van')&&!st.van){st.van=1;P.cd=max(0,P.cd-.8)}};
+ if(st.r2&&(st.r2.t-=dt)<=0){push(st.r2.x,st.r2.y);st.r2=null}
+ if((P.dodge>0||st.go)&&st.ram){const hit=(e,z,x,y)=>{st.ram.add(e);if(g.suit('ram')&&!st.rg){st.rg=1;push(x,y,e);if(g.suit('ram')>1)st.r2={x,y,t:.3}}z(D()*.55);J.add(has('wave')?'fwave':'boom',x,y,{r:has('wave')?95:40,l:.42});g.snd('big',.4,1.5);g.shake=max(g.shake,7);if(has('brand'))e.jm=3;if(has('wave'))area(x,y,100,D()*.2,G.f1,60,e);if(has('van')&&!st.van){st.van=1;P.cd=max(0,P.cd-.8)}};
   for(const[x,y,w]of[P.dodge>0&&[P.x,P.y,34],st.go&&[st.go.x,st.go.y,24+14*st.go.z]].filter(Boolean)){for(const e of mob())if(!st.ram.has(e)&&!g.DEF[e.k].sea&&hypot(e.x-x,e.y-y)<g.DEF[e.k].r+w)hit(e,d=>g.hurtE(e,d*(e.big?.65:1),e.x,e.y,G.f1,2),x,y);if(b&&!st.ram.has(b)&&nearB(x,y,26))hit(b,d=>boss(d*.65,G.f1),x,y)}}
  if(P.dodge>0&&has('trail')&&(st.m-=dt)<=0){st.m=.09;st.pools.push({x:P.x,y:P.y,r:26,l:1.7,q:0,d:.22})}
  if(has('spike')&&P.sh&&(st.fr-=dt)<=0){st.fr=.25;for(const e of mob())if(!g.heavy(e.k)&&hypot(e.x-P.x,e.y-P.y)<62+g.DEF[e.k].r){g.hurtE(e,D()*.35,e.x,e.y,G.wind,1.2);g.arcTo(P.x,P.y,e.x,e.y)}}
@@ -129,8 +132,8 @@ function tick(dt){if(!K.size)return;J.tick(dt);casts(dt);if(st.line?.l>0)st.line
  if(st.rip>0&&(st.rt-=dt)<=0){st.rt=.25;const e=closest(P.x,P.y),a=e?atan2(e.y-P.y,e.x-P.x):-PI/2;for(const o of[-.22,0,.22])g.fb.push({x:P.x,y:P.y-14,vx:cos(a+o)*520,vy:sin(a+o)*520,d:D()*.045,r:7,l:1.1,L:1.1,k:'c',g:G.gold,ja:'blade'})}
  if(has('eng')&&go&&(st.et=(st.et??4)+dt)>(bb&&has('focus')?.65:1)*7&&mob().length+(b?1:0)){st.et=0;const m=form();if(m==1){const L=pods(),n=6+(lv>=20?2:0);for(let i=0;i<n;i++){const[x,y]=L[i%L.length],a=-PI/2+(i-(n-1)/2)*.42;g.fb.push({x,y:y-6,vx:cos(a)*300,vy:sin(a)*300,d:D()*.24/n,r:8,l:2.4,L:2.4,k:'c',g:G.wind,ja:'mis',js:Z(1)*1.5,ho:6})}st.mz=.2;g.snd('big',.4,1.6)}if(m==2){cast('can',P.x,P.y,Z(2),{l:1.6,d:D()*.3});g.snd('ult',.4,1.4)}}
  // 직업 의상을 끝까지 키우면: 포탑과 분신이 금화를 주워 온다
- if(has('eng')&&g.suit('eng')&&(st.gc=(st.gc||0)-dt)<=0){st.gc=.18;for(const[x,y]of pods()){const i=g.fetch(x,y,900,1)[0];if(i)J.add('mote',i.x,i.y,{w:0,l:.5})}}
- if(has('clone')&&g.suit('clone'))for(const o of st.gh)if(!o.z)for(const i of g.fetch(o.x,o.y,170))J.add('mote',i.x,i.y,{w:0,l:.5});
+ if(has('eng')&&g.suit('eng')&&(st.gc=(st.gc||0)-dt)<=0){st.gc=g.suit('eng')>1?.09:.18;for(const[x,y]of pods()){const i=g.fetch(x,y,900,1)[0];if(i)J.add('mote',i.x,i.y,{w:0,l:.5})}}
+ if(has('clone')&&g.suit('clone'))for(const o of st.gh)if(!o.z)for(const i of g.fetch(o.x,o.y,g.suit('clone')>1?300:170))J.add('mote',i.x,i.y,{w:0,l:.5});
  if(has('eng')&&go&&P.dodge<=0&&(st.pod-=dt)<=0){st.pod=.4/(bb&&has('focus')?1.6:1);const L=pods();for(const[x,y]of L){const e=closest(x,y),a=e?atan2(e.y-y,e.x-x):-PI/2;g.fb.push({x,y:y-10,vx:cos(a)*480,vy:sin(a)*480,d:D()*(L.length>1?.02:.028)*(M||lv>=30?.45:1),r:7,l:1.6,L:1.6,k:'c',g:G.wind,ja:has('homing')?'mis':'trac',...has('homing')&&{ho:7}});st.mz=.07}}
  if(has('clock')&&(st.clk+=dt)>12&&g.eb.length>3){st.clk=0;st.slow=1.5*PW;g.snd('shield',.5,.6);J.add('dial',180,min(300,P.y-150),{r:165,v:3,l:1.5*PW+.5})}
  if(st.slow>0)for(const o of g.eb){o.x-=o.vx*dt*.45;o.y-=o.vy*dt*.45}

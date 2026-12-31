@@ -18,8 +18,13 @@
 
 .wtn{position:absolute;left:50%;bottom:calc(var(--u)*4);transform:translateX(-50%);width:max-content!important;text-align:center;margin:0!important;padding:calc(var(--u)*3) calc(var(--u)*10);background:rgba(8,10,15,.62);border-radius:calc(var(--u)*4);font-size:.86em;white-space:nowrap;pointer-events:none}
 /* 직업 의상: 세 단계 칸과 채운 만큼의 막대, 두 버튼 */
-#wr .wj button{height:calc(var(--u)*98)}#wr .wj p{margin:calc(var(--u)*22) 0 0;flex:1;display:grid;place-items:center;font:400 1em/1.25 var(--f);color:var(--ct)}#wr .wj b{font-size:.86em!important}#wr .wj .ok{color:var(--up)}
+#wr .wj{grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*5)}#wr .wj button{height:calc(var(--u)*98)}#wr .wj p{margin:calc(var(--u)*22) 0 0;flex:1;display:grid;place-items:center;font:400 1em/1.25 var(--f);color:var(--ct)}#wr .wj b{font-size:.86em!important}#wr .wj .ok{color:var(--up)}
 .jb{display:block;position:relative;height:calc(var(--u)*13);margin-top:calc(var(--u)*4);background:#0007;overflow:hidden;text-decoration:none}.jb i{position:absolute;inset:0 auto 0 0;background:var(--up,#5fc46a)}.jb em{position:absolute;inset:0;font:700 .62em/calc(var(--u)*13) var(--f);font-style:normal;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
 .wg{display:grid;gap:calc(var(--u)*7);align-content:center}#wr .jc .wg .go:not(:only-child){height:calc(var(--u)*34);font-size:1.05em}
 #wr .wg .g2{background:var(--chip,#333)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ln,#888) 60%,#0000)!important}
 #wr[data-t=p] nav.sl #w-sjob{flex:1.45 1 0}
+/* 의상의 등급 색(jobsuit.js의 SUITG)과 경험치 막대 */
+.zg1{--q:#9aa6b4!important}.zg2{--q:#3f9fe6!important}.zg3{--q:#a860e0!important}.zg4{--q:#e09a1c!important}
+#wr .wj p{font-size:.92em}
+.zxp i{background:#fff}.zxp .xo{background:var(--k)}.zxp em{font-size:.74em;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000}
+.enr .zxp{display:inline-block;width:calc(var(--u)*92);margin:0 0 0 calc(var(--u)*5);vertical-align:-.12em}.enr .zxp i{margin:0}.enr .zxp em{color:#fff}
