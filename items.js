@@ -7,7 +7,17 @@ const SHEET='fire ice bolt wind frost mist gun ap rocket shot laser plasma photo
 const ART={pearl:'power',ammo:'power',cell:'power',peach:'heal',tool:'heal',bot:'heal',cake:'magnet',moon:'shield',ginseng:'big',fuel:'rapid',raid:'strike',medal:'coin',dust:'coin'},SH={};
 // 그림을 못 받으면 각 장 파일의 코드 그림(IC)을 그대로 쓴다
 const mk=(w,h,f)=>{const o=document.createElement('canvas');o.width=w;o.height=h;f(o.getContext('2d'));return o},shade=(i,w,h)=>mk(w,h,q=>{q.drawImage(i,0,0,w,h);q.globalCompositeOperation='source-in';q.fillStyle='#04080e';q.fillRect(0,0,w,h)});
-function icons(){const s=I.icons;if(s.naturalWidth<CELL*7)return;SHEET.forEach((k,i)=>{IC[k]=mk(CELL,CELL,q=>q.drawImage(s,-(i%7)*CELL,-floor(i/7)*CELL))});for(const k in ART){IC[k]=IC[ART[k]];SH[k]=SH[ART[k]]=SH[ART[k]]||shade(IC[k],84,84)}for(const k of['hole','clone'])SH[k]=shade(IC[k],84,84)}
+function icons(){const s=I.icons;if(s.naturalWidth<CELL*7)return;SHEET.forEach((k,i)=>{IC[k]=mk(CELL,CELL,q=>q.drawImage(s,-(i%7)*CELL,-floor(i/7)*CELL))});for(const k in ART){IC[k]=IC[ART[k]];SH[k]=SH[ART[k]]=SH[ART[k]]||shade(IC[k],84,84)}for(const k of['hole','clone'])SH[k]=shade(IC[k],84,84);coinIC()}
+/* ========== 금화 ========== img/coin.webp(tools/make_coin.py): 반 바퀴를 COIN장으로 찍은 진짜 두께가 있는 금화. 총알처럼 보이지 않게 둘레에 빛무리는 두르지 않고, 돌다가 정면에서 한 번 반짝인다 */
+const COIN=16,CZ=96,okC=()=>I.coin?.naturalWidth>=CZ*COIN;
+function coinIC(){if(okC())IC.coin=IC.medal=IC.dust=mk(CZ,CZ,q=>q.drawImage(I.coin,0,0))}
+let GL=null;const glint=()=>GL=GL||mk(48,48,q=>{q.translate(24,24);q.fillStyle='#fffbe0';q.beginPath();for(let i=0;i<8;i++){const a=i*T/8,r=i%2?3.4:23;q.lineTo(cos(a)*r,sin(a)*r)}q.fill()});
+function coin(x,y,t,z=26){c.globalAlpha=1;
+ if(!okC()){c.save();c.translate(x,y);c.scale(max(.15,Math.abs(cos(t*4))),1);c.drawImage(IC.coin,-z/2,-z/2,z,z);c.restore();return}
+ const f=t*22,i=floor(f)%COIN;c.drawImage(I.coin,i*CZ,0,CZ,CZ,x-z/2,y-z/2,z,z);
+ const k=f%(COIN*2);if(k>=1&&k<5){const s=z*.62*sin((k-1)/4*PI);c.drawImage(glint(),x-z*.22-s/2,y-z*.24-s/2,s,s)}}   // 한 바퀴에 한 번 반짝
+// 먹을 때 튀는 금빛 조각
+function got(x,y){for(let j=0;j<4;j++){const a=R()*T,v=50+R()*70;g.ps.push({x,y,vx:cos(a)*v,vy:sin(a)*v-30,l:.22+R()*.14,r:2+R()*2,g:G.gold,sp:1})}}
 const NAME={pearl:'화력 상승',ammo:'화력 상승',cell:'화력 상승',peach:'체력 회복',tool:'체력 회복',bot:'체력 회복',cake:'금화 자석',ginseng:'거대 변신',moon:'방패',fuel:'빠른 연사',raid:'폭격 지원',hole:'블랙홀',clone:'분신'},HUE={power:'#ff9a5a',heal:'#ff8a98',magnet:'#ffd76a',shield:'#7ab8ff',big:'#ffd23a',rapid:'#ffe23a',strike:'#ff7a5a',hole:'#c89aff',clone:'#7ae0ff'};
 
 /* ========== 무기 아이콘 ========== 떨어질 때 한 가지로 정해지고 바뀌지 않는다. 한 판의 처음 두 번은 보급지가 양옆에 둘씩 나와 네 무기를 모두 한 번씩 보여 준다(lap).
@@ -87,4 +97,4 @@ function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34
  if(!L.length){const o=(R()-.5)*50;L=[{x:P.x+o,y:-24}]}
  L.forEach((e,j)=>out.push(arcAt(0,0,0,0,{v:1,lv,l,j,from:j?pt(L[j-1]):muz(),to:pt(e)})));
  if(lv>3)for(const m of[-1,1])out.push(arcAt(0,0,0,0,{v:1,lv:lv-2,l,j:1,from:muz(m),to:pt(L[0])}));return out}
-return{NAME,PAY,power,pay,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};
+return{coin,got,NAME,PAY,power,pay,icons,roll,lap,left,touch,weapon,draw,tick,over,arcAt,arcs,volt,take,base,supply,reset(){up=was=null;tk=[];pads=[]},get pads(){return pads}}};

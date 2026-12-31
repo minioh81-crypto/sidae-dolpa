@@ -28,7 +28,7 @@ addEventListener('resize',fit);addEventListener('focusout',()=>setTimeout(()=>{f
 const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.height=h*k;const x=o.getContext('2d');x.scale(k,k);f(x);return o};
 
 /* ========== 재료 ========== */
-const I={},bossPic=(h,n)=>'n'+'bcdt'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','chest1','chest2','chest3','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
+const I={},bossPic=(h,n)=>'n'+'bcdt'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons','coin',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','chest1','chest2','chest3','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'bomber',...['1','3','5','1b','3b','5b'].map(a=>'star'+a),...['hawk','rag','tri','swal','byeo','turt','kite','come'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
 const raw={},B={};let AC,mg,sg,bus,nz,muted=false;
 // 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 우선 빈 그림을 써서 게임이 멈추지 않게 한다. 빈 그림(bad)은 refill이 뒤에서 다시 받아 채운다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
 const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;o.bad=1;return o};
@@ -69,7 +69,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?1:2,opt={bg:10
 const TI=TITLE({motion:()=>({mv:LV[opt.shk],fl:LV[opt.fl]}),side:q=>SIDE.live(q)});
 const FOE=[,[...SBP('b'),'e1','e2','e3','e4','seol3','heuk3'],['swal3','byeo3','hawk3','bomber','ship','wship','fort','feng','tur','ocean','storm','z1','z2','z3',...SBP('c')],['s1','s2','s3','s4','stn','abyss','space','e2','fort','star5',...SBP('d')],['y1','y2','y3','y4','yk','ym','gmon','chro','chro2','end','seol3','heuk3','swal3','byeo3','hawk3','star5',...SBP('t')]]; // 장마다 적, 보스(bosses.js가 엮는 그림), 배경, 구해 주는 동료(rescue.js)에 쓰는 그림
 const need=()=>{const o=store.get(),h=CX[o.ch]&&(o.ch<4||c4)?o.ch:1,k=CR[o.cr]?o.cr:'mir',j=CR[k].jet||1,w=o.wr||{},worn=JSON.stringify(w.p||{}); // 저장된 기체, 장, 입은 장비로 먼저 받을 그림을 정한다
- const now=new Set(['icons','supply','loot','bh','body','fin','gem','bt','back',...FOE[h],...FOE[j],...IM.filter(n=>[k,...CR[k].fo||[],'mir'].includes(n.replace(/\db?$/,''))||HK.includes(n.split(/[_-]/)[0])||n.startsWith('g_')&&worn.includes(`"${n.slice(2)}"`))]);
+ const now=new Set(['icons','coin','supply','loot','bh','body','fin','gem','bt','back',...FOE[h],...FOE[j],...IM.filter(n=>[k,...CR[k].fo||[],'mir'].includes(n.replace(/\db?$/,''))||HK.includes(n.split(/[_-]/)[0])||n.startsWith('g_')&&worn.includes(`"${n.slice(2)}"`))]);
  if(IM.some(n=>n.startsWith('g_')&&now.has(n)))IM.forEach(n=>n.startsWith('g_')&&now.add(n)); // 장비 겉그림은 한 장으로 모아 쓰므로 함께 받는다
  const sets=Object.keys(CSET).filter(s=>w.o?.[s]),mine=sets.filter(s=>CSET[s].c.includes(k));mine.forEach(s=>setPics(s).forEach(n=>now.add(n)));
  // 스테이지 보스 그림은 크다. 이번에 만날 하나만 먼저 받고 나머지는 노는 동안 하던 장부터 받는다. 아직 안 온 스테이지를 고르면 start가 기다린다
@@ -81,7 +81,7 @@ const refill=(()=>{let id=0,ms=5e3,busy=null;const bad=()=>Object.keys(I).filter
   for(const k in CR)if(n.startsWith(k)&&/^\d?b?$/.test(n.slice(k.length))){for(let r=1;r<6;r++)delete M[k+r];for(const q of PM.keys())if(q.startsWith(k+','))PM.delete(q);for(const q in PM)if(q.startsWith(k))delete PM[q]}
   for(const k in DEF)if(DEF[k].i==n){delete SP[k];delete SP[k+'w']}
   if(S!='load')tints();
-  if(n=='bh')headCut();if(n=='icons')IT.icons()},
+  if(n=='bh')headCut();if(n=='icons'||n=='coin')IT.icons()},
  now=(l=bad())=>busy||(busy=Promise.all(l.map(n=>pic(n,1).then(i=>{if(!i.bad)heal(n,i)}))).then(()=>{busy=null;if(bad().length)soon();else ms=5e3})),
  soon=()=>{if(id)return;id=setTimeout(()=>{id=0;now()},ms);ms=min(ms*2,12e4)};addEventListener('online',()=>{if(bad().length)now()});
  return{bad,now,soon}})();
@@ -455,7 +455,7 @@ function step(dt){t+=dt;if(cp!==kpt){kpt=cp;if(cp)keep()}shake=max(0,shake-dt*34
  const say=q=>fx.push({x:P.x,y:P.y-50,l:1.25,s:q});
  for(const i of it){i.t+=dt;if(i.k!='wp'){i.vy=min(100,i.vy+190*dt);i.y+=i.vy*dt}i.x=cl(i.x+(i.vx||0)*dt,14,W-14);i.vx*=1-dt*2;const d=hypot(i.x-P.x,i.y-P.y),far=i.k=='wp'?0:P.mag>0||P.out?700:GR.val.pull();   // 무기는 골라 먹도록 끌어당기지 않는다
   if(i.t>.4&&d<far){const k=min(1,dt*(P.out?7:9));i.x+=(P.x-i.x)*k;i.y+=(P.y-i.y)*k}
-  if(i.k=='wp'?IT.touch(i,d<34,dt):i.t>.3&&d<26){i.dead=1;if(i.k=='coin'){P.gold+=PL.val.coin();X.add('coin');P.score+=20;FX.coin()}
+  if(i.k=='wp'?IT.touch(i,d<34,dt):i.t>.3&&d<26){i.dead=1;if(i.k=='coin'){P.gold+=PL.val.coin();X.add('coin');P.score+=20;FX.coin();IT.got(i.x,i.y)}
    else if(P.lv>4&&IT.power(i.k)){P.score+=200;IT.pay(i);say(`화력 최대! 금화 +${IT.PAY}`)}
    else if(C2.eat(i.k,say)||C3.eat(i.k,say)){}
    else if(i.k=='peach'){P.hp=min(HP(),P.hp+1);FX.eat();FX.heal();say('체력 회복!')}
@@ -557,7 +557,7 @@ function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.glob
  IT.arcs(arc,t);
  c.globalCompositeOperation='source-over';
  // 어두운 스테이지에서는 상자를 어둠 위에 그린다
- const dk=stN1().w=='dark';if(!dk)LO.draw();for(const i of it){const y=i.y+sin(i.t*5)*2;if(i.k=='coin'){c.save();c.translate(i.x,y);c.scale(max(.15,abs(cos(i.t*5))),1);c.globalAlpha=1;c.drawImage(IC[kit()?.coin||'coin'],-10,-10,20,20);c.restore();continue}IT.draw(i,t)}
+ const dk=stN1().w=='dark';if(!dk)LO.draw();for(const i of it){const y=i.y+sin(i.t*5)*2;if(i.k=='coin'){IT.coin(i.x,y,i.t);continue}IT.draw(i,t)}
  C2.over();C3.over();C4.over();SB.over();SK.under();SC.over();UL.draw();PL.draw();JB.draw(c,ghost);if(P.hp>0){safe(()=>LV2.under(c,wide()));if(!safe(craft))safe(()=>drawCraft(P.x,P.y,wide(),{roll:0,pitch:0}));safe(()=>SK.onCraft())}
  c.globalCompositeOperation='lighter';for(const f of fx)if(!f.s){const q=1-f.l;put(f.g,f.x,f.y,f.r*(.5+q),f.l);put(G.white,f.x,f.y,f.r*.6*(1-q*.6),f.l);if(f.ring||f.r>34){c.globalAlpha=f.l;c.strokeStyle=f.ring||'#ffe0a0';c.lineWidth=6*f.l;c.beginPath();c.arc(f.x,f.y,f.r*(.3+q*.9),0,T);c.stroke()}}
  c.globalCompositeOperation='source-over';weather();if(dk)LO.draw();AV.shift(eb,1);for(const b of eb)if(b.fr&&!b.p)HR.bead(c,b);else if(b.p||!GX.BK.small(c,b))put(b.p?G.bn:G[b.g],b.x,b.y,12);
@@ -759,7 +759,7 @@ function ask1(){if(asked)return;asked=1;const r=store.get().run;if(!r)return;if(
  PL.pop({top:1,now:1,key:'run',h:'이어서 할까요?',p:`<b class="ck">${w}</b><br>${CR[r.cr].n} · 하트 ${r.x.hp}개 · 금화 ${r.x.gold}개<br>고른 능력도 그대로 이어져요.`,b:'이어하기',no:'그만두고 금화 받기',f:()=>LOAD.need(()=>again(r)),nf(){gold+=r.x.gold||0;save();drop1();HO.draw()}})}
 function again(r){if(HK.includes(r.who))who=r.who;pick(r.cr);rem=0;if(r.xt){df=0;ec=r.ec;ed=r.ed;XT.make('r',r.ed,r.xt);return xtGo(r.x)}if(r.ed){df=0;ec=r.ec;ed=r.ed;edS=r.es||1;return edGo(r.x)}setCh(r.ch);df=r.df;sel=r.N;start(r.N,{...r.x,cp:r.cp,bh:r.bh,bs:r.bs,x:r.x})}
 /* 게임장의 미니 게임 (arcade.js). 오늘의 도전은 기체를 빌려 타므로 끝나면 원래 기체(old)와 장(mc)으로 돌아온다 */
-const AK=ARCADE(Object.create(GX,Object.getOwnPropertyDescriptors({get vil(){return VL},X,CR,SP,IC,art,AI:C2.AI,day:X.day,openC:n=>openC(n),calm:n=>{const s=stgs(n);for(let i=1;i<10;i++)if(!s[i].w)return i;return 1},coin:()=>kit()?.coin||'coin',over:ok=>mgOver(ok),get era(){return era()}})));
+const AK=ARCADE(Object.create(GX,Object.getOwnPropertyDescriptors({get vil(){return VL},X,CR,SP,IC,art,AI:C2.AI,day:X.day,openC:n=>openC(n),calm:n=>{const s=stgs(n);for(let i=1;i<10;i++)if(!s[i].w)return i;return 1},coin:(...a)=>IT.coin(...a),over:ok=>mgOver(ok),get era(){return era()}})));
 let mc=1;
 /* 스테이지 목표 (goals.js) */
 const GO=GOALS({get P(){return P},get S(){return S},data:()=>PL.data,total:()=>PL.total(),tot:()=>tot,toast:(a,b)=>PL.toast(a,b)});
