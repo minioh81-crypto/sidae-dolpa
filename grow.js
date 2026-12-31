@@ -34,6 +34,8 @@ KIND={mir:{n:{h:'머리',a:'발톱',w:'날개',t:'꼬리',b:'몸통'},m:'용의 
  capOf: 그 단계에서 금화만으로 올릴 수 있는 레벨, needOf: 승급에 필요한 레벨 */
 FXT={h:l=>`필살기가 ${l*2}% 빨리 차요`,a:l=>`공격력 +${l*2.5}%`,w:l=>`회피를 ${l}% 빨리 다시 써요`,t:l=>`금화 +${l*2}%, 멀리서도 주워요`,b:l=>`하트 ${3+floor(l/6)}개, 맞아도 화력 유지 ${l*2.5}%`},
 cost=(k,l)=>Math.round((k=='a'?11+floor(7.5*l):7+floor(5.5*l))*g.vil.off(0)),upCost=r=>r*100,capOf=r=>[10,13,16,18,20][r-1],needOf=r=>r*4;
+// 기록 하나에 쓴 금화(깎아 준 것은 셈하지 않는다)
+const worth=o=>KEY.reduce((a,q)=>{for(let l=0,n=(o.p?.[q]||0)*(o.v?1:2);l<n;l++)a+=q=='a'?11+floor(7.5*l):7+floor(5.5*l);return a},0)+[1,2,3,4].reduce((a,r)=>a+(r<(o.t||1)?upCost(r):0),0);
 const josa=(...a)=>g.josa(...a),kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o=g.mine(k);if(o.p&&!o.v)for(const q of KEY)o.p[q]*=2;o.v=2;   // 예전 10레벨 기록은 20레벨 기준으로 옮긴다
  o.p=o.p||{h:0,a:0,w:0,t:0,b:0};o.m=o.m||0;return o},lv=k=>own(g.cr).p[k]/2;
 
@@ -275,4 +277,4 @@ const lp=(a,b,u)=>a+(b-a)*u;
 
 // 안장이 놓일 자리(그림 세로에서의 비율)
 const seatAt=(k,m)=>g.sol.has(k)?(m.solid?m.o.at:g.sol.at(k,m.o.rk)).b[1]:kd(k).at[m.o.rk<3?0:m.o.rk<5?1:2].b[1];
-return{capOf,jobs,jname,jwait,jobSet,job,promo,nudge,stats,sources,SRC,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,SHOW,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};
+return{worth,capOf,jobs,jname,jwait,jobSet,job,promo,nudge,stats,sources,SRC,dots,sk,seatAt,spot,board,boardStart,rider,get bt(){return bt},set bt(v){bt=v},val,load,open,ready,aura,dress,SHOW,xp,wants,give,tier,setOf,TIER,PILOT,title,own,get refund(){return refund},set refund(v){refund=v},get pl(){return pl},set pl(v){pl=v},plv}};

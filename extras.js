@@ -6,7 +6,7 @@ const $=i=>document.getElementById(i),{min,max,floor}=Math;
 /* ========== 기록 ==========
  셈 이름: kill 격파, coin 금화, graze 회피로 흘린 총알, ult 필살기, clear 돌파, boss 보스, neat 피격 2번 이하 돌파, orb 무기 얻기, combo 연속 격파(가장 높은 값), save 구출, pick 고른 능력 */
 let D={tot:{},cdx:{},ach:{},day:'',dn:{},got:{},all:0,wk:'',wn:{},wg:{},wa:0,wo:0,rm:{},ttl:'',tr:''};
-const load=o=>{D={...D,...o};today();reach(true)};
+const load=o=>{D={...D,...o};if(D.ach.fleet21){D.ach={...D.ach,fleet18:D.ach.fleet21};delete D.ach.fleet21}today();reach(true)};
 const add=(k,n=1)=>{today();week(k,n);if(k=='combo'){D.tot.combo=max(D.tot.combo||0,n);D.dn.combo=max(D.dn.combo||0,n)}else{D.tot[k]=(D.tot[k]||0)+n;D.dn[k]=(D.dn[k]||0)+n}reach(false,k)};
 const kill=(k,boss)=>{D.cdx[k]=(D.cdx[k]||0)+1;add('kill');if(boss)add('boss')};
 
@@ -36,7 +36,7 @@ const ACH=[['clear','돌파','스테이지 돌파',[1,30,150],[30,200,600],'시�
  ['combo','멈추지 않는 돌파','연속 격파',[40,70,120],[120,250,500],'폭풍의 심장'],['ult','필살의 달인','필살기 쓰기',[30,150,500],[100,250,500],'필살의 달인'],['neat','깔끔한 비행','피격 2번 이하로 돌파',[10,40,120],[150,300,600],'흠집 없는 날개'],
  ['star','별 수집가','지도에서 별 모으기',[30,60,90],[200,400,800],'별을 모은 자'],['hstar','험한 길','어려움부터 초월까지 별 모으기',[9,45,120],[200,500,1000],'악몽을 넘은 자'],['wave','끝없는 비행','끝없는 비행에서 넘은 하늘',[3,8,15],[100,300,800],'끝을 모르는 자'],
  ['save','구조대','동료 구출',[10,50,200],[80,250,700],'하늘의 구원자'],['lvl','성장하는 조종사','주인공 레벨',[5,15,30],[80,300,1000],'전설의 조종사'],['pick','갈고닦은 힘','출격 중 능력 고르기',[20,150,600],[60,200,500],'천 가지 재주'],
- ['craft','격납고 가득','기체 만나기',[2,4,5],[60,150,300],'다섯 날개의 주인'],['baby','어린 날개','새끼 용 만나기',[1,2,4],[80,200,500],'용의 어버이'],['day','꾸준한 발걸음','출석',[3,14,50],[60,200,600],'시간의 벗'],['fleet','하늘의 함대','기체 만나기',[8,14,21],[200,400,1000],'함대의 주인'],['perf','스치지도 않은 비행','한 번도 맞지 않고 돌파',[1,8,25],[150,400,1000],'닿을 수 없는 자'],
+ ['craft','격납고 가득','기체 만나기',[2,4,5],[60,150,300],'다섯 날개의 주인'],['baby','어린 날개','새끼 용 만나기',[1,2,4],[80,200,500],'용의 어버이'],['day','꾸준한 발걸음','출석',[3,14,50],[60,200,600],'시간의 벗'],['fleet','하늘의 함대','기체 만나기',[8,14,18],[200,400,1000],'함대의 주인'],['perf','스치지도 않은 비행','한 번도 맞지 않고 돌파',[1,8,25],[150,400,1000],'닿을 수 없는 자'],
  ['night','악몽 사냥','보스 다시 도전에서 악몽 이기기',[3,10,30],[200,500,1000],'악몽을 거둔 자'],['four','네 날개의 스승','네 주인공 모두의 레벨',[4,10,20],[200,500,1000],'네 속성의 스승'],['coin','부자의 꿈','금화 모으기',[3000,15000,60000],[200,400,800],'황금의 주인'],
  ['tower','시련의 탑','넘은 층',[10,30,60],[300,800,2000],'탑의 정복자'],['rift','균열을 닫는 자','오늘의 균열 닫기',[3,14,50],[200,600,1500],'균열의 수호자'],['byd','초월한 날개','초월로 돌파한 스테이지',[1,10,30],[500,1200,3000],'시대를 초월한 자']];
 const TN=['동','은','금'],LIVE=['star','craft','hstar','wave','lvl','baby','day','fleet','four','tower','rift','byd'],have=k=>k=='night'?Object.values(D.rm).filter(v=>v>2).length:LIVE.includes(k)?g[k]():D.tot[k]||0;
@@ -114,4 +114,4 @@ function draw(){const l=list(),gr=tab=='a'||tab=='b'||tab=='r'&&V.r!='m',nav=tab
 $('rc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;g.btn();
  if(b.dataset.back)return back();const u=b.dataset;if(tab=='r'){const n=g.xt().click(u);if(n){if(n<2){draw();$(b.id)?.focus({preventScroll:true})}return}}if(u.gt||u.bk||u.bn){if(u.gt){const[k,v]=u.gt.split(',');V[k]=k=='r'?v:+v;if(k=='c')V.n=0}else if(u.bk)V.k=u.bk;else V.n=+u.bn;draw();$(b.id)?.focus({preventScroll:true});return}if(u.ts){V.s=u.ts;draw();$(b.id)?.focus({preventScroll:true});return}if(u.fin){const f=back;return g.ending(()=>open(f,'b'),+u.fin)}if(b.dataset.lvs){g.pop({now:1,h:'레벨 보상',p:g.hon().rows(),b:'닫기'});return}if(b.dataset.trl){const a=[...trails(),''];D.tr=a[(a.indexOf(D.tr)+1)%a.length];g.save();draw();$(b.id)?.focus({preventScroll:true});return}if(b.dataset.every){const[n,p]=claimAll(tab);g.pay(p);draw();g.toast(`보상 ${n}개`,`금화 ${num(p)}개를 받았어요`);told();return}if(b.dataset.ttl){D.ttl=D.ttl==b.dataset.ttl?'':b.dataset.ttl;g.save();draw();$(b.id)?.focus({preventScroll:true});return}if(b.dataset.att){g.claim();draw();return}if(b.dataset.mg)return g.play(b.dataset.mg);if(b.dataset.ed)return g.edGo();if(b.dataset.run)return g.run(...b.dataset.run.split(',').map(Number));
  const o=items().find(o=>o.id==b.dataset.get);if(!o||o.got||o.v<o.n)return;g.pay(mark(o));told();draw();$(b.id)?.focus({preventScroll:true})};
-return{about:k=>BOOK.flatMap(q=>q[1]).find(q=>q[0]==k),thumb,RM,beat,load,add,kill,open,dot,ready,check,ACH,day:dayKey,tot:k=>D.tot[k]||0,get ttl(){return titles().includes(D.ttl)?D.ttl:''},get data(){return D}}};
+return{about:k=>BOOK.flatMap(q=>q[1]).find(q=>q[0]==k),thumb,RM,beat,load,add,kill,open,dot,ready,check,ACH,day:dayKey,tot:k=>D.tot[k]||0,won:k=>D.cdx[k]||0,get ttl(){return titles().includes(D.ttl)?D.ttl:''},get data(){return D}}};
