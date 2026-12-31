@@ -6,9 +6,12 @@ const $=i=>document.getElementById(i),{abs,sin,cos,PI,min,max,floor,ceil,hypot,a
 let D={at:{n:0,d:''},bb:{on:'',x:{},s:{},q:{},r:{}},ed:{w:0,s:0},hs:{},fc:{}};   // fc 큰 상자를 처음 연 마지막 보스 {'1-0': 1} (장-어려움)
 const load=o=>{D={...D,...o};BY.load()};
 
-/* ========== 스테이지 어려움 단계 ========== hm 적 체력, r 쏘는 빠르기, v 총알 속도, bh 보스 체력, bs 보스 공격 속도, g 금화, x 경험. 앞 단계에서 별 3개를 모으면 열리고, 초월은 악몽을 깨기만 하면 열린다. 초월의 보스는 새 기술을 하나 더 쓴다(beyond.js) */
+/* ========== 스테이지 어려움 단계 ========== hm 적 체력, r 쏘는 빠르기, v 총알 속도, bh 보스 체력, bs 보스 공격 속도, g 금화, x 경험. 단계마다 1-1부터 차례로 깬다: 어느 장의 x-1은 앞 단계로 그 장을 끝까지(x-10) 깨고, 같은 단계로 앞 장도 끝까지 깨면 열린다. 이미 깬 곳은 늘 열려 있다. 초월의 보스는 새 기술을 하나 더 쓴다(beyond.js) */
 const DF=[{n:'보통',hm:1,r:1,v:1,bh:1,bs:1,g:1,x:1,k:'#ffcf4a'},{n:'어려움',hm:1.32,r:1.17,v:1.09,bh:1.37,bs:1.18,g:1.5,x:1.4,k:'#ff6a4a'},{n:'악몽',hm:1.7,r:1.37,v:1.17,bh:1.85,bs:1.37,g:2,x:1.8,k:'#c07aff'},{n:'초월',hm:2.05,r:1.5,v:1.22,bh:2.1,bs:1.5,g:2.6,x:2.3,k:'#5ff0dc'}];
-const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d)=>!d||starsAt(ch,n,d-1)>(d>2?0:2),
+const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d)=>!d||starsAt(ch,n,d)>0||(n>1?starsAt(ch,n-1,d)>0:starsAt(ch,10,d-1)>0&&(ch<2||starsAt(ch-1,10,d)>0)),
+ has=(ch,d)=>{for(let n=1;n<11;n++)if(can(ch,n,d))return true;return false}, // 그 장에서 이 단계를 고를 수 있는지
+ dneed=(ch,d)=>starsAt(ch,10,d-1)>0?`${DF[d].n} ${ch-1}-10까지 돌파하면 열려요`:`${DF[d-1].n} ${ch}-10까지 돌파하면 열려요`,
+ fresh=()=>[1,2,3].flatMap(d=>[1,2,3,4].filter(c=>can(c,1,d)&&!starsAt(c,1,d)).map(c=>c+'-'+d)), // 열렸지만 아직 안 깬 첫 스테이지(장-단계)
  setStar=(ch,n,d,s)=>{const o=D.hs[ch+'-'+n]=D.hs[ch+'-'+n]||[0,0,0];o[d-1]=max(o[d-1]||0,s)},hstar=()=>Object.values(D.hs).reduce((a,o)=>a+o[0]+o[1]+(o[2]||0),0),byd=()=>Object.values(D.hs).filter(o=>o[2]).length;
 
 /* ========== 능력 ========== 한 번 출격하는 동안만 이어진다. m 가장 높은 단계, ok 나오는 조건.
@@ -199,4 +202,4 @@ let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,
 const held=()=>document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
 function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
-return{RS,DF,starsAt,can,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
+return{RS,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
