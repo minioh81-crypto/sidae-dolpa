@@ -34,12 +34,10 @@ body.hxo #nb{visibility:hidden}#ug[data-t=b] .br [aria-disabled]{opacity:.42}
 #ev{position:relative;width:100%;height:calc(var(--u)*206);min-height:calc(var(--u)*110);flex:0 1 auto;margin-bottom:calc(var(--u)*-20);pointer-events:none}#ev[hidden]{display:none}
 #ev i{position:absolute;left:50%;top:46%;width:calc(var(--u)*430);height:calc(var(--u)*430);margin:calc(var(--u)*-215);background:repeating-conic-gradient(#ffd98a00 0 7deg,#ffd98a3d 11deg,#ffd98a00 16deg 20deg);-webkit-mask-image:radial-gradient(#000 12%,#0000 66%);mask-image:radial-gradient(#000 12%,#0000 66%);animation:evr 60s linear infinite}
 @keyframes evr{to{transform:rotate(1turn)}}
-/* 기체는 왼쪽, 주인공은 오른쪽 앞. 크기는 #ev를 따라가서 화면이 짧아도 머리가 잘리지 않는다 */
-#ev .ec{position:absolute;left:5%;top:0;width:46%;height:96%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*10) #000a);animation:evc .7s cubic-bezier(.2,.9,.3,1) both}#ev .ec.dr{left:2%;width:72%;object-position:0 70%}
-@keyframes evc{from{transform:translateY(50%) scale(.7);opacity:0}}
-#ev .eh{position:absolute;right:1%;bottom:0;height:86%;-webkit-mask-image:linear-gradient(#000 80%,#0000 99%);mask-image:linear-gradient(#000 80%,#0000 99%);filter:drop-shadow(0 0 calc(var(--u)*7) #000c);animation:evh .5s .25s ease-out both}
+/* 주인공만 가운데에 크게. 크기는 #ev를 따라가서 화면이 짧아도 머리가 잘리지 않는다 */
+#ev .eh{position:absolute;left:0;right:0;margin:auto;bottom:0;height:96%;-webkit-mask-image:linear-gradient(#000 80%,#0000 99%);mask-image:linear-gradient(#000 80%,#0000 99%);filter:drop-shadow(0 0 calc(var(--u)*7) #000c);animation:evh .5s .25s ease-out both}
 @keyframes evh{from{transform:translateY(12%);opacity:0}}
-#en[data-k=l] #ev i{background:radial-gradient(#7a1d1d66,#0000 62%);animation:none}#en[data-k=l] #ev .ec{filter:grayscale(.7) brightness(.42);transform:rotate(8deg);animation:none}
+#en[data-k=l] #ev i{background:radial-gradient(#7a1d1d66,#0000 62%);animation:none}
 #en h2,#en p{position:relative}#en[data-k=w] h2{text-shadow:0 2px 3px #000,0 0 calc(var(--u)*22) var(--gold)}#en[data-k=w],#en[data-k=l]{gap:calc(var(--u)*11)}
 #en .st3{display:block;text-decoration:none;margin-bottom:calc(var(--u)*6)}#en .st3 svg{width:calc(var(--u)*40);height:calc(var(--u)*40);margin:0 calc(var(--u)*3);animation:evs .38s cubic-bezier(.2,1.6,.4,1) both .35s;filter:drop-shadow(0 2px 3px #000)}#en .st3 svg:nth-child(2){width:calc(var(--u)*50);height:calc(var(--u)*50);animation-delay:.58s}#en .st3 svg:nth-child(3){animation-delay:.81s}
 @keyframes evs{from{transform:scale(2.4);opacity:0}}
