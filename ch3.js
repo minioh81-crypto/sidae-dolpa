@@ -7,13 +7,13 @@ const{sin,cos,PI,abs,min,max,hypot,atan2,floor,random:R}=Math,{T,W,H,G,I,c,put,c
  w 환경: rock 운석, laser 가로 광선, well 중력 소용돌이, fog 성운, dark 어둠 */
 const ST=[0,
  {n:'별무리 항로',s:'O V X F O E Y O Y | S E W Y O C O Y O | V U Y O S V E Y F',boss:'d1',c:'rgba(60,120,220,.10)',t:'시간의 문 너머는 우주. 금빛 수송선을 잡으면 무기를 바꿀 수 있어요.'},
- {n:'부서진 위성',s:'N E Y U S D V Y D W | Y S E X D O D O S O | D N D E S Y S Z R V N',boss:'d2',c:'rgba(40,150,160,.12)',t:'자폭 드론이 붉게 빛나면 곧장 날아와요.'},
+ {n:'부서진 위성',sm:'guard',s:'N E Y U S D V Y D W | Y S E X D O D O S O | D N D E S Y S Z R V N',boss:'d2',c:'rgba(40,150,160,.12)',t:'아군 우주선을 지켜 주세요. 붉은 고리를 두른 적이 닿기 전에 떨어뜨려요.'},
  {n:'소행성 띠',s:'S O D E C N D W D | D S H S Y Q E V S | V E Q Y N S X O D U',boss:'d3',c:'rgba(160,110,70,.14)',w:'rock',t:'운석은 쏘아서 부수거나 옆으로 비켜서요.'},
- {n:'붉은 성운',s:'X E O Q D H O D V S | N E Z Y D S Y D G V | S D S H S Q E D S U G',boss:'d4',c:'rgba(200,40,70,.20)',w:'fog',t:'짙은 성운이 순양함을 감추고 있어요.'},
+ {n:'붉은 성운',sm:'chase',s:'X E O Q D H O D V S | N E Z Y D S Y D G V | S D S H S Q E D S U G',boss:'d4',c:'rgba(200,40,70,.20)',w:'fog',t:'쌍둥이 요격기가 성운으로 숨어요. 바로 밑에서 쏘면 약해져요.'},
  {n:'방어 정거장',s:'O X T S Z H Y E Y D | N E D S D T S D G T | D C E Q O H U D P',boss:'stn',c:'rgba(40,90,120,.18)',t:'스테이지 보스 방어 정거장이 네 갈래 광선을 돌려요.'},
  {n:'태양 폭풍',s:'N D Q D E Z N O D G | D E D Q G C Y U S | D S T H D E X S T Y T',boss:'d6',c:'rgba(16,8,40,.56)',w:'laser',t:'붉은 줄이 옆으로 보이면 위나 아래로 벗어나세요.'},
  {n:'중력의 늪',s:'N G D T C E H S D T | D E Z U O G D T D | S Y D X E O S Q D Q N',boss:'d7',c:'rgba(90,30,170,.26)',w:'well',t:'소용돌이가 기체와 총알을 끌어당겨요. 가운데는 위험해요.'},
- {n:'버려진 함대',s:'N C D S Z U E T H | T S G E O Q D Q D | D Y E S X O H D G D',boss:'d8',c:'rgba(60,90,90,.24)',w:'rock',t:'떠도는 잔해 사이에서 멈춘 함대가 깨어나요.'},
+ {n:'버려진 함대',sm:'rush',ms:[3,6,8],s:'N C D S Z U E T H | T S G E O Q D Q D | D Y E S X O H D G D',boss:'d8',c:'rgba(60,90,90,.24)',w:'rock',t:'떠도는 잔해 사이에서 멈춘 함대의 보스 넷이 잇따라 깨어나요.'},
  {n:'빛이 닿지 않는 곳',s:'Y U E S D T X T D G | T O E N T G O D Y | D G S E H Q D Z D H C D',boss:'d9',c:'rgba(4,4,20,.30)',w:'dark',t:'기체 둘레만 보여요. 심연으로 가는 마지막 관문이에요.'},
  {n:'심연의 눈',s:'Z S Y T D E H C D S | Q D O N G H E G N D | X D T E D U Y T P',boss:'abyss',c:'rgba(70,0,60,.26)',t:'모든 시대를 삼키는 심연의 눈. 그 정체를 마주하세요.'}];
 

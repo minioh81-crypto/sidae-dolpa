@@ -205,7 +205,7 @@ function tshut(){cancelAnimationFrame(spf);spf=0;$('ts').classList.remove('on');
 let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,s]));clearTimeout(wt);tsay(t,s);wt=setTimeout(()=>{if(!tb)tshut()},2200)}
 // 큰 창(축하, 승급, 알, 보물 상자)이 떠 있으면 닫힐 때까지 기다린다
 // 싸울 때는 구슬의 안내 글과 구출할 동료의 말도 끝날 때까지 기다린다
-const held=()=>g.S=='play'&&(!!orbs&&!orbs.end&&orbs.t<3.4||RS.talking)||document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
+const held=()=>g.S=='say'||g.S=='play'&&(!!orbs&&!orbs.end&&orbs.t<3.4||RS.talking)||document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
 function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
-return{RS,bandY,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
+return{RS,bandY,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,tshut,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
