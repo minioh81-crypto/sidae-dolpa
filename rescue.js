@@ -9,7 +9,7 @@ let rs=[],si=-1,al=null,talk=null;
 const D={cap:{i:'e3',hp:150,w:96,r:36,s:600,g:6,hv:1,ug:8},chs:{i:'z1',hp:55,w:54,r:20,s:200,g:2,tint:'#141018',ug:3}};
 const others=()=>HK.filter(k=>k!=x.who),say=(h,s)=>{talk={h,s,t:0}};
 // 1장에서 함께 나는 용. 주인공마다 어울리는 용이 있고, 지금 타는 용이면 다른 용으로 바꾼다
-const RIDE={haram:'mir',ara:'seol',seorin:'seol',ure:'heuk'},ride=h=>RIDE[h]!=x.kit()?RIDE[h]:['seol','heuk','mir'].find(k=>k!=x.kit()),wing=()=>['swal','byeo','hawk'].filter(k=>k!=x.kit());
+const RIDE={haram:'mir',ara:'seol',seorin:'seol',ure:'heuk'},ride=h=>RIDE[h]!=x.kit()?RIDE[h]:['seol','heuk','mir'].find(k=>k!=x.kit()),wing=()=>['swal','byeo','tri'].filter(k=>k!=x.kit());
 // 용의 날갯짓 12장. 쓰는 순간 한 장씩 그려 둔다(휴대폰 속도를 위해)
 const FR={};
 function dragon(k,a){const n=((floor(a/T*12)%12)+12)%12,F=FR[k]=FR[k]||[];if(!F[n]){const o=document.createElement('canvas'),b=n*T/12;o.width=o.height=180;const q=o.getContext('2d');if(Craft3D.ok)q.drawImage(Craft3D.render(g.craft(k,3),{roll:0,pitch:-.05,flap:.42*sin(b)+.05,curl:.3*sin(b-1.1),neck:[0,.08*sin(b)],tail:[0,.16,b,0],leg:.2*sin(b),br:0,px:180}),0,Craft3D.cv.height-180,180,180,0,0,180,180);else{const i=I[k+3],h=130*i.naturalHeight/i.naturalWidth;q.drawImage(i,25,90-h/2,130,h)}F[n]=o}return F[n]}

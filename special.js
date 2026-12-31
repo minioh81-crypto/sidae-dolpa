@@ -3,22 +3,22 @@
 //  chase 추격: 스테이지 보스가 처음부터 앞에서 달아난다. 바로 밑에서 쏘면 그만큼 약해진 채로 싸운다(CUT까지)
 //  rush  연속전: 적은 짧게 나오고 중간 보스 셋(ms에 적은 스테이지의 중간 보스)과 스테이지 보스가 잇따라 나온다. 만드는 곳은 game.js의 build
 // 보통 출격에서만 켜진다(끝없는 비행, 탑, 균열, 게임장, 보스 재도전에서는 꺼짐). 실패해도 판은 이어진다
-// P.sx 지금까지의 모습(guard 남은 체력, chase 0~1), P.sp 상을 받았는지. 둘 다 이어하기에 적는다(game.js의 RK)
+// P.sx 지금까지의 모습(guard 남은 체력, chase 0~1), P.sgd 상을 받았는지. 둘 다 이어하기에 적는다(game.js의 RK)
 const SPECIAL=g=>{
 const{sin,cos,PI,min,max,abs,hypot,atan2,random:R}=Math,T=PI*2,{W,H,G,I,c,put,tx,cl,lerp,burst,coins,fan,snd,FX}=g;
 const LIFE=6,CUT=.3,AIM=14,NEAR=34,GOLD={guard:[0,60,80,100,120],chase:[0,60,80,100,120],rush:[0,90,120,150,180]};   // LIFE 아군 체력, CUT 보스가 가장 많이 약해지는 몫, AIM 다 채우는 데 밑에서 쏘아야 하는 시간(초)
 const KIND={guard:{n:'호위',s:'아군을 지켜 주세요',ok:'호위 성공'},chase:{n:'추격',s:'달아나는 보스를 쫓으세요',ok:'추격 성공'},rush:{n:'연속전',s:'보스 넷이 잇따라 나와요',ok:'연속전 돌파'}};
 const HR=[.5,.55,.65];                                         // 연속전 중간 보스의 체력 배수
 const DEF=Object.fromEntries(['e1','z1','s1','y1'].map((i,j)=>['hun'+(j+1),{i,hp:24,w:56,r:21,s:200,g:2,ug:3,tint:'#d01830'}]));
-const SHIP=[,['seol','heuk'],['swal1','hawk1'],['star5','come3'],['swal1','star5']];
+const SHIP=[,['seol','heuk'],['swal1','tri1'],['kite5','come3'],['swal1','kite5']];
 let k='',al=null,bo=null,nx=0,mi=0,say=0,lt=0;
 const st=()=>g.sky1(),key=()=>'hun'+g.ch,who=()=>g.names[['haram','ara','seorin','ure'].find(q=>q!=g.who)];
 function reset(){k=g.normal?st().sm||'':'';al=bo=null;nx=5;mi=say=lt=0}
 // 새 판의 값. 이어서 할 때는 적어 둔 값이 이미 들어 있다
 function init(){const P=g.P;if(P.sx==null)P.sx=k=='guard'?LIFE:0;
- if(k=='guard'&&P.sx>0&&!P.sp)al={x:180,y:H+70,a:0,t:0,f:0,s:SHIP[g.ch].find(q=>q.replace(/\d/,'')!=g.kit().replace(/\d/,''))};
- if(k=='chase'&&!P.sp)bo={x:180,y:-170,a:0,t:0,on:0,f:0,s:2,im:g.shot(st().boss),w:g.DEF[st().boss].w*.8}}
-const pay=()=>{const P=g.P;if(P.sp)return;P.sp=1;P.gold+=GOLD[k][g.ch];coins(180,240,8)};
+ if(k=='guard'&&P.sx>0&&!P.sgd)al={x:180,y:H+70,a:0,t:0,f:0,s:SHIP[g.ch].find(q=>q.replace(/\d/,'')!=g.kit().replace(/\d/,''))};
+ if(k=='chase'&&!P.sgd)bo={x:180,y:-170,a:0,t:0,on:0,f:0,s:2,im:g.shot(st().boss),w:g.DEF[st().boss].w*.8}}
+const pay=()=>{const P=g.P;if(P.sgd)return;P.sgd=1;P.gold+=GOLD[k][g.ch];coins(180,240,8)};
 // 보스가 나올 때 한 번: 상을 주고 물러난다
 function finish(){const P=g.P;if(k=='guard'&&al&&!al.end){al.end=1;pay();P.ult=min(100,P.ult+50);FX.heal();g.fx.push({x:180,y:330,l:1.9,s:`호위 성공! 금화 +${GOLD.guard[g.ch]}`})}
  if(k=='chase'&&bo&&!bo.end){bo.end=1;if(P.sx>=1)pay()}}
@@ -58,4 +58,4 @@ return{DEF,AI,HR,KIND,GOLD,reset,tick,under,over,
  mid(){return k=='rush'?`연속전 ${mi}/4`:'중간 보스'},met(){mi++},
  cut:()=>k=='chase'?1-CUT*cl(g.P.sx||0,0,1):1,
  // 이겼을 때 결과의 한 줄. 연속전은 여기서 상을 준다
- end(){if(!k)return'';if(k=='rush')pay();const P=g.P;return P.sp?RW(KIND[k].ok,`금화 +${GOLD[k][g.ch]}`,'on'):RW(k=='guard'?'놓친 호위':'놓친 추격',k=='guard'?'아군을 끝까지 지키면 금화를 받아요':`보스를 ${Math.round((P.sx||0)*100)}% 약하게 했어요`,'no')}}};
+ end(){if(!k)return'';if(k=='rush')pay();const P=g.P;return P.sgd?RW(KIND[k].ok,`금화 +${GOLD[k][g.ch]}`,'on'):RW(k=='guard'?'놓친 호위':'놓친 추격',k=='guard'?'아군을 끝까지 지키면 금화를 받아요':`보스를 ${Math.round((P.sx||0)*100)}% 약하게 했어요`,'no')}}};

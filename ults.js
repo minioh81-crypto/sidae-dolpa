@@ -110,7 +110,7 @@ const U={
   go(){noise(1.6,300,70,.6,'lowpass',2)},
   tick(dt,on){if(on)every(.22,'a',dt,()=>{const m=marks(3),L=[];for(const q of m)L.some(o=>hypot(o.x-q.x,o.y-q.y)<80)||L.push({x:cl(q.x,20,340),y:min(q.y,H-90)});while(L.length<3)L.push({x:30+R()*300,y:120+R()*320});const h=new Set;u.L.push(...L.map(q=>({x:q.x,y:q.y,w:.34,l:.95,m:R()<.5?-1:1,s:R()*9,h})))});
    for(const l of u.L){l.l-=dt;l.w-=dt;if(l.w>0||l.z)continue;l.z=1;hit((x,y,r)=>hypot(x-l.x,y-l.y)<62+r*.7,1.7,G.f0,{seen:l.h});g.fx.push({x:l.x,y:l.y,r:92,l:1,g:G.f1,ring:'#ffb35a'});for(let i=0;i<7;i++){const a=R()*T,v=120+R()*260;g.ps.push({x:l.x,y:l.y,vx:cos(a)*v,vy:sin(a)*v,l:.5,r:6+R()*9,g:i%2?G.f0:G.f1})}if(gate('ul',.12)){FX.boom(1);g.shake=max(g.shake,11)}}}},
- hpla:{n:'인페르노 포',d:'포문을 모두 열어 불기둥을 쏴요',
+ hpla:{n:'플라즈마 포화',d:'포문을 모두 열어 불기둥을 쏴요',
   go(){tone(60,300,.5,'sawtooth',.14)},
   tick(dt,on){if(!on||u.t<.28)return;const P=g.P;P.rec=1.5;every(.1,'a',dt,()=>{hit((x,y,r)=>abs(x-P.x)<60+r&&y<P.y,.86,G.f0);if(gate('ul',.12)){noise(.2,1300,180,.4);tone(110,70,.16,'sawtooth',.08)}g.shake=max(g.shake,9);if(!u.f){u.f=1;g.flash=max(g.flash,.35)}for(const m of[-1,1])g.ps.push({x:P.x+m*(40+R()*20),y:R()*P.y,vx:m*(60+R()*160),vy:-300,l:.4,r:8+R()*12,g:G.f1})})}},
  clig:{n:'빛의 날개',d:'빛의 날개를 펼쳐 하늘을 쓸어 올려요',
