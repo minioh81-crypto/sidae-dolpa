@@ -25,3 +25,11 @@ body[data-skin] #wr .wc .no canvas{filter:brightness(.85) grayscale(.35) opacity
 /* 마을과 능력치의 작은 글씨 */
 #ho #lc{width:calc(var(--u)*126)}#lc i{font-size:.64em;letter-spacing:-.05em}#ho .sp span em{font-size:1em}#hgo small{opacity:1}
 #sy .sv b.lg{font-size:1em;letter-spacing:-.04em}
+/* 주는 곳: 줄이 많은 칸도 테두리 안에 */
+#sy .sf button{padding-block:calc(var(--u)*7)!important}.sf p{gap:.36em .5em}
+/* 마을의 내 이름: 둥지 그림 위에서도 읽히게 뒤에 어두운 판 */
+#ho #lc::after{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*-3) calc(var(--u)*-8) calc(var(--u)*-1) calc(var(--u)*-4);background:linear-gradient(90deg,#080a1240,#080a12c8 35%,#080a12c8);border-radius:calc(var(--u)*24) 0 0 calc(var(--u)*24)}
+/* 기체 아홉 대: 짧은 화면에서는 칸을 줄여 세 줄을 다 보여 준다 */
+#cf #cl:has(button:nth-of-type(9)){grid-auto-rows:minmax(calc(var(--u)*76),calc(var(--u)*118))}#cf #cl:has(button:nth-of-type(9)) button{height:auto;min-height:0;padding-bottom:calc(var(--u)*4)}#cf #cl:has(button:nth-of-type(9)) img{flex:1 1 0;min-height:0;height:0}
+/* 더 있는 목록: 아래 끝이 흐려진다. 끝까지 내리면 글 밑의 빈 자리에 온다 */
+#gc .gt{padding-bottom:0}#gc .gt::after{content:"";display:block;position:sticky;bottom:0;height:calc(var(--u)*26);margin:0 calc(var(--u)*-12);background:linear-gradient(#0000,var(--bg));pointer-events:none}

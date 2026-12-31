@@ -31,7 +31,7 @@ const AI={
  chs(e,d){const r=e.r;if(r.end){e.y+=(r.end=='ok'?0:-260)*d;e.x+=e.m*60*d;if(e.y<-60-x.up)e.dead=2;return}const X=r.X+e.m*30+sin(e.t*2.3+e.m)*10,Y=r.Y+78+sin(e.t*1.7+e.m)*9,k=1-Math.exp(-d*3.2),o=e.x;e.x+=(X-e.x)*k;e.y+=(Y-e.y)*k;e.a=PI+cl((e.x-o)*.09,-.35,.35)}};
 
 /* ========== 한 프레임 ========== */
-function won(r,s,ult=6){const P=g.P;r.end='ok';r.z=0;P.sd.push(r.k);P.sv++;g.X.add('save');P.ult=min(100,P.ult+ult);P.score+=300;FX.heal();g.coins(r.X,r.Y,5+g.sk('r'));say(r.h,s);g.fx.push({x:r.X,y:r.Y,r:84,l:1,g:G.gold,ring:'#fff2b0'},{x:cl(r.X,90,W-90),y:r.Y-(r.m==3?96:34),l:1.3,s:`구출했어요! ${P.sv}/${total()}`})}
+function won(r,s,ult=6){const P=g.P;r.end='ok';r.z=0;P.sd.push(r.k);P.sv++;say(r.h,s);g.X.add('save');P.ult=min(100,P.ult+ult);P.score+=300;FX.heal();g.coins(r.X,r.Y,5+g.sk('r'));g.fx.push({x:r.X,y:r.Y,r:84,l:1,g:G.gold,ring:'#fff2b0'},{x:cl(r.X,90,W-90),y:r.Y-(r.m==3?96:34),l:1.3,s:`구출했어요! ${P.sv}/${total()}`})}
 const lost=(r,s)=>{r.end='no';r.z=0;say(r.h,s)};
 function tick(dt){const P=g.P;if(P.nx)return;const[i,n]=g.wv,q=n?i/n:1,L=g.ed?[.45]:SPOT;if(si<0)si=L.filter(p=>p<q-.05).length;
  if(si<L.length&&q>=L[si]&&g.S=='play'&&!g.boss&&!P.out&&!g.half){const k=si++;if(!P.sd.includes(k))call(k)}
@@ -61,4 +61,4 @@ function draw(){const P=g.P,t=g.t;for(const r of rs){c.globalCompositeOperation=
  if(al){const w=74,v=max(0,al.t/HELP),k=g.CR[al.d].k;add(()=>{put(G[g.CR[al.d].g],al.x,al.y,34,.3);if(al.f>0)put(G[g.CR[al.d].g],al.x,al.y-24,11,.9)});c.globalAlpha=al.t<2&&al.t>0?.6+.4*sin(t*18):1;c.drawImage(dragon(al.d,al.a),al.x-w/2,al.y-w/2,w,w);c.globalAlpha=1;if(al.t>0){c.lineWidth=2;c.strokeStyle=k;c.globalAlpha=.8;c.beginPath();c.arc(al.x,al.y,33,-PI/2,-PI/2+T*v);c.stroke();c.globalAlpha=1}}}
 // 말풍선: 화면 왼쪽 위. 얼굴은 주인공 그림을 잘라 쓴다
 function over(){if(!talk||g.S!='play')return;const q=talk.t,u=min(1,q*6,(2.8-q)*5),X=-230*(1-u),Y=88,h=HERO[talk.h].k,i=I[talk.h];c.save();c.translate(X,0);c.globalAlpha=.9;c.fillStyle='#0b0f16';c.beginPath();c.moveTo(8,Y);c.lineTo(232,Y);c.lineTo(222,Y+38);c.lineTo(8,Y+38);c.closePath();c.fill();c.strokeStyle=h;c.lineWidth=1.4;c.stroke();c.globalAlpha=1;c.save();c.beginPath();c.rect(9,Y-10,46,47);c.clip();if(i.naturalWidth){const w=68;c.drawImage(i,32-w/2,Y-11,w,w*i.naturalHeight/i.naturalWidth)}c.restore();tx(talk.s,60,Y+24,13,'#fff');c.restore()}
-return{DEF:D,AI,total,tick,draw,over,call,reset(){rs=[];si=-1;al=talk=null},get rs(){return rs},get al(){return al}}};
+return{DEF:D,AI,total,tick,draw,over,call,reset(){rs=[];si=-1;al=talk=null},get rs(){return rs},get al(){return al},get talking(){return!!talk}}};
