@@ -9,17 +9,16 @@ from scipy.sparse.csgraph import connected_components
 import meshoptimizer as mo
 src,name=sys.argv[1:3];K=755;src+='/'+name;who,suit=name.split('_');fem=who in('ara','seorin')
 P=np.fromfile(src+'.pos','<f4').reshape(-1,3);UV=np.fromfile(src+'.uv','<f4').reshape(-1,2);E=np.fromfile(src+'.idx','<u2').reshape(-1,3).astype(np.int64)
-V=np.stack([-P[:,2],P[:,1],P[:,0]],1)*K;V[:,1]-=17.5;V[:,2]-=np.median(V[:,2])
+V=np.stack([-P[:,2],P[:,1],P[:,0]],1)*K;V[:,1]-=17.5;own=np.fromfile(src+'.own','u1');V[:,2]-=np.median(V[own!=3,2]) # own: 0 몸, 1 머리, 2 땋은 머리, 3 등에 진 것(tools/make_own.py)
 # 이음새에서 갈라진 점을 하나로 묶는다
 _,W=np.unique(np.round(V*4).astype(int),axis=0,return_inverse=True);W=W.ravel();n=W.max()+1;cnt=np.bincount(W,minlength=n)
 X=np.stack([np.bincount(W,V[:,k],n)/cnt for k in range(3)],1);F=W[E]
 im=Image.open(src+'.jpg').convert('RGB');T=np.asarray(im)/255.;c=T[(UV[:,1]%1*2047).astype(int),(UV[:,0]%1*2047).astype(int)];C=np.stack([np.bincount(W,c[:,k],n)/cnt for k in range(3)],1)
 # 관절 (x, y): 그림에서 잰 자리. z는 그 둘레 점의 가운데
-own=np.fromfile(src+'.own','u1') # 0 몸, 1 머리, 2 땋은 머리
-base=suit=='base';hero=suit=='hero';hdm=np.bincount(W[own==1],minlength=n)>0;hair=(np.bincount(W[own==2],minlength=n)>0)&~hdm;hdm&=~(np.bincount(W[own==0],minlength=n)>0)|base
+base=suit=='base';job=suit in('ram','eng','snipe','clone');hero=suit=='hero' or job;prop=np.bincount(W[own==3],minlength=n)>0;hdm=np.bincount(W[own==1],minlength=n)>0;hair=(np.bincount(W[own==2],minlength=n)>0)&~hdm;hdm&=~(np.bincount(W[own==0],minlength=n)>0)|base
 tail=hair|(hdm&(X[:,2]<-50)) # 깊이를 잴 때 묶은 머리는 뺀다
 def z(x,y,r=26):
-    m=(abs(X[:,1]-y)<12)&(abs(X[:,0]-x)<r)&~(tail&(y>90));q=X[m,2];return (q.min()+q.max())/2 if m.any() else 0
+    m=(abs(X[:,1]-y)<12)&(abs(X[:,0]-x)<r)&~(tail&(y>90))&~prop;q=X[m,2];return (q.min()+q.max())/2 if m.any() else 0
 def fix(X,F): # 떨어져 나온 조각: 심연(남)의 어깨 갑옷은 어깨로 옮기고 앞에 뜬 조각은 버린다
     k,l=connected_components(coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),(n,n)));bad=np.zeros(n,bool)
     for i in np.flatnonzero(np.bincount(l)>100):
@@ -37,6 +36,9 @@ JO={'haram_dark':{**M,'kn':(62,-150),'an':(74,-335)},'haram_emp':{**M,'wr':(128,
  # 전투복(hero): 저마다의 몸. arm은 벌린 팔을 몸 쪽으로 내리는 각도
  'ara_hero':dict(sh=(62,214),el=(98,106),wr=(146,-6),th=(35,0),kn=(29,-165),an=(24,-342),head=248,arm=.17),'seorin_hero':dict(sh=(60,222),el=(88,115),wr=(136,-14),th=(35,0),kn=(29,-155),an=(24,-342),head=258,arm=.11),
  'haram_hero':dict(sh=(80,222),el=(109,101),wr=(119,-30),th=(39,-4),kn=(47,-170),an=(66,-345),head=262),'ure_hero':dict(sh=(80,218),el=(114,112),wr=(156,-20),th=(38,-4),kn=(38,-175),an=(60,-345),head=248,arm=.14),
+ # 직업 의상
+ 'haram_ram':dict(sh=(82,215),el=(138,112),wr=(212,-18),th=(42,-10),kn=(52,-180),an=(58,-345),head=258,arm=.32),'ara_eng':dict(sh=(72,208),el=(122,108),wr=(198,-8),th=(40,0),kn=(48,-165),an=(45,-345),head=250,arm=.32),
+ 'seorin_snipe':dict(sh=(64,215),el=(105,112),wr=(182,-12),th=(34,-5),kn=(34,-165),an=(30,-350),head=255,arm=.24),'ure_clone':dict(sh=(72,212),el=(128,110),wr=(216,-22),th=(42,-10),kn=(55,-185),an=(60,-345),head=255,arm=.32),
  # 처음 옷: dx는 두 다리의 가운데, hem은 윗옷 끝, arm은 팔을 몸 쪽으로 내리는 각도
  'haram_base':dict(sh=(88,205),el=(130,92),wr=(166,-8),th=(44,-6),kn=(56,-190),an=(58,-335),head=248,dx=15,hem=-98,arm=.2),'ara_base':dict(sh=(72,200),el=(112,85),wr=(152,-8),th=(37,2),kn=(42,-172),an=(47,-332),head=232,dx=3,arm=.2),
  'seorin_base':dict(sh=(80,198),el=(126,88),wr=(170,-6),th=(36,2),kn=(40,-182),an=(44,-335),head=242,dx=10,hem=-146,arm=.2),'ure_base':dict(sh=(75,195),el=(126,75),wr=(162,-4),th=(40,2),kn=(50,-190),an=(52,-335),head=218,dx=6,hem=-120,arm=.18)}
@@ -77,6 +79,7 @@ if suit=='dark':
 zl=np.interp(y,[J['caL'][1],J['thL'][1]],[J['caL'][2],J['thL'][2]]);low=(y<20)&(y>-300)&~hand
 if name=='haram_fire' or name=='ure_fire':coat=low&((leg>50)|(red&(leg>14)&(y>-165))|(red&(leg>27)))
 elif suit=='fire':coat=low&((far>1.5)|(red&(leg>12)))&(y>-240)
+elif job:coat=low&((y>-135)&((red&(leg>12))|(far>1.6)) if suit=='ram' else (y>-190)&(abs(x)>np.interp(y,[-185,-150,-100,-50,0],[112,108,93,80,82]))&(zz<15) if suit=='clone' else (y>-80)&(zz<-30)&(b>1.15*r)&(b>.1) if suit=='snipe' else False)
 elif hero: # 앞자락은 허벅지를 따르고 옆과 뒤의 자락만 바람에 날린다
     teal=(g>1.2*r)&(b>1.05*r);ice=(b>1.12*r)&(b>.35);pur=(b>1.25*g)&(b>1.05*r)
     coat=low&{'ara':teal&(leg>8)&((zz<zl+6)|(abs(x)>66))&~((zz>zl+4)&(y>-68)&(abs(x)<62)),'seorin':((ice&(leg>14)&(y>-212)&((zz<zl)|(abs(x)>62)))|((far>1.3)&(y>-212)))&((y>-125)|(abs(x)>50)|(zz<zl-42)),'haram':((far>np.interp(y,[-245,-225],[1.75,1.18]))|(red&(leg>14)))&(y>-290),'ure':(pur&(leg>17)|(far>1.35))&(y>-130)&(zz<zl+26)}[who]
@@ -97,12 +100,13 @@ for v in(1,0):
 w0=coat.copy()
 for _ in range(2):coat=.5*coat+.5*(Ad@coat)
 cape=np.zeros(n,bool);hd=hdm|hair
-hard[hd]=B.index('head')
+hard[hd]=B.index('head');hard[prop]=B.index('chest');coat[prop]=0;w0[prop]=0
 if name=='ure_emp':cape=(x>20)&(y>-70)&(y<215)&(zz<20)&(red|((zz<-38)&(x>40)));hard[cape]=B.index('chest');coat[cape]=0
 R=np.zeros((n,len(B)));R[np.arange(n),hard]=1
 for _ in range(10):R=.4*R+.6*(Ad@R)
 m=(w0>.5)&(y>-45);R[m]=0;R[m,0]=1
 for _ in range(2):R[m]=(.5*R+.5*(Ad@R))[m]
+R[prop]=0;R[prop,1]=1 # 등에 진 것은 휘지 않는다
 f=np.clip((24-y)/42,0,1);coat*=f*f*(3-2*f) # 허리 쪽은 천천히 옷자락으로 넘어간다
 if hair.any():
     f=np.clip((y-170)/110,0,1);f=f*f*(3-2*f);R[hair]=0;R[hair,B.index('head')]=f[hair];R[hair,B.index('chest')]=1-f[hair]
@@ -153,7 +157,7 @@ order=np.full(len(V),-1);u=[] # 성긴 판의 점을 앞에 모은다
 seen,first=np.unique(lo,return_index=True);seq=seen[np.argsort(first)];order[seq]=np.arange(len(seq));rest=np.flatnonzero(order<0);order[rest]=np.arange(len(seq),len(V));inv=np.argsort(order)
 q=lambda a,t:np.ascontiguousarray(a).astype(t).tobytes()
 buf=[('p',q(np.round(V[inv]*32),'<i2')),('n',q(np.round(vn[inv]*127),'i1')),('u',q(np.round(np.clip(UV[inv],0,1)*65535),'<u2')),('b',q(vb[inv],'u1')),('w',q(np.round(vw[inv]*255),'u1')),('c',q(np.round(vc[inv]*255),'u1')),('e',q(order[E].ravel(),'<u2')),('l',q(order[lo],'<u2'))]
-head={'n':len(V),'nl':len(seq),'bones':B,'joints':{k:[round(float(a),1) for a in v] for k,v in J.items()},'hand':{s:[round(float(a),1) for a in END['fo'+s]] for s in'LR'},'at':{},'in':ins}
+head={'n':len(V),'nl':len(seq),'bones':B,'joints':{k:[round(float(a),1) for a in v] for k,v in J.items()},'hand':{s:[round(float(a),1) for a in END['fo'+s]] for s in'LR'},'at':{},'in':ins,**({'web':1} if job else {})}
 off=0;body=b''
 for k,b in buf:
     b+=b'\0'*(-len(b)%4);head['at'][k]=[off,len(b)];off+=len(b);body+=b
