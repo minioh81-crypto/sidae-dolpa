@@ -14,7 +14,7 @@ const nop=()=>{},FX=new Proxy({},{get:()=>nop});
 const put=(s,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(s,x-r,y-r,r*2,r*2)};
 const burst=(x,y,r,n=8,s=G.gold)=>{W.fx.push({x,y,r,l:1,g:s});for(let i=0;i<n;i++){const a=R()*T,v=40+R()*150;W.ps.push({x,y,vx:cos(a)*v,vy:sin(a)*v,l:.3+R()*.4,r:3+R()*4,g:i%3?G.f1:G.f0})}};
 function hurtE(e,d,x=e.x,y=e.y,s=G.f0,kb=1){if(e.dead)return;const m=JB.mul(e);d*=m;e.hp-=d;e.f=.08;if(e.k!='c')e.ky-=26*kb;if(W.num){e.nd=(e.nd||0)+d;e.nm=max(e.nm||0,m);e.nt=e.nt>0?e.nt:.12}if(e.hp<=0){e.dead=1;e.back=1;burst(e.x,e.y,38,9,s);if(W.count)JB.kill(e)}}
-const E={G,FX,cl,DEF,put,burst,hurtE,hurtB:nop,hitB:()=>0,boss:null,S:'play',up:0,I,snd:nop,heavy:k=>k=='c',scale:()=>1,dps:()=>62,val:()=>({shield:()=>6}),jobs:()=>W.jobs,arcTo:(a,b,x,y)=>W.arc.push({a:[a,b],b:[x,y],l:.15}),
+const E={suit:()=>false,G,FX,cl,DEF,put,burst,hurtE,hurtB:nop,hitB:()=>0,boss:null,S:'play',up:0,I,snd:nop,heavy:k=>k=='c',scale:()=>1,dps:()=>62,val:()=>({shield:()=>6}),jobs:()=>W.jobs,arcTo:(a,b,x,y)=>W.arc.push({a:[a,b],b:[x,y],l:.15}),
  get P(){return P},get t(){return W.t},get en(){return W.en},get fb(){return W.fb},get eb(){return W.eb},get ps(){return W.ps},get fx(){return W.fx},shake:0,flash:0};
 
 /* ---------- 장면 표 ---------- 적은 [종류, x, y, 체력]. 때마다 할 일은 [초, 하는 일] */

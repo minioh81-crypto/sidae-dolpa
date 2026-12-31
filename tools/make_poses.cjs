@@ -5,7 +5,8 @@
 const http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),{chromium}=require('playwright');
 // 갑옷(tools/paint_armor.py)은 의상의 모형을 빌려 쓴다. 그림의 크기와 자리도 그 의상 그림에 맞춘다
 const OF={pad:'abys',plate:'fire',scale:'sera'};
-const all=['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera','abys','emp','hero','pad','plate','scale'].map(s=>w+'_'+s)),list=process.argv.slice(2).length?process.argv.slice(2):all;
+// 직업 의상은 그 주인공만 입는다
+const JOBS=['haram_ram','ara_eng','seorin_snipe','ure_clone'],all=[...JOBS,...['haram','ara','seorin','ure'].flatMap(w=>['base','dark','fire','sera','abys','emp','hero','pad','plate','scale'].map(s=>w+'_'+s))],list=process.argv.slice(2).length?process.argv.slice(2):all;
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.webp':'image/webp'}[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 srv.listen(0,async()=>{const url=`http://localhost:${srv.address().port}/`,br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await br.newPage();
 await p.route('**/blank',r=>r.fulfill({contentType:'text/html',body:'<body></body>'}));await p.goto(url+'blank');
@@ -28,7 +29,7 @@ for(const n of list){const out=await p.evaluate(async([n,OF])=>{const[who,suit]=
    // 쉬는 자세의 점 p에 가까운 점들이 간 자리
    const at=q=>{const P=b.m.P0,L=[];for(let i=0;i<b.m.n;i++)L.push([(P[i*3]-q[0])**2+(P[i*3+1]-q[1])**2+(P[i*3+2]-q[2])**2,i]);L.sort((a,b)=>a[0]-b[0]);const g=[0,0,0];for(const[,i]of L.slice(0,24))for(let k=0;k<3;k++)g[k]+=v[i*12+k]/24;let X=g[0]*S,Y=(g[1]+oy)*S,W=g[2]*S;const c=cos(ang),s=sin(ang);[X,W]=[X*c+W*s,W*c-X*s];const f=4.2/(4.2-W);return[(X*f/2/C.EXT+.5)*Z,(.5-Y*f/2/C.EXT)*Z]};
    const d=x.getImageData(0,0,Z,Z).data;let x0=Z,x1=0,y0=Z,y1=0;for(let j=0;j<Z;j++)for(let i=0;i<Z;i++)if(d[(j*Z+i)*4+3]>90){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}return{k,at,x0,x1:x1+1,y0,y1:y1+1}};
- const res={},A={},J=b.m.h.joints;for(const[k,pose,ang]of[['f',st,0],['b',st,PI],['s',sit(.5),PI],...base?[['r',sit(.72),PI]]:[],['j',jump,PI]]){const f=k=='f'||k=='b'||!base?`${who}_${k}_${suit}`:`${who}_${k}`,old=await li(f.replace(suit,OF[suit]||suit))||await li(f.replace(suit,'emp')),q=shot(pose,ang),w=q.x1-q.x0,h=q.y1-q.y0;
+ const res={},A={},J=b.m.h.joints;for(const[k,pose,ang]of[['f',st,0],['b',st,PI],['s',sit(.5),PI],...base?[['r',sit(.72),PI]]:[],['j',jump,PI]]){const f=k=='f'||k=='b'||!base?`${who}_${k}_${suit}`:`${who}_${k}`,old=await li(f.slice(0,-suit.length)+(OF[suit]||suit))||await li(f.slice(0,-suit.length)+'emp'),q=shot(pose,ang),w=q.x1-q.x0,h=q.y1-q.y0;
    let W=old.naturalWidth,H=old.naturalHeight,bx;{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.drawImage(old,0,0);const d=x.getImageData(0,0,W,H).data;let a=W,c=0,e=H,g=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>90){a=Math.min(a,i);c=Math.max(c,i+1);e=Math.min(e,j);g=Math.max(g,j+1)}bx=[a,e,c-a,g-e]}
    let z,X,Y;if(k=='f'||k=='b'){z=780*1.32/Z;X=170-Z/2*z;Y=390-Z/2*z}else if(base){H=k=='j'?440:320;z=(H-4)/h;if(k!='s')W=Math.ceil(w*z)+4;else z=Math.min(z,216/w);X=k=='s'?110-(q.x0+q.x1)/2*z:2-q.x0*z;Y=2-q.y0*z}
    else{z=bx[3]/h;const c=(b.m.w,q.at([0,150,-20]))[0];X=bx[0]+bx[2]/2-(q.x0+q.x1)/2*z;Y=bx[1]-q.y0*z}

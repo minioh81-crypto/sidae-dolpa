@@ -6,10 +6,10 @@ const WEAR=g=>{
 const $=i=>document.getElementById(i),{sin,cos,PI,min,max,abs,exp}=Math,T=PI*2,{CR,I,Craft3D}=g,num=n=>n.toLocaleString('en-US'),lerp=(a,b,t)=>a+(b-a)*t,gim=id=>I['g_'+id],rgb=s=>{const n=parseInt(s.slice(1),16);return[n>>16,n>>8&255,n&255].map(z=>z/255)};
 
 /* ========== 장비 표 ========== s 자리, n 이름, p 금화, d 설명 */
-const SLOT={p:{suit:'한 벌',arm:'갑옷',cape:'망토'},d:{sad:'안장',helm:'투구',wing:'날개',tail:'꼬리'},j:{jp:'도색 무늬',sm:'연기 색',sp:'도색 무늬',fl:'불꽃 색'}},
+const SLOT={p:{job:'직업 의상',suit:'예복',arm:'갑옷',cape:'망토'},d:{sad:'안장',helm:'투구',wing:'날개',tail:'꼬리'},j:{jp:'도색 무늬',sm:'연기 색',sp:'도색 무늬',fl:'불꽃 색'}},
 // 기체 꾸미기 칸이 있는 시대. 모양은 paint.js가 그린다
 JE={jp:2,sm:2,sp:3,fl:3},
-IT={pad:{s:'arm',n:'숲 바람 가죽 갑옷',p:160,d:'나뭇잎빛 자락이 흩날리는 가죽 갑옷',f:1},plate:{s:'arm',n:'은빛 기사 갑옷',p:420,d:'금빛 용을 수놓은 은빛 갑옷',f:1},scale:{s:'arm',n:'황금 용왕 갑옷',p:850,d:'황금 깃을 겹겹이 두른 용왕의 갑옷',f:1},
+IT={...JSUIT,pad:{s:'arm',n:'숲 바람 가죽 갑옷',p:160,d:'나뭇잎빛 자락이 흩날리는 가죽 갑옷',f:1},plate:{s:'arm',n:'은빛 기사 갑옷',p:420,d:'금빛 용을 수놓은 은빛 갑옷',f:1},scale:{s:'arm',n:'황금 용왕 갑옷',p:850,d:'황금 깃을 겹겹이 두른 용왕의 갑옷',f:1},
  red:{s:'cape',n:'숲 바람 망토',p:180,d:'금빛 잎을 수놓은 초록 망토'},night:{s:'cape',n:'은빛 날개 망토',p:450,d:'은빛 날개를 펼친 푸른 망토'},phoenix:{s:'cape',n:'태양 망토',p:900,d:'황금 태양이 타오르는 붉은 망토'},
  // 한 벌: e 세트 효과(grow.js의 val이 쓴다. gold 금화, ult 필살기 충전, dodge 회피 재사용, pull 끌어당기기, guard 방패), a 몸 둘레의 빛, f 서 있는 그림(_f 앞, _b 뒤)이 있는지
  dark:{s:'suit',n:'흑룡 비행복',p:900,d:'검은 용 비늘을 두른 비행복',e:{gold:.03},w:HK,f:1},
@@ -34,15 +34,17 @@ BODYOF={pad:'abys',plate:'fire',scale:'sera'};
  공격력은 올리지 않는다: 부위 강화와 탑승 세트의 상한(1.8배)을 지키기 위해서다 */
 const SETS={sky:{n:'하늘 모험가',i:['pad','red','s1','h0','w0','t0'],k:'gold',t:'금화',v:[3,6,10],g:1},star:{n:'별밤 기사단',i:['plate','night','s2','h1','w1','t1'],k:'dodge',t:'회피 재사용',v:[1.5,3,5],g:1},king:{n:'불사조 용왕',i:['scale','phoenix','s3','h2','w2','t2'],k:'ult',t:'필살기 충전',v:[3,5,8]}},NEED=[3,5,6],drawn=i=>Object.values(SETS).some(q=>q.g&&q.i.includes(i)),up=t=>t=='금화'?'늘어요':'빨라져요',
 inSet=(q,w,dr=true)=>q.i.filter(i=>(SLOT.p[IT[i].s]?(data.p[w].suit?{}:data.p[w]):dr?data.d:{})[IT[i].s]==i).length,lvl=n=>NEED.filter(a=>n>=a).length,
+// 의상이 주는 효과. 직업 의상은 2단계부터 커진다
+stage=i=>data.o[i]?data.l[i]||1:0,gives=i=>IT[i]?(IT[i].j&&stage(i)>1?IT[i].e2:IT[i].e)||{}:{},
 // 지금 출격하는 조종사와 기체가 받는 세트 효과. 전투기와 우주선에서는 용 장비를 세지 않는다
-parts=k=>{let v=0;for(const q of Object.values(SETS))if(q.k==k){const l=lvl(inSet(q,g.who,!CR[g.cr].jet));if(l)v+=q.v[l-1]/100}return{set:v,suit:IT[data.p[g.who]?.suit]?.e[k]||0,match:CSET[match()]?.m[k]||0}},
+parts=k=>{let v=0;for(const q of Object.values(SETS))if(q.k==k){const l=lvl(inSet(q,g.who,!CR[g.cr].jet));if(l)v+=q.v[l-1]/100}return{set:v,suit:gives(data.p[g.who]?.suit)[k]||0,match:CSET[match()]?.m[k]||0}},
 bonus=k=>{const q=parts(k);return q.set+q.suit+q.match},
 // 입은 의상과 탄 기체가 같은 세트면 그 세트 이름(sets.js의 CSET), 아니면 빈 글자
 match=()=>{const s=data.p[g.who]?.suit;return s&&CR[g.cr].set==s?s:''};
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*100))).join('<br>');
-let data;const fresh=()=>({o:{},d:{},j:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
+let data;const fresh=()=>({o:{},l:{},q:{},d:{},j:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
 // 저장된 것 가운데 지금도 있는 장비만 읽는다. data.o는 가진 개수다(예전 저장은 모두 1)
-let paid=0;function load(s){data=fresh();if(s){paid=Object.keys(GONE).reduce((a,i)=>a+(s.o?.[i]>0?Math.round(GONE[i]*(.7+.3*min(99,s.o[i]))):0),0);for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');put(data.j,s.j,'j');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,wearing(data.p[g.who]));faceIm(g.who);bodyOf(g.who,data.p[g.who]);return paid}
+let paid=0;function load(s){data=fresh();if(s){paid=Object.keys(GONE).reduce((a,i)=>a+(s.o?.[i]>0?Math.round(GONE[i]*(.7+.3*min(99,s.o[i]))):0),0);for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));for(const i in JSUIT){const l=s.l?.[i]|0,q=s.q?.[i];if(data.o[i])data.l[i]=max(1,min(3,l));if(Array.isArray(q))data.q[i]=JSTEP.map((_,n)=>max(0,min(999,q[n]|0)))}const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');put(data.j,s.j,'j');for(const w in data.p)put(data.p[w],s.p?.[w],'p');}for(const m of'sj')suitIm(g.who,m,wearing(data.p[g.who]));faceIm(g.who);bodyOf(g.who,data.p[g.who]);return paid}
 // 몸을 통째로 바꾸는 옷: 한 벌이나 갑옷
 const wearing=on=>on?.suit||on?.arm;
 // 한 벌과 갑옷 그림은 많아서 입거나 볼 때 받는다. 아직이면 undefined
@@ -139,6 +141,7 @@ const BD=new Map;
 const M3={},MD={};for(const w of['haram','ara','seorin','ure'])for(const s of['dark','fire','sera','abys','emp','hero'])M3[w+'_'+s]=1;
 // 처음 옷도 저마다의 모형이 있다
 for(const w of['haram','ara','seorin','ure'])M3[w+'_base']=1;
+for(const i in JSUIT)M3[JSUIT[i].w[0]+'_'+i]=1;
 // 갑옷: 모형은 그 의상 것을 함께 쓰고 겉그림만 다르다
 for(const w of['haram','ara','seorin','ure'])for(const s in BODYOF)M3[w+'_'+s]=w+'_'+BODYOF[s];
 // 휴대폰 메모리를 아끼려고 마지막에 쓴 세 벌만 들고 있는다
@@ -170,29 +173,41 @@ function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.ran
 
 /* ========== 화면 ========== */
 const LF=Craft3D.ok&&Craft3D.life();
-let hot=false,back,tab='d',vw='haram',vk='mir',slot={p:'suit',d:'sad',j:'jp'},look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
+let hot=false,back,tab='d',vw='haram',vk='mir',slot={p:'job',d:'sad',j:'jp'},jn=null,look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
 let vs='sky';const missing=q=>q.i.filter(i=>!data.o[i]),price=i=>Math.round(IT[i].p*g.vil.off(1)),cost=q=>Math.round(missing(q).reduce((a,i)=>a+price(i),0)*.9),setOn=(q,t)=>{const o={};for(const i of q.i)if(SLOT[t][IT[i].s])o[IT[i].s]=i;return o};
 const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:tab=='j'?data.j:data.d,ofCraft=()=>tab=='d'||tab=='j',
 // 이 마을의 시대에 맞는 전투기나 우주선. 가진 것이 없으면 모두 보여 준다
-jets=()=>{const a=Object.keys(CR).filter(k=>CR[k].jet==g.era),o=a.filter(k=>CR[k].un());return o.length?o:a.filter(k=>!CR[k].set)},fleet=()=>tab=='j'?jets():dragons(),has=(i,w)=>!IT[i].w||IT[i].w.includes(w),items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]&&has(i,vw)),
+jets=()=>{const a=Object.keys(CR).filter(k=>CR[k].jet==g.era),o=a.filter(k=>CR[k].un());return o.length?o:a.filter(k=>!CR[k].set)},fleet=()=>tab=='j'?jets():dragons(),has=(i,w)=>!IT[i].w||IT[i].w.includes(w),items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]&&!IT[i].j&&has(i,vw)),
+// 보고 있는 주인공의 직업 의상. 지금 칸이 입히는 자리(직업 의상도 한 벌이다)
+mine1=(w=vw)=>Object.keys(JSUIT).find(i=>JSUIT[i].w.includes(w)),spot=()=>tab=='p'&&slot.p=='job'?'suit':slot[tab],
 // 한 벌은 그 옷을 입은 그림이 있는 주인공(w)에게만 보인다
 suits=()=>Object.keys(IT).some(i=>IT[i].s=='suit'&&has(i,vw));
 // 한 벌을 입으면 갑옷과 망토는 가려진다(한 벌을 벗으면 다시 보인다)
 const cover=(on,s)=>!!on.suit&&s!='suit';
 // 고른 장비를 입어 본 모습
-const tryOn=()=>{if(tab=='s')return{};const o={...worn()};if(pickd){if(tab=='p'&&slot.p!='suit')delete o.suit;o[slot[tab]]=pickd}else if(pickd==='')delete o[slot[tab]];return o};
+const tryOn=()=>{if(tab=='s')return{};const o={...worn()};if(tab=='p'&&slot.p=='job'){o.suit=mine1();return o}if(pickd){if(tab=='p'&&slot.p!='suit')delete o.suit;o[slot[tab]]=pickd}else if(pickd==='')delete o[slot[tab]];return o};
 // 장비 그림에 쓸 주인공과 용을 지금 것으로 맞춘다. 전투기나 우주선을 타고 있으면 용 장비는 가진 용에 붙여 보여 준다. 뽑기(gacha.js)도 그림을 그리기 전에 부른다
 const self=()=>{if(Craft3D.ok)Craft3D.size(1080);vw=g.who;vk=CR[g.cr].jet?dragons()[0]:g.cr};
 function open(b,t){back=b;if(t)tab=t;cx?.clearRect(0,0,cv.width,cv.height);self();pickd=null;note=paid?`투구를 없애고 금화 ${num(paid)}을 돌려 드렸어요`:'';paid=0;zoom=0;if(tab=='j'){const a=jets();vk=a.includes(g.cr)?g.cr:a[0];if(JE[slot.j]!=g.era)slot.j=g.era==2?'jp':'sp'}face();g.show('wr');draw()}
 const WD=()=>tab=='j'?['쓰는 중','원래대로','쓰기']:['착용 중','벗기','착용'];
 // 등급: 뽑기(gacha.js)와 같은 이름
-const RAR=i=>{const k=Object.keys(SETS).find(k=>SETS[k].i.includes(i));if(SLOT.j[IT[i].s])return[IT[i].p<300?'q1':IT[i].p<700?'q2':'q3',{sm:'연기',fl:'불꽃'}[IT[i].s]||'무늬'];return k=='king'?['q3','전설']:k=='star'?['q2','고급']:k=='sky'?['q1','일반']:['q4','의상']};
+const RAR=i=>{const k=Object.keys(SETS).find(k=>SETS[k].i.includes(i));if(SLOT.j[IT[i].s])return[IT[i].p<300?'q1':IT[i].p<700?'q2':'q3',{sm:'연기',fl:'불꽃'}[IT[i].s]||'무늬'];return IT[i].j?['q3','직업']:k=='king'?['q3','전설']:k=='star'?['q2','고급']:k=='sky'?['q1','일반']:['q4','의상']};
 // 뽑기 화면으로 가는 버튼. 누르면 nav.js가 연다
+const slots=()=>`<nav class="sl">${Object.entries(SLOT[tab]).filter(([k])=>tab=='j'?JE[k]==g.era:k=='job'?mine1():k!='suit'||suits()).map(([k,n])=>`<button data-sl="${k}" id="w-s${k}" aria-pressed="${k==slot[tab]}">${MI(k)}<span>${n}</span></button>`).join('')}</nav>`;
+/* ========== 직업 의상 ========== 표와 조건은 jobsuit.js. data.l 단계(1~3), data.q 단계마다 채운 횟수 */
+const full=i=>data.p[g.who]?.suit==i&&stage(i)>2,did=(i,n)=>min(JSTEP[n][1],data.q[i]?.[n]||0),stepP=n=>Math.round(JSTEP[n][0]*g.vil.off(1)),
+// 스테이지를 깼을 때: 지금 직업의 의상에 센다. 결과 화면에 넣을 [이름, 센 수, 채울 수]를 돌려준다
+won=(st,df)=>{const i=mine1(g.who);if(!i||!g.jobKeys().includes(i))return null;const q=data.q[i]=data.q[i]||[0,0,0],l=stage(i),on=data.p[g.who].suit==i,b=l<3?did(i,l):0;if(!l)q[0]++;else if(on){if(st>2)q[1]++;if(df)q[2]++}return l<3&&did(i,l)>b?[IT[i].n,did(i,l),JSTEP[l][1]]:null};
+const bar=(i,n)=>`<s class="jb"><i style="width:${did(i,n)/JSTEP[n][1]*100}%"></i><em>${did(i,n)}/${JSTEP[n][1]}</em></s>`;
+function jobUI(){const i=mine1(),q=IT[i],l=stage(i),n=jn??min(l,2),on=data.p[vw].suit==i,[,m,t]=JSTEP[n],c=stepP(n),ok=did(i,n)>=m,mineJob=vw==g.who?g.jobKeys().includes(i):null,
+ ef=n>1?q.x:efs({e:n?q.e2:q.e}),go=n==l?ok?SHORT(g.gold,c):WHY(`지금 ${did(i,n)}번 채웠어요`,`${n?'':g.josa(q.j,'으로','로')+' '}${t} ${m}번을 채워 주세요`):WHY(`${l+1}단계가 먼저예요`,`${l+1}단계를 채우면 할 수 있어요`);
+ return`${slots()}<div class="wl wj">${JSTEP.map(([,a,,k],z)=>`<button data-jn="${z}" id="w-j${z}" class="${z<l?'q3':'q1'}" aria-pressed="${z==n}" aria-label="${z+1}단계, ${z<l?'끝':`${did(i,z)}/${a}`}"><u>${z+1}단계</u><p>${z>1?q.xs:efs({e:z?q.e2:q.e}).replace(/(필살기|회피|금화)가 (\d+%).*/,'$1<br>$2')}</p>${z<l?'<b class="ok">켜졌어요</b>':`<b>${z==l&&did(i,z)>=a?CO+num(stepP(z)):`${k} ${did(i,z)}/${a}`}</b>`}</button>`).join('')}</div>
+ <div class="cd it jc q3"><section><b>${q.n}${l?'':'<u>입어 본 모습</u>'}</b>${note?`<p class="ok">${note}</p>`:`<p>${ef}</p>`}${n<l?`<small>${n>1?`${q.j}일 때 켜지는 효과예요`:'이미 켜진 단계예요'}</small>`:`<small>${n?t:mineJob===false?`직업을 ${g.josa(q.j,'으로','로')} 바꾸면 세요`:`${g.josa(q.j,'으로','로')} ${t}`}</small>${bar(i,n)}`}</section><div class="wg">${n>=l?`<button class="go" id="w-jup" data-jup="${i}" ${go}>${n?'키우기':'구매'}<i>${CO}${num(c)}</i></button>`:''}${l?`<button class="go${n>=l?' g2':''}" id="w-go" data-go="${i}">${on?'벗기':'착용'}</button>`:''}</div></div>`}
 const LUCK='<button class="go" id="w-lk" data-nv="shop.luck">뽑기 가기</button>';
-function itemUI(){const on=worn(),sl=slot[tab],cur=cover(on,sl)?'':on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel],st=q&&Object.values(SETS).find(z=>z.i.includes(sel)),cs=CSET[sel];
- return`<nav class="sl">${Object.entries(SLOT[tab]).filter(([k])=>tab=='j'?JE[k]==g.era:k!='suit'||suits()).map(([k,n])=>`<button data-sl="${k}" id="w-s${k}" aria-pressed="${k==sl}">${MI(k)}<span>${n}</span></button>`).join('')}</nav>
+function itemUI(){if(tab=='p'&&slot.p=='job')return jobUI();const on=worn(),sl=slot[tab],cur=cover(on,sl)||IT[on[sl]]?.j?'':on[sl],sel=pickd??cur??'',q=IT[sel],own=q&&data.o[sel],st=q&&Object.values(SETS).find(z=>z.i.includes(sel)),cs=CSET[sel];
+ return`${slots()}
  <div class="wl${sl=='suit'||tab=='j'?' w5':''}">${items().map(i=>`<button data-i="${i}" id="w-i${i}" class="${RAR(i)[0]}" aria-pressed="${i==sel}" aria-label="${IT[i].n}, ${RAR(i)[1]}, ${i==cur?WD()[0]:data.o[i]?'가진 것':drawn(i)?'뽑기에서 나와요':'금화 '+num(price(i))}"><u>${tab=='j'?IT[i].n:RAR(i)[1]}</u><canvas data-ic="${i}" width="150" height="120"></canvas><b>${i==cur?WD()[0]:data.o[i]?'보유':drawn(i)?'뽑기':CO+num(price(i))}</b></button>`).join('')}</div>
- <div class="cd it ${q?RAR(sel)[0]:''}"><section><b>${q?q.n:(sl=='suit'?'원래 옷':{jp:'원래 색',sp:'원래 색',fl:'원래 불꽃'}[sl]||SLOT[tab][sl]+' 없음')}${q&&!own?`<u>${tab=='j'?'미리 본':'입어 본'} 모습</u>`:own&&spare(sel)?`<button class="wsl" id="w-sl" data-sell="${sel}">팔기${data.o[sel]>1?` ${data.o[sel]}개 있음`:''}</button>`:''}</b>${note?`<p class="ok">${note}</p>`:q?cs?'':`<p>${q.d}</p>`:`<p>${tab=='j'?`위에서 골라 보세요. ${g.era==2?'모든 전투기에':'모든 우주선에'} 함께 써요`:'위에서 장비를 골라 입어 보세요'}</p>`}${st?`<small class="sp">${st.n} 세트${st.i.map(i=>`<i class="${data.o[i]?'f':''}"></i>`).join('')}</small>`:q?`<small>${q.e?efs(q):''}${cs?`<br>${cs.c.map(k=>CR[k].n).join(', ')}에 타면 ${vw=='ara'&&cs.ta||cs.t}`:''}</small>`:''}</section>${q&&!own&&drawn(sel)?LUCK:q?`<button class="go" id="w-go" data-go="${sel}" ${own?'':SHORT(g.gold,price(sel))}>${sel==cur?WD()[1]:own?WD()[2]:`구매<i>${CO}${num(price(sel))}</i>`}</button>`:''}</div>`}
+ <div class="cd it ${q?RAR(sel)[0]:''}"><section><b>${q?q.n:(sl=='suit'?IT[on.suit]?.j?'직업 의상을 입고 있어요':'원래 옷':{jp:'원래 색',sp:'원래 색',fl:'원래 불꽃'}[sl]||SLOT[tab][sl]+' 없음')}${q&&!own?`<u>${tab=='j'?'미리 본':'입어 본'} 모습</u>`:own&&spare(sel)?`<button class="wsl" id="w-sl" data-sell="${sel}">팔기${data.o[sel]>1?` ${data.o[sel]}개 있음`:''}</button>`:''}</b>${note?`<p class="ok">${note}</p>`:q?cs?'':`<p>${q.d}</p>`:`<p>${tab=='j'?`위에서 골라 보세요. ${g.era==2?'모든 전투기에':'모든 우주선에'} 함께 써요`:'위에서 장비를 골라 입어 보세요'}</p>`}${st?`<small class="sp">${st.n} 세트${st.i.map(i=>`<i class="${data.o[i]?'f':''}"></i>`).join('')}</small>`:q?`<small>${q.e?efs(q):''}${cs?`<br>${cs.c.map(k=>CR[k].n).join(', ')}에 타면 ${vw=='ara'&&cs.ta||cs.t}`:''}</small>`:''}</section>${q&&!own&&drawn(sel)?LUCK:q?`<button class="go" id="w-go" data-go="${sel}" ${own?'':SHORT(g.gold,price(sel))}>${sel==cur?WD()[1]:own?WD()[2]:`구매<i>${CO}${num(price(sel))}</i>`}</button>`:''}</div>`}
 const SQ={sky:'q1',star:'q2',king:'q3'};
 function setUI(){const q=SETS[vs],n=inSet(q,vw),m=missing(q),c=cost(q),l=lvl(n);
  return`<div class="wl ws3">${Object.entries(SETS).map(([k,z])=>`<button data-set="${k}" id="w-k${k}" class="${SQ[k]}" aria-pressed="${k==vs}" aria-label="${z.n}"><u>${inSet(z,vw)}/${z.i.length}</u><canvas data-ic="${z.i[0]}" width="150" height="120"></canvas><b>${z.n}</b></button>`).join('')}</div>
@@ -203,7 +218,7 @@ function turn(){if(grab==null){if(aim!=null){ang+=(aim-ang)*.16;if(Math.abs(aim-
  const n=cos(ang)<0?'b':'f';if(n!=look){look=n;for(const b of $('wr').querySelectorAll('[data-look]'))b.setAttribute('aria-pressed',b.dataset.look==n)}}
 // 서서 돌려 볼 옷: 한 벌 이름, 아니면 갑옷이나 처음 옷(base)
 const stand=()=>{if(tab!='p')return'';const i=wearing(tryOn());return i?IT[i].f?i:'':'base'};
-function draw(){if(slot.p=='suit'&&!suits())slot.p='arm';
+function draw(){if(slot.p=='suit'&&!suits())slot.p='arm';if(slot.p=='job'&&!mine1())slot.p='suit';
  const old=cv?.isConnected?cv:null;$('wr').dataset.t=tab;$('wr').dataset.v=look;$('wr').innerHTML=`${HEAD({p:'shop.suit',d:'shop.gear',s:'shop.set',j:'shop.jet'+g.era}[tab],num(g.gold))}
  <div class="ws"><canvas id="wv" role="img" aria-label="장비를 입은 모습. 옆으로 끌면 돌아가요"></canvas>${TURNER(!ofCraft()?HERO[vw].n:CR[vk].n,'w-l','w-r')}${ofCraft()?'':vw==g.who?`<div class="wpk${hot?' hot':''}" style="--k:${HERO[vw].k}">${HIT}${PICKED}</div>`:`<button class="wpk" id="w-who" data-pw="${vw}">${HERO[vw].n}<br>선택하기</button>`}${stand()&&look!='r'&&!turned&&Craft3D.ok?'<p class="wtn">옆으로 끌면 돌아가요</p>':''}${stand()?`<div class="wk">${[['f','앞'],['b','뒤'],['r','탄 모습']].map(([k,n])=>`<button data-look="${k}" id="w-k${k}" aria-pressed="${k==look}">${n}</button>`).join('')}</div>`:''}</div>
  ${tab=='s'?setUI():itemUI()}`;
@@ -254,13 +269,15 @@ const look1=(j,e)=>e==2?{p:j.jp,s:j.sm}:e==3?{p:j.sp,f:j.fl}:{};
 $('wr').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,id=b.id;g.btn();note='';
  if(d.back){if(Craft3D.ok)Craft3D.size(720);return back()}
  if(d.sell)return g.sell(d.sell);
- if(d.sl){slot[tab]=d.sl;pickd=null;face()}
+ if(d.sl){slot[tab]=d.sl;pickd=jn=null;face()}
+ else if(d.jn)jn=+d.jn;
+ else if(d.jup){const i=d.jup,l=stage(i),c=l<3?stepP(l):0;if(l>2||did(i,l)<JSTEP[l][1]||g.gold<c)return;g.gold-=c;data.o[i]=1;data.l[i]=l+1;data.p[vw].suit=i;jn=l;g.FX.power();note=l?`${l+1}단계가 되었어요!`:'샀어요! 바로 착용했어요.';g.save()}
  else if(d.look){if(look=='r'||d.look=='r'){face();look=d.look;if(look=='b')ang=Math.PI}else{const n=Math.round(ang/Math.PI);aim=(Math.abs(n%2)==(d.look=='b')?n:n+1)*Math.PI;spin=0;for(const q of $('wr').querySelectorAll('[data-look]'))q.setAttribute('aria-pressed',q==b);return}}
  else if(d.set)vs=d.set;
  else if(d.go2){const s=IT[d.go2].s;tab=SLOT.p[s]?'p':'d';slot[tab]=s;pickd=d.go2}
  else if(d.buy){const q=SETS[vs],m=missing(q),c=cost(q);if(m.length){if(q.g||g.gold<c)return;g.gold-=c;for(const i of m)data.o[i]=1;g.FX.power();note='세트를 샀어요! 바로 입었어요.'}if(!m.length&&inSet(q,vw)==q.i.length){data.p[vw]={};data.d={}}else{delete data.p[vw].suit;Object.assign(data.p[vw],setOn(q,'p'));Object.assign(data.d,setOn(q,'d'));if(!m.length)g.FX.swap()}g.save()}
  else if(d.pw){g.choose(d.pw);hot=true}
- else if(d.mv){if(!ofCraft())vw=nextHero(vw,+d.mv);else{const a=fleet();vk=a[(a.indexOf(vk)+ +d.mv+a.length)%a.length]}pickd=null;face()}
+ else if(d.mv){if(!ofCraft())vw=nextHero(vw,+d.mv);else{const a=fleet();vk=a[(a.indexOf(vk)+ +d.mv+a.length)%a.length]}pickd=jn=null;face()}
  else if(d.i){pickd=d.i;face()}
  else if(d.go){const i=d.go,s=IT[i].s,on=worn();if(!data.o[i]){if(drawn(i)||g.gold<price(i))return;g.gold-=price(i);data.o[i]=1;if(s!='suit')tab=='p'&&delete on.suit;on[s]=i;g.FX.power();note=tab=='j'?'샀어요! 바로 쓰고 있어요.':'샀어요! 바로 착용했어요.'}else if(on[s]==i&&!cover(on,s)){delete on[s];pickd=''}else{if(tab=='p'&&s!='suit')delete on.suit;on[s]=i;g.FX.swap()}g.save()}
  draw();hot=false;$(id)?.focus({preventScroll:true})};
@@ -270,4 +287,4 @@ const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,data.j,...Object.
 function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
 // 상점에서 처음 보이는 옷 그림. AHEAD가 미리 받는다
 const faces=w=>Object.keys(IT).filter(i=>(IT[i].s=='suit'||IT[i].s=='arm')&&has(i,w)).map(i=>`img/${w}_${IT[i].f?'f':'s'}_${i}.webp${FV}`);
-return{faces,face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,self,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{won,full,faces,face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,self,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};

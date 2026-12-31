@@ -60,7 +60,7 @@ const CS={
  tor(o,dt){if(!(o.e&&!o.e.dead&&!o.hit.has(o.e)))o.e=mob().filter(e=>!o.hit.has(e)).sort((a,b)=>hypot(a.x-o.x,a.y-o.y)-hypot(b.x-o.x,b.y-o.y))[o.i]||(!o.hit.has(B())&&B())||null;const a=o.e?atan2(o.e.y+30-o.y,o.e.x-o.x):-PI/2+(o.i-1)*.25;o.x+=cos(a)*230*dt;o.y+=sin(a)*230*dt;once(o,o.x,o.y-34*o.z,40*o.z,D()*.5,G.wind,null,50)},
  aeg(o,dt){o.y-=dt*(o.t<.35?30:460);if(o.t>.3)once(o,o.x,o.y,92*o.z,D()*.85,G.wind,e=>{J.add('gale',e.x,e.y,{r:50,l:.4});g.shake=max(g.shake,7)},90)},
  can(o,dt){const P=g.P;o.x=P.x;o.y=P.y;if(o.t>.55&&o.t<1.35&&(o.q=(o.q||0)-dt)<=0){o.q=.1;const w=26*o.z;for(const e of mob())if(Math.abs(e.x-o.x)<w+g.DEF[e.k].r&&e.y<o.y-30)g.hurtE(e,o.d/8,e.x,e.y,G.wind,0);const b=B();if(b&&Math.abs(b.x-o.x)<w+50)boss(o.d/8,G.wind);g.shake=max(g.shake,4)}},
- pol(o,dt){if(o.t>.7&&!o.z1){o.z1=1;const L=foes(5),b=BB();g.snd('counter',.7,1.1);FX.ice();L.forEach((e,i)=>{ln(o.x,o.y,e.x,e.y,1.1);strike(e,D()*(e==b?.2:.36/Math.sqrt(L.length)),G.ice);J.add('iceHit',e.x,e.y,{r:62*o.z*.8,l:.6,big:1,n:11})});g.shake=max(g.shake,9)}},
+ pol(o,dt){if(o.t>.7&&!o.z1){o.z1=1;const L=foes(5),b=BB();g.snd('counter',.7,1.1);FX.ice();st.sh=1;L.forEach((e,i)=>{ln(o.x,o.y,e.x,e.y,1.1);strike(e,D()*(e==b?.2:.36/Math.sqrt(L.length)),G.ice);J.add('iceHit',e.x,e.y,{r:62*o.z*.8,l:.6,big:1,n:11})});st.sh=0;g.shake=max(g.shake,9)}},
  orb(o,dt){o.y-=130*dt;o.x+=sin(o.t*3+o.p)*40*dt;if((o.q=(o.q||0)-dt)<=0){o.q=.24;const b=BB(),L=mob().filter(e=>hypot(e.x-o.x,e.y-o.y)<(70+60*o.z)+g.DEF[e.k].r).slice(0,2);if(B()&&nearB(o.x,o.y,130*o.z))L.push(B());for(const e of L){g.arcTo(o.x,o.y,e.x,e.y);strike(e,D()*(e==b?.045:.22),G.bolt)}if(L.length)FX.bolt()}},
  drm(o,dt){const n=5,i=Math.floor((o.t-.3)/.2);if(i>=0&&i<n&&!(o.i>=i)){o.i=i;const L=foes(8);o.f=o.f||[];o.f[i]=1;const e=L[i%max(1,L.length)];if(e&&(!e.big||i<1||L.length<2))zap(e,D()*(e==BB()?.11:.42));g.snd('big',.5,1.5+i*.08);g.shake=max(g.shake,6)}if(o.f)o.f=o.f.map(v=>max(0,v-dt*4))},
  crd(o,dt){if((o.q=(o.q||0)-dt)<=0&&(o.n=(o.n||0)+1)<=16){o.q=.045;const a=-PI/2+sin(o.n*.8)*.75,e=o.n%2&&closest(o.x,o.y),b=e?atan2(e.y-o.y,e.x-o.x):a;g.fb.push({x:o.x+cos(o.n*1.1)*26,y:o.y+sin(o.n*1.1)*16,vx:cos(b)*430,vy:sin(b)*430,d:D()*.012,r:7+4*o.z,l:1.5,L:1.5,k:'c',g:G.vio,ja:'card',js:o.z*1.5})}},
@@ -73,14 +73,14 @@ function blow(b){J.add('boom',b.x,b.y,{r:b.r*.8,l:.62});g.snd('big',.5,1.2);g.sh
 
 /* ---------- 게임에서 부르는 곳 ---------- */
 // 적이 쓰러졌을 때
-function kill(e){if(!K.size||e.xt)return;const P=g.P;
+function kill(e){if(!K.size||e.xt)return;const P=g.P;if(st.sh&&g.suit('snipe')){g.coins(e.x,e.y,g.DEF[e.k].g+(e.el?3:0));g.fx.push({x:e.x,y:e.y-20,l:.9,s:'금화 두 배!'})}
  if(has('bomb')&&!BB()&&++st.n>=Math.ceil((has('often')?6:8)*half())){st.n=0;bomb()}
  if(has('fix')&&!P.sh){P.sc-=.5;for(const w of[-60,50])J.add('mote',e.x,e.y,{w,l:.6})}
  if(has('thun')&&P.combo&&P.combo%(has('early')?9:12)==0)thunder(5)}
 function thunder(n){const P=g.P,m=form();if(m==1)cast('orb',P.x,P.y-50,Z(1),{l:3});else if(m==2)cast('drm',180,max(110,P.y-330),Z(2),{l:1.7});else storm(n)}
 function storm(n){const L=mob().sort((a,b)=>b.y-a.y).slice(0,n),b=B();if(b)L.push(b);L.forEach((e,i)=>st.gh.push({z:1,e,l:.09*i+.12}))}
 function zap(e,d){if(e.dead)return;sky(e.x,e.y);J.add('zap',e.x,e.y,{r:max(34,(g.DEF[e.k]?.r||40)*1.1)*Z(0)*1.05,l:.5});FX.bolt();const x=e.x,y=e.y;strike(e,d,G.bolt);if(has('chain'))for(const o of mob().filter(o=>o!=e&&hypot(o.x-x,o.y-y)<150).slice(0,2)){g.arcTo(x,y,o.x,o.y);strike(o,d*.5,G.bolt)}}
-function dodge(){if(!K.size)return;const P=g.P;st.ram=has('ram')?new Set:null;st.van=0;if(st.ram){const m=form();st.go={x:P.x,y:P.y-20,l:m==1?.95:.62,v:m==1?400:620,m,z:Z(m)}}st.wind=has('breeze')?3:0;
+function dodge(){if(!K.size)return;const P=g.P;st.ram=has('ram')?new Set:null;st.van=st.rg=0;if(st.ram){const m=form();st.go={x:P.x,y:P.y-20,l:m==1?.95:.62,v:m==1?400:620,m,z:Z(m)}}st.wind=has('breeze')?3:0;
  if(has('clone')){const m=form();st.cm=m;if(m==1)cast('crd',P.x,P.y-10,Z(1),{l:1.1});if(m==2)cast('msk',P.x,max(150,P.y-190),Z(2),{l:1.8});const l=has('stay')?3:2;st.gh=st.gh.filter(q=>q.z);for(const o of has('duo')?[-1,1]:[0])st.gh.push({x:cl(P.x+o*46,20,340),y:P.y,l,L:l,s:.1});for(const q of st.gh)if(!q.z&&q.l==q.L)J.add('poof',q.x,q.y,{r:44,l:.55,m:has('decoy')});if(has('decoy'))st.eye=1.1}
  if(has('beat')){st.beat=g.t-st.bl<3?st.beat+1:1;st.bl=g.t;J.add('beat',P.x,P.y,{r:50+st.beat*28,l:.5});if(st.beat>2){st.beat=0;for(const e of tough(4)){sky(e.x,e.y);J.add('zap',e.x,e.y,{r:52,l:.6});strike(e,D()*.7,G.bolt)}FX.bolt();g.shake=max(g.shake,8);g.fx.push({x:P.x,y:P.y-62,l:1.2,s:'번개 박자!'})}}}
 // 방패가 총알을 막은 순간. 두 겹이면 안쪽 방패가 남는다
@@ -120,7 +120,7 @@ function tick(dt){if(!K.size)return;J.tick(dt);casts(dt);if(st.line?.l>0)st.line
  if(P.out||g.S!='play'||P.stun>0)return;const b=B(),bb=BB(),go=!q&&g.t>1;
  if(go&&has('bomb')&&bb&&(st.bt+=dt)>(has('often')?4:5)*half()){st.bt=0;bomb()}
  if(st.go&&(st.go.l-=dt)>0){st.go.y-=dt*st.go.v;if(R()<dt*60)g.ps.push({x:st.go.x+(R()-.5)*22,y:st.go.y+22,vx:(R()-.5)*50,vy:90,l:.35,r:9+R()*7,g:R()<.5?G.f1:G.f2})}else st.go=null;
- if((P.dodge>0||st.go)&&st.ram){const hit=(e,z,x,y)=>{st.ram.add(e);z(D()*.55);J.add(has('wave')?'fwave':'boom',x,y,{r:has('wave')?95:40,l:.42});g.snd('big',.4,1.5);g.shake=max(g.shake,7);if(has('brand'))e.jm=3;if(has('wave'))area(x,y,100,D()*.2,G.f1,60,e);if(has('van')&&!st.van){st.van=1;P.cd=max(0,P.cd-.8)}};
+ if((P.dodge>0||st.go)&&st.ram){const hit=(e,z,x,y)=>{st.ram.add(e);if(g.suit('ram')&&!st.rg){st.rg=1;J.add('fwave',x,y,{r:150,l:.6});for(const o of mob())if(o!=e&&!g.DEF[o.k].half&&!o.big&&hypot(o.x-x,o.y-y)<140)o.ky=(o.ky||0)-110}z(D()*.55);J.add(has('wave')?'fwave':'boom',x,y,{r:has('wave')?95:40,l:.42});g.snd('big',.4,1.5);g.shake=max(g.shake,7);if(has('brand'))e.jm=3;if(has('wave'))area(x,y,100,D()*.2,G.f1,60,e);if(has('van')&&!st.van){st.van=1;P.cd=max(0,P.cd-.8)}};
   for(const[x,y,w]of[P.dodge>0&&[P.x,P.y,34],st.go&&[st.go.x,st.go.y,24+14*st.go.z]].filter(Boolean)){for(const e of mob())if(!st.ram.has(e)&&!g.DEF[e.k].sea&&hypot(e.x-x,e.y-y)<g.DEF[e.k].r+w)hit(e,d=>g.hurtE(e,d*(e.big?.65:1),e.x,e.y,G.f1,2),x,y);if(b&&!st.ram.has(b)&&nearB(x,y,26))hit(b,d=>boss(d*.65,G.f1),x,y)}}
  if(P.dodge>0&&has('trail')&&(st.m-=dt)<=0){st.m=.09;st.pools.push({x:P.x,y:P.y,r:26,l:1.7,q:0,d:.22})}
  if(has('spike')&&P.sh&&(st.fr-=dt)<=0){st.fr=.25;for(const e of mob())if(!g.heavy(e.k)&&hypot(e.x-P.x,e.y-P.y)<62+g.DEF[e.k].r){g.hurtE(e,D()*.35,e.x,e.y,G.wind,1.2);g.arcTo(P.x,P.y,e.x,e.y)}}
@@ -128,6 +128,9 @@ function tick(dt){if(!K.size)return;J.tick(dt);casts(dt);if(st.line?.l>0)st.line
  if(has('wall')&&P.sh&&!st.two&&(st.ws+=dt)>g.val().shield()*1.7){st.two=1;FX.ready()}
  if(st.rip>0&&(st.rt-=dt)<=0){st.rt=.25;const e=closest(P.x,P.y),a=e?atan2(e.y-P.y,e.x-P.x):-PI/2;for(const o of[-.22,0,.22])g.fb.push({x:P.x,y:P.y-14,vx:cos(a+o)*520,vy:sin(a+o)*520,d:D()*.045,r:7,l:1.1,L:1.1,k:'c',g:G.gold,ja:'blade'})}
  if(has('eng')&&go&&(st.et=(st.et??4)+dt)>(bb&&has('focus')?.65:1)*7&&mob().length+(b?1:0)){st.et=0;const m=form();if(m==1){const L=pods(),n=6+(lv>=20?2:0);for(let i=0;i<n;i++){const[x,y]=L[i%L.length],a=-PI/2+(i-(n-1)/2)*.42;g.fb.push({x,y:y-6,vx:cos(a)*300,vy:sin(a)*300,d:D()*.24/n,r:8,l:2.4,L:2.4,k:'c',g:G.wind,ja:'mis',js:Z(1)*1.5,ho:6})}st.mz=.2;g.snd('big',.4,1.6)}if(m==2){cast('can',P.x,P.y,Z(2),{l:1.6,d:D()*.3});g.snd('ult',.4,1.4)}}
+ // 직업 의상을 끝까지 키우면: 포탑과 분신이 금화를 주워 온다
+ if(has('eng')&&g.suit('eng')&&(st.gc=(st.gc||0)-dt)<=0){st.gc=.18;for(const[x,y]of pods()){const i=g.fetch(x,y,900,1)[0];if(i)J.add('mote',i.x,i.y,{w:0,l:.5})}}
+ if(has('clone')&&g.suit('clone'))for(const o of st.gh)if(!o.z)for(const i of g.fetch(o.x,o.y,170))J.add('mote',i.x,i.y,{w:0,l:.5});
  if(has('eng')&&go&&P.dodge<=0&&(st.pod-=dt)<=0){st.pod=.4/(bb&&has('focus')?1.6:1);const L=pods();for(const[x,y]of L){const e=closest(x,y),a=e?atan2(e.y-y,e.x-x):-PI/2;g.fb.push({x,y:y-10,vx:cos(a)*480,vy:sin(a)*480,d:D()*(L.length>1?.02:.028)*(M||lv>=30?.45:1),r:7,l:1.6,L:1.6,k:'c',g:G.wind,ja:has('homing')?'mis':'trac',...has('homing')&&{ho:7}});st.mz=.07}}
  if(has('clock')&&(st.clk+=dt)>12&&g.eb.length>3){st.clk=0;st.slow=1.5*PW;g.snd('shield',.5,.6);J.add('dial',180,min(300,P.y-150),{r:165,v:3,l:1.5*PW+.5})}
  if(st.slow>0)for(const o of g.eb){o.x-=o.vx*dt*.45;o.y-=o.vy*dt*.45}
@@ -140,7 +143,8 @@ function tick(dt){if(!K.size)return;J.tick(dt);casts(dt);if(st.line?.l>0)st.line
  if(has('cloud')){st.cx+=(P.x-st.cx)*min(1,dt*3);if(go&&(st.cl-=dt)<=0){const e=closest(st.cx,P.y-150,240);if(e){st.cl=2.6;zap(e,D()*.24)}else st.cl=.3}}
  for(const o of st.gh){o.l-=dt;if(o.z){if(o.l<=0)zap(o.e,D()*.5)}else{if((o.s-=dt)<=0&&go){o.s=.2;const e=closest(o.x,o.y),a=e?atan2(e.y-o.y,e.x-o.x):-PI/2;g.fb.push({x:o.x,y:o.y-16,vx:cos(a)*540,vy:sin(a)*540,d:D()*(has('duo')?.015:.022)*(st.cm?.45:1),r:7,l:1.2,L:1.2,k:'c',g:G.vio,ja:'card'})}if(o.l<=0&&has('blast')){J.add('party',o.x,o.y,{r:92,l:.95});area(o.x,o.y,86,D()*.45,G.vio);g.snd('big',.4,1.4)}}}st.gh=st.gh.filter(o=>o.l>0)}
 // 저격: 빛줄기 하나. 관통이면 줄에 선 적을 모두 맞힌다
-function shot(e,d,again,wide,m=0){const z=Z(m);const P=g.P,x=P.x,y=P.y-30,a=atan2(e.y-y,e.x-x),L=has('pierce')&&!wide?760:hypot(e.x-x,e.y-y);st.line={x,y,X:x+cos(a)*L,Y:y+sin(a)*L,l:.3,w:wide?1.7:.55+.5*z,s:wide};if(m){let a=e;const S=new Set([e]);for(let i=0;i<(lv>=20?4:3);i++){const q=mob().filter(o=>!S.has(o)).sort((u,v)=>hypot(u.x-a.x,u.y-a.y)-hypot(v.x-a.x,v.y-a.y))[0];if(!q)break;S.add(q);ln(a.x,a.y,q.x,q.y,.4+.4*z);strike(q,d*.45,G.ice);J.add('iceHit',q.x,q.y,{r:40*z,n:8,l:.5});a=q}}FX.ice();g.snd('counter',.6,1.4);g.shake=max(g.shake,4);
+function shot(...a){st.sh=1;try{shot1(...a)}finally{st.sh=0}}
+function shot1(e,d,again,wide,m=0){const z=Z(m);const P=g.P,x=P.x,y=P.y-30,a=atan2(e.y-y,e.x-x),L=has('pierce')&&!wide?760:hypot(e.x-x,e.y-y);st.line={x,y,X:x+cos(a)*L,Y:y+sin(a)*L,l:.3,w:wide?1.7:.55+.5*z,s:wide};if(m){let a=e;const S=new Set([e]);for(let i=0;i<(lv>=20?4:3);i++){const q=mob().filter(o=>!S.has(o)).sort((u,v)=>hypot(u.x-a.x,u.y-a.y)-hypot(v.x-a.x,v.y-a.y))[0];if(!q)break;S.add(q);ln(a.x,a.y,q.x,q.y,.4+.4*z);strike(q,d*.45,G.ice);J.add('iceHit',q.x,q.y,{r:40*z,n:8,l:.5});a=q}}FX.ice();g.snd('counter',.6,1.4);g.shake=max(g.shake,4);
  if(has('pierce')&&!wide)for(const o of mob()){if(o==e)continue;const u=(o.x-x)*cos(a)+(o.y-y)*sin(a);if(u>0&&Math.abs((o.y-y)*cos(a)-(o.x-x)*sin(a))<g.DEF[o.k].r+14)strike(o,d,G.ice)}
  strike(e,d,G.ice);J.add('iceHit',e.x,e.y,{r:wide?92:has('vital')&&(e==g.boss||g.heavy(e.k))?66*z:50*z,n:wide?13:9,l:wide?.7:.5,big:wide||has('vital')});if(again&&e.dead&&(st.ag=(st.ag||0)+1)<4)st.sn=.45;else st.ag=0}
 const pods=()=>{const P=g.P,s=g.scale()*44+18,u=5*sin(g.t*3);return has('twin')?[[P.x-s,P.y+u],[P.x+s,P.y-u]]:[[cl(P.x+s,12,348),P.y+u]]};
