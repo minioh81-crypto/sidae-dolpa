@@ -82,7 +82,7 @@ function draw(){const k=baby(),P=g.P;if(!k||!pet||P.nx||!FR[k])return;const o=pe
 /* ========== 조각 얻기 ========== */
 const drop=(ch,n,l,redo)=>{let s='';for(const k of KS){const q=BB[k];if(q.at[0]!=ch||q.at[1]!=n)continue;const v=(redo?REDO:DROP)[l],was=full(k);bb().s[k]=sh(k)+v;s+=RW('알 조각',`<b class="eg" style="color:${GD[q.r].k}">${q.n} +${v}</b> <i>${has(k)?`남는 조각 ${sh(k)}개`:`${min(sh(k),need(k))}/${need(k)}`}</i>`)+(full(k)&&!was?RW('조각을 다 모았어요','알을 깨워 주세요','on'):'')}return s};
 // 중간 보스의 보물 상자(loot.js): 그 장의 알 가운데 하나. 아직 안 깨운 알부터, 낮은 등급이 더 자주 나온다
-const pick=ch=>{const L=KS.filter(k=>BB[k].at[0]==ch),n=L.filter(k=>!has(k)&&!full(k)),a=n.length?n:L,w=k=>[,8,4,2,1][BB[k].r];let v=R()*a.reduce((s,k)=>s+w(k),0);const k=a.find(k=>(v-=w(k))<0)||a[0];egg(k);return{k,n:BB[k].n,c:GD[BB[k].r].k}},give=(k,n=1)=>{bb().s[k]=sh(k)+n},
+const pick=ch=>{if(ch>3)ch=1+(Math.random()*3|0);const L=KS.filter(k=>BB[k].at[0]==ch),n=L.filter(k=>!has(k)&&!full(k)),a=n.length?n:L,w=k=>[,8,4,2,1][BB[k].r];let v=R()*a.reduce((s,k)=>s+w(k),0);const k=a.find(k=>(v-=w(k))<0)||a[0];egg(k);return{k,n:BB[k].n,c:GD[BB[k].r].k}},give=(k,n=1)=>{bb().s[k]=sh(k)+n},
  // 주간 임무의 큰 보상(extras.js): 아직 못 채운 알 가운데 가장 많이 모은 것
  aim=()=>{const n=KS.filter(k=>!has(k)&&!full(k)),k=(n.length?n:KS).reduce((a,b)=>sh(b)/need(b)>sh(a)/need(a)?b:a);return{k,n:BB[k].n,c:GD[BB[k].r].k}};
 // 알 껍데기 조각 하나의 그림. 알 그림을 아직 못 받았으면 받는 대로 채운다

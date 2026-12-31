@@ -20,7 +20,7 @@ const spr=(i,X,Y,w,a=0,al=1)=>{const h=w*i.naturalHeight/i.naturalWidth;c.save()
 const foe=(k,X,Y,hp,o={})=>{const e={k,x:X,x0:X,y:Y,hp,mx:hp,t:0,f:0,a:0,sh:9,xt:1,...o};x.en.push(e);return e};
 
 /* ========== 나타나기 ========== */
-function call(k){const L=others(),h=L[k%L.length],r={k,h,t:0,m:g.ch};
+function call(k){const L=others(),h=L[k%L.length],r={k,h,t:0,m:g.ch>3?1+g.N%3:g.ch};
  if(r.m==1){r.e=foe('cap',90+R()*180,-70,D.cap.hp*x.HM/ez(),{big:1});r.d=ride(h);r.X=r.e.x;r.Y=-190;say(h,'이 사슬만 끊어 줘!')}
  else if(r.m==2){const s=r.s=R()<.5?-1:1;r.i=wing()[k%wing().length]+3;r.X=180-s*230;r.Y=390;r.T=LEFT*ez();r.L=r.T;r.F=[-1,1].map(m=>foe('chs',r.X-s*60+m*26,r.Y+66+m*8,D.chs.hp*x.HM,{r,m}));say(h,'적이 꼬리에 붙었어! 떼어 줘!')}
  else{r.X=r.x=70+R()*220;r.Y=-50;r.v=62;say(h,'누가 나 좀 받아 줘!')}

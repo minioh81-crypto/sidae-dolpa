@@ -146,7 +146,7 @@ function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=
  if(g.ed&&!g.trial)tx(g.ed+'번째 하늘',346,g.boss||g.half?128:104,14,'#ffe6a8','right',P.combo>4?0:.9)}
 
 /* ========== 끝없는 비행 ========== 하늘(장)이 차례로 바뀌고, 하늘마다 적 무리와 보스가 나온다. 다섯 번째마다 마지막 보스 */
-const plan=w=>({ch:(w-1)%3+1,N:w%5==0?10:min(9,2+floor(w/2)+floor(R()*4)),hm:.9+.07*w,v:min(1.2,.97+.012*w),r:min(1.3,.98+.015*w),bh:.5+.07*w,bs:min(1.4,.95+.02*w)});
+const plan=w=>({ch:(w-1)%(g.open4()?4:3)+1,N:w%5==0?10:min(9,2+floor(w/2)+floor(R()*4)),hm:.9+.07*w,v:min(1.2,.97+.012*w),r:min(1.3,.98+.015*w),bh:.5+.07*w,bs:min(1.4,.95+.02*w)});
 // 다섯 번째 하늘마다 주는 선물. 처음 넘을 때 크게(금화, 뽑기권, 알 조각), 다시 넘으면 금화만. D.ed.c는 이미 받은 하늘
 const edGift=w=>({g:min(600,150+w*20),t:w<15?1:2,e:min(6,2+w/5)}),edNext=s=>{let w=Math.ceil(s/5)*5;while(D.ed.c?.[w])w+=5;return w},
  edPay=w=>{if(w%5)return null;const c=D.ed.c??={};if(!c[w]){c[w]=1;return edGift(w)}return{g:60,t:0,e:0}},

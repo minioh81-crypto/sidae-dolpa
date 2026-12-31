@@ -16,19 +16,20 @@ const LOOK={
 // 내 무기와 색이 비슷해 헷갈리던 총알은 칠할 때만 색을 바꾼다: 노랑과 주황은 빨강, 초록은 보라, 하늘은 남색, 보라는 분홍.
 // 새 보스의 색은 그 장의 무기 네 가지(game.js, ch2.js, ch3.js의 WP에서 k)와 다르게 고를 것
 const SAFE={'feather#ff8a3c':'#ff2e2e','feather#ffd0a0':'#ff6fb0','drop#38d0ff':'#4f6dff','drop#c0f4ff':'#8f7bff','scale#ff9a20':'#ff2e2e','claw#ffb050':'#ff2e2e','claw#ffe6b0':'#ff6fb0','flame#ffc050':'#ff6fb0','leaf#4fe08a':'#c050ff','leaf#c8ffb0':'#ff6fb0','bolt#ffe23c':'#ff2e2e','dart#ffd060':'#ff6fb0','bomb#ff8040':'#ff2e2e','shell#50c8e8':'#4f6dff','shell#ffe080':'#ff6fb0','burst#ff6a30':'#ff2e2e','shell#ff9030':'#ff2e2e','shell#ffd890':'#ff6fb0','bomb#ffb020':'#ff2e2e','bomb#ff5a30':'#ff6fb0','bolt#c0e8ff':'#8f7bff','ghost#70ffc8':'#c050ff','ghost#d0fff0':'#ff6fb0','cross#ffc080':'#ff6fb0','gem#b070ff':'#ff3f7d','gem#ff90ff':'#ff2e2e','ring#40e0f0':'#ff3a3a','ring#c0ffff':'#ff6fb0','flame#ffd030':'#ff2e2e','hole#a050ff':'#ff3f7d','ghost#50e0d0':'#ff6fb0','star#c060ff':'#ff3f7d','eye#a060ff':'#ff2e2e','feather#30d8b8':'#c050ff','feather#b0fff0':'#ff6fb0','rock#90b0d0':'#4f6dff','rock#e0f0ff':'#8f7bff','ring#60c0ff':'#4f6dff','ring#d0f0ff':'#8f7bff','star#ffd830':'#ff2e2e','star#fff4b0':'#ff6fb0','flame#ffa040':'#ff6fb0','petal#60d060':'#c050ff','petal#e0ff80':'#ff6fb0','bolt#ffd020':'#ff2e2e','eye#ffb060':'#ff6fb0','dart#80e060':'#c050ff','dart#f0ffa0':'#ff6fb0','cube#a0c050':'#c050ff','cube#ffe090':'#ff6fb0','petal#ffb060':'#ff6fb0','drop#ff8030':'#ff2e2e','drop#ffd080':'#ff6fb0','gem#fff070':'#ff6fb0','ring#a0e0d0':'#c050ff','cube#ff6040':'#ff2e2e','cube#ffd070':'#ff6fb0','dart#e0f8ff':'#ff6fb0','gem#ffc040':'#ff2e2e','gem#fff0b0':'#ff6fb0','burst#ffe060':'#ff6fb0','moon#9050ff':'#ff3f7d','moon#60d0ff':'#ff6fb0','cube#60f0b0':'#ff6fb0','cube#d0ffe8':'#ff6fb0','fang#8060ff':'#ff2e2e','hole#c060ff':'#ff2e2e'};
+const DRAW=BOSS4.DRAW;
 const none=document.createElement('canvas');none.width=none.height=1;g.G.none=none;
-const spin=new Set(['coin','burst','rock','star','cross','cube','hole','ring','gem']),spr={};
+const spin=new Set(['coin','burst','rock','star','cross','cube','hole','ring','gem',...BOSS4.SPIN]),spr={};
 // 총알 그림: img/shots.webp(tools/make_shots.py, Blender로 만든 입체 모형을 위에서 찍음). LOOK의 (모양, 색)이 처음 나온 순서대로 한 줄에 12칸
-const shim=new Image,cell={};LATER.shots=()=>LATEPIC(shim,'img/shots.webp?v=1');{let n=0;for(const k in LOOK){const l=LOOK[k];for(const c of[l[1],l[2]])cell[l[0]+c]??=n++}}
+const shim=new Image,cell={};LATER.shots=()=>LATEPIC(shim,'img/shots.webp?v=1');{let n=0;for(const k in LOOK){const l=LOOK[k];for(const c of[l[1],l[2]])cell[l[0]+c]??=n++}}Object.assign(LOOK,BOSS4.LOOK);   // 4장의 총알은 코드로 그린다(boss4.js의 DRAW)
 // 밑에 어두운 그림자와 색 빛을 깔아 어떤 배경에서도 잘 보이게 한다
 const dye=(n,k)=>{if(dyed[n])return dyed[n];const o=document.createElement('canvas'),c=o.getContext('2d'),q=()=>c.drawImage(shim,n%12*112,floor(n/12)*112,112,112,0,0,112,112);o.width=o.height=112;q();c.globalCompositeOperation='color';c.fillStyle=k;c.fillRect(0,0,112,112);c.globalCompositeOperation='multiply';c.globalAlpha=.35;c.fillRect(0,0,112,112);c.globalAlpha=1;c.globalCompositeOperation='destination-in';q();return dyed[n]=o},dyed={};
-const sprite=(l,q)=>{const key=l[0]+l[1+q],to=SAFE[key],k=to||l[1+q];if(spr[key])return spr[key];if(!shim.naturalWidth)return none;const o=document.createElement('canvas'),S=132,z=S/44,n=cell[key];o.width=o.height=S;const c=o.getContext('2d'),im=o=>o.drawImage(to?dye(n,to):shim,to?0:n%12*112,to?0:floor(n/12)*112,112,112,S/2-14*z,S/2-14*z,28*z,28*z);
+const sprite=(l,q)=>{const key=l[0]+l[1+q],to=SAFE[key],k=to||l[1+q];if(spr[key])return spr[key];const dr=DRAW[l[0]];if(!dr&&!shim.naturalWidth)return none;const o=document.createElement('canvas'),S=132,z=S/44,n=cell[key];o.width=o.height=S;const c=o.getContext('2d'),im=dr?o=>{o.save();o.translate(S/2,S/2);o.scale(z,z);dr(o,k);o.restore()}:o=>o.drawImage(to?dye(n,to):shim,to?0:n%12*112,to?0:floor(n/12)*112,112,112,S/2-14*z,S/2-14*z,28*z,28*z);
  const gl=c.createRadialGradient(S/2,S/2,4,S/2,S/2,S/2);gl.addColorStop(0,k);gl.addColorStop(.45,k+'90');gl.addColorStop(1,k+'00');c.globalAlpha=.62;c.fillStyle=gl;c.fillRect(0,0,S,S);c.globalAlpha=1;
  c.shadowColor='#0c0408';c.shadowBlur=9;im(c);im(c);c.shadowColor=k;c.shadowBlur=5;im(c);return spr[key]=o};
 // 작은 적의 총알: 시대마다 모양이 다르다(1장 불덩이, 2장 포탄, 3장 플라스마). 빨강(bo)과 보라(bv)의 뜻, 맞는 크기는 어느 시대나 같다
-const ERA=[,['flame','#ff4020'],['shell','#ff9030'],['orb','#ff5040']],sm={};
-const smallPic=(ch,v)=>{const k=ch+v;if(sm[k])return sm[k];if(!shim.naturalWidth)return null;const S=108,z=S/36,o=document.createElement('canvas'),q=document.createElement('canvas'),l=ERA[ch],n=cell[l[0]+l[1]],col=v=='bv'?'#a83cff':'#ff2430',w=(ch==2?25:27)*z;o.width=o.height=q.width=q.height=S;
- const x=q.getContext('2d'),c=o.getContext('2d');x.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-w/2-(ch==1?1.5*z:0),S/2-w/2,w,w);if(v=='bv'||ch==2){x.globalCompositeOperation='source-atop';x.globalAlpha=v=='bv'?.9:.45;x.globalCompositeOperation='color';x.fillStyle=col;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-w/2-(ch==1?1.5*z:0),S/2-w/2,w,w)}
+const ERA=[,['flame','#ff4020'],['shell','#ff9030'],['orb','#ff5040'],['shell','#ff9030']],sm={};
+const smallPic=(ch,v)=>{const k=ch+v;if(sm[k])return sm[k];if(!shim.naturalWidth)return null;const S=108,z=S/36,o=document.createElement('canvas'),q=document.createElement('canvas'),l=ERA[ch],n=cell[l[0]+l[1]],col=v=='bv'?'#a83cff':'#ff2430',w=(ch%2?27:25)*z;o.width=o.height=q.width=q.height=S;
+ const x=q.getContext('2d'),c=o.getContext('2d');x.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-w/2-(ch==1?1.5*z:0),S/2-w/2,w,w);if(v=='bv'||!(ch%2)){x.globalCompositeOperation='source-atop';x.globalAlpha=v=='bv'?.9:.45;x.globalCompositeOperation='color';x.fillStyle=col;x.fillRect(0,0,S,S);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(shim,n%12*112,floor(n/12)*112,112,112,S/2-w/2-(ch==1?1.5*z:0),S/2-w/2,w,w)}
  const f=c.createRadialGradient(S/2,S/2,3,S/2,S/2,S/2);f.addColorStop(0,col);f.addColorStop(.5,col+'a0');f.addColorStop(1,col+'00');c.globalAlpha=.8;c.fillStyle=f;c.fillRect(0,0,S,S);c.globalAlpha=1;c.shadowColor='#0c0408';c.shadowBlur=8;c.drawImage(q,0,0);c.drawImage(q,0,0);c.shadowBlur=0;c.drawImage(q,0,0);
  const h=c.createRadialGradient(S/2,S/2,0,S/2,S/2,4.6*z);h.addColorStop(0,'#fff');h.addColorStop(.4,'#ffffffd0');h.addColorStop(1,'#fff0');c.fillStyle=h;c.fillRect(0,0,S,S);return sm[k]=o};
 function small(c,b){const i=(b.g=='bo'||b.g=='bv')&&smallPic(g.ch,b.g);if(!i)return false;const s=34*max(1,b.r/5.5);c.globalAlpha=1;if(g.ch==3)c.drawImage(i,b.x-s/2,b.y-s/2,s,s);else{c.save();c.translate(b.x,b.y);c.rotate(atan2(b.vy,b.vx));c.drawImage(i,-s/2,-s/2,s,s);c.restore()}return true}
@@ -59,7 +60,8 @@ function move(dt){if(g.P)wmove(dt);for(const b of g.eb){if(b.wt=='orb'){b.qx=b.l
  if(b.bn>0&&(b.x<10&&b.vx<0||b.x>W-10&&b.vx>0)){b.vx*=-1;b.bn--}
  if(b.or){const o=b.or;o.a+=o.w*dt;o.r+=o.v*dt;if(o.e){o.x=o.e.x;o.y=o.e.y}b.vx=b.vy=0;b.x=o.x+cos(o.a)*o.r;b.y=o.y+sin(o.a)*o.r;if(o.r>520||o.r<14&&o.v<0||o.e?.dead)b.dead=1}
  if(b.zz){b.zt=(b.zt??b.zz[0]/2)-dt;if(b.zt<0){b.zt=b.zz[0];b.zs=-(b.zs||1);const a=atan2(b.vy,b.vx)+b.zs*b.zz[1]*(b.zf?1:.5),v=hypot(b.vx,b.vy);b.zf=1;b.vx=cos(a)*v;b.vy=sin(a)*v}}
- if(b.tn&&b.tt>b.tn[0]){const[,a,v]=b.tn;b.vx=cos(a)*v;b.vy=sin(a)*v;b.tn=0}
+ if(b.tn&&b.tt>b.tn[0]){const[,a,v]=b.tn;b.vx=cos(a)*v;b.vy=sin(a)*v;b.tn=0;if(b.tc)b.ac=0}
+ if(b.tk){const k=(b.tt%b.tk)/b.tk<.42?1.2:-.9;b.x+=b.vx*dt*k;b.y+=b.vy*dt*k}
  if(b.br){b.br.t-=dt;if(b.br.t<=0){const q=b.br;b.dead=1;const o=q.am?aim(b.x,b.y)-(q.n-1)*.11:q.a??b.x;for(let i=0;i<q.n;i++){shoot(b.x,b.y,q.am?o+i*.22:o+i*T/q.n,q.v,'none',5);Object.assign(g.eb[g.eb.length-1],{ss:b.ss,ci:1})}}}}
  g.eb=g.eb.filter(b=>!b.dead)}
 
@@ -123,6 +125,7 @@ const SIG={
  m3_8(e,h){const{p,ln}=kit(e);ln(h?4:3,.62,k=>{const n=3+k;for(let i=0;i<n;i++){const a=k*.4+i*T/n,b=k*.4+(i+1)*T/n;for(let j=0;j<6;j++){const x=cos(a)+(cos(b)-cos(a))*j/6,y=sin(a)+(sin(b)-sin(a))*j/6;p(e.x+x*16,e.y+y*16,atan2(y,x),125*hypot(x,y),{c:k%2})}}});return 2.7},
  m3_9(e,h){const{p,ln}=kit(e);ln(h?14:10,.19,i=>{const x=18+((i*5)%9)*40.5;p(x,H+14,-D,98,{c:i%2});if(i%3==0)p(e.x,e.y+40,aim(e.x,e.y),195,{c:1})});return 2.6},
  m3_10(e,h){const{p,ln}=kit(e);ln(h?30:23,.1,i=>{const n=h?6:5;for(let j=0;j<n;j++)p(e.x,e.y+6,j*T/n+.62*sin(i*.28),118,{c:j%2})});return 3}};
+Object.assign(SIG,BOSS4.SIG(g,kit));
 
 /* ========== 위험한 자리 ==========  붉게 보인 뒤(T초) 터지고 hold초 머문다
  k: q 네모(x,y,w,h), c 원(r), r 뻗는 광선(a,w), o 퍼지는 고리(v 빠르기, gp 빈틈 폭, ga 빈틈 각), s 안전한 원 밖 모두
@@ -210,6 +213,7 @@ const SKL={
  m3_8:{n:'격자 재가동',h:'타일이 번갈아 켜져요. 꺼진 칸으로 옮기세요',d:4,f(s){s.ev(0,.95,s.h?4:3,k=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)if((i+j+k)%2)add('q',{x:60+i*120,y:290+j*120,w:118,h:118,T:.95,hold:.32,qt:i+j>1,col:'#70ffc0'})})}},
  m3_9:{n:'암흑 물질',h:'분홍 고리에 닿으면 방향이 뒤집혀요. 회피하세요',d:4.2,f(s){O(s.b.x,s.b.y,{ef:'rev',T:1.1,v:430,hold:1.6});s.ev(2,.45,4,()=>C(s.P.x,s.P.y,48,{T:.9,hold:.25}))}},
  m3_10:{n:'심연의 촉수',h:'아래에서 솟는 촉수 사이 빈자리로',d:4,f(s){s.ev(0,1.05,s.h?4:3,()=>{const k=floor(R()*5);for(let i=0;i<5;i++)if(i!=k)add('q',{x:36+i*72,y:H+10-150,w:52,h:s.h?430:370,T:.95,hold:.35,col:'#ff60b0'})})}}};
+Object.assign(SKL,BOSS4.SKL(g,{add,V,L,C,B,O}));
 const skills=b=>{const k=id(b),l=[SKL[k]||[]].flat();return g.byd&&X[k]?[X[k],...l]:l};
 
 /* ========== 도감에 적는 말 ========== */

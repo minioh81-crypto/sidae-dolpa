@@ -5,7 +5,7 @@ const PLAYER=g=>{
 const $=i=>document.getElementById(i),MAX=8,clean=s=>[...String(s??'').normalize('NFC').replace(/[\p{C}\s]+/gu,' ').trim()].slice(0,MAX).join('').trim();
 const saved=()=>g.store.get().nm,name=()=>clean(saved());
 // 장마다 돌파한 수와 모은 별. 아직 안 열린 장은 보이지 않는다
-const chapters=()=>[1,2,3].filter(c=>g.openC(c)).map(c=>{const v=Object.values(g.stars(c)).filter(n=>n>0);return{c,n:v.length,s:v.reduce((a,b)=>a+b,0)}});
+const chapters=()=>[1,2,3,4].filter(c=>g.openC(c)).map(c=>{const v=Object.values(g.stars(c)).filter(n=>n>0);return{c,n:v.length,s:v.reduce((a,b)=>a+b,0)}});
 let done=null;
 function ask(f){done=f||null;const o=$('nd'),n=name();$('ndi').value=n;$('ndx').textContent=n?'취소':'나중에';o.classList.add('on');$('ndi').focus({preventScroll:true})}
 function close(){$('ndi').blur();$('nd').classList.remove('on');const f=done;done=null;f?.()}

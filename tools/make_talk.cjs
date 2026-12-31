@@ -4,10 +4,10 @@
 const fs=require('fs'),path=require('path'),{execFileSync:run}=require('child_process'),R=path.join(__dirname,'..');
 const src=f=>fs.readFileSync(path.join(R,f),'utf8');
 const grab=(s,at)=>{let i=s.indexOf('{',at),d=0,j=i;for(;;j++){if(s[j]=='{')d++;if(s[j]=='}'&&!--d)break}return eval('('+s.slice(i,j+1)+')')};
-const L=[,...['game.js','ch2.js','ch3.js'].map(f=>{const s=src(f);return grab(s,s.search(/LINES=\{/))})];
-{const h=src('heroes.js'),S=eval(h.slice(h.indexOf('const SAY=')+10,h.indexOf('function say(')).trim().replace(/;$/,''));for(const n of[1,2,3])for(const w in S[n])for(const k in S[n][w])L[n][k][w]=S[n][w][k]}
+const L=[,...['game.js','ch2.js','ch3.js','ch4.js'].map(f=>{const s=src(f);return grab(s,s.search(/LINES=\{/))})];
+{const h=src('heroes.js'),S=eval(h.slice(h.indexOf('const SAY=')+10,h.indexOf('function say(')).trim().replace(/;$/,''));for(const n of[1,2,3,4])for(const w in S[n])for(const k in S[n][w])L[n][k][w]=S[n][w][k]}
 const story=src('story.js'),{STORY,vid}=eval(`(()=>{${story};return{STORY,vid}})()`),all=new Map,add=(at,l)=>{const id=vid(l);if(!all.has(id))all.set(id,{id,at,who:l[0],text:l[1]});else if(all.get(id).text!=l[1]||all.get(id).who!=l[0])throw Error('번호가 겹침 '+l)};
-for(const c of[1,2,3]){for(const w in L[c].intro)L[c].intro[w].forEach(l=>add(c+'-1',l));for(const n in STORY[c])STORY[c][n].forEach(l=>add(c+'-'+n,l));for(const k of['boss','end'])for(const w in L[c][k]||{})L[c][k][w].forEach(l=>add(c+'-10 '+k,l))}
+for(const c of[1,2,3,4]){for(const w in L[c].intro)L[c].intro[w].forEach(l=>add(c+'-1',l));for(const n in STORY[c])STORY[c][n].forEach(l=>add(c+'-'+n,l));for(const k of['boss','end'])for(const w in L[c][k]||{})L[c][k][w].forEach(l=>add(c+'-10 '+k,l))}
 const out=id=>path.join(R,'snd',id+'.mp3');
 if(process.argv[2]=='list')for(const l of all.values())console.log([l.id,l.at,l.who,l.text,fs.existsSync(out(l.id))?'':'없음'].join('\t'));
 else if(process.argv[2]=='pack'){const D=process.argv[3];
