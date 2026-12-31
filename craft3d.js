@@ -73,16 +73,27 @@ const upload=(v,e,im,t=texture(im,512))=>{
  return{vb,eb,t,n:e.length}};
 /* 쇳덩이 기체(o.steel). 둥글게 부풀리지 않고 비스듬히 깎인 두 층의 갑판, 둥근 포신, 납작한 불꽃으로 높이를 매긴다.
  bar [포신의 가로, 반지름, 끝나는 세로], deck [아래층 높이, 위층 높이], noz [분사구의 가로, 반지름, 세로], mz 포구의 세로. 가로와 반지름은 기체 반너비가 1, 세로는 그림 높이가 1 */
-const steel=(F,h,hw,{In,d,q,NX,ny,W,H,side})=>{const[bx,br,bv]=F.bar,[t1,t2]=F.deck,[nx,nr,nv]=F.noz,g=(a,b,x)=>cl((x-a)/(b-a),0,1),lo=side>0?1:.8;
+const steel=(F,h,hw,{In,d,q,NX,ny,W,H,side})=>{if(!F.bar)return plates(F,h,hw,{In,d,q,NX,ny,W,H,side});const[bx,br,bv]=F.bar,[t1,t2]=F.deck,[nx,nr,nv]=F.noz,g=(a,b,x)=>cl((x-a)/(b-a),0,1),lo=side>0?1:.8;
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i;if(!In(i,j)){h[k]=0;continue}const v=j/ny,X=abs(i*q-1),D=max(0,d[k]-.5)*q;let z=0;
   if(v>nv)z=.012;else{const n=g(nv-.16,nv-.1,v);                                          // 분사구로 가며 갑판이 끝나고 둥근 통이 남는다
    if(v>bv-.12)z=(t1*g(0,.06,D)+t2*g(.1,.15,D))*g(bv-.12,bv-.06,v)*(1-n);
    const dx=abs(X-bx),R=min(br,dx+D);if(dx<br)z=max(z,sqrt(max(0,R*R-dx*dx))*(1-g(bv,bv+.05,v)));
    const ex=abs(X-nx);if(ex<nr&&v>nv-.2)z=max(z,sqrt(nr*nr-ex*ex)*.96*g(nv-.2,nv-.14,v))}
   h[k]=v<F.mz?0:z*lo}};
+/* 포신이 없는 기체. deck [아래층, 위층 높이], ridge 가운데로 갈수록 솟는 비탈, hex [옆면 끝, 윗면 끝, 높이] 각진 동체, wing [시작, 끝, 배율] 얇아지는 날개, blade [끝나는 세로, 비탈, 홈의 반너비] 칼날,
+ round [시작하는 세로, 반지름] 둥근 촉수, can [세로, 반너비, 반길이, 높이] 조종석 덮개, nozs [가로, 반지름, 세로, 불꽃 반너비]의 목록 */
+const plates=(F,h,hw,{In,d,q,NX,ny,W,H,side})=>{const g=(a,b,x)=>cl((x-a)/(b-a),0,1),[t1,t2]=F.deck,lo=side>0?1:.75;for(let r=0;r<5;r++){const b=d.slice();for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;if(b[k]>1.5)d[k]=(b[k]*2+b[k-1]+b[k+1]+b[k-W]+b[k+W])/6}}   // 계단진 거리를 고르게 편다
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i;if(!In(i,j)){h[k]=0;continue}const v=j/ny,X=abs(i*q-1),D=max(0,d[k]-.5)*q;
+ let z=t1*g(0,.05,D)+t2*g(.09,.14,D)+(F.ridge||0)*D;if(F.wing){const[a,b,m]=F.wing;z*=lerp(1,m,g(a,b,X))}
+ if(F.hex&&X<hw[j]){const[p,t,k]=F.hex,u=X/hw[j],e=hw[j]*k*(u>p?(1-u)/(1-p)*.62:u>t?.62+.38*(p-u)/(p-t):1);z=X>hw[j]-.03?max(z,e):e}   // 여섯 모로 각진 동체
+ if(F.blade){const[b,m,c]=F.blade,u=1-g(b-.03,b+.03,v);if(u)z=lerp(z,.01+m*D-(X<c?.028*g(0,.05,D):0),u)}
+ if(F.round){const[b,R]=F.round,u=g(b-.06,b+.04,v),x=min(D,R);if(u)z=lerp(z,sqrt(x*(2*R-x)),u)}
+ if(F.can&&side>0){const[b,w,l,t]=F.can,e=1-(X/w)**2-((v-b)/l)**2;if(e>0)z+=t*sqrt(e)}
+ for(const[x,r,b,f]of F.nozs||[]){const e=abs(X-x);if(e<f+.03&&v>b)z=.008;else if(e<r&&v>b-.09&&v<=b)z=max(z,sqrt(r*r-e*e)*.96*g(b-.09,b-.04,v))}
+ h[k]=z*lo}};
 /* 그림 한 장을 읽어 입체 반쪽(side 1 등, -1 배)을 만든다.
  몸통은 줄마다 그림의 몸 너비를 재서 둥근 통으로, 날개와 나머지는 가장자리가 맞물리는 얇은 판으로 세운다. */
-function half(im,cy,o,side){const F=o.steel,NX=F?140:NX0,as=im.naturalHeight/im.naturalWidth,ny=Math.round(NX*as),W=NX+1,H=ny+1,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+function half(im,cy,o,side){const G=o.steel,F=G?.soft?0:G,NX=G?140:NX0,as=im.naturalHeight/im.naturalWidth,ny=Math.round(NX*as),W=NX+1,H=ny+1,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
  const a=x.getImageData(0,0,W,H).data,In=(i,j)=>i>=0&&j>=0&&i<W&&j<H&&a[(j*W+i)*4+3]>110,d=new Float32Array(W*H),at=(i,j)=>i<0||j<0||i>=W||j>=H?0:d[j*W+i];
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)d[j*W+i]=In(i,j)?99:0;                       // 가장자리까지의 거리
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[j*W+i])d[j*W+i]=min(d[j*W+i],at(i-1,j)+1,at(i,j-1)+1,at(i-1,j-1)+1.41,at(i+1,j-1)+1.41);
@@ -100,16 +111,16 @@ function half(im,cy,o,side){const F=o.steel,NX=F?140:NX0,as=im.naturalHeight/im.
  if(F)steel(F,h,hw,{In,d,q,NX,ny,W,H,side});
  const hy=(i,j)=>h[cl(j,0,H-1)*W+cl(i,0,W-1)];
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)put([i*q-1,Y(j),zc(j)*max(0,1-abs(i*q-1)*2)+h[j*W+i]*side],[-(hy(i+1,j)-hy(i-1,j))/(2*q),-(hy(i,j-1)-hy(i,j+1))/(2*q),side],[i/NX,F?max(j/ny,F.skin||0):j/ny],[0,0,0,0]);
- for(let j=0;j<ny;j++)for(let i=0;i<NX;i++){if(F){if(j<(F.mz+(F.head?.034:.046))*ny)continue}else if(max(abs(i*q-1),abs((i+1)*q-1))<min(hw[j],hw[j+1])*.7)continue;const k=j*W+i;e.push(k,k+1,k+W,k+1,k+W+1,k+W)}
+ for(let j=0;j<ny;j++)for(let i=0;i<NX;i++){if(F){if(F.bar&&j<(F.mz+(F.head?.034:.046))*ny)continue}else if(max(abs(i*q-1),abs((i+1)*q-1))<min(hw[j],hw[j+1])*.7)continue;const k=j*W+i;e.push(k,k+1,k+W,k+1,k+W+1,k+W)}
  // 몸통. 그림을 둘레를 따라 감아 옆면이 늘어나 보이지 않게 한다
  const NS=14,o0=v.length/12;for(let j=0;j<H;j++)for(let i=0;i<=NS;i++){const A=(i/NS-.5)*PI,r=hw[j],z=dep(j),sl=(hw[min(H-1,j+1)]-hw[max(0,j-1)])/(2*q);put([sin(A)*r,Y(j),zc(j)+cos(A)*z*side],[sin(A),sl,cos(A)*side*(r/(z||1))],[.5+.5*lerp(sin(A),A/(PI/2),.5)*max(0,r-q*1.1),j/ny],[0,0,0,1])}
  if(!F)for(let j=0;j<ny;j++)if(hw[j]>q*.6&&hw[j+1]>q*.6)for(let i=0;i<NS;i++){const k=o0+j*(NS+1)+i;e.push(k,k+1,k+NS+1,k+1,k+NS+2,k+NS+1)}
  const J=f=>cl(Math.round(f*ny),0,ny),top=j=>zc(j)+dep(j);
- if(side>0)o.more?.({J,Y,q,hw,top,zc,plate,cone,lathe,cy,ny,put,avg:avg(a)});
+ if(side>0)o.more?.({J,Y,q,hw,raw,top,zc,plate,cone,lathe,cy,ny,put,avg:avg(a)});
  // 장비(wear.js)를 붙일 때 쓰는 자리: 몸 너비 hw, 등 높이 dep, 날개 앞뒤 가장자리 edge, 날개 두께 wing
  const edge=(X,b)=>{const i=Math.round((X+1)/2*NX);for(let n=0;n<H;n++){const j=b?H-1-n:n;if(In(i,j))return j/ny}return .5};
  let far=0;while(far<m-1&&!Array.from({length:H},(_,j)=>j).some(j=>In(far,j)))far++;
- return{...upload(v,e,im,F?texture(im,512,1024):undefined),avg:avg(a),k:side>0&&{far:1-far*q,hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
+ return{...upload(v,e,im,G?texture(im,512,1024):undefined),avg:avg(a),k:side>0&&{far:1-far*q,hw,zc,dep,Y,ny,q,edge,wing:(X,f)=>hy(Math.round((X+1)/2*NX),Math.round(f*ny))}}}
 const avg=a=>{let r=[0,0,0],n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){r[0]+=a[i];r[1]+=a[i+1];r[2]+=a[i+2];n++}return r.map(z=>z/n/255)};
 // 용은 등 그림 한 장으로 등과 배를 모두 만들어 위에서 본 머리와 아래에서 본 머리가 이어진다. 배는 비늘판을 입힌다
 const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):half(bot,o.cyb??o.cy,o,-1);return{top:T,bot:B,o,belly:o.one?[...T.avg.map((z,i)=>lerp(z,hex(o.ac||'#ffe6a8')[i]*.88,.5)),.92]:[0,0,0,0]}};
@@ -204,33 +215,54 @@ function decks({J,Y,top,cone}){const[t,k,r,gn]=this.deck[this.rk<3?0:this.rk<5?1
  for(const[u,v]of gn)for(const m of u?[-1,1]:[1]){const q=J(v),Z=(u?.62:1)*top(q);cone([[m*u,Y(q)-.05,Z-.02],[m*u,Y(q)-.05,Z+.035]],[.05,.036],[c1],3,8);for(const e of[-1,0,1])cone([[m*u+e*.02,Y(q)-.03,Z+.018],[m*u+e*.02,Y(q)+.075,Z+.03]],[.008,.007],[[.2,.21,.24]],3,5)}}
 /* 인페르노: 속이 빈 포구, 겹겹의 띠, 분사구, 용암 심장, 등줄기 장갑. 4, 5단계는 포문이 입을 벌린 용머리다 */
 const LAVA=[[.1,.05,.04],[.75,.16,.03],[1.5,.6,.1],[1.9,1.35,.55]],IRON=[.3,.28,.29],DARK=[.13,.12,.13];
-function forge({J,Y,top,cone,plate,lathe}){const F=this.steel,[bx,br]=F.bar,[nx,nr,nv]=F.noz,ny=J(1),y=v=>Y(v*ny),GD=[.66,.46,.19],GL=[.86,.66,.3],both=x=>x?[-x,x]:[0];
- const band=(x,v,R,w,c)=>lathe([x,y(v),0],'y',[[-w,R*.96,c],[-w*.7,R*1.07,c],[w*.7,R*1.07,c],[w,R*.96,c]],3,24),
- hole=(p,ax,a,R,s,deep)=>lathe(p,ax,[[a,R,LAVA[0]],[a-s*deep*.5,R*.92,LAVA[1]],[a-s*deep,R*.86,LAVA[1]],[a-s*deep,R*.6,LAVA[2]],[a-s*deep,0,LAVA[3]]],2,24);
+const both=x=>x?[-x,x]:[0],GD=[.66,.46,.19],GL=[.86,.66,.3],
+hole=(lathe,p,ax,a,R,s,deep,C)=>lathe(p,ax,[[a,R,C[0]],[a-s*deep*.5,R*.92,C[1]],[a-s*deep,R*.86,C[1]],[a-s*deep,R*.6,C[2]],[a-s*deep,0,C[3]]],2,24),
+// 분사구: 쇠띠와 속이 빈 노즐, 옆에서도 보이는 불꽃
+nozzles=({J,Y,lathe,plate},L,C)=>{const ny=J(1),y=v=>Y(v*ny);for(const[X,R,v,f]of L)for(const x of both(X)){const n=y(v);lathe([x,n,0],'y',[[R*.5,R*.97,IRON],[R*.43,R*1.07,GD],[R*.23,R*1.07,GD],[R*.18,R*.98,IRON],[-R*.1,R*1.04,IRON],[-R*.25,R*.96,GD],[-R*.25,R*.8,DARK],[-R*.1,R*.78,DARK]],3,24);hole(lathe,[x,n,0],'y',-R*.15,R*.78,-1,-R*.25,C);
+ const o=min(.995,v+.2);for(const a of[PI/2,PI/4,-PI/4]){const c=cos(a),k=sin(a);plate([[x-c*f,n-.02,-k*f],[x+c*f,n-.02,k*f],[x+c*f,y(o),k*f],[x-c*f,y(o),-k*f]],[0,0,1],p=>[.5+(x+(abs(c)>.01?(p[0]-x)/c:p[2]/k))/2,cl((Y(0)-p[1])/(Y(0)-y(1)),0,1)],[0,0,0,0])}}},
+// 보석이나 눈: 쇠테 안의 빛
+lens=(lathe,p,r,C,g=GD,l=GL)=>{lathe(p,'z',[[-.05,r*1.3,IRON],[.02,r*1.22,g],[.035,r*1.08,l],[.03,r*.95,DARK],[0,r*.92,DARK]],3,28);lathe(p,'z',[[0,r*.95,C[1]],[.022,r*.7,C[2]],[.034,r*.35,C[3]],[.038,0,C[3]]],2,24)},
+JADE=[[.03,.09,.07],[.04,.5,.3],[.25,1.2,.7],[1,1.7,1.35]],AZUR=[[.03,.06,.12],[.06,.3,.8],[.3,.95,1.6],[1.2,1.7,1.9]],VIOL=[[.08,.04,.12],[.4,.14,.75],[1,.5,1.6],[1.7,1.4,1.9]];
+/* 쇳덩이 기체에 다는 부품: 분사구, 포탑 tur [세로, 반지름]의 목록, 보석 gem [세로, 반지름, 파묻는 깊이, 쇠테가 어두우면 1], 솟은 침 pin [가로, 뒤, 앞 세로, 굵기] */
+function rail({Y,cone,raw,hw},[a,b,w,wide],c){const L=wide?raw:hw,ny=L.length-1,j0=Math.round(a*ny),j1=Math.round(b*ny),av=j=>{let t=0,n=0;for(let i=max(j0,j-3);i<=min(j1,j+3);i++){t+=L[i];n++}return t/n};
+ for(const e of[-1,1]){const P=[];for(let i=0;i<=26;i++){const j=Math.round(lerp(j0,j1,i/26));P.push([e*av(j),Y(j),0])}cone(P,P.map((_,i)=>w*min(1,(i+1)/4,(27-i)/3)),[c],3,6)}}   // 배 둘레를 두르는 쇠띠
+// 프로펠러 전투기의 입체 부품: 배기관, 기관총, 틀 있는 조종석 덮개, 엔진 덮개의 이음띠
+function prop(T){fin.call(this,T);const{J,Y,top,zc,hw,cone,lathe}=T,ny=J(1),y=v=>Y(v*ny),D=[.17,.17,.19],S=[.5,.52,.56],P=this.kit;
+ for(const[v,w,c]of P.ring){const R=hw[J(v)];cone([[0,y(v)-w,0],[0,y(v)+w,0]],[R*1.012,R*1.012],[c?S:D],3,28)}
+ for(const e of[-1,1]){for(let i=0;i<P.ex[2];i++){const v=P.ex[0]+i*P.ex[1],R=hw[J(v)],Y0=y(v);cone([[e*R*.86,Y0+.02,R*.42],[e*R*1.1,Y0,R*.5],[e*R*1.2,Y0-.05,R*.5]],[.022,.024,.02],[D,S,D],3,8)}
+  for(const[X,v]of P.gun)cone([[e*X,y(v)-.05,.01],[e*X,y(v)+.07,.01],[e*X,y(v)+.07,.01+1e-4]],[.014,.011,.009],[S,D,D],3,7)}
+ const[a,b,w,h]=P.can,A=y(a),B=y(b),n=14,at=u=>{const v=lerp(a,b,u);return[0,lerp(A,B,u),top(J(v))-w*.55]},R=u=>w*sin(PI*min(1,(u*.9+.06)))**.6*h;cone([...Array(n+1)].map((_,i)=>at(i/n)),[...Array(n+1)].map((_,i)=>R(i/n)),[[.12,.17,.24]],3,16);
+ for(const u of[.2,.42,.64,.85]){const p=at(u),r=R(u);cone([[0,p[1]-.012,p[2]],[0,p[1]+.012,p[2]]],[r*1.04,r*1.04],[S],3,18)}}
+function rig(T){if(this.steel.rail)rail(T,this.steel.rail,this.steel.rim||GD);const{J,Y,top,cone,lathe}=T,F=this.steel,C=F.glow,ny=J(1),y=v=>Y(v*ny),ST=[.5,.52,.56],SD=[.2,.21,.24];nozzles(T,F.nozs||[],C);if(this.deck)decks.call(this,T);
+ for(const[v,r]of F.tur||[]){const z=top(J(v)),Y0=y(v);lathe([0,Y0,z],'z',[[-.04,r*1.12,SD],[.01,r*1.08,SD],[.015,r*.95,ST],[.05,r*.8,ST],[.065,r*.5,ST],[.068,0,ST]],3,16);for(const e of[-1,0,1])cone([[e*r*.36,Y0+r*.4,z+.035],[e*r*.36,Y0+r*1.75,z+.05],[e*r*.36,Y0+r*1.78,z+.05]],[r*.13,r*.11,r*.05],[SD,ST,SD],3,8)}
+ if(F.gem)lens(lathe,[0,y(F.gem[0]),top(J(F.gem[0]))-(F.gem[2]||0)],F.gem[1],C,...F.gem[3]?[[.2,.15,.26],[.36,.28,.46]]:[]);
+ for(const[u,a,b,w]of F.pin||[])for(const x of both(u)){const A=y(a),B=y(b);cone([[x,A,0],[x,lerp(A,B,.15),0],[x,lerp(A,B,.55),0],[x,B,0]],[w*.7,w,w*.6,.003],[GD,GL,GD,GL],3,6)}}
+function forge(T){const{J,Y,top,cone,plate,lathe}=T;const F=this.steel,[bx,br]=F.bar,[nx,nr,nv]=F.noz,ny=J(1),y=v=>Y(v*ny); const band=(x,v,R,w,c)=>lathe([x,y(v),0],'y',[[-w,R*.96,c],[-w*.7,R*1.07,c],[w*.7,R*1.07,c],[w,R*.96,c]],3,24);
  for(const x of both(bx)){const m=y(F.mz),R=br;for(const[v,w,c]of F.bands)band(x,v,R,w,c?GD:IRON);
-  if(!F.head){lathe([x,m,0],'y',[[-.17,R*.98,IRON],[-.16,R*1.03,IRON],[-.1,R*1.03,IRON],[-.1,R*1.1,GD],[-.06,R*1.1,GD],[-.05,R*1.04,IRON],[-.01,R*1.04,IRON],[0,R*1.16,GD],[.035,R*1.16,GL],[.05,R*1.06,GL],[.05,R*.86,GD],[.03,R*.8,DARK]],3,28);hole([x,m,0],'y',.03,R*.8,1,.14)}
-  else{const B=[.44,.29,.12],b=[.84,.64,.28];lathe([x,m,0],'y',[[-.14,R*.98,B],[-.12,R*1.08,B],[-.01,R*1.06,B],[0,R*.84,DARK]],3,24);hole([x,m,0],'y',0,R*.84,1,.1);
+  if(!F.head){lathe([x,m,0],'y',[[-.17,R*.98,IRON],[-.16,R*1.03,IRON],[-.1,R*1.03,IRON],[-.1,R*1.1,GD],[-.06,R*1.1,GD],[-.05,R*1.04,IRON],[-.01,R*1.04,IRON],[0,R*1.16,GD],[.035,R*1.16,GL],[.05,R*1.06,GL],[.05,R*.86,GD],[.03,R*.8,DARK]],3,28);hole(lathe,[x,m,0],'y',.03,R*.8,1,.14,LAVA)}
+  else{const B=[.44,.29,.12],b=[.84,.64,.28];lathe([x,m,0],'y',[[-.14,R*.98,B],[-.12,R*1.08,B],[-.01,R*1.06,B],[0,R*.84,DARK]],3,24);hole(lathe,[x,m,0],'y',0,R*.84,1,.1,LAVA);
    // 위턱과 아래턱, 이빨
    for(const[u,L]of[[1,.2],[-1,.16]])for(const t of[-.55,0,.55]){const a=t*1.15,X=x+sin(a)*R*.86,Z=u*cos(a)*R*.86,l=L*(1-abs(t)*.45);cone([[X,m-.05,Z],[X,m+l*.5,Z*1.06],[X-sin(a)*R*.2,m+l,Z*.72]],[R*.42,R*.3,R*.06],[B,b,B],3,8);
     cone([[X-sin(a)*R*.1,m+l*.78,Z*.86],[X-sin(a)*R*.2,m+l*.8,Z*.38]],[R*.09,.002],[[.95,.9,.78]],3,6)}
    for(const e of[-1,1]){cone([[x+e*R*.62,m+.0,R*.78],[x+e*R*.7,m+.05,R*.8]],[R*.15,.004],[LAVA[2],LAVA[3]],2,8);         // 눈
     const H=F.head;cone([[x+e*R*.55,m-.08,R*.7],[x+e*R*.85,m-.2,R*1.2],[x+e*R*1.0,m-.32,R*1.55*H],[x+e*R*.95,m-.46,R*1.75*H]],[R*.26,R*.2,R*.12,.003],[B,B,b,b],3,9);  // 뒤로 젖힌 뿔
     cone([[x+e*R*.85,m-.06,R*.05],[x+e*R*1.3,m-.16,R*.1],[x+e*R*1.5,m-.3,R*.15]],[R*.24,R*.14,.003],[B,B,b],3,7)}}}
- // 분사구: 쇠띠와 속이 빈 노즐, 옆에서도 보이는 불꽃
- for(const x of both(nx)){const n=y(nv),f=F.fire;lathe([x,n,0],'y',[[.1,nr*.97,IRON],[.085,nr*1.07,GD],[.045,nr*1.07,GD],[.035,nr*.98,IRON],[-.02,nr*1.04,IRON],[-.05,nr*.96,GD],[-.05,nr*.8,DARK],[-.02,nr*.78,DARK]],3,28);hole([x,n,0],'y',-.03,nr*.78,-1,-.05);
-  for(const a of[PI/2,PI/4,-PI/4]){const c=cos(a),k=sin(a);plate([[x-c*f,n-.02,-k*f],[x+c*f,n-.02,k*f],[x+c*f,y(.995),k*f],[x-c*f,y(.995),-k*f]],[0,0,1],p=>[.5+(x+(abs(c)>.01?(p[0]-x)/c:p[2]/k))/2,cl((Y(0)-p[1])/(Y(0)-y(1)),0,1)],[0,0,0,0])}}
+ nozzles(T,[[nx,nr,nv,F.fire]],LAVA);
  // 용암 심장(쇠테 안에 고인 빛)과 등줄기 장갑
- if(F.core){const[v,r]=F.core,p=[0,y(v),top(J(v))];lathe(p,'z',[[-.05,r*1.3,IRON],[.02,r*1.22,GD],[.035,r*1.08,GL],[.03,r*.95,DARK],[0,r*.92,DARK]],3,28);lathe(p,'z',[[0,r*.95,LAVA[1]],[.022,r*.7,LAVA[2]],[.034,r*.35,LAVA[3]],[.038,0,LAVA[3]]],2,24)}
+ if(F.core){const[v,r]=F.core,p=[0,y(v),top(J(v))];lens(lathe,p,r,LAVA)}
  for(const[a,b,w,t]of F.spine){const n=6,P=[],R=[];for(let i=0;i<=n;i++){const u=i/n,v=lerp(a,b,u);P.push([0,y(v),top(J(v))-w*.2+t*sin(u*PI)*.5]);R.push(max(.004,w*sin(PI*min(1,.12+u*.88))))}cone(P,R,[GD,GD,GL,GL,GL,GD,GD],3,6)}}
 const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:v=>.05*cos(v*6.6)-.03*v,up:()=>1,dn:v=>1+.25*hump(v,.42,.16),more:dragon},
  hawk:{lim:.17,cap:.11,thin:.16,nh:.5,sh:.16,dih:.07,zc:flat,up:v=>1+.3*hump(v,.44,.09),dn:()=>1,more:fin,fin:[.79,.97,.16]},
  star:{lim:.2,cap:.1,thin:.18,nh:0,sh:.18,dih:.08,zc:flat,up:v=>.8+.3*hump(v,.3,.13),dn:()=>.7,more:fin,fin:[.58,.8,.15]},
- tri:{lim:.2,cap:.12,thin:.2,nh:0,sh:.2,dih:.05,zc:flat,up:v=>1+.3*hump(v,.4,.1),dn:()=>1,more:fin,fin:[.76,.94,.17],st:[{},{lim:.17,fin:[.56,.74,.17]},{lim:.15,nac:[.16,.09],nh:.45,fin:[.6,.76,.16]},{lim:.14,nac:[.21,.1],nh:.5,fin:[.62,.78,.15]},{lim:.16,nac:[.25,.14],nh:.5,fin:[.62,.78,.15]}]},
+ tri:{lim:.2,cap:.12,thin:.2,nh:0,sh:.2,dih:.05,zc:flat,up:v=>1+.3*hump(v,.4,.1),dn:()=>1,more:fin,fin:[.76,.94,.17],st:[{more:prop,lim:.185,thin:.12,up:()=>.92,steel:{soft:1,bump:.9},kit:{ring:[[.172,.012,1],[.215,.006,0],[.6,.006,0],[.72,.006,0]],ex:[.195,.022,5],gun:[[.36,.43],[.43,.46]],can:[.25,.54,.115,1]}},{lim:.17,fin:[.56,.74,.17]},{lim:.15,nac:[.16,.09],nh:.45,fin:[.6,.76,.16]},{lim:.14,nac:[.21,.1],nh:.5,fin:[.62,.78,.15]},{lim:.16,nac:[.25,.14],nh:.5,fin:[.62,.78,.15]}]},
  swal:{lim:.17,cap:.1,thin:.17,nh:.75,sh:.17,dih:.1,zc:flat,up:v=>1+.35*hump(v,.36,.1),dn:()=>1,more:fin,fin:[.8,.98,.15],fin5:[.6,.78,.13]},
  byeo:{lim:.22,cap:.12,thin:.22,nh:0,sh:.24,dih:.05,zc:flat,up:v=>.6+.35*hump(v,.24,.13),dn:()=>.55,more:fin,fin:[.66,.82,.09]},
  turt:{lim:.3,cap:.12,thin:.4,nh:0,sh:.3,dih:.03,zc:flat,up:()=>.55,dn:()=>.5,more:decks,dk:[[.36,.38,.42],[.52,.58,.64]],deck:[[.61,3,.085,[[0,.35],[0,.51]]],[.565,3,.1,[[0,.29],[0,.43],[0,.71]]],[.5,3,.09,[[0,.28],[0,.4],[0,.59],[0,.72]]]]},
- kite:{lim:.24,cap:.1,thin:.24,nh:0,sh:.24,dih:.1,zc:flat,up:v=>.7+.2*hump(v,.36,.1),dn:()=>.6},
- rag:{lim:.4,cap:.12,thin:.34,nh:0,sh:.42,dih:.07,zc:flat,up:()=>.5,dn:()=>.45,more:decks,dk:[[.9,.68,.3],[.95,.85,.6]],deck:[[.62,3,.1,[[0,.34],[0,.46]]],[.47,3,.11,[[.44,.44],[0,.67]]],[.52,4,.11,[[.34,.385],[.34,.52],[.57,.485],[.49,.66],[0,.7]]]],st:[{},{lim:.34,deck:[[.41,2,.08,[]]]},{},{deck:[0,[.5,4,.09,[]]]},{dk:[[.2,.17,.26],[.6,.46,.24]],deck:[0,0,[.7,2,.055,[]]]}]},
+ kite:{lim:.24,cap:.1,thin:.24,nh:0,sh:.24,dih:.1,zc:flat,up:v=>.7+.2*hump(v,.36,.1),dn:()=>.6,more:rig,st:[
+  {steel:{glow:JADE,hex:[.82,.3,.68],rail:[.03,.8,.013],bump:.5,deck:[.05,.03],ridge:.12,wing:[.28,.36,.5],can:[.365,.115,.075,.075],nozs:[[.2,.095,.81,.09]],tur:[[.565,.11]]}},{},
+  {steel:{glow:JADE,hex:[.82,.3,.68],rail:[.03,.8,.013],bump:.5,deck:[.05,.03],ridge:.12,wing:[.3,.42,.45],can:[.295,.105,.075,.075],nozs:[[0,.115,.835,.1],[.295,.1,.79,.085]],tur:[[.47,.1],[.615,.1]]}},{},
+  {steel:{glow:JADE,hex:[.82,.3,.68],rail:[.03,.8,.013],bump:.5,deck:[.05,.03],ridge:.12,wing:[.3,.38,.45],can:[.3,.1,.065,.075],nozs:[[.36,.095,.795,.085],[.145,.07,.815,.07]],tur:[[.454,.085],[.568,.085],[.687,.085]]}}]},
+ rag:{lim:.4,cap:.12,thin:.34,nh:0,sh:.42,dih:.07,zc:flat,up:()=>.5,dn:()=>.45,more:decks,dk:[[.9,.68,.3],[.95,.85,.6]],deck:[[.62,3,.1,[[0,.34],[0,.46]]],[.47,3,.11,[[.44,.44],[0,.67]]],[.52,4,.11,[[.34,.385],[.34,.52],[.57,.485],[.49,.66],[0,.7]]]],st:[{more:rig,thin:.3,steel:{glow:VIOL,rail:[.03,.88,.022,1],bump:.6,deck:[.12,.07],ridge:.12,wing:[.34,.42,.35],nozs:[[0,.085,.85,.085],[.2,.085,.85,.085]],tur:[[.335,.1],[.465,.1]],gem:[.145,.08,.04]}},{lim:.34,deck:[[.41,2,.08,[]]]},{},{deck:[0,[.5,4,.09,[]]]},{dk:[[.2,.17,.26],[.6,.46,.24]],deck:[0,0,[.7,2,.055,[]]]}]},
  come:{lim:.22,cap:.09,thin:.18,nh:0,sh:.22,dih:.08,zc:flat,up:v=>.95+.2*hump(v,.25,.12),dn:()=>.8,more:fin,fin:[.5,.7,.14]},
  // 시대의 미르(용은 mir을 쓴다)
  tmig:{lim:.17,cap:.11,thin:.17,nh:0,sh:.16,dih:.07,zc:flat,up:v=>1+.3*hump(v,.33,.09),dn:()=>1,more:fin,fin:[.79,.97,.16],st:[{},{},{nac:[.42,.08],nh:.55,fin:[.8,.97,.14]},{lim:.18,nac:[.14,.1],nh:.35,fin:[.6,.8,.14]},{lim:.17,up:()=>1,fin:null}]},
@@ -247,8 +279,13 @@ const flat=()=>0,KIND={mir:{one:1,lim:.15,cap:.12,thin:.13,nh:0,sh:.12,dih:0,zc:
   {steel:{bar:[.4,.15,.5],deck:[.11,.07],noz:[.35,.19,.835],fire:.17,mz:.03,skin:.05,core:[.585,.12],spine:[[.35,.47,.03,.05],[.7,.82,.03,.04]],bands:[[.08,.02,1],[.31,.025,1],[.34,.02,0]]}},
   {steel:{bar:[.39,.19,.5],deck:[.11,.07],noz:[.376,.2,.815],fire:.18,mz:.1,head:.85,spine:[[.36,.84,.06,.09]],bands:[[.2,.02,1],[.3,.02,0],[.41,.025,1]]}},
   {steel:{bar:[.41,.2,.46],deck:[.12,.08],noz:[.416,.215,.8],fire:.19,mz:.11,head:1,core:[.535,.13],spine:[[.32,.45,.04,.07],[.63,.86,.05,.08]],bands:[[.22,.02,1],[.31,.02,1],[.4,.025,1]]}}]},
- sera:{lim:.24,cap:.1,thin:.5,nh:0,sh:.9,dih:0,zc:flat,up:v=>.42+.45*hump(v,.58,.08),dn:()=>.4,st:[]},
- abys:{lim:.5,cap:.12,thin:.6,nh:0,sh:.9,dih:0,sway:.5,zc:flat,up:()=>.6,dn:()=>.5,st:[{},{lim:.55},{lim:.6},{lim:.62},{lim:.62}]}};
+ sera:{lim:.24,cap:.1,thin:.5,nh:0,sh:.9,dih:0,zc:flat,up:v=>.42+.45*hump(v,.58,.08),dn:()=>.4,more:rig,st:[
+  {steel:{glow:AZUR,hex:[.8,.35,.62],bump:.6,deck:[.06,.05],ridge:.06,wing:[.25,.4,.8],blade:[.45,.42,.035],can:[.585,.1,.065,.07],nozs:[[0,.12,.825,.12]]}},
+  {steel:{glow:AZUR,hex:[.8,.35,.62],bump:.6,deck:[.06,.05],ridge:.06,wing:[.25,.4,.8],blade:[.43,.42,.045],can:[.55,.075,.05,.07],nozs:[[0,.11,.82,.12]]}},
+  {steel:{glow:AZUR,hex:[.8,.35,.62],bump:.6,deck:[.06,.05],ridge:.06,wing:[.25,.4,.8],blade:[.45,.42,.03],gem:[.587,.1,.03],nozs:[[0,.11,.835,.12]]}},
+  {steel:{glow:AZUR,hex:[.8,.35,.62],bump:.6,deck:[.06,.05],ridge:.06,wing:[.25,.4,.8],blade:[.53,.42,.06],gem:[.635,.065,.025],nozs:[[0,.11,.835,.12],[.625,.045,.68,.05]]}},
+  {steel:{glow:AZUR,hex:[.8,.35,.62],bump:.6,deck:[.06,.05],ridge:.06,wing:[.25,.4,.8],blade:[.5,.42,.06],gem:[.602,.095,.03],nozs:[[0,.11,.86,.12],[.85,.045,.655,.05]],pin:[[.33,.57,.39,.035],[.85,.58,.485,.035]]}}]},
+ abys:{lim:.5,cap:.12,thin:.6,nh:0,sh:.9,dih:0,sway:.5,zc:flat,up:()=>.6,dn:()=>.5,st:[{more:rig,steel:{glow:VIOL,bump:1.4,deck:[.05,.05],ridge:.42,round:[.56,.09],gem:[.395,.1,.035,1]}},{lim:.55},{lim:.6},{lim:.62},{lim:.62}]}};
 // 사람의 꼭짓점만 비운다(겉그림은 남긴다)
 const unbuf=b=>{for(const k of['vb','eb'])if(b[k]){gl.deleteBuffer(b[k]);b[k]=null}};
 return{get ok(){return up&&!G.isContextLost()},get cv(){return cv},EXT,size:n=>{n=min(n,CAP);if(n!=S)S=cv.width=cv.height=n},make,raw,solid,drop,dropJet,dropTex,hex,render,gear,part,dropPart,man,bend,rode:()=>rode,unbuf,free:b=>{if(b.gl){gl.deleteTexture(b.gl.t);b.gl=null}unbuf(b)},at,where,rim,life,KIND}})();
