@@ -9,14 +9,14 @@ const{sin,cos,PI,abs,min,max,hypot,atan2,floor,random:R}=Math,{T,W,H,G,I,c,put,s
 const ST=[0,
  {n:'금 간 하늘',s:'V J O V E f A V | L Y S V E J C O V | X V S A f E V Y O',boss:'t1',c:'rgba(40,120,130,.08)',t:'여기서는 시간 무기로 싸워요. 금빛 망령을 잡으면 다른 시간 무기로 바꿀 수 있어요.'},
  {n:'모래 폭포',s:'O S J E Y f D X V | C Y E B S V D i A | J S E X O Y D S Z',boss:'t2',c:'rgba(180,120,50,.06)',w:'sand',t:'모래 기둥이 옆으로 흘러요. 붉은 줄이 가는 쪽을 보고 피하세요.'},
- {n:'거꾸로 흐르는 강',s:'Y S E Q D V T O A | f H S E J D X S Y | Z D E S H Q C D B',boss:'t3',c:'rgba(30,80,170,.18)',w:'rewind',t:'시계가 거꾸로 돌면 지나간 총알이 되돌아와요.'},
+ {n:'거꾸로 흐르는 강',sm:'guard',s:'Y S E Q D V T O A | f H S E J D X S Y | Z D E S H Q C D B',boss:'t3',c:'rgba(30,80,170,.18)',w:'rewind',t:'아군을 붉은 고리의 적에게서 지켜 주세요. 시계가 거꾸로 돌면 총알도 되돌아와요.'},
  {n:'태엽 성채',s:'D S E H O T J D Q | N E G Y D S X A H | S D E T D Z G S V',boss:'t4',c:'rgba(120,80,30,.10)',w:'gear',t:'부서진 톱니가 벽에 튕겨요. 쏘아서 부술 수 있어요.'},
- {n:'뒤집힌 전장',s:'A T S B Z H E Y D | K E D S T D O G V | D C E Q A H U D P',boss:'gmon',c:'rgba(20,20,60,.16)',t:'스테이지 보스 세 시대의 괴수가 용과 전투기와 우주선의 힘을 함께 써요.'},
- {n:'녹슨 함대 무덤',s:'B D Q D E Z N G O | D E D Q G C Y U S | D B T H D E X S K Y',boss:'t6',c:'rgba(150,70,30,.18)',w:'fog',t:'짙은 녹 안개 속에서 잠든 배들이 다시 떠올라요.'},
- {n:'기억의 거울',s:'N G D T C E H S D Y | D E Z U O G D T D | S Y D X E O Q D S N',boss:'t7',c:'rgba(90,40,150,.16)',w:'mirror',t:'거울 속의 내가 위에서 나를 쏴요. 거울은 늘 반대쪽에 있어요.'},
- {n:'종탑 숲',s:'N C D S Z E H T J | T S G E O Q D D | D Y E S X O H D G D',boss:'t8',c:'rgba(120,30,30,.12)',w:'bell',t:'종이 울리면 소리 고리가 퍼져요. 끊어진 틈으로 지나가세요.'},
- {n:'마지막 1초',s:'Y U E S D T X D G O | T K E N T G O D Y | D G S E H Q D Z D C D',boss:'t9',c:'rgba(4,8,30,.26)',w:'stop',t:'시간이 멈추면 총알도 멈춰요. 그 사이에 빈 곳을 찾으세요.'},
- {n:'시간의 심장',s:'Z S Y T D E H C D S | Q D O N G H E G N D | A D T E D U Y T P',boss:'chro',c:'rgba(60,0,70,.14)',w:'stop',t:'모든 시대를 삼킨 자 크로노스. 멈춘 시간을 되찾으세요.'}];
+ {n:'뒤집힌 전장',s:'f A T D b H E J S | i E K T D L G Y D | d B E Q D H A Z P',boss:'gmon',c:'rgba(20,20,60,.16)',t:'스테이지 보스 세 시대의 괴수가 용과 전투기와 우주선의 힘을 함께 써요.'},
+ {n:'녹슨 함대 무덤',sm:'chase',s:'J D d S E K f G D | A E D i G L D S B | b D T H R E K D J f',boss:'t6',c:'rgba(150,70,30,.18)',w:'fog',t:'녹 안개 속으로 뼈 전함 고래가 달아나요. 바로 밑에서 쏘면 약해져요.'},
+ {n:'기억의 거울',s:'i D G B T E H D S | K E d D A G T J D | S D b E F L S D Q',boss:'t7',c:'rgba(90,40,150,.16)',w:'mirror',t:'거울 속의 내가 위에서 나를 쏴요. 거울은 늘 반대쪽에 있어요.'},
+ {n:'종탑 숲',sm:'rush',ms:[2,5,8],s:'d S D E H f T B K | i G S E D b A D | L D E S f Z H D G J',boss:'t8',c:'rgba(120,30,30,.12)',w:'bell',t:'보스 넷이 잇따라 나와요. 종소리 고리는 끊어진 틈으로 지나가세요.'},
+ {n:'마지막 1초',s:'f D E T S K D G i | B T E D J G T D d | H D b E S D A G D L D',boss:'t9',c:'rgba(4,8,30,.26)',w:'stop',t:'시간이 멈추면 총알도 멈춰요. 그 사이에 빈 곳을 찾으세요.'},
+ {n:'시간의 심장',s:'K S f T D E b H D S | J D G i E H D G d A | B D T E F D L T P',boss:'chro',c:'rgba(60,0,70,.14)',w:'stop',t:'모든 시대를 삼킨 자 크로노스. 멈춘 시간을 되찾으세요.'}];
 
 /* ========== 적 ========== */
 const DEF={y1:{i:'y1',hp:16,w:66,r:19,s:100,g:1,ug:2},y5:{i:'y1',hp:19,w:62,r:18,s:180,g:2,tint:'#ff2030',ug:3},y2:{i:'y2',hp:42,w:58,r:23,s:250,g:2,ug:4},

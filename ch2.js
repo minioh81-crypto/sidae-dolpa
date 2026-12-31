@@ -6,14 +6,14 @@ const{sin,cos,PI,abs,min,max,hypot,atan2,floor,ceil,random:R}=Math,{T,W,H,G,I,c,
 /* ========== 스테이지 (글자 뜻은 game.js의 ST와 같다. H 구축함, G 중폭격기, X U C Z | 도 같다, E 금빛 보급기) ========== */
 const ST=[0,
  {n:'출격의 새벽',s:'A J F U A E J C A | J X J A J E V A S | A E J S V J V F W',boss:'c1',c:'rgba(255,170,120,.12)',t:'먹구름 아래로 첫 출격! 금빛 보급기를 잡으면 무기를 바꿀 수 있어요.'},
- {n:'먹구름 해협',s:'J D S V E B S A J Z | D B D R S D E D V B | E A U S J X A W D S A',boss:'c2',c:'rgba(70,90,120,.20)',t:'급강하 폭격기가 사이렌을 울리며 내리꽂혀요.'},
+ {n:'먹구름 해협',sm:'guard',s:'J D S V E B S A J Z | D B D R S D E D V B | E A U S J X A W D S A',boss:'c2',c:'rgba(70,90,120,.20)',t:'아군기를 지켜 주세요. 붉은 고리를 두른 적이 닿기 전에 떨어뜨려요.'},
  {n:'호위 함대',s:'V A H B H D E A C S | C V E U J S K H S D | D H S H E K X J D W B',boss:'c3',c:'rgba(60,130,140,.14)',t:'바다 위 구축함이 포탑을 돌려 우리를 노려요.'},
  {n:'대공포 해역',s:'K E S G B H Z V D A | D A D H S U E V G S | Z D S J S E J S X D K',boss:'c4',c:'rgba(40,40,60,.26)',w:'flak',t:'붉은 원이 보이면 벗어나세요. 그 자리에서 포탄이 터져요.'},
  {n:'철갑 전함',s:'A Z T G E X D T D J | S C D S D H E S D J | D U E A B T H K P',boss:'wship',c:'rgba(90,70,60,.20)',t:'스테이지 보스 철갑 전함이 옆구리의 포를 모두 겨눠요.'},
- {n:'붉은 수평선',s:'S H J E A X T S H S | K D T D G C X E D A | T D B D Z K E G D U B',boss:'c6',c:'rgba(255,80,40,.24)',t:'노을 진 바다 위로 편대가 빠르게 몰려와요.'},
+ {n:'붉은 수평선',sm:'chase',s:'S H J E A X T S H S | K D T D G C X E D A | T D B D Z K E G D U B',boss:'c6',c:'rgba(255,80,40,.24)',t:'중폭격기가 노을 속으로 달아나요. 바로 밑에서 쏘면 약해져요.'},
  {n:'폭풍의 눈',s:'B D X E V G J Z H S | J S D G D S E B U K | E K D T H D T A C T D',boss:'c7',c:'rgba(16,20,60,.44)',w:'storm',t:'붉은 줄이 보이면 피하세요. 그 자리에 벼락이 쳐요.'},
  {n:'안개 속 함대',s:'K E J H D S H D A G | H B D K E S J G T C | E D S Z H Z T D X U H',boss:'c8',c:'rgba(150,175,180,.24)',w:'fog',t:'짙은 해무 속에 구축함이 숨어 있어요.'},
- {n:'심야 공습',s:'X D J K G E B H D G | T H E D A H D S D Z | D U T C D T E A T G S J',boss:'c9',c:'rgba(4,8,34,.56)',w:'night',flak:1,t:'탐조등과 대공포가 밤하늘을 뒤덮는 마지막 관문이에요.'},
+ {n:'심야 공습',sm:'rush',ms:[2,7,9],s:'X D J K G E B H D G | T H E D A H D S D Z | D U T C D T E A T G S J',boss:'c9',c:'rgba(4,8,34,.56)',w:'night',flak:1,t:'탐조등이 비추는 밤하늘에서 에이스 셋과 검은 머스탱이 잇따라 덤벼요.'},
  {n:'하늘 요새',s:'A E D C D B H D Z T | D T G D E T X H J S | K D U E B G S A P',boss:'fort',c:'rgba(50,8,30,.36)',t:'바다를 뒤덮은 거대 폭격기 하늘 요새를 떨어뜨리세요.'}];
 
 /* ========== 적 ==========  hw,hh: 네모 판정, sea: 물 위(부딪히지 않음), hv: 큰 적, ug: 필살기 충전 */
