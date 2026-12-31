@@ -6,10 +6,11 @@ const CSET={
  sera:{n:'천상의 세라핌',c:['baek','valk','sera'],k:'#ffe6a8',a:'holy',b:['#8a7650','#fff4dc','#8a7650'],m:{},t:'깨진 방패가 45초마다 다시 차요',ta:'방패가 10% 더 빨리 돌아와요'},
  abys:{n:'심연의 지배자',c:['simy','ecli','abys'],k:'#d79bff',a:'void',b:['#180a28','#6a4a98','#180a28'],m:{dodge:.08},t:'회피가 8% 더 빨리 돌아와요'}},SHIELD2=45;
 // 사는 기체: p 금화, t 조건, n 필요한 수, v 지금 수(game.js가 주는 s에서 읽는다). 셈은 예전에 한 것까지 모두 더한 값이다
-const BUY={
+const fuse=(p,...f)=>({p,f,t:`재료 두 대를 ${FUSE_LV}단계까지`,n:2,v:s=>f.filter(s.mat).length}),BUY={
  hong:{p:3000,t:'보스 쓰러뜨리기',n:30,v:s=>s.tot('boss')},blaz:{p:4000,t:'적 격파',n:3000,v:s=>s.tot('kill')},
  baek:{p:4500,t:'피격 2번 이하로 돌파',n:20,v:s=>s.tot('neat')},valk:{p:5000,t:'동료 구하기',n:40,v:s=>s.tot('save')},sera:{p:5500,t:'어려움 이상의 별',n:30,v:s=>s.hstar},
- simy:{p:6500,t:'오늘의 균열 닫기',n:7,v:s=>s.rift},ecli:{p:7000,t:'시련의 탑 넘은 층',n:20,v:s=>s.tower},abys:{p:8000,t:'심연의 눈 이기기',n:10,v:s=>s.won('abyss')}},
+ // 전설은 다른 시대의 영웅 기체 두 대(f)를 3단계(tier.js의 FUSE_LV)까지 키워 합성한다. 재료는 사라지지 않는다
+ simy:fuse(6500,'heuk','byeo'),ecli:fuse(7000,'byeo','come'),abys:fuse(8000,'come','heuk')},
 // 뺀 기체(2026-12-31) -> 강화를 물려받은 기체와 예전 이름. 예전 기록은 game.js의 heir가 옮긴다
 HEIR={hawk:['tri','실버 머스탱'],star:['kite','샛별'],infe:['blaz','인페르노']};
 // 기체 표(game.js의 CR)에 들어갈 줄. has(기체): 샀고 그림도 받았는지. five: 다섯 단계 그림이 모두 있다
@@ -46,6 +47,8 @@ function P0(x,y,L,D){const P=g.P;P.shot+=.8;arm('dhol',x,y,0,430,D*.8*.06,{r:13,
 // 폭발탄이 터지면 불씨 여섯 개가 튄다
 function boom(b){g.fx.push({x:b.x,y:b.y,r:b.sr*1.1,l:1,g:G.f1,ring:'#ffb35a'});for(let i=0;i<6;i++)arm('hemb',b.x,b.y,i*T/6+R()*.6,230,b.e,{r:8,l:.5,L:.5,g:G.f1,hit:new Set,p:2});FX.boom(0);g.shake=max(g.shake,4)}
 function open(b){if(b.done)return;b.done=1;holes.push({x:b.x,y:max(40,b.y-14),r:b.z,d:b.e,t:0,q:0,n:0});if(holes.length>4)holes.shift();FX.boom(0)}
+// 어비스의 특성(tier.js)이 남기는 블랙홀. L 머무는 시간
+function well(x,y,r,d,L){holes.push({x,y,r,d,t:0,q:0,n:0,m:Math.floor(L/.12)-1,L});if(holes.length>4)holes.shift();FX.boom(0)}
 
 /* ========== 한 프레임 ========== */
 function tick(dt){for(const b of[...g.fb]){
@@ -56,9 +59,9 @@ function tick(dt){for(const b of[...g.fb]){
   else if(b.k=='dhol'&&(b.l<=dt*1.5||b.y<130))open(b),b.l=0}
  // 블랙홀: 작은 적만 끌어당긴다. 아이템과 무기 구슬, 총알은 끌려오지 않는다
  for(const h of holes){h.t+=dt;h.q-=dt;for(const e of g.en){if(e.dead||heavy(e)||g.DEF[e.k].sea)continue;const X=h.x-e.x,Y=h.y-e.y,q=hypot(X,Y);if(q>h.r*1.9||q<8)continue;const v=min(120*dt,q);e.x+=X/q*v;e.x0+=X/q*v;e.y+=Y/q*v}
-  if(h.q<=0&&h.n<8){h.q+=.12;h.n++;g.fb.push({k:'dpul',x:h.x,y:h.y,vx:0,vy:0,a:0,d:h.d,r:h.r,l:dt*1.5+.001,L:1,g:G.vio,p:99,hit:new Set})}
+  if(h.q<=0&&h.n<(h.m||8)){h.q+=.12;h.n++;g.fb.push({k:'dpul',x:h.x,y:h.y,vx:0,vy:0,a:0,d:h.d,r:h.r,l:dt*1.5+.001,L:1,g:G.vio,p:99,hit:new Set})}
   if(R()<.7){const a=R()*T,r=h.r*1.3;g.ps.push({x:h.x+cos(a)*r,y:h.y+sin(a)*r,vx:-cos(a)*r*3-sin(a)*90,vy:-sin(a)*r*3+cos(a)*90,l:.3,r:6,g:G.vio})}}
- holes=holes.filter(h=>h.t<1.08)}
+ holes=holes.filter(h=>h.t<(h.L||1.08))}
 
 /* ========== 그리기 ========== (빛을 더하는 방식으로 시작한다) */
 const turn=(b,f)=>{c.save();c.translate(b.x,b.y);c.rotate(b.a);f();c.restore()},solid=()=>{c.globalCompositeOperation='source-over';c.globalAlpha=1},shape=(k,p)=>{c.fillStyle=k;c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](...q));c.fill()};
@@ -86,7 +89,7 @@ function hole(x,y,r,t,a=1){if(g.BH.ok()){c.save();g.BH.all(x,y,r*.42,t,a);c.rest
  for(let i=0;i<5;i++){const b=t*4.5+i*T/5;for(let j=0;j<9;j++){const q=j/9,z=r*(.5+q*.75),d=b-q*2.3;put(j%3?G.vio:G.white,cos(d)*z,sin(d)*z*.8,r*(.24-q*.16),(1-q)*.75*a)}}c.restore();
  dark(x,y,r*.5,t*8,a);
  c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.rotate(-.28);c.lineCap='round';for(const[w,k,o]of[[.13,'#a04aff',.6],[.045,'#fbf0ff',.95]]){c.globalAlpha=o*a;c.strokeStyle=k;c.lineWidth=r*w;c.beginPath();c.ellipse(0,r*.06,r*.95,r*.2,0,.12,PI-.12);c.stroke()}c.restore();c.globalAlpha=1}
-const over=()=>{for(const h of holes)hole(h.x,h.y,h.r*min(1,h.t*6,(1.08-h.t)*6),g.t)};
+const over=()=>{for(const h of holes)hole(h.x,h.y,h.r*min(1,h.t*6,((h.L||1.08)-h.t)*6),g.t)};
 // 의상과 기체를 맞췄을 때 기체 둘레로 흐르는 빛. 적 총알과 헷갈리지 않게 기체 뒤에 가늘게 그린다
 function glow(s,x,y,w,t){const q=CSET[s];if(!q)return;c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.strokeStyle=q.k;c.lineCap='round';for(let i=0;i<9;i++){const u=(t*.8+i*.37)%1,m=i%2?1:-1,X=m*w*(.12+.42*((i*.618)%1)),v=s=='sera'?-1:1,Y=(.1+u*.75)*w*v*(s=='abys'?.8:1);c.globalAlpha=.55*sin(u*PI);c.lineWidth=1.6;c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+m*4*sin(t*5+i),Y+w*.08,X,Y+w*.16);c.stroke()}
  c.globalAlpha=.3+.1*sin(t*3);c.lineWidth=1.3;for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,w*.6,t*.7+i*T/3,t*.7+i*T/3+1.1);c.stroke()}c.restore();c.globalAlpha=1}
@@ -103,5 +106,5 @@ const IC={
  dneb:cvs(40,40,x=>{ball(x,NIT,'#d79bff');at(x,()=>{Pa(x,'M0,-15 L4.5,0 L0,14 L-4.5,0Z','#f2deff','#12021e',1.2);Pa(x,'M-9,-4 L0,-9 L9,-4 M-9,3 L0,-2 L9,3',null,'#c88aff',1.8)})}),
  dhol:cvs(40,40,x=>{ball(x,NIT,'#d79bff');x.lineCap='round';for(let i=0;i<7;i++){x.strokeStyle=i%2?'#f4e0ff':'#a04aff';x.lineWidth=1.8;x.beginPath();x.ellipse(20,20,6+i*1.2,(6+i*1.2)*.62,-.5,i*1.7,i*1.7+2);x.stroke()}x.fillStyle='#050009';x.beginPath();x.arc(20,20,5.4,0,T);x.fill();x.strokeStyle='#fff';x.lineWidth=1.2;x.stroke()})};
 function at2(x,r,f){x.save();x.rotate(r);f();x.restore()}
-return{WP,IC,tick,drawB,over,glow,feather,dark,spear,hole,reset(){holes=[]},get holes(){return holes}}};
+return{well,WP,IC,tick,drawB,over,glow,feather,dark,spear,hole,reset(){holes=[]},get holes(){return holes}}};
 for(const f of['Black Han Sans','Song Myung'])document.fonts?.load(`20px "${f}"`,Object.values(CSET).map(q=>q.n+q.t+(q.ta||'')).join('')+'세트 완성').catch(()=>{});   // 탑승 장면의 글자가 늦게 바뀌지 않게 미리 받는다

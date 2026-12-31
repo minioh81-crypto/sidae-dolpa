@@ -1,0 +1,38 @@
+// 기체의 등급과 특성. 등급이 높을수록 특성이 많다(일반 0, 희귀 1, 영웅 2, 전설 3). 공격력은 등급으로 올리지 않는다.
+// 이름과 색은 새끼 용(baby.js의 GD)과 같다. 기체를 더할 때 GRADE_OF에 한 줄: [등급, ...특성 열쇠]
+const GRADES=[,{n:'일반',k:'#c3ccd6'},{n:'희귀',k:'#6fc4ff'},{n:'영웅',k:'#d08cff'},{n:'전설',k:'#ffc04a'}],
+GRADE_OF={mir:[1],tri:[1],kite:[1],
+ seol:[2,'keep'],hong:[2,'ult'],swal:[2,'roll'],blaz:[2,'arm'],turt:[2,'heart'],
+ heuk:[3,'gold','roll'],baek:[3,'heart','pull'],byeo:[3,'arm','ult'],valk:[3,'roll','pull'],come:[3,'start','roll'],sera:[3,'keep','ult'],
+ simy:[4,'shade','roll','gold'],ecli:[4,'pierce','ult','roll'],abys:[4,'well','ult','heart'],rag:[4,'siege','heart','keep'],tmir:[4,'time','heart','ult']},
+// 특성: [기체 고르기에 보이는 글, 값]. 앞의 여덟은 grow.js의 val과 game.js의 reset이 더하고, 뒤의 다섯은 아래 TRAITS가 움직인다
+TRAIT={ult:['필살기 8% 빨리',.08],roll:['회피 6% 빨리',.06],gold:['금화 10% 더',.1],pull:['30% 멀리서 줍기',.3],heart:['하트 1개 더',1],keep:['화력 유지 +20%',.2],arm:['무기 한 단계 더',1],start:['필살기 25%로 출격',25],
+ shade:['회피하면 그림자 분신',1],pierce:['회피 뒤 큰 관통탄',1],well:['필살기 뒤 블랙홀',1],siege:['보스전에 필살기 40%',40],time:['맞으면 시간이 느려짐',1]},
+FUSE_LV=3,LEG=10;   // 합성에 필요한 재료 기체의 단계, 전설 합성 기체 하나에 드는 전설 조각
+
+const gradeOf=k=>GRADE_OF[k=='tmig'||k=='tmis'?'tmir':k]||[1],traitUI=k=>gradeOf(k).slice(1).map(q=>`<i>${TRAIT[q][0]}</i>`).join(''),
+ traitV=(k,q)=>gradeOf(k).includes(q)?TRAIT[q][1]:0;
+
+const TRAITS=g=>{
+const{G,c,put,cvs,ps}=g,{sin,min,max}=Math,has=q=>gradeOf(g.kit()).includes(q);
+const WAIT=6,SHADE=2.5,PIERCE=3;   // 분신과 관통탄은 WAIT초에 한 번만 켜진다
+let wait=0,on=0,q=0,side=1,ult=0,met=0;
+const reset=()=>{wait=on=q=ult=met=0};
+function dodge(){if(wait>0)return;const s=has('shade');if(!s&&!has('pierce'))return;wait=WAIT;on=s?SHADE:PIERCE;q=0;side=g.P.x>180?-1:1;g.FX.ready();g.fx.push({x:g.P.x,y:g.P.y-64,l:1,s:s?'그림자 분신!':'관통탄!'})}
+const hurt=()=>{if(has('time')){g.slow=max(g.slow,.9);g.fx.push({x:g.P.x,y:g.P.y,r:170,l:1,g:G.gold,ring:'#fff0b0'},{x:g.P.x,y:g.P.y-64,l:1,s:'시간이 느려져요!'})}};
+const spot=()=>({x:g.P.x+side*58,y:g.P.y+16});
+function tick(dt){const P=g.P;wait=max(0,wait-dt);
+ if(!met&&(g.boss||g.S=='warn')){met=1;if(has('siege')){P.ult=min(100,P.ult+TRAIT.siege[1]);g.fx.push({x:P.x,y:P.y-64,l:1.2,s:`필살기 +${TRAIT.siege[1]}%`})}}
+ // 필살기가 끝나면 작은 적을 끌어모으는 블랙홀이 남는다
+ if(P.ultT>0)ult=1;else if(ult){ult=0;if(has('well')&&g.S=='play'){const e=g.target(P.x,P.y);g.SC().well(e?e.x:P.x,e?max(110,e.y):230,92,g.dps()*.09,2.4)}}
+ if(on<=0)return;on-=dt;
+ if(has('shade')){q-=dt;if(q<=0&&g.S=='play'&&!P.out&&g.t>1){q+=.2;const s=spot();g.fb.push({k:'dneb',x:s.x,y:s.y-30,vx:0,vy:-980,a:0,d:g.dps()*.2*.35,r:8,l:.8,L:.8,g:G.vio,p:1,hit:new Set})}}
+ else for(const b of g.fb){if(b.tq||/^(c|pet|pk|dpul|hemb|dhol)$/.test(b.k))continue;b.tq=1;b.r*=1.45;if(!(b.p>2)){b.p=3;b.hit=b.hit||new Set}}}
+// 분신: 지금 모습에 어두운 보랏빛을 입힌 그림 한 장을 만들어 두고 쓴다
+let im=null,key='';
+function pic(){const k=g.kit()+g.artNow();if(k==key)return im;const i=g.I[k];if(!i)return null;key=k;const w=160,h=w*i.naturalHeight/i.naturalWidth;return im=cvs(w,h,x=>{x.drawImage(i,0,0,w,h);x.globalCompositeOperation='source-atop';x.fillStyle='#3a0c74b8';x.fillRect(0,0,w,h)})}
+function draw(){if(on<=0||!g.P||g.S!='play')return;const P=g.P;
+ if(has('shade')){const i=pic();if(!i)return;const s=spot(),w=84*g.scale()*.9,h=w*i.height/i.width,a=min(1,on*3,(SHADE-on)*6);c.save();c.globalCompositeOperation='lighter';put(G.vio,s.x,s.y,w*.75,.5*a);c.globalCompositeOperation='source-over';c.globalAlpha=.72*a;c.drawImage(i,s.x-w/2,s.y-h/2+3*sin(g.t*6),w,h);c.restore()}
+ else{c.save();c.globalCompositeOperation='lighter';put(G.vio,P.x,P.y-30,26+4*sin(g.t*20),.8*min(1,on*3));c.restore()}
+ c.globalAlpha=1}
+return{reset,dodge,hurt,tick,draw,get on(){return on}}};
