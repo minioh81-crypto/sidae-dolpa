@@ -1,4 +1,4 @@
-// 2장 '1945': 폭풍 치는 바다, 전투기 실버 머스탱, 군함과 하늘 요새.
+// 2장 '1945': 폭풍 치는 바다, 전투기 크림슨 데빌, 군함과 하늘 요새.
 // game.js가 CH2(g)로 불러 쓴다. g는 game.js의 상태와 도구 모음이다.
 const CH2=g=>{
 const{sin,cos,PI,abs,min,max,hypot,atan2,floor,ceil,random:R}=Math,{T,W,H,G,I,c,put,tx,lane,cvs,Pa,rg,ball,shoot,fan,ring,aim,burst,drop,coins,snd,tone,noise,gate,FX,cl,lerp}=g;
@@ -151,7 +151,8 @@ function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillR
  else if(b.k=='miss'){put(G.f0,b.x-b.vx*.02,b.y-b.vy*.02,10,.9);c.save();c.globalCompositeOperation='source-over';c.translate(b.x,b.y);c.rotate(b.a);c.globalAlpha=1;c.fillStyle='#d8402e';c.fillRect(-4.5,3,9,4);c.fillStyle='#f4f0e4';c.beginPath();c.moveTo(0,-10);c.lineTo(2.8,-4);c.lineTo(2.8,7);c.lineTo(-2.8,7);c.lineTo(-2.8,-4);c.fill();c.restore()}
  else if(b.k=='pel'){c.save();c.translate(b.x,b.y);c.rotate(b.a);c.globalAlpha=min(1,b.l*4);c.fillStyle='#5dffa0';c.fillRect(-2.6,-7,5.2,15);c.fillStyle='#fff';c.fillRect(-1.2,-6,2.4,10);c.restore()}
  else return false;return true}
-function over(){if(raid)for(const[x,y,w]of[[180,0,120],[72,56,92],[288,56,92]]){const i=I.bomber,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
+// 폭격 지원: 크림슨 데빌 세 대(미사일을 단 3단계 그림)가 아래에서 위로 지나간다
+function over(){if(raid)for(const[x,y,w]of[[180,0,92],[72,56,72],[288,56,72]]){const i=I.tri3,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
 // 4단계부터 함께 나는 호위기
 function escort(P,rank){if(rank<4||P.out)return;const i=g.mate(g.kit()),w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
 const TPI0=cvs(13,44,x=>{Pa(x,'M6.5,43 Q1.5,38 2,26 V8 H11 V26 Q11.5,38 6.5,43Z','#7c8890','#1c242a',1.2);Pa(x,'M2.2,28 H10.8 V32 H2.2Z','#d8402e');Pa(x,'M3,8 L0.6,1 H12.4 L10,8Z','#4a545c','#1c242a',1)});
