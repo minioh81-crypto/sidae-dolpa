@@ -75,7 +75,7 @@ function drawB(b){const k=b.k;
  else if(k=='dhol')dark(b.x,b.y,12+2*sin(g.t*20),g.t*14);
  else if(k!='dpul')return false;return true}
 // 블랙홀은 적 위에 그린다: 도는 빛의 원반, 빨려드는 팔, 검은 중심
-function hole(x,y,r,t,a=1){c.save();c.globalCompositeOperation='lighter';put(G.vio,x,y,r*1.6,.5*a);c.translate(x,y);
+function hole(x,y,r,t,a=1){if(g.BH.ok()){c.save();g.BH.all(x,y,r*.42,t,a);c.restore();return}c.save();c.globalCompositeOperation='lighter';put(G.vio,x,y,r*1.6,.5*a);c.translate(x,y);
  c.save();c.rotate(-.28);c.scale(1,.42);put(G.vio,0,0,r*1.75,.95*a);put(G.white,0,0,r*1.15,.55*a);c.restore();
  for(let i=0;i<5;i++){const b=t*4.5+i*T/5;for(let j=0;j<9;j++){const q=j/9,z=r*(.5+q*.75),d=b-q*2.3;put(j%3?G.vio:G.white,cos(d)*z,sin(d)*z*.8,r*(.24-q*.16),(1-q)*.75*a)}}c.restore();
  dark(x,y,r*.5,t*8,a);
