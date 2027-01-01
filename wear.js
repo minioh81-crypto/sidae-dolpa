@@ -63,8 +63,8 @@ bonus=k=>{const q=parts(k);return q.set+q.suit+q.match+q.own},
 seen=(w=g.who)=>{const p=data.p[w]||{},v=data.v[w];if(!p.suit||!v)return p;const{suit,...o}=p;return v=='gear'?o:{...o,suit:v}},
 // 효과를 쓰거나 겉으로 보이는 의상이 탄 기체와 같은 세트면 그 세트 이름(sets.js의 CSET), 아니면 빈 글자
 match=()=>{const c=CR[g.cr].set;return c&&[data.p[g.who]?.suit,seen().suit].includes(c)?c:''},
-// 여섯 개를 다 갖춘 전투기나 우주선 세트: 기체 둘레에 빛이 흐른다(sets.js의 glow)
-shineSet=()=>Object.keys(SETS).find(k=>SETS[k].e>1&&inSet(SETS[k],g.who,g.cr)==6)||'';
+// 여섯 개를 다 갖춘 세트: 용, 전투기, 우주선 모두 둘레에 빛이 흐른다(sets.js의 glow)
+shineSet=()=>Object.keys(SETS).find(k=>inSet(SETS[k],g.who,g.cr)==6)||'';
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*1000)/10)).join('<br>');
 let data;const fresh=()=>({o:{},x:{},q:{},d:{},j:{},v:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
 // 저장된 것 가운데 지금도 있는 장비만 읽는다. data.o는 가진 개수다(예전 저장은 모두 1)
