@@ -19,11 +19,11 @@ const ST=[0,
 /* ========== 적 ==========  hw,hh: 네모 판정, sea: 물 위(부딪히지 않음), hv: 큰 적, ug: 필살기 충전 */
 const DEF={z1:{i:'z1',hp:14,w:60,r:19,s:100,g:1,ug:2},z5:{i:'z1',hp:17,w:58,r:18,s:180,g:2,tint:'#141018',ug:3},z2:{i:'z2',hp:36,w:70,r:24,s:250,g:2,ug:4},
  ze:{i:'z2',hp:120,w:84,r:30,s:800,g:8,tint:'#ffc020',ug:10,hv:1,wp:1,gl:1},z3:{i:'z3',hp:270,w:150,r:40,hw:66,hh:32,s:1200,g:12,ug:14,hv:1,loot:1},
- z4:{i:'ship',hp:145,w:36,r:30,hw:18,hh:84,s:900,g:9,ug:12,hv:1,loot:1,sea:1,y0:-110},tp:{i:'tp',hp:12,w:13,r:13,s:60,g:0,ug:1,sea:1,hit:1},
- wship:{i:'wship',hp:4600,w:338,r:60,hw:160,hh:30,s:6000,g:60,ug:30,hv:1,mid:1,sea:1,n:'철갑 전함'}};
+ z4:{i:'ship2',hp:145,w:40,r:30,hw:18,hh:84,s:900,g:9,ug:12,hv:1,loot:1,sea:1,y0:-110},tp:{i:'tp2',hp:12,w:16,r:13,s:60,g:0,ug:1,sea:1,hit:1},
+ wship:{i:'wship2',hp:4600,w:338,r:60,hw:160,hh:30,s:6000,g:60,ug:30,hv:1,mid:1,sea:1,n:'철갑 전함'}};
 const KEY={e1:'z1',e5:'z5',e2:'z2',ee:'ze',e3:'z3',e4:'z4'};
 const siren=()=>{if(gate('si',.3))tone(520,1350,.55,'sawtooth',.035)},gunS=()=>{if(gate('w',.07)){noise(.05,2600,500,.15,'bandpass',.7);tone(180,70,.05,'square',.035)}},cannon=()=>{if(gate('cn',.12)){noise(.28,1100,90,.4);tone(110,34,.26,'sine',.4)}};
-const TS=[-.3,-.19,.29];                                   // 전함 포탑 자리(길이 비율)
+const ZS=[51,-36],TS=[-.232,-.115,.306];                                   // 포탑 자리: 구축함(픽셀), 전함(길이 비율)
 const later=(e,n,gap,f)=>{(e.q=e.q||[]).push({n,gap,k:0,i:0,f})},runQ=(e,d)=>{if(!e.q)return;for(const q of e.q){q.k-=d;while(q.k<=0&&q.i<q.n){q.f(q.i++);q.k+=q.gap}}e.q=e.q.filter(q=>q.i<q.n)};
 const muz=(x,y)=>g.ps.push({x,y,vx:0,vy:0,l:.12,r:13,g:G.f0});
 const AI={
@@ -38,8 +38,8 @@ const AI={
   if(k==1){for(const o of[-46,46])fan(e.x+o,e.y+18,g.N>5?4:3,.16,180);e.sh=1.1*g.CM}
   else if(k==2){later(e,5,.16,i=>{for(const o of[-24,24])shoot(e.x+o*(1+i*.45),e.y+10,PI/2,120+i*8,'bv',6);tone(700,300,.12,'sine',.03)});e.sh=1.5*g.CM}
   else{ring(e.x,e.y,12+g.N,108,'bo',e.n);e.sh=1.2*g.CM}}},
- z4(e,d){e.y+=46*d;e.a=PI;for(const i of[0,1]){const y=e.y+(i?-1:1)*51,ta=atan2(-(g.P.x-e.x),g.P.y-y);e['a'+i]=lerp(e['a'+i]??0,ta,min(1,d*3))}
-  if(e.sh<0&&e.y>20&&e.y<H-150){e.sh=1.25*g.CM;const i=(e.n=(e.n||0)+1)%2,y=e.y+(i?-1:1)*51,a=e['a'+i]+PI/2;for(const o of[-.05,.05])shoot(e.x+cos(a)*20,y+sin(a)*20,a+o,g.N>5?185:165);muz(e.x+cos(a)*24,y+sin(a)*24);cannon()}
+ z4(e,d){e.y+=46*d;e.a=PI;for(const i of[0,1]){const y=e.y+ZS[i],ta=atan2(-(g.P.x-e.x),g.P.y-y);e['a'+i]=lerp(e['a'+i]??0,ta,min(1,d*3))}
+  if(e.sh<0&&e.y>20&&e.y<H-150){e.sh=1.25*g.CM;const i=(e.n=(e.n||0)+1)%2,y=e.y+ZS[i],a=e['a'+i]+PI/2;for(const o of[-.05,.05])shoot(e.x+cos(a)*20,y+sin(a)*20,a+o,g.N>5?185:165);muz(e.x+cos(a)*24,y+sin(a)*24);cannon()}
   if(R()<.35)g.ps.push({x:e.x,y:e.y+4,vx:14,vy:-26,l:1,r:7,g:G.smoke,sm:1})},
  tp(e,d){e.y+=(120+min(120,e.t*120))*d;e.x+=cl(g.P.x-e.x,-34,34)*d*.9;e.a=0;if(R()<.6)g.ps.push({x:e.x+(R()-.5)*5,y:e.y-20,vx:0,vy:-30,l:.5,r:6,g:G.white})},
  wship(e,d,dt){const hf=e.hp/e.mx<.5;e.y+=(140-e.y)*dt*1.5;e.x=180+sin(e.t*.5)*14;e.a=sin(e.t*.8)*.015;e.n=e.n||0;TS.forEach((q,i)=>{const x=e.x+q*338,ta=atan2(-(g.P.x-x),g.P.y-e.y);e['a'+i]=lerp(e['a'+i]??0,ta,min(1,dt*3.4))});
@@ -141,10 +141,10 @@ function clouds(){const now=performance.now()/1000,s=g.sky1()||ST[1];c.globalAlp
 function weather(){const now=performance.now()/1000,s=g.sky1();if(s.w=='storm')return;c.globalAlpha=1;c.strokeStyle='rgba(190,215,240,.17)';c.lineWidth=1;c.beginPath();for(let i=0;i<26;i++){const x=(i*53.7+now*70)%(W+40)-20,y=(i*83.1+now*820)%(H+180+g.up)-90-g.up;c.moveTo(x,y);c.lineTo(x-4,y+17)}c.stroke()}
 // 물 위의 배: 물살과 포탑
 function wake(e){const d=DEF[e.k];c.globalCompositeOperation='lighter';if(e.k=='z4'){for(let i=0;i<9;i++)for(const m of[-1,1])put(G.white,e.x+m*(9+i*2.4),e.y+66-i*20,5+i*1.3,.15*(1-i/10));}else if(e.k=='wship')for(let i=0;i<16;i++)put(G.white,e.x-160+i*21,e.y+31+sin(g.t*4+i)*2,9,.16);c.globalCompositeOperation='source-over';c.globalAlpha=1}
-function deck(e){if(e.k=='z4')for(const i of[0,1])tur(e.x,e.y+(i?-1:1)*51,e['a'+i]||0,20,g.AV.back(e,i));else if(e.k=='wship')TS.forEach((q,i)=>tur(e.x+q*338,e.y+sin(e.a)*q*338,e['a'+i]||0,33,g.AV.back(e,i)))}
+function deck(e){if(e.k=='z4')for(const i of[0,1])tur(e.x,e.y+ZS[i],e['a'+i]||0,20,g.AV.back(e,i));else if(e.k=='wship')TS.forEach((q,i)=>tur(e.x+q*338,e.y+sin(e.a)*q*338,e['a'+i]||0,33,g.AV.back(e,i)))}
 // alive.js가 쓰는 포탑과 총구 자리: [x,y,갈래,번호]
-function guns(e){const l=[],t=(x,y,a,r,i)=>l.push([x-sin(a)*r,y+cos(a)*r,'g',i]);if(e.k=='z4')for(const i of[0,1])t(e.x,e.y+(i?-1:1)*51,e['a'+i]||0,18,i);
- else if(e.k=='wship'){TS.forEach((q,i)=>t(e.x+q*338,e.y,e['a'+i]||0,29,i));for(let i=0;i<6;i++)l.push([e.x-140+i*56,e.y+25,'h',9]);l.push([e.x+10,e.y,'o',9])}
+function guns(e){const l=[],t=(x,y,a,r,i)=>l.push([x-sin(a)*r,y+cos(a)*r,'g',i]);if(e.k=='z4')for(const i of[0,1])t(e.x,e.y+ZS[i],e['a'+i]||0,18,i);
+ else if(e.k=='wship'){TS.forEach((q,i)=>t(e.x+q*338,e.y,e['a'+i]||0,29,i));for(let i=0;i<6;i++)l.push([e.x-105+i*42,e.y+24,'h',9]);l.push([e.x+10,e.y,'o',9])}
  else if(e.kind=='fort'){TP.forEach(([x,y],i)=>t(e.x+x,e.y+y,e.ta[i],26,i));l.push([e.x,e.y+104,'n',9],[e.x,e.y+12,'o',9]);for(const q of e.eng)if(q.hp>0)l.push([e.x+q.x,e.y+q.y+34,'e',9])}return l}
 function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillRect(b.x-2.8,b.y-9,5.6,22);c.globalAlpha=1;c.fillStyle='#fff6cf';c.fillRect(b.x-1.2,b.y-8,2.4,16)}
  else if(b.k=='ap'){put(G.cyan,b.x,b.y,17,.7);c.globalAlpha=1;c.fillStyle='#f2fdff';c.beginPath();c.moveTo(b.x,b.y-20);c.quadraticCurveTo(b.x+5,b.y-8,b.x+3.6,b.y+12);c.lineTo(b.x-3.6,b.y+12);c.quadraticCurveTo(b.x-5,b.y-8,b.x,b.y-20);c.fill()}
@@ -155,13 +155,11 @@ function drawB(b){if(b.k=='gun'){c.globalAlpha=.55;c.fillStyle='#ff9a2e';c.fillR
 function over(){if(raid)for(const[x,y,w]of[[180,0,92],[72,56,72],[288,56,72]]){const i=I.tri3,h=w*i.naturalHeight/i.naturalWidth;c.globalAlpha=1;c.drawImage(i,x-w/2,raid.y+y-h/2,w,h)}}
 // 4단계부터 함께 나는 호위기
 function escort(P,rank){if(rank<4||P.out)return;const i=g.mate(g.kit()),w=26*g.scale(),h=w*i.naturalHeight/i.naturalWidth,s=g.scale()*42+14;for(const m of[-1,1]){const x=P.x+m*s,y=P.y+20+3*sin(g.t*3+m);c.globalAlpha=1;c.drawImage(i,x-w/2,y-h/2,w,h);if(P.shot>0&&g.S=='play'&&P.dodge<=0){c.globalCompositeOperation='lighter';put(G.gold,x,y-h*.5,6+R()*4,.8);c.globalCompositeOperation='source-over'}}}
-const TPI0=cvs(13,44,x=>{Pa(x,'M6.5,43 Q1.5,38 2,26 V8 H11 V26 Q11.5,38 6.5,43Z','#7c8890','#1c242a',1.2);Pa(x,'M2.2,28 H10.8 V32 H2.2Z','#d8402e');Pa(x,'M3,8 L0.6,1 H12.4 L10,8Z','#4a545c','#1c242a',1)});
 
 /* ========== 이야기 ========== */
 const LINES={intro:{haram:[['haram','1945년의 바다라니! 폭풍쯤은 뚫고 가자!'],['ara','하늘 요새가 폭풍 속에 숨어 있어. 금빛 보급기를 잡으면 무기를 바꿀 수 있어.']],ara:[['ara','폭풍 속에서 심연의 신호가 잡혀. 거대한 폭격기, 하늘 요새야.'],['haram','문제없어! 금빛 보급기가 보이면 놓치지 마. 새 무기를 얻을 거야!']]},
  boss:{haram:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['haram','멈춘 건 네 엔진이 될걸! 날개의 엔진 네 개부터 부수자!']],ara:[['boss','여기는 하늘 요새. 이 바다의 시간은 이미 멈췄다. 돌아가라.'],['ara','장갑이 두꺼워. 날개의 엔진 네 개를 먼저 부수면 본체가 약해질 거야.']]}};
-const TPI=Object.assign(TPI0,{naturalWidth:TPI0.width,naturalHeight:TPI0.height});
-return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship',
+return{ST,WP,info:{title:'2장 1945년의 바다',mid:'철갑 전함',boss:'하늘 요새',LINES,warn:'거대한 그림자가 다가온다',hm:1.05,bgm:'bgm2',bb:'boss2',pic:'fort',midPic:'wship2',
   xy:[0,[70,356],[172,372],[286,338],[230,272],[116,284],[48,216],[130,176],[216,190],[306,196],[290,92]]},
  kit:{coin:'medal',cn:'금화',food:{pearl:'ammo',peach:'tool'},sp:['fuel','raid'],part:'강철 부품을'},
- DEF,KEY,AI,IC,TPI,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,guns,drawB,over,escort,runQ,bz:()=>bz}};
+ DEF,KEY,AI,IC,target,reset,tick,ult,eat,start,bossTick,hit,hurt,die,drawBoss,backdrop,clouds,weather,wake,deck,guns,drawB,over,escort,runQ,bz:()=>bz}};
