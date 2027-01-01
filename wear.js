@@ -203,7 +203,7 @@ function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.ran
 const LF=Craft3D.ok&&Craft3D.life();
 let jw={},hot=false,back,tab='d',vw='haram',vk='mir',slot={p:'job',d:'sad',j:'jp'},jn=null,look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
 let vs='sky';const jetty=()=>tab=='j'||tab=='s'&&g.era>1,strip=(o,q)=>{for(const i of q.i)if(o[IT[i].s]==i)delete o[IT[i].s]};const missing=q=>q.i.filter(i=>!data.o[i]),price=i=>Math.round(IT[i].p*g.vil.off(1)),cost=q=>Math.round(missing(q).reduce((a,i)=>a+price(i),0)*.9),setOn=(q,t)=>{const o={};for(const i of q.i)if(SLOT[t][IT[i].s])o[IT[i].s]=i;return o};
-const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:tab=='j'?data.j:data.d,ofCraft=()=>tab=='d'||jetty(),
+const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:tab=='j'?data.j:data.d,ofCraft=()=>tab!='p',
 // 이 마을의 시대에 맞는 전투기나 우주선. 가진 것이 없으면 모두 보여 준다
 jets=()=>{const a=Object.keys(CR).filter(k=>CR[k].jet==g.era),o=a.filter(k=>CR[k].un());return o.length?o:a.filter(k=>!CR[k].set)},fleet=()=>jetty()?jets():dragons(),has=(i,w)=>!IT[i].w||IT[i].w.includes(w),items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]&&!IT[i].j&&has(i,vw)),
 // 보고 있는 주인공의 직업 의상(두 벌 가운데 고른 것, 입은 것, 지금 직업 순서). 지금 칸이 입히는 자리(직업 의상도 한 벌이다)
@@ -219,6 +219,7 @@ const WD=()=>tab=='j'?['쓰는 중','원래대로','쓰기']:['착용 중','벗�
 // 등급: 뽑기(gacha.js)와 같은 이름
 const QR={c:'q1',r:'q2',l:'q3'},RAR=i=>{const r=setOf(i)?.r;if(SLOT.j[IT[i].s]&&!PARTS[IT[i].s])return[r?QR[r]:IT[i].p<300?'q1':IT[i].p<700?'q2':'q3',{sm:'연기',fl:'불꽃'}[IT[i].s]||'무늬'];if(IT[i].s=='suit'&&data.o[i])return['zg'+stage(i),SUITG[stage(i)-1][0]];return IT[i].j?['q3','직업']:r?[QR[r],{c:'일반',r:'고급',l:'전설'}[r]]:['q4','의상']};
 // 뽑기 화면으로 가는 버튼. 누르면 nav.js가 연다
+const LUCK='<button class="go" id="w-lu" data-nv="shop.luck">뽑기 가기</button>';
 const slots=()=>`<nav class="sl">${Object.entries(SLOT[tab]).filter(([k])=>tab=='j'?JE[k]==g.era:k=='job'?mine1():k!='suit'||suits()).map(([k,n])=>`<button data-sl="${k}" id="w-s${k}" aria-pressed="${k==slot[tab]}">${PARTS[k]?`<i class="mi gic" style="background-image:url(${JETGEAR});background-position:${(PARTS[k][0]+1)*20}% ${PARTS[k][1]*100/3}%"></i>`:MI(k)}<span>${n}</span></button>`).join('')}</nav>`;
 /* ========== 직업 의상과 의상의 등급 ========== 표와 조건은 jobsuit.js. data.x 의상마다 먹은 경험치, data.q 직업 의상을 사려고 채운 횟수 */
 const full=i=>data.p[g.who]?.suit==i?max(0,stage(i)-2):0,did=i=>min(JBUY[1],data.q[i]?.[0]||0),jcost=()=>Math.round(JBUY[0]*g.vil.off(1)),
@@ -247,7 +248,7 @@ function itemUI(){if(tab=='p'&&slot.p=='job')return jobUI();const on=worn(),sl=s
 function lookBtn(i){const e=data.p[vw].suit,v=seen(vw).suit,s=IT[i].s;if(tab!='p'||!e||s!='suit'&&data.p[vw][s]!=i)return'';const[t,k]=s!='suit'?v?['겉모습으로','gear']:['의상 보이기','']:i==v?i==e?[]:['모습 벗기','']:['겉모습으로',i==e?'':i];return t?`<button class="go g2" id="w-lk" data-lk="${k}">${t}</button>`:''}
 const dress=w=>{const e=IT[data.p[w].suit].n;return seen(w).suit==data.p[w].suit?`모습도 ${e}`:`효과는 ${e} 그대로`};
 function setUI(){const q=SETS[vs],n=inSet(q,vw),m=missing(q),c=cost(q),l=lvl(n);
- return`<div class="wl ws3">${Object.entries(SETS).filter(([,z])=>z.e==g.era).map(([k,z])=>`<button data-set="${k}" id="w-k${k}" class="${QR[z.r]}" aria-pressed="${k==vs}" aria-label="${z.n}"><u>${inSet(z,vw)}/${z.i.length}</u><canvas data-ic="${z.i[0]}" width="150" height="120"></canvas><b>${z.n}</b></button>`).join('')}</div>
+ return`<div class="wl ws3">${Object.entries(SETS).filter(([,z])=>z.e==g.era).map(([k,z])=>`<button data-set="${k}" id="w-k${k}" class="${QR[z.r]}" aria-pressed="${k==vs}" aria-label="${z.n}"><u>${inSet(z,vw)}/${z.i.length}</u><canvas data-ic="${z.i[z.e>1?0:3]}" width="150" height="120"></canvas><b>${z.n}</b></button>`).join('')}</div>
  <div class="cd it tw ${QR[q.r]}"><p class="wc">${q.i.map(i=>`<button data-go2="${i}" id="w-c${i}" class="${data.o[i]?'':'no'}" aria-label="${IT[i].n}${data.o[i]?'':' 아직 없음'}"><canvas data-ic="${i}" width="150" height="120"></canvas></button>`).join('')}</p><section><b>${g.josa(q.t,'이','가')} ${up(q.t)}<u>${['','용','전투기','우주선'][q.e]}</u></b><p class="nd">${NEED.map((a,i)=>`<em class="${i<l?'ok':''}">${a}개<i>${q.v[i]}%</i></em>`).join('')}</p><small class="${m.length?'':'ok'}">${m.length?`다 모으면 안 입어도 ${q.h}% 남아요`:`다 모아서 안 입어도 ${q.h}% 남아요`}</small></section>${m.length&&q.g?LUCK:`<button class="go" id="w-set" data-buy="1" ${m.length?SHORT(g.gold,c):''}>${m.length?`모두 사기<i>${CO}${num(c)}</i>`:n==q.i.length?'벗기':q.e>1?'모두 달기':'세트 입기'}</button>`}</div>`}
 // 앞모습부터 보여 준다. 망토는 뒷모습부터
 function face(){look='f';ang=spin=still=0;aim=null;if(tab=='p'&&slot.p=='cape'){look='b';ang=PI}}
