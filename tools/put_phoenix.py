@@ -1,5 +1,5 @@
 """전투 능력 그림(img/perks.webp)에서 하람의 '불꽃 새' 칸을 불새로 바꾼다. 크레딧 0.
-불새는 elemfx.js의 phoenix(x,.75,.8)를 880x920 투명 캔버스에 두 배로 그려 PNG로 저장한 것이다.
+불새는 cut_phoenix.py로 PNG로 잘라 낸 것이다(고른 그림은 1번, 살아 있는 불).
 쓰는 법: python3 tools/put_phoenix.py 불새.png  (make_icons.py로 perks를 다시 만들었으면 이것도 다시 한다. 끝나면 perks.webp의 ?v= 번호를 올릴 것)"""
 import sys,os
 from PIL import Image,ImageFilter
