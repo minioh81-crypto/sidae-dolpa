@@ -258,6 +258,8 @@ const pose=(e,p)=>{const s=st(e);return{t:s.t+(abs(p.x)>20?p.i*.9:0),lk:s.lk[p.i
 // 그림 속 자리 → 화면 자리
 const world=(e,p,x,y,q)=>{o[0]=x;o[1]=y;o[2]=1;if(p.rig)RIG[p.rig](o,q);let a=o[0]*p.w,b=o[1]*p.w,u=cos(p.r),v=sin(p.r);const X=p.x+a*u-b*v,Y=p.y+a*v+b*u;u=cos(rot(e));v=sin(rot(e));return[e.x+X*u-Y*v,e.y+X*v+Y*u]};
 let frame=0;
+// 살아 움직이는 모든 것: 적, 큰 보스, 추격에서 달아나는 보스(special.js)
+const all=()=>g.boss||g.far?[...g.en,g.boss,g.far].filter(Boolean):g.en;
 // 지금 이 적의 쏘는 자리들: {x,y,k 갈래,i 조각}
 function ports(e){const s=st(e);if(s.pf==frame&&s.po)return s.po;const l=[],add=(x,y,k,i,lit=1)=>l.push({x,y,k,i,lit,j:i*20+l.filter(q=>q.i==i).length});   // lit 힘을 모을 때 빛나는 자리
  for(const p of list(e)){if(p.wo)continue;if(p.tu!=null){const a=rot(e)+p.r+PI/2,[x,y]=world(e,{...p,rig:''},0,0);add(x-cos(a)*p.h*.6,y-sin(a)*p.h*.6,'g',p.i)}else if(p.gem){const[x,y]=world(e,{...p,rig:''},0,0);add(x,y,'o',p.i)}
@@ -274,7 +276,7 @@ const shift=(eb,m)=>{for(const b of eb)if(b.gt){const f=1-b.ag/b.gt;if(f<=0){b.g
 
 /* ========== 매 순간 ========== */
 function step(dt){frame++;who=null;const P=g.P,cur=g.cur();for(const b of g.eb)if(b.gt)b.ag+=dt;
- for(const e of g.boss?[...g.en,g.boss]:g.en){const s=st(e),d=df(e),mid=!d||d.mid||e.k=='lion',td=g.S=='bossdie'?dt:cl(e.t-s.pt,0,.05);s.pt=e.t;s.t+=td*(e.rg||e.ph==2?1.3:1);
+ for(const e of all()){const s=st(e),d=df(e),mid=!d||d.mid||e.k=='lion',td=g.S=='bossdie'?dt:cl(e.t-s.pt,0,.05);s.pt=e.t;s.t+=td*(e.rg||e.ph==2?1.3:1);
   const vx=(e.x-s.px)/max(dt,.001);s.px=e.x;s.bk=lerp(s.bk,cl(vx/170,-1,1),min(1,dt*5));s.dv=lerp(s.dv,e.vx&&e.vy||e.ch>.8&&e.ch<9||e.md=='dive'?1:0,min(1,dt*9));
   for(const k in s.k)s.k[k]=max(0,s.k[k]-dt*5.5);for(const f of s.fl)f.l-=dt*8;s.fl=s.fl.filter(f=>f.l>0);
   // 쏘기까지 남은 시간을 읽어 힘을 모은다
@@ -285,7 +287,7 @@ function step(dt){frame++;who=null;const P=g.P,cur=g.cur();for(const b of g.eb)i
   for(const p of list(e))if(p.rig){const u=cos(rot(e)),v=sin(rot(e)),x=e.x+p.x*u-p.y*v,y=e.y+p.x*v+p.y*u;let a=atan2(-(P.x-x),P.y-y)-rot(e)-p.r;while(a>PI)a-=T;while(a<-PI)a+=T;if(abs(a)>2||br)a=0;s.lk[p.i]=lerp(s.lk[p.i]||0,cl(a,-.75,.75),min(1,td*5))}}}
 
 /* ========== 그리기 ========== */
-function prep(K){const L=[],top=-g.up-90;for(const e of g.boss?[...g.en,g.boss]:g.en){const s=st(e);s.c={};if(e.gone)continue;const d=df(e),hit=e.f>0,wh=hit&&d&&!d.sb?Math.min(1,e.f/.07)*(e.big?.28:.7):0,br=hit&&!d?1.35:1;
+function prep(K){const L=[],top=-g.up-90;for(const e of all()){const s=st(e);s.c={};if(e.gone)continue;const d=df(e),hit=e.f>0,wh=hit&&d&&!d.sb?Math.min(1,e.f/.07)*(e.big?.28:.7):0,br=hit&&!d?1.35:1;
   for(const p of list(e)){if(!p.rig||e.y+p.y+p.h<top||e.y+p.y-p.h>g.H+90)continue;const q={rig:p.rig,w:p.w,h:p.h,key:p.key,im:p.im,q:pose(e,p),wh,br};s.c[p.i]=q;L.push(q)}}flush(L,K)}
 // 조각 하나 붙이기. 지금 좌표의 가운데에 그린다. 못 그렸으면 false를 돌려주고, 부른 쪽이 예전처럼 그림을 그대로 그린다
 function body(e,i=0){const q=ok&&e.av?.c?.[i];if(!q?.on)return false;const al=c.globalAlpha,jet=JET[q.rig];
