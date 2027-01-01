@@ -7,7 +7,7 @@ let D={t:0,r:{d:'',s:0,w:0,n:0,b:0},tell:0},m=null;
 
 /* ========== 규칙 ========== [짧은 이름, 설명, 난이도에서 빼 주는 층수(규칙이 어려울수록 적과 보스는 조금 약하게), 셋이 겹칠 때 쓰는 더 짧은 이름] */
 const RULE={d4:['회피 네 번만','회피를 네 번만 쓸 수 있어요',2,'회피 4번'],d2:['회피 두 번만','회피를 두 번만 쓸 수 있어요',4,'회피 2번'],many:['적이 두 배','적이 두 배로 몰려와요',2,'적 두 배'],fog:['짙은 안개','안개가 짙어 앞이 잘 안 보여요',1,'안개'],dark:['어둠','기체 둘레만 보여요',3,'어둠'],storm:['벼락','붉은 줄 자리에 벼락이 떨어져요',2,'벼락'],
- noult:['필살기 없이','필살기를 쓸 수 없어요',4,'필살기 ×'],wp:['무기 하나로','첫 무기 하나로만 싸워요',1,'무기 하나'],fast:['빠른 총알','적의 총알이 훨씬 빨라요',2,'빠른 총알'],rage:['쉴 새 없는 총알','적과 보스가 더 자주 쏴요',2,'연사'],iron:['단단한 적','적과 보스가 훨씬 단단해요',2,'단단함'],
+ noult:['필살기 없이','필살기를 쓸 수 없어요',4,'필살기 ×'],wp:['무기 하나로','첫 무기 하나로만 싸워요',1,'무기 하나'],fast:['빠른 총알','적의 총알이 훨씬 빨라요',2,'빠른 총알'],rage:['쉼 없는 총알','적과 보스가 더 자주 쏴요',2,'연사'],iron:['단단한 적','적과 보스가 훨씬 단단해요',2,'단단함'],
  time:['시간 제한','시간 안에 보스까지 쓰러뜨려야 해요',3,'시간'],nofood:['회복 없이','하트를 채워 주는 아이템이 나오지 않아요',1,'회복 ×'],noperk:['능력 없이','능력 구슬이 나오지 않아요',6,'능력 ×'],one:['하트 하나로','한 번 맞으면 끝나요',9,'하트 하나'],duo:['보스가 둘','보스를 잡으면 다른 보스가 이어서 나와요',4,'보스 둘']},
  BOON={max:['화력 최대','처음부터 무기가 다섯 단계예요'],ult:['넘치는 필살기','필살기가 저절로 차올라요'],roll:['가벼운 날개','회피가 두 배 빨리 돌아와요'],heart:['든든한 하트','하트를 둘 더 가지고 시작해요'],perk:['타고난 능력','능력 일곱 가지를 가지고 시작해요'],sh:['수호 방패','하늘마다 방패를 들고 시작해요']};
 // 층마다의 규칙. 10층마다 장의 마지막 보스가 나온다
@@ -68,7 +68,7 @@ function finish(ok){const P=g.P,s=P.score,o={ok};
 /* ========== 게임장 화면 ========== extras.js가 부른다. data-th는 그쪽에서 보스 그림으로 바꾼다 */
 const V={b:-1,f:0},chip=(q,c='')=>`<em class="${c}">${q}</em>`;
 function towerUI(tabs){const nx=min(TOP,D.t+1);if(V.b<0){V.b=floor((nx-1)/10);V.f=nx}if(floor((V.f-1)/10)!=V.b)V.f=floor((nx-1)/10)==V.b?nx:V.b*10+(nx>V.b*10?10:1);const q=floorOf(V.f),p=prize(V.f),ok=V.f<=nx,won=V.f<=D.t;
- return tabs('f',[0,1,2,3,4,5].map(b=>[b,b*10+10+'층',D.t>=b*10+10?'완료':'']),V.b)+`<div class="twr">${Array.from({length:10},(_,i)=>V.b*10+10-i).map(f=>{const q=floorOf(f);return`<button data-tf="${f}" id="x-f${f}" class="${f<=D.t?'ok':f==nx?'now':'no'}${q.big?' big':''}" aria-pressed="${f==V.f}" aria-label="${f}층 ${q.r.map(k=>RULE[k][0]).join(', ')||'큰 보스'}${f<=D.t?' 넘음':f==nx?'':' 잠김'}"><b>${f}</b><i data-th="${g.boss(q.ch,q.N)}"></i><span class="r${q.r.length}">${q.r.map(k=>RULE[k][q.r.length>2?3:0]).join(' · ')||'큰 보스'}</span><u>${f<=D.t?'넘음':f==nx?'도전!':''}</u></button>`}).join('')}</div>`+
+ return tabs('f',[0,1,2,3,4,5].map(b=>[b,b*10+10+'층',D.t>=b*10+10?'완료':'']),V.b)+`<div class="twr">${Array.from({length:10},(_,i)=>V.b*10+9-(i&~1)+(i&1)).map(f=>{const q=floorOf(f);return`<button data-tf="${f}" id="x-f${f}" class="${f<=D.t?'ok':f==nx?'now':'no'}${q.big?' big':''}" aria-pressed="${f==V.f}" aria-label="${f}층 ${q.r.map(k=>RULE[k][0]).join(', ')||'큰 보스'}${f<=D.t?' 넘음':f==nx?'':' 잠김'}"><b>${f}</b><i data-th="${g.boss(q.ch,q.N)}"></i><span class="r${q.r.length}">${q.r.map(k=>RULE[k][q.r.length>2?3:0]).join('<br>')||'큰 보스'}</span><u>${f<=D.t?'넘음':f==nx?'도전!':''}</u></button>`}).join('')}</div>`+
  `<div class="cd gd bd tq"><i data-th="${g.boss(q.ch,q.N)}"></i><section><b>${V.f}층 ${g.name(q.N,q.ch)}</b><small>${q.r.length?q.r.map(k=>k=='time'?`${T1(V.f)}초 안에 보스까지 쓰러뜨려야 해요`:RULE[k][1]).join('.<br>')+'.':`${ERA[q.ch]}의 가장 강한 보스가 기다려요.`}</small></section><p><span>${won?'첫 돌파 상은 받았어요':`첫 돌파 상<br><em>${text(p)}</em>`}</span><button class="go" data-tgo="${V.f}" id="x-tgo" ${ok?'':WHY(`${nx}층부터 차례로 올라가요`,'아직 잠겨 있어요')}>${won?'다시 도전':'도전'}</button></p></div>`}
 const WN={fog:'짙은 안개',dark:'어둠',storm:'벼락'};
 function riftUI(){const q=rift(),b=best(),n=D.r.n,d=new Date;

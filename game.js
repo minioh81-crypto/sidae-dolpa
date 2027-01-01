@@ -149,6 +149,8 @@ const G={f0:orb(32,[[0,'rgba(255,246,200,.95)'],[.4,'rgba(255,205,90,.6)'],[1,'r
 G.spear=cvs(24,60,x=>{const P=[[12,1],[17.5,34],[12,59],[6.5,34]],f=(k,...p)=>{x.fillStyle=k;x.beginPath();p.forEach(q=>x.lineTo(...q));x.fill()},g=(a,b,d)=>{const q=x.createLinearGradient(0,0,0,60);q.addColorStop(0,a);q.addColorStop(.55,b);q.addColorStop(1,d);return q};x.shadowColor='#58c4ff';x.shadowBlur=10;f('#bfeaff',...P);x.shadowBlur=0;f(g('#ffffff','#b9e6ff','#5fb0ea'),P[0],[13,36],P[2],P[3]);f(g('#d6f2ff','#4a9ede','#1d4f92'),P[0],P[1],P[2],[13,36]);f('#ffffffb0',P[0],[10.4,33],[12.2,37]);f('#e8f8ff90',P[3],[9.4,36],[12,59]);x.strokeStyle='#ffffffd0';x.lineWidth=.7;x.beginPath();x.moveTo(12,2);x.lineTo(13,36);x.lineTo(12,58);x.stroke()},3);
 const put=(g,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(g,x-r,y-r,r*2,r*2)};
 const tx=(s,x,y,z,f='#fff4dc',al='left',a=1,o='#101216')=>{c.globalAlpha=a;c.font=`400 ${z}px ${U.font}"Black Han Sans","Noto Sans CJK KR",sans-serif`;c.textAlign=al;c.lineJoin='round';c.lineWidth=z*.22;c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1};
+// 가운데로 맞춘 글이 화면 밖으로 잘리지 않는 x. 글의 너비를 재서 양쪽 끝에서 8만큼 안에 둔다
+const inX=(s,x,z)=>{c.font=`400 ${z}px ${U.font}"Black Han Sans","Noto Sans CJK KR",sans-serif`;const h=min(W/2,c.measureText(s).width/2+8);return max(h,min(W-h,x))};
 const Pa=(x,d,f,s,w=1.5)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(s){x.strokeStyle=s;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke(p)}};
 const rg=(x,a,b,r,...k)=>{const g=x.createRadialGradient(a-r*.35,b-r*.4,0,a,b,r);k.forEach((q,i)=>g.addColorStop(i/(k.length-1),q));return g};
 const ball=(x,k,s)=>{x.beginPath();x.arc(20,20,16,0,T);x.fillStyle=rg(x,20,20,18,...k);x.fill();x.lineWidth=2.4;x.strokeStyle=s;x.stroke();x.beginPath();x.ellipse(14,11,5,3,-.6,0,T);x.fillStyle='#ffffffaa';x.fill()};
@@ -295,7 +297,7 @@ function build(n){const s=ST[n],out=[],ru=SPC.k=='rush',sg=s.s.split('|').map(q=
    h 적 체력, v 탄 속도, r 쏘는 빠르기, b 보스 체력, s 보스 공격 빠르기, e 붉은 적(강해진 하급 적)이 섞이는 비율 */
 const LEVEL=[0,{h:[.8,1.4],v:[.9,1.13],r:[.7,1.15],b:[1.15,1.35],s:[.75,1.1],e:[0,.1]},{h:[1,1.7],v:[.96,1.18],r:[.82,1.2],b:[1.3,1.45],s:[.83,1.15],e:[.03,.11]},{h:[1.2,1.85],v:[1,1.2],r:[.9,1.22],b:[1.45,1.55],s:[.9,1.17],e:[.05,.12]},{h:[1.3,2],v:[1,1.2],r:[.92,1.24],b:[1.5,1.6],s:[.9,1.17],e:[.05,.13]}];
 // 유난히 어렵거나 쉬운 스테이지를 고르게 하는 값. 쏘는 빠르기, 보스 체력, 보스 공격 빠르기에 함께 곱한다
-const EVEN=[0,{5:.88,8:.86,9:.92},{1:1.04,3:1.12,6:.93,7:.9,8:1.18,9:.82,10:.9},{3:1.08,4:1.04,8:1.2,9:.95,10:1.04},{3:1.15,7:.76,8:.88,9:1.06}];
+const EVEN=[0,{5:.88,6:.84,8:.86,9:.92},{1:1.04,3:1.12,6:.93,7:.9,8:1.18,9:.82,10:.9},{3:1.08,4:1.04,8:1.2,9:.95,10:1.04},{3:1.15,7:.76,8:.88,9:1.06}];
 // 회피를 다시 쓸 때까지 걸리는 시간(초). 강화, 의상, 세트, 능력, 직업 기술로 줄어도 회피를 쓴 뒤 DMIN초(P.ds로 센다)는 기다린다.
 // 무적(공중제비 0.8초, 회전 0.62초)이 끊임없이 이어지지 않게 하는 한계다. 조작 연습과 회피가 빨리 차는 게임장 규칙에는 없다
 const DCD=1.7,DMIN=1.1,dmin=()=>TR.on||AK.has('roll')?0:DMIN,dcd=()=>max(dmin(),DCD*GR.val.dodge()*PL.val.cd()*JB.cd());
@@ -582,7 +584,7 @@ function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.glob
  c.globalCompositeOperation='source-over';weather();if(dk&&!tk)LO.draw();AV.shift(eb,1);for(const b of eb)if(b.fr&&!b.p)HR.bead(c,b);else if(b.p||!GX.BK.small(c,b))put(b.p?G.bn:G[b.g],b.x,b.y,12);
  if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'&&!tk){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#2dffb4'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
  SK.over();AV.shift(eb,-1);if(!tk)IT.over();HN.over();UL.name();for(const q of nm)tx(q.s,q.x,q.y,q.k?21:13,q.k?'#ffd23a':'#fff','center',min(1,q.l*1.6),q.k?'#7a1c08':'#071f1e');
- for(const f of fx)if(f.s)tx(f.s,cl(f.x,90,270),f.y-(1.25-f.l)*24,18,'#8effd8','center',min(1,f.l*2));
+ for(const f of fx)if(f.s)tx(f.s,inX(f.s,f.x,18),f.y-(1.25-f.l)*24,18,'#8effd8','center',min(1,f.l*2));
  c.restore();if(flash>0&&opt.fl){c.globalAlpha=min(.8,flash)*LV[opt.fl];c.fillStyle='#fff';c.fillRect(0,-90-UP,W,H+180+UP);c.globalAlpha=1}edge();hud();TR.draw()}
 function hud(){if(S=='evo'||S=='say')return;PL.hud();const[gd,gm,mt]=U.col,{plate:pl,bar,icon}=U;c.save();c.translate(0,-UP);{const g=c.createLinearGradient(0,0,0,72);g.addColorStop(0,'#080a12b0');g.addColorStop(.75,'#080a1280');g.addColorStop(1,'#080a1200');c.fillStyle=g;c.fillRect(-20,-20,W+40,92)}c.globalAlpha=.94;pl('hud',8,8,146,54);pl('hud2',160,8,92,54);pl('hud2',258,8,94,54);c.globalAlpha=1;
  tx(P.score.toLocaleString('en-US'),20,33,20,gd);for(let i=0;i<HP();i++){const x=28+i*20,y=48;c.beginPath();c.moveTo(x,y+7);c.bezierCurveTo(x-14,y-3,x-7,y-12,x,y-5);c.bezierCurveTo(x+7,y-12,x+14,y-3,x,y+7);const g=c.createLinearGradient(0,y-8,0,y+7);g.addColorStop(0,'#ff9aa0');g.addColorStop(.45,'#e8323f');g.addColorStop(1,'#7a0f1c');c.fillStyle=i<P.hp?g:'#000a';c.fill();c.lineWidth=1.6;c.strokeStyle=mt;c.stroke();if(i<P.hp){c.fillStyle='#fffb';c.beginPath();c.ellipse(x-3.6,y-4,2,1.2,-.6,0,T);c.fill()}}
