@@ -271,8 +271,8 @@ function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;c
  if(Craft3D.ok){const s=w*Craft3D.EXT,m=fit(g.model(k,r),k,d),i=Craft3D.render(m,{...LF(t,{calm:1,beat:3}),roll:R,pitch:-.05,man:man(k,r,who,p)});CAST(c,i,x,y,s);c.drawImage(i,x-s/2,y-s/2,s,s);fit(m,k)}else c.drawImage(im,x-w/2,y-w*as*q.cy[g.art(r,k)][0],w,w*as);
  if(d.sad||Craft3D.ok&&Craft3D.rode())ride(c,x,y,w,R,{who,k,r,on:p});else{const i=I[who+'_r'],h=w*.32;if(i?.naturalWidth){c.save();c.translate(x+sin(R)*w*.05,y+(b-.03)*w);c.rotate(R*.35);c.scale(cos(R),1);pilot(c,i,who,'r',h*i.naturalWidth/i.naturalHeight,h,p);c.restore()}}
  raf=requestAnimationFrame(tick)}
-// 전투기와 우주선: 연기와 불꽃은 뒤로 흐르는 모습까지 보이게 기체를 위로 올려 그린다
-let up1=0;function jet(c,k,r,x,W,H,as,t,on){const s=slot.j,a=g.art(r,k),o=look1(on,CR[k].jet),z={sm:.62,fl:.8}[s]||.95;up1+=((s=='sm'?.16:s=='fl'?.08:0)-up1)*.2;const w=min(W*.72,H*z/as),R=roll+.16*sin(t*.9),y=H*(.5-up1)+(CR[k].cy[a][0]-.5)*as*w,px=u=>x+sin(u*1.6)*W*.035,X=px(t);
+// 전투기와 우주선: 불꽃 끝이 아래에서 잘리지 않게 조금 작게, 위로 올려 그린다(불꽃이 긴 혜성은 더 작게). 연기를 볼 때만 좌우로 움직인다
+let up1=.09;function jet(c,k,r,x,W,H,as,t,on){const s=slot.j,a=g.art(r,k),o=look1(on,CR[k].jet),z=s=='sm'?.62:k=='come'?.64:.74;up1+=((s=='sm'?.16:.09)-up1)*.2;const w=min(W*.72,H*z/as),R=roll+.16*sin(t*.9),y=H*(.5-up1)+(CR[k].cy[a][0]-.5)*as*w,px=u=>x+(s=='sm'?sin(u*1.6)*W*.035:0),X=px(t);
  if(o.s){const L=g.PN.LIFE,tr=[];for(let i=0;i<40;i++)tr.push({t:t-i*L/40,x:px(t-i*L/40),y});const M=Craft3D.ok&&g.model(k,r,o);g.PN.smoke(c,o.s,tr,w*.8,t,(H-y)/L*1.05,M&&(u=>{const p=Craft3D.rim(M,Math.abs(u)*2),a=Craft3D.where(M,{roll:R,pitch:-.05},[p[0]*(u<0?-1:1),p[1],p[2]]);return[a.x*w,a.y*w]}))}
  if(Craft3D.ok){const q=w*Craft3D.EXT,i=Craft3D.render(g.model(k,r,o),{roll:R,pitch:-.05});CAST(c,i,X,y,q);c.drawImage(i,X-q/2,y-q/2,q,q)}else c.drawImage(I[k+a],X-w/2,y-w*as*CR[k].cy[a][0],w,w*as);
  if(o.f)g.PN.fire(c,o.f,k,a,X,y,w,t,R)}
