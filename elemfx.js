@@ -69,11 +69,18 @@ function pet(b){const q=PET[b.fx||b.pt],o=min(1,b.l*4);if(!q){over();at(tracer(b
 // 구한 동료가 쏘는 빛: 속성 색에 짙은 테두리
 const TR=new Map,tracer=k=>{if(!TR.has(k)){const n='tr'+TR.size,D=Object.keys(G).find(q=>G[q]==k),K={ice:['#0a4c9c','#7ad0ff'],psn:['#143c08','#7ee02e'],vio:['#3a0a7a','#b870ff'],bolt:['#7a4a00','#ffd020'],gold:['#7a4a00','#ffc83a'],cyan:['#0a5a78','#5ae8ff'],wind:['#0a5c40','#3ae8a0'],red:['#7a0a0a','#ff5a4a']}[D]||['#8a1804','#ff8a2a'];TR.set(k,()=>rim(n,26,56,K[0],2.4,x=>{path(x,'M13,4 C21,12 23,22 20,32 L13,52 L6,32 C3,22 5,12 13,4Z',K[1]);path(x,'M13,10 C17,16 18,23 16,30 L13,40 L10,30 C8,23 9,16 13,10Z','#ffffff')}))}return TR.get(k)()};
 
+/* ========== 보조 능력 ========== 기체에서 나가는 것(쫓는 불티, 속성의 힘, 튀는 조각, 회피 폭발). 짙은 테두리와 꼬리가 있어 밝은 배경에서도 보인다 */
+const blade=()=>rim('bw',110,70,'#0a5c40',3,x=>{path(x,'M6,60 C14,16 96,16 104,60 C88,36 22,36 6,60Z',lin(x,0,10,0,60,'#f4fff8','#7affc0','#1fb478'));path(x,'M20,44 C36,24 74,24 90,44 C74,31 36,31 20,44Z','#ffffff')});
+const whirl=()=>rim('wh',120,120,'#063f2c',3.5,x=>{for(let i=0;i<3;i++){x.save();x.translate(60,60);x.rotate(i*T/3);path(x,'M0,0 C6,-34 34,-52 54,-22 C38,-30 22,-20 0,0Z',lin(x,0,0,54,-30,'#ffffff','#9affd0','#18c480'));x.restore()}x.fillStyle=rad(x,60,60,13,'#ffffff','#d8fff0','#4df0a800');x.fillRect(45,45,30,30)});
+const AID={whirl:[whirl,'wind',1.6,15],fire:[()=>comet('af',['#8a1804','#ff8a14','#ff4a0a','#ffe27a']),'f1'],ice:[crystal,'ice'],bolt:[()=>comet('ab',['#7a4a00','#ffd020','#ffae14','#fffbd0']),'bolt'],wind:[blade,'wind',2.3],gold:[()=>comet('ag',['#7a3a00','#ffb020','#ff8a14','#fff2a8']),'gold'],blue:[()=>comet('au',['#0a3a8a','#3ab4ff','#1a7af0','#d8f6ff']),'ice'],vio:[()=>comet('av',['#3a0a7a','#b060ff','#7a2ae0','#f2dcff']),'vio']};
+function aid(k,x,y,w,vx,vy,o=1){const[f,q,z=1,sp]=AID[k],i=f(),a=sp?g.t*sp:atan2(vy,vx)+PI/2;w*=z;glow();put(G[q],x,y,w*1.05,.5*o);over();for(let j=3;j>0;j--)at(i,x-vx*.022*j,y-vy*.022*j,w*(1-j*.18),a,(.5-j*.11)*o);at(i,x,y,w,a,o);glow()}
+
 /* ========== 총알 ========== game.js가 다른 그림보다 먼저 묻는다. 그렸으면 true. 부를 때와 끝날 때의 합성은 lighter다 */
 function shot(b){const o=min(1,b.l*3);
  if(b.k=='pet'){pet(b);return true}
+ if(b.k=='pk'&&b.el){aid(b.el,b.x,b.y,b.w||15,b.vx,b.vy,o);return true}
  if(b.k=='fire'){const a=atan2(b.vy,b.vx)+PI/2,k=floor(g.t*14+b.x*.3);put(G.f1,b.x,b.y,b.r*1.9,.4*o);over();at(tongue((k%3+3)%3),b.x,b.y+b.r*.35,b.r*2.3,a,o);glow();put(G.f0,b.x,b.y+b.r*.7,b.r*.7,.5*o);return true}
  if(b.k=='ice'){put(G.ice,b.x,b.y,15,.5);over();at(spear(),b.x,b.y-2,b.fz?25:23,atan2(b.vy,b.vx)+PI/2,o);glow();return true}
  if(b.k=='mist'){const q=min(1,b.l*1.6);over();at(cloud(b.a>PI?1:0),b.x,b.y,b.r*2.35,b.a+g.t*1.3,.72*q);for(let j=0;j<3;j++){const u=(g.t*1.4+j/3+b.a)%1;at(bubble(),b.x+sin(j*2.1+b.a)*b.r*.6,b.y+b.r*(.5-u*1.3),10*(1-u*.4),0,q*(1-u)*1.6)}glow();return true}
  return false}
-return{warm,sprites:()=>[...Object.values(FX).map(f=>f()),cloud(0),cloud(1),bubble()],bird,drawBird,shot,burst,chill,venom,burn,PET,tongue,crystal}};
+return{warm,sprites:()=>[...Object.values(AID).map(q=>q[0]()),...Object.values(FX).map(f=>f()),cloud(0),cloud(1),bubble()],bird,drawBird,aid,shot,burst,chill,venom,burn,PET,tongue,crystal}};

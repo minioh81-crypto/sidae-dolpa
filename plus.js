@@ -70,7 +70,7 @@ const val={atk:()=>(1+.06*pk('atk')+(g.P.combo>14?.08*pk('combo'):0)+(g.P.hp==1|
  foe:()=>1+.045*min(16,picks())};                                // 능력을 고른 만큼 새로 나오는 적도 단단해진다
 function block(){const P=g.P;if(!(R()<(ev('skin')?.3:.1*pk('skin'))))return false;P.inv=.8;g.snd('shield',.6);g.fx.push({x:P.x,y:P.y-46,l:1,s:'버텼다!'},{x:P.x,y:P.y,r:60,l:1,g:G.white,ring:'#dfeaf4'});return true}
 let wind=0,storm=0,cut=0;                                       // wind 회피 뒤 힘이 나는 시간, storm 폭풍의 손 차례(0~8초), cut 다음 칼바람까지
-function dodged(){const n=pk('burst'),P=g.P,v=ev('burst');wind=2;if(n)for(let i=0;i<n*4+4;i++){const a=i*T/(n*4+4);g.fb.push({x:P.x,y:P.y,vx:cos(a)*430,vy:sin(a)*430,d:g.dps()*(v?.18:.12),r:7,l:.8,L:.8,k:'pk',g:v?G.vio:G.cyan,...v&&{p:4,hit:new Set}})}}
+function dodged(){const n=pk('burst'),P=g.P,v=ev('burst');wind=2;if(n)for(let i=0;i<n*4+4;i++){const a=i*T/(n*4+4);g.fb.push({x:P.x,y:P.y,vx:cos(a)*430,vy:sin(a)*430,d:g.dps()*(v?.18:.12),r:7,l:.8,L:.8,k:'pk',w:14,el:v?'vio':'blue',g:v?G.vio:G.cyan,...v&&{p:4,hit:new Set}})}}
 function kill(e){const P=g.P;if(P.nx||e.xt)return;const d=g.DEF[e.k];P.xp+=(d.half?12:g.heavy(e.k)?4:1)*(1+.06*g.sk('e'))}
 let cards=[],gap=0,wait=0,orbs=null;                                       // gap 고르기가 잇달아 나오지 않게 두는 사이, wait 적이 줄어들기를 기다린 시간
 // 고를 카드 세 장. 별을 다 채운 능력이 있으면 진화가 꼭 들어간다
@@ -120,33 +120,37 @@ const RS=RESCUE(g,g.gx),total=RS.total;
 
 /* ========== 주인공의 능력(own)과 무기의 능력(wpn) ========== */
 let ot=0,wpT=0;const tgt=(x,y,r=1e9)=>[...(g.boss&&g.boss.md!='in'?[g.boss]:[]),...g.en].filter(e=>!e.dead&&e.y>-10&&e.y<600&&hypot(e.x-x,e.y-y)<r).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y));
-const hurt=(e,d,q)=>e==g.boss?g.S=='play'&&g.hurtB(d,e.x,e.y+20,q):g.hurtE(e,d,e.x,e.y,q,.4);
+const hurt=(e,d,q)=>e.dead?0:e==g.boss?g.S=='play'&&g.hurtB(d,e.x,e.y+20,q):g.hurtE(e,d,e.x,e.y,q,.4);
 // 3초(진화 2.2초)마다 주인공의 힘이 저절로 나온다
 function ownTick(dt){const n=pk('own'),P=g.P,E=ev('own');if(n&&g.gx.who=='haram')g.gx.EX.warm();if(!n||g.S!='play'||P.out||P.dodge>0||P.stun>0||P.ultT>0||g.t<1)return;if((ot-=dt)>0)return;const D=g.dps()*.18*n*(E?1.05:1),w=g.gx.who,L=tgt(P.x,P.y);if(!L.length){ot=.4;return}ot=E?2.2:3;
  if(w=='seorin'){const r=E?250:190;g.fx.push({x:P.x,y:P.y,r,l:1,el:'ice',wave:1});const near=tgt(P.x,P.y,r+30),A=(near.length?near:L.slice(0,1)).slice(0,5);for(const e of A){g.fx.push({x:e.x,y:e.y,r:26,l:.85,el:'ice'});hurt(e,D/Math.sqrt(A.length),G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,E?1.8:1.1)}g.snd('shield',.35,1.6)}
  else if(w=='ure'){const k=E?4:2;for(let i=0;i<k;i++){const e=L[i%L.length];if(e.dead)continue;g.arc(e.x+(R()-.5)*60,-10-g.gx.up,e.x,e.y,{lv:6,l:.32});g.fx.push({x:e.x,y:e.y,r:40,l:.9,el:'vio'});hurt(e,D/k,G.bolt)}FX.bolt()}
  else if(w=='ara'){const k=E?4:2;for(let i=0;i<k;i++){const s=i%2?1:-1,j=i>>1;g.fb.push({x:P.x+s*(26+j*30),y:P.y-20,vx:s*(j?95:40),vy:-430,d:D/2*(E?.85:1),r:20,l:1.7,L:1.7,k:'pk',tw:1,g:G.wind,p:9,hit:new Set})}g.snd('roll',.4,1.4)}
  else{const k=E?2:1;for(let i=0;i<k;i++)g.fb.push({x:P.x+(k>1?(i?26:-26):0),y:P.y-24,vx:k>1?(i?90:-90):0,vy:-300,d:D/k,r:E?20:15,l:2.4,L:2.4,k:'pk',ho:6,bird:1,n:E?4:n,g:G.f0});g.snd('fire',.35,1.3)}}
-// 든 무기가 맞힐 때, 1.2초마다 한 번 그 속성의 힘이 터진다. heroes.js의 hit이 부른다
-function weapon(e){const n=pk('wpn');if(!n||wpT>0||g.P.ultT>0||g.S!='play'||e.dead)return;const E=ev('wpn'),D=g.dps()*.072*n*(E?1.15:1),k=mel(),x=e.x,y=e.y+(e==g.boss?20:0);wpT=E?1:1.2;
+// 든 무기가 맞힐 때, 1.2초마다 한 번 그 속성의 힘이 양 날개에서 휘어 날아가 그 적에게서 만나 터진다(가운데로 나가는 무기 총알과 구별된다). heroes.js의 hit이 부른다
+let fl=[];                                                       // 날아가는 힘: k 속성, e 노린 적, s 지난 시간, L 걸리는 시간, p 왼쪽과 오른쪽 한 개씩
+function weapon(e){const n=pk('wpn'),P=g.P;if(!n||wpT>0||P.ultT>0||g.S!='play'||e.dead)return;wpT=ev('wpn')?1:1.2;const y=P.y-6;fl.push({k:mel(),e,n,x:P.x,y,s:0,L:max(.24,min(.46,hypot(e.x-P.x,e.y-y)/800)),p:[-1,1].map(m=>({m,x:P.x+m*30,y,vx:0,vy:-1}))});g.snd('fire',.16,1.7)}
+function fly(dt){if(g.S!='play'){fl=[];return}for(const q of fl){if(q.e.dead)q.e=tgt(q.e.x,q.e.y,220)[0]||q.e;q.s+=dt;const u=min(1,q.s/q.L);for(const o of q.p){const x=q.x+(q.e.x-q.x)*u+o.m*(30*(1-u)+230*u*(1-u)),y=q.y+(q.e.y-q.y)*u;if(dt>0){o.vx=(x-o.x)/dt;o.vy=(y-o.y)/dt}o.x=x;o.y=y}if(u==1)land(q.k,q.e,q.n)}fl=fl.filter(q=>q.s<q.L)}
+function land(k,e,n){const E=ev('wpn'),D=g.dps()*.072*n*(E?1.15:1),x=e.x,y=e.y+(e==g.boss?20:0);   // 날아가는 사이 적이 쓰러졌으면 그 자리에서 터진다
  if(k=='fire'){const r=E?95:62;g.fx.push({x,y,r:r*.8,l:.9,el:'fire'});hurt(e,D*.8,G.f0);for(const o of tgt(x,y,r).filter(o=>o!=e).slice(0,4))hurt(o,D*.35,G.f0)}
  else if(k=='bolt'){let a=e,h=new Set([e]);hurt(e,D*.8,G.bolt);for(let i=0;i<(E?4:2);i++){const o=tgt(a.x,a.y,170).find(o=>!h.has(o));if(!o)break;g.arc(a.x,a.y,o.x,o.y,{lv:7,l:.3});g.fx.push({x:o.x,y:o.y,r:22,l:.7,el:'bolt'});h.add(o);hurt(o,D*.4,G.bolt);a=o}g.fx.push({x,y,r:32,l:.85,el:'bolt'})}
  else if(k=='ice'){hurt(e,D,G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,1.2);g.fx.push({x,y,r:36,l:.9,el:'ice'});if(E)for(let i=0;i<4;i++)shard(x,y,i*PI/2+.8,D*.2,G.ice,e)}
  else{g.fx.push({x,y,r:32,l:.8,el:'wind'});hurt(e,D*.6,G.wind);const m=E?4:2;for(let i=0;i<m;i++)shard(x,y,(i%2?0:PI)+(i>1?-.7*(i%2?1:-1):-.15*(i%2?1:-1)),D*.4,G.wind,e)}}
-const shard=(x,y,a,d,q,no)=>g.fb.push({x,y,vx:cos(a)*330,vy:sin(a)*330,d,r:9,l:.8,L:.8,k:'pk',g:q,p:3,hit:new Set([no])});
+const shard=(x,y,a,d,q,no)=>g.fb.push({x,y,vx:cos(a)*330,vy:sin(a)*330,d,r:9,l:.8,L:.8,k:'pk',w:q==G.ice?13:11,el:q==G.ice?'ice':'wind',g:q,p:3,hit:new Set([no])});
 
 /* ========== 한 프레임 ========== */
 let spt=0;
-function reset(){ot=1.5;wpT=0;RS.reset();BY.reset();spt=1;wind=storm=cut=wait=0;orbs=null}
+function reset(){ot=1.5;wpT=0;RS.reset();BY.reset();spt=1;wind=storm=cut=wait=0;orbs=null;fl=[]}
 function tick(dt){const P=g.P;BY.tick(dt);RS.tick(dt);
- const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,g:ev('spark')?G.ice:G.gold})}}
+ const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,w:19,el:ev('spark')?'blue':'gold',g:ev('spark')?G.ice:G.gold})}}
  wind=max(0,wind-dt);if(g.S=='play'&&!P.out&&!P.nx){storm=(storm+dt)%8;if(ev('atk')&&P.dodge<=0&&!(P.stun>0)&&g.t>1&&(cut-=dt)<0){cut=3;g.fb.push({x:P.x,y:P.y-34,vx:0,vy:-520,d:g.dps()*.3,r:44,l:1.6,L:1.6,k:'pk',cut:1,g:G.red,p:99,hit:new Set});g.snd('roll',.5,1.5)}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){BY.near(b,e)}}}
- gap-=dt;orbTick(dt);wpT-=dt;ownTick(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if(((wait+=dt)>8||!busy())&&!jam()){wait=0;send()}}}
+ gap-=dt;orbTick(dt);wpT-=dt;ownTick(dt);fly(dt);if(!orbs&&!P.nx&&gap<0&&P.xp>=need(P.xl)&&g.S=='play'&&!P.out&&P.dodge<=0&&P.ultT<=0&&!(P.stun>0)&&g.t>3.5&&!g.boss?.beam){if(((wait+=dt)>8||!busy())&&!jam()){wait=0;send()}}}
 function draw(){RS.draw();if(g.S!='pause')orbDraw();reDraw();BY.draw();
  for(const b of g.fb)if(b.cut&&b.l>0){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';for(const[w,k]of[[15,'#c8201a88'],[8,'#ff7a3acc'],[2.6,'#fff2dc']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(b.x,b.y+34,54,PI*1.17,PI*1.83);c.stroke()}c.restore()}
  for(const b of g.fb)if(b.l>0&&b.bird)g.gx.EX.drawBird(b);else if(b.l>0&&b.tw){c.save();c.translate(b.x,b.y);const u=g.t*9;
   c.globalCompositeOperation='lighter';c.lineCap='round';for(let i=0;i<4;i++){const z=6+i*6;c.globalAlpha=.85*min(1,b.l*2);c.strokeStyle=i%2?'#eafff4':'#4df0a8';c.lineWidth=i%2?2:4;c.beginPath();c.ellipse(sin(u+i)*2.5,12-i*8,z,z*.34,0,u+i,u+i+4.4);c.stroke()}c.restore()}
+ if(fl.length){c.save();for(const q of fl)for(const o of q.p)g.gx.EX.aid(q.k=='wind'?'whirl':q.k,o.x,o.y,23,o.vx,o.vy);c.restore()}
  const P=g.P,a=P.nx||P.out||g.S!='play'?0:ev('rate')&&storm<3?['#ffa02a',min(1,3-storm)]:ev('cd')&&wind>0?['#3ae8a0',min(1,wind)]:0;   // 힘이 나는 동안 기체 둘레에 고리
  if(a){c.save();c.globalAlpha=.55*a[1];c.lineWidth=2.5;c.strokeStyle=a[0];for(let i=0;i<3;i++){const q=g.t*5+i*T/3;c.beginPath();c.arc(P.x,P.y,g.scale()*40+8,q,q+1.3);c.stroke()}c.restore()}}
 function hud(){const P=g.P;RS.over();if(P.nx||g.S!='play'||P.out)return;const q=min(1,P.xp/need(P.xl));g.bar(96,622,168,4,q,'#ffe6a8','#e09a38');tx('능력 '+P.xl,180,614,12.5,'#fff4dc','center',.85);
@@ -207,4 +211,4 @@ let wt=0;function why(t,s){if(tb)return void(tq.some(q=>q[1]==s)||tq.unshift([t,
 const held=()=>g.S=='say'||g.S=='play'&&(!!orbs&&!orbs.end&&orbs.t<3.4||RS.talking)||document.body.classList.contains('fco')||!!document.querySelector('#px.on,#jp.on,#hx.on');
 function nextToast(){if(tq.length&&held()){tb=1;return void setTimeout(nextToast,500)}const q=tq.shift();if(!q){tb=0;return}tb=1;tsay(...q);FX.star(1);setTimeout(()=>{tshut();setTimeout(nextToast,350)},2400)}
 
-return{RS,bandY,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,tshut,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
+return{get fl(){return fl},RS,bandY,DF,starsAt,can,has,dneed,fresh,setStar,hstar,byd,val,block,dodged,kill,chosen,weapon,tapRe,plan,best,edGift,edNext,edPay,edText,free,ready,reset,tick,draw,hud,load,levelUp,onMap,toast,tshut,why,attUI,claim,due,BY,babyUI:BY.UI,babyPaint:BY.paint,babyClick:BY.click,petXp:BY.xp,bcount:BY.bcount,total,pop,pump,send,take,get orbs(){return orbs},get busy(){return!!orbs||RS.rs.some(r=>!r.end)},need,PK,get cards(){return cards},get data(){return D}}};
