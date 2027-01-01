@@ -599,6 +599,7 @@ function hud(){if(S=='evo'||S=='say')return;PL.hud();const[gd,gm,mt]=U.col,{plat
  if(P.combo>4&&S=='play'){tx(P.combo,346,132,30+min(10,P.combo*.2)+(P.ct>1.85?6:0),gd,'right');tx('연속 격파',346,150,13,'#fff4dc','right')}c.translate(0,UP*.6);
  if(P.out&&(S=='play'||S=='bossdie'))tx('돌파!',180,270,64,gd,'center',LV2.word());
  if(l&&DEF[l.k].half&&l.t<2&&S=='play'){const a=min(1,l.t*5,(2-l.t)*3);const y=l.by??=PL.bandY();band(y,84,a);tx(SPC.mid(),180,y+34,20,'#ffb98a','center',a);tx(nmM,180,y+68,28,'#ffe6cc','center',a)}
+ SPC.hud();
  if(S=='warn'){const a=.5+.5*sin(t*9);band(250,120,1);tx(CI().warn,180,297,21,'#ff9a80','center',.5+a*.5);tx(MID1()?nmM:nmB,180,343,34,'#ffe6b0','center')}c.restore();
  if(S!='play'&&S!='pause'||P.out)return;
  const bt=(x,q,s,on,ic)=>{const y=594,pk=press&&abs(x-btnX()[press.k])<1?max(0,1-(performance.now()-press.t)/220):0;if(pk){c.save();c.translate(x,y);c.scale(1-.14*pk,1-.14*pk);c.translate(-x,-y)}c.globalAlpha=1;pl(on?'acton':'act',x-32,y-32,64,64);if(on){c.globalCompositeOperation='lighter';put(G.gold,x,y,46+4*sin(t*7),.4);c.globalCompositeOperation='source-over'}c.globalAlpha=1;if(q<1){c.lineCap='butt';c.lineWidth=3.4;c.strokeStyle='#000a';c.beginPath();c.arc(x,y,21.5,0,T);c.stroke();c.strokeStyle=gm;c.beginPath();c.arc(x,y,21.5,-PI/2,-PI/2+T*max(0,q));c.stroke()}icon(ic,x,y-5,.92,q<1?'#b9b4a8':'#ffe6a8',q<1?'#77736a':'#e09a38');tx(s,x,y+17,12.5,'#fff4dc','center');if(pk)c.restore()};
@@ -612,7 +613,7 @@ const GX={suit:k=>WR.full(k),
  mate:k=>{const o=CR[k]?WR.look(k):{},i=o.p||o.f?PM[k+o.p+o.f]||(PM[k+o.p+o.f]=PN.skin(I[k+1],k,1,o.p,o.f,0,160)):I[k+1];return CR[k]?.jet&&i?PN.live(i,k,1,o.f,t):i},   // 호위기도 같은 무늬
  get up(){return UP},get byd(){return df>2&&!ed&&!rem&&!AK.m},get orbs(){return PL.orbs},get shake(){return shake},set shake(v){shake=v},get flash(){return flash},set flash(v){flash=v},get slow(){return slow},set slow(v){slow=v},get hs(){return hs},set hs(v){hs=v}},C2=CH2(GX),C3=CH3(GX),C4=GX.C4=CH4(GX),SB=STAGEBOSS(GX),SK=SKILLS(GX),HR=HEROES(GX),AR=ARMS(GX),SC=SETARMS(GX),UL=ULTS(GX),JB=JOBS(GX),SA=GX.SA=SHOTART(GX),QT=TRAITS(GX);GX.EX=ELEMFX(GX);GX.Z=ZONEART(GX);GX.BH=HOLEART(GX);
 // 적과 보스의 움직임과 총구(alive.js)
-const AV=GX.AV=ALIVE(Object.create(GX,Object.getOwnPropertyDescriptors({SP,pieces:e=>SB.pieces(e),abyssPic:b=>C3.body(b),chroPic:b=>C4.body(b),cur:()=>SK.cur,
+const AV=GX.AV=ALIVE(Object.create(GX,Object.getOwnPropertyDescriptors({SP,get far(){return SPC.bo},pieces:e=>SB.pieces(e),abyssPic:b=>C3.body(b),chroPic:b=>C4.body(b),cur:()=>SK.cur,
  glow:e=>e.k&&!e.kind?DEF[e.k].sb?G[SB.B[e.k].g]||SB.B[e.k].g:DEF[e.k].gl||e.k=='ee'?G.gold:e.el?G.red:[0,G.f1,G.f0,G.vio,G.cyan][ch]:e.kind=='fort'?G.f0:G.vio,
  extraPorts:e=>e.k=='z4'||e.k=='wship'||e.kind=='fort'?C2.guns(e):e.kind=='abyss'?C3.guns(e):!e.k&&!e.kind&&!e.gm?GEM.map(i=>e.n[i]).filter(q=>q&&q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H).map(q=>[q[0],q[1],'o',9]):[]})));
 Object.assign(DEF,SK.BK.IM.DEF);Object.assign(C2.AI,SK.BK.IM.AI);
@@ -627,7 +628,7 @@ const PL=PLUS({pads:()=>IT.pads,mid:k=>!!DEF[k]?.half,tell:()=>SK.cur?.t<1.7,cdM
  get X(){return X},get P(){return P},get S(){return S},set S(v){S=v},get t(){return t},get ch(){return ch},get boss(){return S=='bossdie'?null:boss},get en(){return en},get fb(){return fb},get fx(){return fx},get wv(){return[wi,wv.length]},get half(){return!!half()},get named(){return!!boss||en.some(e=>MID(e.k)&&!e.dead)},get ed(){return ed},get trial(){return!!XT.m},open4:()=>open4()&&c4});
 Object.assign(DEF,PL.RS.DEF);Object.assign(C2.AI,PL.RS.AI);
 // 특별 스테이지(special.js)와 보스 등장 소리(voices.js)
-const VC=VOICES(GX),SPC=SPECIAL(Object.create(GX,Object.getOwnPropertyDescriptors({get normal(){return!ed&&!rem&&!AK.m&&!XT.m&&!TR.on},get pr(){return pr},get half(){return!!half()},get wv(){return[wi,wv.length]},get names(){return NM},josa,foe:()=>PL.val.foe(),coins,shot:k=>SB.shot(k),dragon:(k,a)=>PL.RS.dragon(k,a)})));
+const VC=VOICES(GX),SPC=SPECIAL(Object.create(GX,Object.getOwnPropertyDescriptors({get normal(){return!ed&&!rem&&!AK.m&&!XT.m&&!TR.on},get pr(){return pr},get half(){return!!half()},get wv(){return[wi,wv.length]},get names(){return NM},josa,foe:()=>PL.val.foe(),coins,live:e=>{SB.draw(e);AV.fire(e)},cry:k=>VC.say(k),band,bandY:()=>PL.bandY(),dragon:(k,a)=>PL.RS.dragon(k,a)})));
 Object.assign(DEF,SPC.DEF);Object.assign(C2.AI,SPC.AI);
 let EP=null;
 
