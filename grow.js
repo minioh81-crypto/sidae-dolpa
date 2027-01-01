@@ -84,10 +84,10 @@ const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult
 /* ========== 내 능력치 화면(nav.js)에 보여 줄 값 ==========
  SRC 힘을 주는 곳: [이름, 그림, 누르면 가는 곳]. 새 효과(보기: 가지고만 있어도 붙는 효과)를 더할 때는 여기에 한 줄을 넣고,
  stats의 줄마다 q('열쇠', 이름, 값)을 하나 더한다. '주는 곳' 화면은 stats의 값을 모아 저절로 만들어진다 */
-const SRC={part:['기체 강화','up','craft.up'],trait:['기체 특성','c','craft.pick'],skill:['기량','p','hero.grow'],job:['직업','job','hero.job'],duo:['단짝','s','hero.duo'],suit:['의상','suit','shop.suit'],set:['장비 세트','sad','shop.set'],match:['의상 짝','c','craft.pick'],pet:['새끼 용','e','craft.baby'],vil:['마을 건물','home','home']};
+const SRC={part:['기체 강화','up','craft.up'],trait:['기체 특성','c','craft.pick'],skill:['기량','p','hero.grow'],job:['직업','job','hero.job'],duo:['단짝','s','hero.duo'],suit:['의상','suit','shop.suit'],set:['장비 세트','set','shop.set'],own:['보유 효과','gift','shop.set'],match:['의상 짝','c','craft.pick'],pet:['새끼 용','e','craft.baby'],vil:['마을 건물','home','home']};
 /* 능력치 한 줄: k 열쇠, n 이름, i 그림, c 색, v 지금 값, z 처음 값, d 설명, a [[주는 곳, 이름, 글, 켜졌는지]] */
 function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(v*100)}%`,m=v=>v<.0005?'0%':`-${N(v*100)}%`,c=u=>v=>v?`+${v}${u}`:'0'+u,o=own(g.cr),K=kd(g.cr).n,w=g.who,B=g.base,Y=g.plus.BY,S=PILOT[w].s,
- q=(k,n,v,f=p)=>[k,n,f(v),v>0],part=(k,v,f)=>q('part',`${K[k]} ${o.p[k]}레벨`,v,f),skill=(k,v,f)=>q('skill',`${(S[k]||COM[k])[0]} ${sk(k)}단계`,v,f),trait=(k,f)=>q('trait','기체 특성',tr(k),f),duo=(k,f)=>q('duo','단짝',sp(k),f),wear=(k,f)=>{const e=g.wear.parts(k);return[q('suit','의상',e.suit,f),q('set','장비 세트',e.set,f),...CR[g.cr].set?[q('match','의상 짝',e.match,f)]:[]]};
+ q=(k,n,v,f=p)=>[k,n,f(v),v>0],part=(k,v,f)=>q('part',`${K[k]} ${o.p[k]}레벨`,v,f),skill=(k,v,f)=>q('skill',`${(S[k]||COM[k])[0]} ${sk(k)}단계`,v,f),trait=(k,f)=>q('trait','기체 특성',tr(k),f),duo=(k,f)=>q('duo','단짝',sp(k),f),wear=(k,f)=>{const e=g.wear.parts(k);return[q('suit','의상',e.suit,f),q('set','장비 세트',e.set,f),q('own','보유 효과',e.own,f),...CR[g.cr].set?[q('match','의상 짝',e.match,f)]:[]]};
  const r=(g.rank-1)*.16,cd=B.cd*val.dodge(),sh=g.wear.parts('guard').suit,sm=g.wear.match()=='sera',pb=Y.baby(),pw=pb?Y.bpow(pb):0,pw0=pw/(1+.08*sk('f')),I=(k,n,i,c,v,z,d,a)=>({k,n,i,c,v,z,d,a});
  const own4={haram:()=>[I('x1','폭발 범위','h','#e8743a',p(val.blast()-1),'','적이 터질 때 폭발이 퍼지는 넓이예요',[skill('b',sk('b')*.06),duo('blast')]),I('x2','폭발 피해','fl','#e8743a',p(val.blastD()-1),'','적이 터질 때 둘레에 주는 피해예요',[skill('b',sk('b')*.1)]),I('x3','시작 필살기','h','#e8743a',`${val.start()}%`,'','필살기를 이만큼 채우고 출격해요',[skill('c',sk('c')*10,c('%')),trait('start',c('%'))])],
   ara:()=>[I('x1','반격 피해','a','#3ec8a0',p(val.counter()-1),'','방패가 총알을 막을 때 되쏘는 피해예요',[skill('c',val.counter()-1)])],
@@ -103,7 +103,7 @@ function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(
  ...own4[w](),
  I('pet','새끼 용 힘','e','#8ac86a',pb?`${N(pw*100)}%`:'없음','',pb?'새끼 용이 내 공격력의 이만큼으로 함께 싸워요':'함께 나는 새끼 용이 없어요',[q('pet',pb?`${Y.BB[pb].n} ${Y.blv(pb).l}레벨`:'새끼 용',pw0),skill('f',pw-pw0)]),
  I('gold','금화 획득','t',HEX.t,p(val.gold()-1),'','스테이지를 깰 때 받는 금화가 이만큼 늘어요',[part('t',lv('t')*.04),trait('gold'),skill('d',sk('d')*.02),duo('gold'),...wear('gold'),q('vil','마을 건물',g.vil.plus(6)-1)]),
- I('pull','줍는 거리','gift','#c9a45e',p(val.pull()/74-1),'','아이템과 금화를 이만큼 멀리서 끌어와요. 서로 곱해져요',[part('t',lv('t')*4/74),trait('pull'),q('suit','의상',g.wear.parts('pull').suit)]),
+ I('pull','줍는 거리','gift','#c9a45e',p(val.pull()/74-1),'','아이템과 금화를 이만큼 멀리서 끌어와요. 서로 곱해져요',[part('t',lv('t')*4/74),trait('pull'),q('suit','의상',g.wear.parts('pull').suit),q('own','보유 효과',g.wear.parts('pull').own)]),
  I('perk','능력 경험','star','#d8b458',p(sk('e')*.06),'','출격 중 능력을 고르는 때가 빨리 와요',[skill('e',sk('e')*.06)]),
  I('xp','주인공 경험','cup','#8fa9c4',p(g.vil.plus(3)-1),'','출격하고 받는 주인공 경험이 이만큼 늘어요',[q('vil','마을 건물',g.vil.plus(3)-1)]),
  I('save','구조','p','#e07a5a',p(sk('r')*.12),'','동료 구하기가 이만큼 쉬워지고 금화도 더 받아요',[skill('r',sk('r')*.12)])]}

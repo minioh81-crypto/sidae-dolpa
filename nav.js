@@ -2,7 +2,7 @@
 // 새 화면을 더할 때: SEC에 한 줄, NAV.init의 to에 여는 법 한 줄을 더하고, 그 화면은 HEAD(열쇠, 금화)로 맨 윗줄과 탭을 그린다.
 Object.assign(MP,{home:'M12 2 23 11.4 20.4 12.6V22H14.4V15H9.6V22H3.6V12.6L1 11.4Z',bag:'M7.4 8V6.4A4.6 4.6 0 0 1 16.6 6.4V8H21L22.2 22H1.8L3 8ZM9.6 8H14.4V6.4A2.4 2.4 0 0 0 9.6 6.4Z',star:'M12 1.6 15 8.6 22.6 9.2 16.8 14.2 18.6 21.6 12 17.6 5.4 21.6 7.2 14.2 1.4 9.2 9 8.6Z',grid:'M3 3H10.6V10.6H3ZM13.4 3H21V10.6H13.4ZM3 13.4H10.6V21H3ZM13.4 13.4H21V21H13.4Z',up:'M12 2 21 11.6H16V22H8V11.6H3Z',bars:'M3 13H8V22H3ZM9.6 7H14.4V22H9.6ZM16 2H21V22H16Z'});
 const NAV=(()=>{
-const SEC={shop:{n:'상점',i:'bag',t:[['jet2','전투기','jet',2],['jet3','우주선','ship',3],['suit','의상','suit'],['gear','용 장비','sad',1],['set','세트','set',1],['luck','뽑기','luck']]},
+const SEC={shop:{n:'상점',i:'bag',t:[['jet2','전투기','jet',2],['jet3','우주선','ship',3],['suit','의상','suit'],['gear','용 장비','sad',1],['set','세트','set'],['luck','뽑기','luck']]},
  craft:{n:'기체',i:'c',t:[['pick','고르기','pick'],['up','강화','forge'],['baby','새끼 용','e']]},
  home:{n:'홈',i:'home'},
  hero:{n:'주인공',i:'p',t:[['grow','능력','fist'],['job','직업','job'],['duo','단짝','duo']]},

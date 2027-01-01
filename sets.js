@@ -4,7 +4,9 @@
 const CSET={
  fire:{n:'홍염의 흑룡',c:['hong','blaz'],k:'#ff8a4a',a:'fire',b:['#4a1a0c','#d08a4a','#4a1a0c'],m:{ult:.1},t:'필살기가 10% 더 빨리 차요'},
  sera:{n:'천상의 세라핌',c:['baek','valk','sera'],k:'#ffe6a8',a:'holy',b:['#8a7650','#fff4dc','#8a7650'],m:{},t:'깨진 방패가 45초마다 다시 차요',ta:'방패가 10% 더 빨리 돌아와요'},
- abys:{n:'심연의 지배자',c:['simy','ecli','abys'],k:'#d79bff',a:'void',b:['#180a28','#6a4a98','#180a28'],m:{dodge:.08},t:'회피가 8% 더 빨리 돌아와요'}},SHIELD2=45;
+ abys:{n:'심연의 지배자',c:['simy','ecli','abys'],k:'#d79bff',a:'void',b:['#180a28','#6a4a98','#180a28'],m:{dodge:.08},t:'회피가 8% 더 빨리 돌아와요'}},SHIELD2=45,
+// 전투기와 우주선 세트(wear.js의 SETS)를 다 갖췄을 때 기체 둘레로 흐르는 빛의 색
+SHINE={scout:{k:'#b8e07a'},silver:{k:'#9ad8ff'},ace:{k:'#ffcf5a'},meteor:{k:'#ff8a6a'},grid:{k:'#5ae8ff'},emper:{k:'#e0b0ff'}};
 // 사는 기체: p 금화, t 조건, n 필요한 수, v 지금 수(game.js가 주는 s에서 읽는다). 셈은 예전에 한 것까지 모두 더한 값이다
 const fuse=(p,...f)=>({p,f,t:`재료 두 대를 ${FUSE_LV}단계까지`,n:2,v:s=>f.filter(s.mat).length}),BUY={
  hong:{p:3000,t:'보스 쓰러뜨리기',n:30,v:s=>s.tot('boss')},blaz:{p:4000,t:'적 격파',n:3000,v:s=>s.tot('kill')},
@@ -91,7 +93,7 @@ function hole(x,y,r,t,a=1){if(g.BH.ok()){c.save();g.BH.all(x,y,r*.42,t,a);c.rest
  c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.rotate(-.28);c.lineCap='round';for(const[w,k,o]of[[.13,'#a04aff',.6],[.045,'#fbf0ff',.95]]){c.globalAlpha=o*a;c.strokeStyle=k;c.lineWidth=r*w;c.beginPath();c.ellipse(0,r*.06,r*.95,r*.2,0,.12,PI-.12);c.stroke()}c.restore();c.globalAlpha=1}
 const over=()=>{if(g.P.ultT>0&&g.P.uw=='dhol')return;for(const h of holes)hole(h.x,h.y,h.r*min(1,h.t*6,((h.L||1.08)-h.t)*6),g.t)};
 // 의상과 기체를 맞췄을 때 기체 둘레로 흐르는 빛. 적 총알과 헷갈리지 않게 기체 뒤에 가늘게 그린다
-function glow(s,x,y,w,t){const q=CSET[s];if(!q)return;c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.strokeStyle=q.k;c.lineCap='round';for(let i=0;i<9;i++){const u=(t*.8+i*.37)%1,m=i%2?1:-1,X=m*w*(.12+.42*((i*.618)%1)),v=s=='sera'?-1:1,Y=(.1+u*.75)*w*v*(s=='abys'?.8:1);c.globalAlpha=.55*sin(u*PI);c.lineWidth=1.6;c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+m*4*sin(t*5+i),Y+w*.08,X,Y+w*.16);c.stroke()}
+function glow(s,x,y,w,t){const q=CSET[s]||SHINE[s];if(!q)return;c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.strokeStyle=q.k;c.lineCap='round';for(let i=0;i<9;i++){const u=(t*.8+i*.37)%1,m=i%2?1:-1,X=m*w*(.12+.42*((i*.618)%1)),v=s=='sera'?-1:1,Y=(.1+u*.75)*w*v*(s=='abys'?.8:1);c.globalAlpha=.55*sin(u*PI);c.lineWidth=1.6;c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+m*4*sin(t*5+i),Y+w*.08,X,Y+w*.16);c.stroke()}
  c.globalAlpha=.3+.1*sin(t*3);c.lineWidth=1.3;for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,w*.6,t*.7+i*T/3,t*.7+i*T/3+1.1);c.stroke()}c.restore();c.globalAlpha=1}
 
 const at=(x,f,r=0,z=1)=>{x.save();x.translate(20,20);x.rotate(r);x.scale(z,z);f();x.restore()},RED=['#ffd0a0','#c82a18','#3a0806'],SKY=['#ffffff','#e8c878','#7a5a1c'],NIT=['#e0b8ff','#5a1a9a','#12021e'];
