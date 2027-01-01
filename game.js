@@ -608,7 +608,7 @@ const AV=GX.AV=ALIVE(Object.create(GX,Object.getOwnPropertyDescriptors({SP,piece
 Object.assign(DEF,SK.BK.IM.DEF);Object.assign(C2.AI,SK.BK.IM.AI);
 for(const q of[C2,C3,C4,AR,SC]){Object.assign(DEF,q.DEF);Object.assign(WP,q.WP);Object.assign(IC,q.IC)}
 const LO=LOOT({T,W,G,I,IC,c,put,tx,cl,FX,snd,drop,save:()=>save(),special:()=>special(),name:k=>IT.NAME[k]||'',egg:{pick:n=>PL.BY.pick(n),give:k=>PL.BY.give(k),shard:k=>PL.BY.shard(k)},get N(){return N},get ch(){return ch},get P(){return P},get ps(){return ps},get fx(){return fx}});
-const IT=ITEMS({T,W,FX,get eb(){return eb},get orbs(){const o=PL.orbs;return o&&!o.end},get H(){return H},get up(){return UP},get ch(){return ch},get boss(){return boss},G,I,IC,CR,WP,c,put,tx,cl,kit:()=>cr,wps:()=>wps(),scale:GX.scale,get P(){return P},get ps(){return ps},get fx(){return fx}});
+const IT=ITEMS({get BH(){return GX.BH},T,W,FX,get eb(){return eb},get orbs(){const o=PL.orbs;return o&&!o.end},get H(){return H},get up(){return UP},get ch(){return ch},get boss(){return boss},G,I,IC,CR,WP,c,put,tx,cl,kit:()=>cr,wps:()=>wps(),scale:GX.scale,get P(){return P},get ps(){return ps},get fx(){return fx}});
 Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,C4.AI,SB.AI);Object.assign(SB.ATK,C3.ATK);I.tp=C2.TPI;
 
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */

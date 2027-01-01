@@ -89,7 +89,7 @@ function hole(x,y,r,t,a=1){if(g.BH.ok()){c.save();g.BH.all(x,y,r*.42,t,a);c.rest
  for(let i=0;i<5;i++){const b=t*4.5+i*T/5;for(let j=0;j<9;j++){const q=j/9,z=r*(.5+q*.75),d=b-q*2.3;put(j%3?G.vio:G.white,cos(d)*z,sin(d)*z*.8,r*(.24-q*.16),(1-q)*.75*a)}}c.restore();
  dark(x,y,r*.5,t*8,a);
  c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.rotate(-.28);c.lineCap='round';for(const[w,k,o]of[[.13,'#a04aff',.6],[.045,'#fbf0ff',.95]]){c.globalAlpha=o*a;c.strokeStyle=k;c.lineWidth=r*w;c.beginPath();c.ellipse(0,r*.06,r*.95,r*.2,0,.12,PI-.12);c.stroke()}c.restore();c.globalAlpha=1}
-const over=()=>{for(const h of holes)hole(h.x,h.y,h.r*min(1,h.t*6,((h.L||1.08)-h.t)*6),g.t)};
+const over=()=>{if(g.P.ultT>0&&g.P.uw=='dhol')return;for(const h of holes)hole(h.x,h.y,h.r*min(1,h.t*6,((h.L||1.08)-h.t)*6),g.t)};
 // 의상과 기체를 맞췄을 때 기체 둘레로 흐르는 빛. 적 총알과 헷갈리지 않게 기체 뒤에 가늘게 그린다
 function glow(s,x,y,w,t){const q=CSET[s];if(!q)return;c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.strokeStyle=q.k;c.lineCap='round';for(let i=0;i<9;i++){const u=(t*.8+i*.37)%1,m=i%2?1:-1,X=m*w*(.12+.42*((i*.618)%1)),v=s=='sera'?-1:1,Y=(.1+u*.75)*w*v*(s=='abys'?.8:1);c.globalAlpha=.55*sin(u*PI);c.lineWidth=1.6;c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+m*4*sin(t*5+i),Y+w*.08,X,Y+w*.16);c.stroke()}
  c.globalAlpha=.3+.1*sin(t*3);c.lineWidth=1.3;for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,w*.6,t*.7+i*T/3,t*.7+i*T/3+1.1);c.stroke()}c.restore();c.globalAlpha=1}
