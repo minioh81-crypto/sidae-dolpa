@@ -14,40 +14,18 @@ const rim=(n,w,h,k,r,f)=>SP(n,w,h,x=>{const o=document.createElement('canvas');o
 // 붓으로 칠한 결: 이미 그린 모양 안에만 밝고 어두운 얼룩을 얹는다
 const grain=(x,w,h,n,K,z=1,o=.3,seed=5)=>{x.save();x.globalCompositeOperation='source-atop';for(let i=0;i<n;i++){const X=noise(seed+i*3)*w,Y=noise(seed+i*3+1)*h,r=(.12+noise(seed+i*3+2)*.2)*w*z;x.globalAlpha=o;x.fillStyle=rad(x,X,Y,r,K[i%K.length],K[i%K.length]+'00');x.fillRect(X-r,Y-r,r*2,r*2)}x.restore()};
 
-/* ========== 불새 ========== 위를 보고 난다. 날개를 든 정도 u(-1~1)마다 한 장씩 FR장. 긴 꼬리깃과 갈고리 부리, 볏으로 제비와 구별된다 */
-const FR=10,PW=440,PH=460;
-const plume=(x,X,Y,a,l,w,b,...k)=>{x.save();x.translate(X,Y);x.rotate(a);x.fillStyle=lin(x,0,0,0,l,...k);x.beginPath();x.moveTo(-w*.25,0);x.bezierCurveTo(-w*.75,l*.3,b-w*.6,l*.72,b,l);x.bezierCurveTo(b+w*.42,l*.72,w*.85,l*.3,w*.25,0);x.fill();x.strokeStyle='#fff6cc88';x.lineWidth=1.5;x.beginPath();x.moveTo(0,l*.06);x.quadraticCurveTo(w*.12,l*.55,b,l*.93);x.stroke();x.restore()};
-function phoenix(x,u,s){const X0=PW/2,Y0=186;
- // 꼬리: 물결치는 긴 깃 다섯. 끝에 불꽃 눈 무늬가 있다
- for(const[i,l]of[[-2,128],[2,128],[-1,176],[1,176],[0,206]]){const n=6,P=[];for(let j=0;j<=n;j++){const v=j/n;P.push([X0+i*(6+v*25)+sin(v*4.2+s+i*.9)*9*v,Y0+44+v*l])}const[ex,ey]=P[n];
-  for(const[w,k]of[[15,'#e8320c'],[9,'#ff8a1e'],[3.6,'#ffe27a']]){x.lineCap='round';x.lineJoin='round';x.strokeStyle=k;for(let j=1;j<=n;j++){x.lineWidth=w*(1-j/n*.55);x.beginPath();x.moveTo(...P[j-1]);x.lineTo(...P[j]);x.stroke()}}
-  x.save();x.translate(ex,ey);x.rotate(atan2(P[n][0]-P[n-1][0],-(P[n][1]-P[n-1][1]))+PI);path(x,'M0,-20 C15,-8 14,10 0,24 C-14,10 -15,-8 0,-20Z','#f0420e');path(x,'M0,-13 C10,-5 9,7 0,16 C-9,7 -10,-5 0,-13Z','#ffb52e');x.fillStyle='#fff7d0';x.beginPath();x.arc(0,0,4.6,0,T);x.fill();x.restore()}
- // 날개: 위로 휘어 올라간 뼈대에 깃을 겹친다. u가 크면 활짝 들고 작으면 내린다
- for(const m of[-1,1]){x.save();x.translate(X0,Y0);x.scale(m,1);const bone=v=>[12+v*(118-10*u*u),-8-sin(v*2.1)*(40+34*u)-v*v*(10+26*u)];
-  for(let i=10;i>=0;i--){const v=i/10,[X,Y]=bone(v);plume(x,X,Y,.02-v*(1.05+.32*u),96+sin(v*2.8)*34,25,7,'#ffb02a','#ff6414','#d8260a')}
-  for(let i=8;i>=0;i--){const v=i/8.8,[X,Y]=bone(v);plume(x,X,Y-2,-v*(.95+.3*u),62-v*14,20,4,'#ffe68a','#ffa52a','#ff6a14')}
-  for(let i=7;i>=0;i--){const v=i/8,[X,Y]=bone(v);plume(x,X,Y-5,-v*(.8+.3*u),34-v*8,15,2,'#fffbe0','#ffe07a','#ffab30')}
-  x.strokeStyle='#fff4c0';x.lineWidth=5;x.lineCap='round';x.beginPath();for(let i=0;i<=10;i++)x.lineTo(...bone(i/10));x.stroke();x.restore()}
- // 몸통과 목, 옆을 본 머리
- x.save();x.translate(X0,Y0);path(x,'M0,-52 C20,-40 27,-8 22,20 C17,46 7,62 0,72 C-7,62 -17,46 -22,20 C-27,-8 -20,-40 0,-52Z',lin(x,-24,0,24,0,'#ff8a1e','#ffdf6a','#fff6cc','#ffc244','#f0620f'));
- x.strokeStyle='#e8601088';x.lineWidth=2;for(let j=0;j<4;j++)for(let i=-1;i<2;i++){x.beginPath();x.arc(i*10+(j%2?5:0),-12+j*15,6.5,.3,PI-.3);x.stroke()}
- for(const[a,l,b]of[[-1.15,50,-12],[-.8,66,-14],[-.42,70,-10],[-.08,54,-4]])plume(x,-3,-92,PI+a,l,10,b,'#fff0a0','#ffa42a','#ee3a0c');
- path(x,'M-15,-26 C-19,-44 -9,-58 -10,-76 C-11,-98 4,-108 16,-99 C22,-96 25,-92 26,-86 C20,-84 14,-82 12,-74 C9,-58 18,-46 15,-26 C10,-12 -10,-12 -15,-26Z',lin(x,-14,0,20,0,'#ff8a1e','#ffe38a','#fff3c0','#ffb236'));
- for(let i=0;i<5;i++)plume(x,-9+i*4.5,-44+abs(i-2)*3,.24-i*.12,30,8,0,'#ffe9a0','#ffab34','#ff7a1a');
- path(x,'M15,-99 C28,-99 40,-91 41,-74 C36,-80 30,-83 22,-83 C18,-86 15,-92 15,-99Z',lin(x,15,-99,41,-74,'#ffd27a','#b4540f','#5a1a04'));
- path(x,'M2,-95 L17,-92 L15,-88 C10,-85 5,-87 2,-95Z','#5a1004');x.fillStyle='#fff6c0';x.beginPath();x.arc(10.5,-90.4,1.9,0,T);x.fill();x.restore()}
-const bird=i=>rim('ph'+i,PW*.68|0,PH*.68|0,'#7a1404',3.6,x=>{x.scale(.68,.68);const u=sin(i/FR*T)*.9;
- // 날개 끝에서 타오르는 불길을 먼저 깔고 새를 얹은 뒤 불빛 얼룩을 입힌다
- for(const m of[-1,1])for(let j=0;j<6;j++){const v=.45+j*.11,X=PW/2+m*(12+v*(118-10*u*u)+20),Y=186-8-sin(v*2.1)*(40+34*u)-v*v*(10+26*u)+34;x.save();x.translate(X,Y);x.rotate(m*(.5+v*1.1+.3*u)+PI*.02);x.globalAlpha=.85;x.drawImage(tongue((i+j)%3),-20,-46-((i+j)%4)*4,40,65);x.restore()}
- phoenix(x,u,i/FR*T);grain(x,PW,PH,34,['#ff3a08','#ffe88a','#c81a04'],.42,.2,i+2)});
+/* ========== 불새 ========== 그림 img/phoenix.webp(tools/cut_phoenix.py) 한 장을 세로로 잘게 잘라 날갯짓 FR장을 만든다. 날개 끝으로 갈수록 크게 오르내리고, 내릴 때 조금 접힌다 */
+const FR=10,PZ=230,PI_=new Image,okP=()=>PI_.naturalWidth>0;LATER.phoenix=()=>LATEPIC(PI_,'img/phoenix.webp?v=1');
+const bird=i=>rim('ph'+i,PZ,PZ,'#5a0c02',3,x=>{const u=sin(i/FR*T),N=PI_.naturalWidth,h=PZ/2,z=.9,fold=.9+.1*u,bd=.1;   // bd까지는 몸통이라 움직이지 않는다
+ for(let k=-h;k<h;k+=2){const d=abs(k)/h,e=max(0,d-bd),X=(min(d,bd)+e*fold)*h*z*(k<0?-1:1),y=-u*e*e*30,w=2*z*(d>bd?fold:1);x.drawImage(PI_,(k+h)/PZ*N,0,2/PZ*N,N,h+X,h*(1-z)+y+6,w+.7,PZ*z)}});
 // 불새가 나오기 전에 한 번에 한 장씩 미리 만들어 둔다(처음 나올 때 끊기지 않게)
-let wm=0;const warm=()=>{if(wm<FR)bird(wm++)};
+let wm=0;const warm=()=>{if(okP()&&wm<FR)bird(wm++)};
 // 너비는 별 수(b.n, 4는 으뜸)마다 기체 너비의 이만큼. 늘 기체보다 작게 둔다
 const BW=[,.45,.53,.61,.66];
 function drawBird(b){const z=BW[b.n||1]*84*g.scale(),a=atan2(b.vy,b.vx)+PI/2,o=min(1,b.l*3)*(g.eb.some(e=>hypot(e.x-b.x,e.y-b.y)<z*.45)?.78:1),X=j=>b.x-b.vx*j,Y=j=>b.y-b.vy*j;
  // 적 총알이 몸에 겹치면 조금 비쳐 총알이 먼저 보인다. 뒤로는 불길이 남는다
  over();for(let i=5;i>0;i--){const n=floor(g.t*30)+i*7;at(tongue(n%3),X(.035*i)+(noise(n)-.5)*z*.1,Y(.035*i)+(noise(n+3)-.5)*z*.07,z*(.36-.045*i),a,(1-i/6.5)*.8*o)}
- glow();put(G.f1,b.x,b.y,z*.66,.5*o);over();at(bird(floor(g.t*16)%FR),b.x,b.y+z*.05,z,a,o);
+ glow();put(G.f1,b.x,b.y,z*.66,.5*o);over();if(okP())at(bird(floor(g.t*14)%FR),b.x,b.y+z*.05,z/.9,a,o);
  if(R()<.6)g.ps.push({x:b.x+(R()-.5)*z*.6,y:b.y+(R()-.5)*z*.2,vx:-b.vx*.15+(R()-.5)*40,vy:-b.vy*.15+30,l:.3,r:z*(.07+R()*.05),g:G.f0})}
 
 /* ========== 조각 그림 ========== 모두 위(-y)로 날아가는 모습 */
@@ -98,4 +76,4 @@ function shot(b){const o=min(1,b.l*3);
  if(b.k=='ice'){put(G.ice,b.x,b.y,15,.5);over();at(spear(),b.x,b.y-2,b.fz?25:23,atan2(b.vy,b.vx)+PI/2,o);glow();return true}
  if(b.k=='mist'){const q=min(1,b.l*1.6);over();at(cloud(b.a>PI?1:0),b.x,b.y,b.r*2.35,b.a+g.t*1.3,.72*q);for(let j=0;j<3;j++){const u=(g.t*1.4+j/3+b.a)%1;at(bubble(),b.x+sin(j*2.1+b.a)*b.r*.6,b.y+b.r*(.5-u*1.3),10*(1-u*.4),0,q*(1-u)*1.6)}glow();return true}
  return false}
-return{warm,sprites:()=>[...Object.values(FX).map(f=>f()),cloud(0),cloud(1),bubble()],bird,drawBird,shot,burst,chill,venom,burn,phoenix,PET,tongue,crystal}};
+return{warm,sprites:()=>[...Object.values(FX).map(f=>f()),cloud(0),cloud(1),bubble()],bird,drawBird,shot,burst,chill,venom,burn,PET,tongue,crystal}};
