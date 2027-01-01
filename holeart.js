@@ -1,18 +1,18 @@
 // 블랙홀의 모습. 판정(ch3.js, sets.js, ults.js, baby.js)은 건드리지 않고 보이는 모습만 맡는다.
-// 그림 img/bhole.webp는 tools/make_hole.py가 빛이 휘는 길을 계산해서 만든다: 이어 도는 원반 열여섯 칸, 아랫줄에 먼지, 기운, 충격파, 빛 부스러기.
+// 그림 img/bhole2.webp는 tools/make_hole.py가 빛이 휘는 길을 계산해서 만든다: 이어 도는 원반 열여섯 칸, 아랫줄에 먼지, 기운, 충격파, 빛 부스러기.
 // r은 까만 그림자의 반지름이다. 원반은 그 네 배까지 퍼진다. 그림이 아직 안 왔으면 ok()가 false이고, 부르는 쪽이 예전 모습을 그린다
 const HOLEART=g=>{
-const{sin,cos,min,max,floor,random:R}=Math,{T,G,c,put}=g,A=new Image,CW=448,CH=304,N=16,S=512,SH=53,FLAT=.62,TILT=-.16;
-LATER.hole=()=>LATEPIC(A,'img/bhole.webp?v=1');
+const{sin,cos,min,max,floor,random:R}=Math,{T,G,c,put}=g,A=new Image,CW=448,CH=304,N=16,S=512,SH=57,FLAT=.6,TILT=-.16;
+LATER.hole=()=>LATEPIC(A,'img/bhole2.webp?v=1');
 const ok=()=>A.naturalWidth>0,sm=x=>{x=max(0,min(1,x));return x*x*(3-2*x)};
 // 아랫줄의 소용돌이 한 장을 눕혀서 돌린다. n 0 먼지, 1 기운, 2 충격파, 3 빛 부스러기
 const lay=(n,x,y,R,a,o,add)=>{if(R<2||o<=.01)return;c.save();c.translate(x,y);c.rotate(TILT);c.scale(1,FLAT);c.rotate(a);c.globalAlpha=min(1,o);c.globalCompositeOperation=add?'lighter':'source-over';c.drawImage(A,n*S,CH*4,S,S,-R,-R,R*2,R*2);c.restore()};
 // 적 밑에 깔리는 어두운 소용돌이와 빛나는 팔
-function under(x,y,r,t,a=1){if(!ok()||r<1)return;lay(0,x,y,r*7,t*1.1,.92*a);lay(1,x,y,r*6.2,t*1.7,.8*a,1);lay(1,x,y,r*4.2,t*2.9+2,.7*a,1);end()}
+function under(x,y,r,t,a=1){if(!ok()||r<1)return;lay(0,x,y,r*7,t*1.6,.92*a);lay(1,x,y,r*6.2,t*2.6,.85*a,1);lay(1,x,y,r*4.2,t*4.4+2,.75*a,1);end()}
 // 빨려드는 빛 부스러기: 넓게 나타나 가운데로 좁아지며 사라진다. 세 겹이 번갈아 이어진다
 function suck(x,y,r,t,a=1){for(let i=0;i<3;i++){const u=(t*.85+i/3)%1;lay(3,x,y,r*(7.6-6*u*u),t*1.2+i*2.1+u*u*2.4,sin(u*Math.PI)*.95*a,1)}}
 // 원반과 그림자. 앞 칸 위에 다음 칸을 겹쳐 부드럽게 잇는다
-function core(x,y,r,t,a=1){if(!ok()||r<.5)return;const f=t*11,i=floor(f),u=f-i,k=r/SH;c.globalCompositeOperation='lighter';put(G.vio,x,y,r*4.4,(.24+.05*sin(t*7))*a);c.save();c.translate(x,y);c.rotate(TILT+.05*sin(t*1.3));c.scale(k,k);c.globalCompositeOperation='source-over';
+function core(x,y,r,t,a=1){if(!ok()||r<.5)return;const f=t*14,i=floor(f),u=f-i,k=r/SH;c.globalCompositeOperation='lighter';put(G.vio,x,y,r*4.4,(.24+.05*sin(t*7))*a);c.save();c.translate(x,y);c.rotate(TILT+.09*sin(t*1.7));c.scale(k,k);c.globalCompositeOperation='source-over';
  for(const[j,o]of[[i,1],[i+1,u]]){const n=((j%N)+N)%N;c.globalAlpha=o*a;c.drawImage(A,n%4*CW,floor(n/4)*CH,CW,CH,-CW/2,-CH/2,CW,CH)}
  c.restore();end()}
 const end=()=>{c.globalCompositeOperation='source-over';c.globalAlpha=1};
@@ -37,4 +37,6 @@ function item(h){if(h){const{x,y,t}=h,r=size(t),a=min(1,t*3,(L-t)*5);
 const blow=h=>{bang={x:h.x,y:h.y,t:0}},tick=dt=>{if(bang&&(bang.t+=dt)>.75)bang=null};
 // 총알 하나가 그림자에 닿아 사라질 때의 불꽃
 const gulp=(b,h)=>{if(g.ps.length<160)for(let i=0;i<3;i++){const a=R()*T;g.ps.push({x:b.x,y:b.y,vx:-(b.y-h.y)*4+cos(a)*50,vy:(b.x-h.x)*4*FLAT+sin(a)*50,l:.22+R()*.14,r:3+R()*4,g:i?G.vio:G.white})}};
-return{ok,under,suck,core,all,item,itemUnder,blow,tick,gulp,reset(){bang=null}}};
+// 떨어지는 아이템: 먹으면 나올 블랙홀을 작게 줄인 모습 그대로 돈다
+const mini=(x,y,t,a=1,z=1)=>{lay(0,x,y,40*z,t*1.8,a);lay(1,x,y,37*z,t*3,.95*a,1);const u=t*.9%1;lay(3,x,y,(46-20*u)*z,t*2+u*2,sin(u*Math.PI)*a,1);core(x,y,9.5*z,t,a)};
+return{ok,mini,under,suck,core,all,item,itemUnder,blow,tick,gulp,reset(){bang=null}}};

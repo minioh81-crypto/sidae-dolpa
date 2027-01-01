@@ -29,7 +29,7 @@ const cvs=(w,h,f,k=3)=>{const o=document.createElement('canvas');o.width=w*k;o.h
 
 /* ========== 재료 ========== */
 const I={},bossPic=(h,n)=>'n'+'bcdt'[h-1]+n,SBP=k=>[1,2,3,4,6,7,8,9].map(n=>'n'+k+n),MBP=h=>[1,2,3,4,5,6,7,8,9,10].map(n=>`n${h}_${n}`),IM=['icons','coin',...['b','c','d'].flatMap(SBP),...[1,2,3].flatMap(MBP),'supply','loot','final','chest1','chest2','chest3','e1','e2','e3','e4','bh','body','fin','gem','bt','back',...['mir','seol','heuk'].flatMap(k=>[1,2,3,4,5].map(a=>k+a)),'star5',...['tri','swal','byeo','kite','turt','come','rag'].flatMap(k=>({tri:[1,2,3,4,5],rag:[1,2,3,4,5]}[k]||[1,3,5]).map(a=>k+a)),'s1','s2','s3','s4','stn','abyss','space','z1','z2','z3','ship','wship','fort','feng','tur','ocean','storm',...HK.flatMap(k=>['','_j','_r','_s','-dark'].map(a=>k+a)),...['red','night','phoenix','s1','s2','s3','h0','h1','h2','w0','w1','w2','t0','t2','rib'].map(n=>'g_'+n)],SN=['fire','pop','big','bossdie','shield','counter','roll','hurt','roar','evolve','ult','warn'];
-const raw={},B={};let AC,mg,sg,bus,nz,muted=false;
+const raw={},B={};let AC,mg,sg,bus,out,nz,muted=false;
 // 그림을 못 받으면 한 번 더 받고, 그래도 안 되면 우선 빈 그림을 써서 게임이 멈추지 않게 한다. 빈 그림(bad)은 refill이 뒤에서 다시 받아 채운다. 조종사 전신(_j, _r)은 grow.js가 대신할 모습을 그린다
 const blank=()=>{const o=document.createElement('canvas');o.width=o.height=o.naturalWidth=o.naturalHeight=8;o.bad=1;return o};
 const pic=(n,again)=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>again?r(/_[jr]$/.test(n)?i:blank()):setTimeout(()=>r(pic(n,1)),500);i.src=`img/${n}.webp${fv(n)}${again?(fv(n)?'&':'?')+'r=1':''}`});
@@ -90,12 +90,14 @@ const refill=(()=>{let id=0,ms=5e3,busy=null;const bad=()=>Object.keys(I).filter
 // 한 번에 넷씩만 받아서, 그사이 마을이나 전투가 급히 찾는 그림이 밀리지 않게 한다
 const queue=l=>{const w=l.map(n=>{let r;const p=new Promise(q=>r=q);p.go=()=>grab(n).then(r);return p}),q=[...w],run=()=>q.shift()?.go().then(run);for(let i=0;i<4;i++)run();return w};
 const LV=[0,.4,1],vib=n=>{if(opt.vib)navigator.vibrate?.(n)},btnX=()=>opt.sw?{d:318,u:42}:{d:42,u:318};
-function vol(){if(!AC)return;mg.gain.setTargetAtTime(.42*opt.bg/100*(S=='pause'?.3:1),AC.currentTime,.1);sg.gain.setTargetAtTime(.9*opt.fx/100,AC.currentTime,.05)}
+function vol(){if(!AC)return;mg.gain.setTargetAtTime(MV*opt.bg/100*(S=='pause'?.3:1),AC.currentTime,.1);sg.gain.setTargetAtTime(.9*opt.fx/100,AC.currentTime,.05)}
 
 /* ========== 소리 ========== */
 let lay=false; // 휴대폰을 가로로 눕힌 동안 true. 게임과 소리를 멈춘다
-function audio(){if(lay)return;if(AC){AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)}catch{return}
- bus=AC.createDynamicsCompressor();bus.threshold.value=-16;bus.connect(AC.destination);mg=AC.createGain();mg.gain.value=.42*opt.bg/100;mg.connect(bus);mf=AC.createBiquadFilter();mf.type='lowpass';mf.frequency.value=OPEN;mf.Q.value=.4;mf.connect(mg);sg=AC.createGain();sg.gain.value=.9*opt.fx/100;sg.connect(bus);
+function audio(){if(lay)return;if(AC){AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)({latencyHint:'balanced'})}catch{return}
+ // 효과음만 눌러 주고(bus, lim) 음악은 따로 지나간다. 함께 누르면 총소리와 폭발에 음악이 작아졌다 커진다. lim은 큰 폭발이 음악 몫까지 넘치지 않게 막는다
+ out=AC.createGain();out.connect(AC.destination);const lim=AC.createDynamicsCompressor(),lg=AC.createGain();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;lg.gain.value=.77;lim.connect(lg).connect(out);
+ bus=AC.createDynamicsCompressor();bus.threshold.value=-16;bus.connect(lim);mg=AC.createGain();mg.gain.value=MV*opt.bg/100;mg.connect(out);sg=AC.createGain();sg.gain.value=.9*opt.fx/100;sg.connect(bus);
  nz=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;setMute(muted);
  for(const n in raw)B[n]||dec(n);AC.resume();if(want&&!cur)music(want,wantR,off)}
 // 첫 화면의 소리는 누르기 전에 미리 풀어 두어 누르는 순간 바로 나온다
@@ -103,12 +105,12 @@ const pre=n=>{try{new(window.OfflineAudioContext||webkitOfflineAudioContext)(1,1
 const dec=n=>AC.decodeAudioData(raw[n].slice(0),b=>{B[n]=b;if(n==want)music(want,wantR,off)},()=>{}).catch(()=>{});
 // 곡마다 한 바퀴의 길이(초). 파일은 앞뒤로 .1초씩 이어지는 소리를 더 갖고 있어, .1초부터 한 바퀴만 되풀이하면 mp3의 빈틈이 들리지 않는다(tools/make_loops.py)
 const LP={home:80/3,bgm:720/19,bossbgm:38.4,bgm2:38.4,boss2:240/7,bgm3:960/29,boss3:38.4,bgm4:800/23,boss4:42};
-const OPEN=19000,SOFT=1500;let mf,off=0,want=null,wantR=1,cur=null,lastS={},fl=null;
-function music(n,rate=1,from=0){want=n;wantR=rate;off=from;if(n)getS(n);if(n==bgm())getS(CI().bb);if(n!=bgm())mood([OPEN,.4]);if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,.25);o.s.stop(AC.currentTime+1.2);cur=null}
- if(!n)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.loop=true;s.playbackRate.value=rate;g.gain.setValueAtTime(0,AC.currentTime);g.gain.setTargetAtTime(1,AC.currentTime,.2);s.connect(g).connect(mf);const L=LP[n];s.loopStart=.1;s.loopEnd=.1+L;s.start(0,.1+off*L);cur={n,s,g}}
-// 비행곡의 변화(한 판 4분 동안 같은 곡만 되풀이되지 않게): 첫 구간은 멀리서 들리듯 부드럽게, 구간이 바뀔 때 한 번 잠겼다가 열리고, 중간 보스는 보스곡으로 바뀐다.
-// off는 곡을 어디서부터 틀지(0~1). 네 마디 단위로 떨어지게 4분의 1씩만 쓴다
-function mood(...q){if(!AC)return;const f=mf.frequency,n=AC.currentTime;f.cancelScheduledValues(n);f.setValueAtTime(f.value,n);let t=n;for(const[hz,d]of q)f.exponentialRampToValueAtTime(hz,t+=d)}
+const MV=.44;   // 음악의 기본 크기
+let off=0,want=null,wantR=1,cur=null,lastS={},fl=null;
+function music(n,rate=1,from=0){want=n;wantR=rate;off=from;if(n)getS(n);if(n==bgm())getS(CI().bb);if(!AC||(!B[n]&&n))return;if(cur){if(cur.n==n){cur.s.playbackRate.setTargetAtTime(rate,AC.currentTime,.4);return}const o=cur;o.g.gain.setTargetAtTime(0,AC.currentTime,n?.4:.25);o.s.stop(AC.currentTime+2.5);cur=null}
+ if(!n)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.loop=true;s.playbackRate.value=rate;g.gain.setValueAtTime(0,AC.currentTime);g.gain.setTargetAtTime(1,AC.currentTime,.1);s.connect(g).connect(mg);const L=LP[n];s.loopStart=.1;s.loopEnd=.1+L;s.start(0,.1+off*L);cur={n,s,g}}
+// 전투 중에는 음악의 크기, 음색, 빠르기를 바꾸지 않는다. 구간마다 소리를 먹먹하게 했다가 여니 휴대폰에서는 음악이 끊기는 것처럼 들렸다(팡팡 님 의견).
+// 바뀌는 것은 중간 보스와 보스가 나올 때의 곡뿐이다. off는 곡을 어디서부터 틀지(0~1). 네 마디 단위로 떨어지게 4분의 1씩만 쓴다
 const gate=(k,g)=>{if(!AC||AC.currentTime-(lastS[k]??-9)<g)return false;lastS[k]=AC.currentTime;return true};
 function snd(n,v=1,rate=1,gap=.05){if(!AC||!B[n]||!gate(n,gap))return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B[n];s.playbackRate.value=rate*(.94+R()*.12);g.gain.value=v;s.connect(g).connect(sg);s.start()}
 function flame(on){if(!AC||!B.fire)return;if(!fl){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=B.fire;s.loop=true;g.gain.value=0;s.connect(g).connect(sg);s.start();fl=g}fl.gain.setTargetAtTime(on?.14:0,AC.currentTime,.06)}
@@ -124,15 +126,15 @@ const voices=()=>{for(const w of HK)for(const i of VO)getS('v_'+w+i)}; // 마을
 function voice(w){if(voS){const o=voS;voS=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.02);o.s.stop(AC.currentTime+.1)}
  const i=voN[w]=(voN[w]||0)%VO.length+1,b=B['v_'+w+i];if(!AC||!b)return;const s=AC.createBufferSource(),g=AC.createGain(),o={s,g,w};s.buffer=b;g.gain.value=1.3;s.connect(g).connect(sg);s.onended=()=>{if(voS==o)voS=null};s.start(AC.currentTime+.12);voS=o}
 // 대화 목소리(snd/t_<번호>.mp3). 있는 줄은 story.js의 VOX에 적혀 있고, 번호는 말하는 이와 글로 정해진다(vid). 글을 고치면 그 줄은 목소리 없이 글자만 나온다.
-// 나올 대화의 것만 미리 받아(hear) 쓰고, 대화가 끝나면 비운다. 늦게 오면 그 줄이 떠 있는 동안에 온 것만 튼다. 말하는 동안 음악은 작아진다
+// 나올 대화의 것만 미리 받아(hear) 쓰고, 대화가 끝나면 비운다. 늦게 오면 그 줄이 떠 있는 동안에 온 것만 튼다. 대화가 시작되면 음악이 작아지고, 다 끝나면 돌아온다(줄마다 오르내리지 않는다)
 let tkS=null,tkN=null,tkQ=[];
 const hear=L=>{for(const l of L||[]){const n=vid(l);if(VOX.has(n)&&!tkQ.includes(n)){tkQ.push(n);getS(n)}}};
 const duck=v=>{if(AC&&cur)cur.g.gain.setTargetAtTime(v,AC.currentTime,.15)};
-function hush(){tkN=null;if(!tkS)return;const o=tkS;tkS=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.03);o.s.stop(AC.currentTime+.15);duck(1)}
+function hush(){tkN=null;if(!tkS)return;const o=tkS;tkS=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.03);o.s.stop(AC.currentTime+.15)}
 function tell1(l){hush();const n=vid(l);if(!VOX.has(n))return;hear([l]);tkN=n;const end=performance.now()+2500,go=()=>{if(tkN!=n)return;if(!AC||!B[n]){if(performance.now()<end)setTimeout(go,60);return}
- const s=AC.createBufferSource(),g=AC.createGain(),o={s,g};s.buffer=B[n];g.gain.value=1.4;s.connect(g).connect(sg);s.onended=()=>{if(tkS==o){tkS=null;duck(1)}};s.start();tkS=o;duck(.4)};go()}
-const told0=()=>{hush();for(const n of tkQ){delete B[n];delete raw[n];delete sget[n]}tkQ=[]};
-function setMute(m){muted=m;if(AC)bus.disconnect(),m||bus.connect(AC.destination);$('mw').style.display=m?'none':'';$('mu').setAttribute('aria-label',m?'소리 켜기':'소리 끄기');store.set({m})}
+ const s=AC.createBufferSource(),g=AC.createGain(),o={s,g};s.buffer=B[n];g.gain.value=1.4;s.connect(g).connect(sg);s.onended=()=>{if(tkS==o)tkS=null};s.start();tkS=o;duck(.4)};go()}
+const told0=()=>{hush();duck(1);for(const n of tkQ){delete B[n];delete raw[n];delete sget[n]}tkQ=[]};
+function setMute(m){muted=m;if(AC)out.disconnect(),m||out.connect(AC.destination);$('mw').style.display=m?'none':'';$('mu').setAttribute('aria-label',m?'소리 켜기':'소리 끄기');store.set({m})}
 
 /* ========== 빛과 아이콘 (코드로 그림) ========== */
 const orb=(r,st)=>{const o=document.createElement('canvas');o.width=o.height=r*2;const x=o.getContext('2d'),g=x.createRadialGradient(r,r,0,r,r,r);st.forEach(([p,k])=>g.addColorStop(p,k));x.fillStyle=g;x.fillRect(0,0,r*2,r*2);return o};
@@ -354,8 +356,8 @@ function kill(e){const d=DEF[e.k],big=HEAVY(e.k);e.dead=1;PL.kill(e);!/^(cap|chs
  burst(e.x,e.y,big?78:36,big?30:12);shards(e,big?4:2);FX.boom(big);snd(big?'big':'pop',big?.9:.5,big?1:1.1,.05);shake=max(shake,big?13:3.5);hs=max(hs,big?.11:.028);if(big){zoom=.06;slow=max(slow,.22);vib(35)}
  if(who=='haram'){const r=(big?105:60)*GR.val.blast();fx.push({x:e.x,y:e.y,r,l:1,g:G.f1,ring:'#ffb347'});for(const o of en)if(o!=e&&!o.dead&&hypot(o.x-e.x,o.y-e.y)<r)o.boom=(o.boom||0)+(14+rank*3)*GR.val.blastD()}
  coins(e.x,e.y,d.g+(e.el?3:0));if(e.k=='ee'||d.wp)drop(e.x,e.y,'wp',{vy:-90});if(e.k=='e4'||e.k=='e3'||d.loot){const q=R();q<.35?drop(e.x,e.y,food('pearl')):q<.6?drop(e.x,e.y,special()):coins(e.x,e.y,6)}else if(P.kc%50==0)drop(e.x,e.y,P.hp<HP()?food('peach'):special());else if(P.kc%40==0)drop(e.x,e.y,food('pearl'));
- if(d.half){music(bgm(),1.02+N*.004,.5);eb=[];cp={i:wi,n:cp?.n||1};flash=.4;slow=.5;snd('bossdie',.5,1.5);fx.push({x:180,y:340,l:1.6,s:'중간 보스 격파!'});drop(e.x-24,e.y,food('pearl'));if(P.hp<HP())drop(e.x+24,e.y,food('peach'));P.mag=max(P.mag,3);LO.start(e.x,e.y)}
- else if(MID(e.k)&&XT.m&&XT.more()){P.bs=0;eb=[];music(null);snd('bossdie',.6,1.4);flash=.5;slow=.6;drop(e.x-24,e.y,food('peach'));drop(e.x+24,e.y,food('pearl'))}
+ if(d.half){music(bgm(),1+N*.004,.5);eb=[];cp={i:wi,n:cp?.n||1};flash=.4;slow=.5;snd('bossdie',.5,1.5);fx.push({x:180,y:340,l:1.6,s:'중간 보스 격파!'});drop(e.x-24,e.y,food('pearl'));if(P.hp<HP())drop(e.x+24,e.y,food('peach'));P.mag=max(P.mag,3);LO.start(e.x,e.y)}
+ else if(MID(e.k)&&XT.m&&XT.more()){P.bs=0;eb=[];snd('bossdie',.6,1.4);flash=.5;slow=.6;drop(e.x-24,e.y,food('peach'));drop(e.x+24,e.y,food('pearl'))}
  else if(MID(e.k)){eb=[];en.forEach(o=>{if(o!=e&&!o.dead)o.boom=999});P.out=.01;music(null);snd('bossdie',.8,1.3);flash=.6;slow=.9;drop(e.x,e.y,food('peach'))}}
 // 기체가 좋아하는 아이템: 용은 여의주와 복숭아, 나머지는 각 장 파일의 kit
 const kit=()=>CX[CR[cr].jet]?.kit,food=k=>kit()?.food[k]||k,special=()=>{if(kit())return kit().sp[R()*2|0];let q=ch==1?ST[N].sp:N<4?'cake':N<7?'ginseng':'moon';if(q=='ginseng'){if(P.gs||R()<.5)q=R()<.5?'cake':'moon';else P.gs=1}if(q=='moon'&&(P.ms=(P.ms||0)+1)>4)q='cake';return q};   // 거대 변신은 한 판에 한 번, 방패는 네 번까지
@@ -433,10 +435,9 @@ function step(dt){t+=dt;if(cp!==kpt){kpt=cp;if(cp)keep()}shake=max(0,shake-dt*34
  if(S=='play'&&!P.out&&!boss&&!TR.on){if(half())hold+=dt;else while(wi<wv.length&&wv[wi].at<=t-hold){const w=wv[wi],d=DEF[w.k];
    if(w.mb&&!clean()&&mw<6){mw+=dt;hold+=dt;break}wi++;     // 앞의 적이 물러난 뒤에 중간 보스가 나온다
    if(w.mb){cp={i:wi-1,n:cp?.n||1,m:1};mw=0;SPC.met();snd('warn',.8);setTimeout(()=>S=='play'&&VC.say(w.k),700);music(CI().bb,.92);eb=[];const h=d.hp*BH*PL.val.foe()*(w.hr||1);en.push({k:w.k,x:180,x0:180,y:-130,hp:h,mx:h,t:0,f:0,a:0,big:1,sh:1});break}
-   if(w.k=='|'){mood([700,.5],[OPEN,2.4]);cp={i:wi,n:(cp?.n||1)+1};FX.power();fx.push({x:180,y:250,l:1.6,s:cp.n+'구간'});drop(120,40,food('pearl'));if(P.hp<HP())drop(240,40,food('peach'));else if(cp.n%2)drop(240,40,special());if(IT.left().length>(cp.n>2?0:2))drop(180,40,'wp');continue}   // 금빛 적을 놓쳐 못 본 무기가 있으면 구간 보급으로 보여 준다
+   if(w.k=='|'){cp={i:wi,n:(cp?.n||1)+1};FX.power();fx.push({x:180,y:250,l:1.6,s:cp.n+'구간'});drop(120,40,food('pearl'));if(P.hp<HP())drop(240,40,food('peach'));else if(cp.n%2)drop(240,40,special());if(IT.left().length>(cp.n>2?0:2))drop(180,40,'wp');continue}   // 금빛 적을 놓쳐 못 본 무기가 있으면 구간 보급으로 보여 준다
   const el=!HEAVY(w.k)&&w.k!=(CX[ch].KEY?.e5||'e5')&&R()<pr*EL,q=d.hp*HM*(1+pr)*(el?2.4:1)*PL.val.foe();en.push({...w,y:w.y??d.y0??-60,hp:q,mx:q,el,t:0,f:0,x0:w.x,a:0,big:HEAVY(w.k),sh:(.5+R()*.8)*CM})}
-  if(cur?.n==bgm()&&wi>wv.length*.6)music(bgm(),1.05+N*.006);
-  if(wi>=wv.length&&clean()&&t>4){if(s.boss&&!P.bs){P.bs=1;cp={b:1,n:'보스'};S='warn';t=0;eb=[];music(null);snd('warn',1);flame(false);drag=null}else if(!s.boss)P.out=.01}}
+  if(wi>=wv.length&&clean()&&t>4){if(s.boss&&!P.bs){P.bs=1;cp={b:1,n:'보스'};S='warn';t=0;eb=[];music(CI().bb,MID1()?.96:1);snd('warn',1);flame(false);drag=null}else if(!s.boss)P.out=.01}}
  // 벼락
  if(s.w=='storm'&&S=='play'&&!P.out){if(!bolt){wx-=dt;if(wx<0)bolt={x:R()<.6?cl(P.x+(R()-.5)*40,30,330):40+R()*280,t:0}}else{bolt.t+=dt;if(bolt.t>.95&&!bolt.z){bolt.z=1;FX.zap();flash=.45;shake=12;for(let i=0;i<4;i++)arcTo(bolt.x+(R()-.5)*16,-10-UP,bolt.x+(R()-.5)*10,H);if(abs(P.x-bolt.x)<24)hurtP('bolt');for(const e of en)if(abs(e.x-bolt.x)<30&&!DEF[e.k].sea)hurtE(e,60)}if(bolt.t>1.15){bolt=null;wx=2+R()*1.8}}}
  for(const e of en){if(!e.io){e.io=1;if(UP&&e.y<0){if(e.mv&&e.mv!='x')e.t-=UP/({u:165,c:78,l:150,w:1e4,i:88,d:190,b:84,f:135}[e.mv]||96);else{e.y-=UP;e.gl=1}}}if(e.gl){if(e.y>-20||MID(e.k)||e.t>5)e.gl=0;else e.y+=dt*150*min(1,(-20-e.y)/80)}if(e.boom){const b=e.boom;e.boom=0;hurtE(e,b,e.x,e.y,G.f1);if(e.dead)continue}ail(e,dt,h=>hurtE(e,h,e.x+(R()-.5)*20,e.y,G.psn,0));if(e.dead)continue;e.ice=max(0,(e.ice||0)-dt);const q=e.ice>0?.04:e.slow>0?e.fz?.38:.5:1;e.slow=max(0,(e.slow||0)-dt);const d=dt*q;e.t+=d;e.f=max(0,e.f-dt);e.fc=max(0,(e.fc||0)-dt);e.sq=max(0,(e.sq||0)-dt*9);e.sh-=d*(MID(e.k)?BS:1);if(e.ky){e.y+=e.ky*dt*3;e.ky*=1-min(1,dt*9)}pop(e,e.x,e.y-DEF[e.k].r,dt);
@@ -610,7 +611,7 @@ const AV=GX.AV=ALIVE(Object.create(GX,Object.getOwnPropertyDescriptors({SP,piece
 Object.assign(DEF,SK.BK.IM.DEF);Object.assign(C2.AI,SK.BK.IM.AI);
 for(const q of[C2,C3,C4,AR,SC]){Object.assign(DEF,q.DEF);Object.assign(WP,q.WP);Object.assign(IC,q.IC)}
 const LO=LOOT({T,W,G,I,IC,c,put,tx,cl,FX,snd,drop,save:()=>save(),special:()=>special(),name:k=>IT.NAME[k]||'',egg:{pick:n=>PL.BY.pick(n),give:k=>PL.BY.give(k),shard:k=>PL.BY.shard(k)},get N(){return N},get ch(){return ch},get P(){return P},get ps(){return ps},get fx(){return fx}});
-const IT=ITEMS({T,W,FX,get eb(){return eb},get orbs(){const o=PL.orbs;return o&&!o.end},get H(){return H},get up(){return UP},get ch(){return ch},get boss(){return boss},G,I,IC,CR,WP,c,put,tx,cl,kit:()=>cr,wps:()=>wps(),scale:GX.scale,get P(){return P},get ps(){return ps},get fx(){return fx}});
+const IT=ITEMS({get BH(){return GX.BH},T,W,FX,get eb(){return eb},get orbs(){const o=PL.orbs;return o&&!o.end},get H(){return H},get up(){return UP},get ch(){return ch},get boss(){return boss},G,I,IC,CR,WP,c,put,tx,cl,kit:()=>cr,wps:()=>wps(),scale:GX.scale,get P(){return P},get ps(){return ps},get fx(){return fx}});
 Object.assign(DEF,SB.DEF);Object.assign(C2.AI,C3.AI,C4.AI,SB.AI);Object.assign(SB.ATK,C3.ATK);I.tp=C2.TPI;
 
 /* ========== 능력, 어려움 단계, 끝없는 비행, 새끼 용, 구출, 출석 (plus.js) ========== */
@@ -736,7 +737,7 @@ function boardEnd(){if(S!='board')return;const f=bdNext;bdNext=null;S='map';show
 // 출격할 때 내 기체나 이 스테이지의 적 그림이 빈 것이면 다시 받아 본다. 4초까지만 기다리고, 그래도 안 오면 전투를 시작한다(오는 대로 보인다)
 let tryAt=0;function start(n,o,bd){form();const lost=refill.bad().filter(k=>k.startsWith(cr)||k==bossPic(ch,n)||k==`n${ch}_${n}`||FOE[ch].includes(k));
  if(lost.length&&Date.now()-tryAt>2e4){tryAt=Date.now();const e=$('lw');e.querySelector('b').textContent='그림을 다시 가져오는 중';e.classList.add('on');return Promise.race([refill.now(lost),new Promise(f=>setTimeout(f,4e3))]).then(()=>{if(!e.classList.contains('on'))return;e.classList.remove('on');start(n,o,bd)})}
- if(LOAD.st<2&&[bossPic(ch,n),`n${ch}_${n}`,...(ST[n].ms||[]).map(q=>`n${ch}_${q}`)].some(k=>IM.includes(k)&&!I[k]))return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.re=1;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.rr=o.rr||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;P.sx=o.sx??null;P.sgd=o.sgd||0;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at;if(o.x)put1(o.x)}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go,o?.x);if(o?.x)P.go={...GO.fresh(),...o.x.go};music(bgm(),1+N*.004,n%4*.25);if(o)mood([OPEN,.4]);else mood([SOFT,.3])};const tale=STORY[ch][n];if(!o&&!stN()[n])hear(n==1?CI().LINES.intro[who]:df||told.has(ch+'-'+n)?[]:tale);if(n==10&&!ed)hear(CI().LINES.boss[who]);const run=()=>stN()[n]||o?go():n==1?talk(CI().LINES.intro,go):tale&&!df&&!told.has(ch+'-'+n)?(told.add(ch+'-'+n),talk({[who]:tale},go)):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
+ if(LOAD.st<2&&[bossPic(ch,n),`n${ch}_${n}`,...(ST[n].ms||[]).map(q=>`n${ch}_${q}`)].some(k=>IM.includes(k)&&!I[k]))return LOAD.need(()=>start(n,o,bd));place(0);N=n;land(ch,n);if(!o)rem=0;reset();if(o){if(rem)VM*=X.RM[rem-1].v;const{i,b}=o.cp;P.re=1;P.kill=o.kill;P.hitN=o.hitN;P.score=o.score;P.pk={...o.pk};P.go=o.go;P.xl=o.xl||0;P.xp=o.xp||0;P.rv=o.rv||0;P.rr=o.rr||0;P.sd=[...o.sd||[]];P.sv=P.sd.length;P.sx=o.sx??null;P.sgd=o.sgd||0;RB={bh:o.bh,bs:o.bs};BH*=o.bh;BS*=o.bs;P.lv=3;P.ult=50;cp=o.cp;wi=b?wv.length:i;t=b?4.1:wv[i-1].at;if(o.x)put1(o.x)}if(Craft3D.ok){model(cr,rank)}show(null);const go=()=>{if(ch==1&&n==1&&!o&&!df&&!stars[1]&&!store.get().tr)return practice(()=>{reset();go()});S='play';if(!rem)GO.begin(ch,N,o&&P.go,o?.x);if(o?.x)P.go={...GO.fresh(),...o.x.go};music(bgm(),1+N*.004,n%4*.25);};const tale=STORY[ch][n];if(!o&&!stN()[n])hear(n==1?CI().LINES.intro[who]:df||told.has(ch+'-'+n)?[]:tale);if(n==10&&!ed)hear(CI().LINES.boss[who]);const run=()=>stN()[n]||o?go():n==1?talk(CI().LINES.intro,go):tale&&!df&&!told.has(ch+'-'+n)?(told.add(ch+'-'+n),talk({[who]:tale},go)):go();const q=who+cr;if(bd&&opt.brd&&(opt.brd>1||!bdSeen.has(q))){bdSeen.add(q);S='board';$('hb').classList.remove('on');bdNext=run;GR.boardStart()}else run()}
 // 보스전부터 바로 시작: bh 보스 체력 배수, bs 보스 공격 속도 배수
 let rem=0;                                              // 보스 재도전 단계(0이면 보통 출격)
 function rematch(c,n,l){df=0;if(c!=ch)setCh(c);sel=n;rem=l;const m=X.RM[l-1];bossRun(n,m.bh,m.bs)}
