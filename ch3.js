@@ -20,7 +20,7 @@ const ST=[0,
 /* ========== 적 ========== */
 const DEF={s1:{i:'s1',hp:15,w:54,r:19,s:100,g:1,ug:2},s5:{i:'s1',hp:18,w:52,r:18,s:180,g:2,tint:'#ff2030',ug:3},s2:{i:'s2',hp:38,w:68,r:24,s:250,g:2,ug:4},
  se:{i:'s2',hp:125,w:84,r:30,s:800,g:8,tint:'#ffc020',ug:10,hv:1,wp:1,gl:1},s3:{i:'s3',hp:290,w:122,r:46,s:1200,g:12,ug:14,hv:1,loot:1},
- s4:{i:'s4',hp:155,w:86,r:32,s:900,g:9,ug:12,hv:1,loot:1},sm:{i:'sm',hp:12,w:15,r:13,s:60,g:0,ug:1},rk:{i:'rk',hp:46,w:56,r:22,s:80,g:1,ug:1},
+ s4:{i:'s4',hp:155,w:86,r:32,s:900,g:9,ug:12,hv:1,loot:1},sm:{i:'sm2',hp:12,w:18,r:13,s:60,g:0,ug:1},rk:{i:'rk1',vs:['rk1','rk2','rk3','rk4','rk5'],hp:46,w:56,r:22,s:80,g:1,ug:1},
  stn:{i:'stn',hp:5000,w:216,r:72,s:6000,g:60,ug:30,hv:1,mid:1,n:'방어 정거장'}};
 const KEY={e1:'s1',e5:'s5',e2:'s2',ee:'se',e3:'s3',e4:'s4',tp:'sm'};
 const zap=()=>{if(gate('w',.07)){tone(1500+R()*200,420,.07,'sawtooth',.026);noise(.04,7000,3000,.05,'highpass')}},hum=()=>tone(90,420,.8,'sawtooth',.06);
@@ -188,10 +188,6 @@ function drawB(b){if(b.k=='ray'){c.globalAlpha=.5;c.fillStyle='#20b8ff';c.fillRe
  else if(b.k=='phot'){put(G.vio,b.x,b.y,14);put(G.white,b.x,b.y,6)}
  else if(b.k=='sb'){c.globalAlpha=.6;c.fillStyle='#ffa02e';c.fillRect(b.x-2.6,b.y-9,5.2,20);c.globalAlpha=1;c.fillStyle='#fff6cf';c.fillRect(b.x-1.2,b.y-8,2.4,15)}
  else return false;return true}
-// 코드로 그린 작은 그림: 추적탄과 운석
-const pic=(n,w,h,f)=>{const o=cvs(w,h,f);I[n]=Object.assign(o,{naturalWidth:o.width,naturalHeight:o.height})};
-pic('sm',16,36,x=>{Pa(x,'M8,35 Q3,29 4,20 V8 H12 V20 Q13,29 8,35Z',lg(x,3,0,13,0,['#3a3050','#b8a8d8','#4a3a68']),'#120a20',1.2);Pa(x,'M4,9 L.8,2 H15.2 L12,9Z','#7a2a5a','#120a20',1);Pa(x,'M5,24 H11 V27 H5Z','#ff4a78')});
-pic('rk',60,60,x=>{const p=Array.from({length:13},(_,i)=>{const a=i*T/13,r=22+((i*7919)%10)*.62;return[30+cos(a)*r,30+sin(a)*r]});x.beginPath();p.forEach(q=>x.lineTo(...q));x.closePath();x.fillStyle=rg(x,30,30,30,'#b9a694','#6e5d52','#241c1e');x.fill();x.strokeStyle='#17100f';x.lineWidth=1.8;x.stroke();x.save();x.clip();for(let i=0;i<240;i++){const a=(i*137.5)%360,r=(i*7.3)%28;x.fillStyle=i%2?'#0002':'#fff1';x.fillRect(30+cos(a)*r,30+sin(a)*r,2+(i%3),2)}for(const[a,b,r]of[[21,24,7],[39,34,5.4],[29,43,4],[41,20,3.4],[15,37,3]]){x.beginPath();x.arc(a,b,r,0,T);x.fillStyle=rg(x,a+r*.5,b+r*.6,r*1.3,'#1a1314','#3c302c','#574840');x.fill();x.strokeStyle='#cbb8a455';x.lineWidth=1;x.beginPath();x.arc(a,b,r,.4,2.6);x.stroke()}x.restore()});
 
 /* ========== 이야기 ========== */
 const LINES={intro:{haram:[['haram','와, 별이 발밑에도 있어! 이번엔 우주다!'],['ara','심연의 눈이 이 끝에 있어. 금빛 수송선을 잡으면 무기를 바꿀 수 있어.']],ara:[['ara','시간의 균열이 여기서 시작됐어. 심연의 눈이 가까워.'],['haram','금빛 수송선이 보이면 잡자! 새 무기를 얻을 거야!']]},

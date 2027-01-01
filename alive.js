@@ -158,8 +158,8 @@ const RIG={
  z1:plane(1),z2:plane(1),z3:plane(1),fort:plane(1),
  star5(o,q){const s=sg(o[0]),X=abs(o[0]),y=o[1],m=ss(.11,.2,X);turn(o,s*.1,.02,s*m*(y<-.03?-1:y>.1?1:0)*(.09*sin(q.t*2.4)+q.ch*.16-q.rc*.12));const r=q.bk*.7+.08*sin(q.t*1.9);o[0]*=cos(r)*(1+.4*o[0]*sin(r));o[2]+=.6*o[0]*sin(r)},
  // 배: 파도에 좌우로 기운다
- ship(o,q){const r=sin(q.t*1.3)*.34;o[0]*=1-.05*abs(r)+.12*o[0]*r;o[2]+=.5*o[0]*r},
- wship(o,q){const r=sin(q.t*1.1)*.3;o[1]*=1-.05*abs(r);o[2]+=2.4*o[1]*r;o[1]+=.006*sin(q.t*1.6+o[0]*3)},
+ ship2(o,q){const r=sin(q.t*1.3)*.34;o[0]*=1-.05*abs(r)+.12*o[0]*r;o[2]+=.5*o[0]*r},
+ wship2(o,q){const r=sin(q.t*1.1)*.3;o[1]*=1-.05*abs(r);o[2]+=2.4*o[1]*r;o[1]+=.006*sin(q.t*1.6+o[0]*3)},
  // 보물선: 붉은 돛날개
  tship(o,q){const X=abs(o[0]);wing(o,.1,.05,.4*sin(q.t*3.4-X*2),ss(.1,.17,X))}};
 /* 4장(boss4.js, ch4.js): 태엽 괴물 */
