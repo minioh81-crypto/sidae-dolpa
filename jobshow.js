@@ -64,8 +64,8 @@ function step(s,dt){W.t+=dt;W.at+=dt;while(W.do[W.i]&&W.do[W.i][0]<=W.at)W.do[W.
 
 /* ---------- 그리기 ---------- */
 // 지금 타는 기체를 탄 사람까지 한 번만 그려 두고 찍는다
-function makeShip(w){const k=g.cr,r=g.rank,key=[k,r,w,JSON.stringify([g.wear.data.p?.[w],g.wear.data.d,g.wear.data.j])].join();if(ship?.key==key)return;const o=document.createElement('canvas'),n=o.width=o.height=300,x=o.getContext('2d'),C=g.Craft3D,i=I[k+g.art(r,k)];let W0=n/1.5;
- if(C.ok){W0=n/C.EXT;x.drawImage(C.render(g.model(k,r),{roll:0,pitch:-.05,man:g.wear.man(k,r,w,g.wear.data.p?.[w])}),0,0,n,n)}else{const h=W0*i.naturalHeight/i.naturalWidth;x.drawImage(i,n/2-W0/2,n/2-h*CR[k].cy[g.art(r,k)][0],W0,h)}
+function makeShip(w){const k=g.cr,r=g.rank,key=[k,r,w,JSON.stringify([g.wear.seen(w),g.wear.data.d,g.wear.data.j])].join();if(ship?.key==key)return;const o=document.createElement('canvas'),n=o.width=o.height=300,x=o.getContext('2d'),C=g.Craft3D,i=I[k+g.art(r,k)];let W0=n/1.5;
+ if(C.ok){W0=n/C.EXT;x.drawImage(C.render(g.model(k,r),{roll:0,pitch:-.05,man:g.wear.man(k,r,w,g.wear.seen(w))}),0,0,n,n)}else{const h=W0*i.naturalHeight/i.naturalWidth;x.drawImage(i,n/2-W0/2,n/2-h*CR[k].cy[g.art(r,k)][0],W0,h)}
  ship={key,o,z:n/W0}}
 const body=(x,y,a=1,rx=1,ry=1,z=1)=>{const s=92*ship.z*z;c.save();c.translate(x,y);c.scale(rx,ry);c.globalAlpha=a;c.drawImage(ship.o,-s/2,-s/2,s,s);c.restore()},ghost=(x,y,a)=>{body(x,y,a);c.globalCompositeOperation='lighter';put(G.vio,x,y,54,a*.5);c.globalCompositeOperation='source-over'};
 function craft(){if(P.dodge>0){const e=1-P.dodge,k=e<.5?2*e*e:1-2*(1-e)*(1-e),u=sin(e*PI),q=cos(k*T),z=1+.25*u;for(const b of[.16,.08])if(P.dk&&P.dodge+b<1)body(P.x-P.dk*b*70,P.y,.2,max(.12,Math.abs(q)),1,z);return P.dk?body(P.x,P.y-16*u,1,q>=0?max(.12,q):min(-.12,q),1,z):body(P.x,P.y-sin(k*T)*46-22*u,1,1,q>=0?max(.12,q):min(-.12,q),z)}

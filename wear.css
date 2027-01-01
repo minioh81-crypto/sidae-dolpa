@@ -30,3 +30,10 @@
 .enr .zxp{display:inline-block;width:calc(var(--u)*92);margin:0 0 0 calc(var(--u)*5);vertical-align:-.12em}.enr .zxp i{margin:0}.enr .zxp em{color:#fff}
 /* 직업 의상 두 벌 가운데 볼 것 고르기 */
 #wr .wq{position:absolute;left:0;top:calc(var(--u)*90);display:grid;gap:calc(var(--u)*6);z-index:1}#wr .wq button{width:calc(var(--u)*72);height:calc(var(--u)*36);padding:0;font:700 .92em/1.2 var(--f);white-space:nowrap;color:var(--lt)!important;border:0;border-radius:0;box-shadow:none!important;outline:0!important;background:var(--npw) 50%/100% 100% no-repeat!important}#wr .wq button[aria-pressed=true]{color:var(--ci)!important;text-shadow:0 1px 0 #fff8;background:var(--npwo) 50%/100% 100% no-repeat!important}
+/* 효과와 겉모습을 따로 고르는 둘째 버튼 */
+#wr .it .wg{flex:none}#wr .it .wg .go:not(:only-child){height:calc(var(--u)*34);font-size:1em}#wr .tw b u{margin-left:.5em}#wr .tw small.ok{color:var(--up)}
+/* 전투기와 우주선 상점은 칸이 여섯 개라 글과 그림을 위아래로 놓는다 */
+body[data-skin] #wr[data-t=j] nav.sl{gap:calc(var(--u)*3)}body[data-skin] #wr[data-t=j] nav.sl button{min-width:0;height:calc(var(--u)*48)!important;padding:0 0 calc(var(--u)*8)!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*3);font-size:.9em!important;line-height:1;letter-spacing:-.05em;white-space:nowrap}#wr[data-t=j] nav.sl .mi{font-size:1.35em!important;margin:0}
+#wr .gic{display:block;width:1.5em;height:1.2em;background-size:600% 400%;background-repeat:no-repeat;opacity:1!important}
+/* 내 능력치의 '주는 곳'이 열한 줄이 되어 줄 사이를 좁힌다 */
+body #sy .sf{gap:calc(var(--u)*2)}body #sy .sf button{padding-block:calc(var(--u)*1)!important;min-height:0}body #sy .sf .mi{font-size:1.15em}
