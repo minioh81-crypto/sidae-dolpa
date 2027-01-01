@@ -28,7 +28,7 @@ function hit(e,d){g.wpn?.(e);if(!on()||g.P.ultT>0)return;const k=el();
  else if(!e.dead&&(e.zp=(e.zp||0)+d)>=g.dps()*1.2){e.zp=0;const D=g.dps()*.13;sky(e.x,e.y);
   if(e==g.boss)g.hurtB(D,e.x,e.y+20,G.bolt);else{g.hurtE(e,D,e.x,e.y,G.bolt,.4);for(const o of close(e.x,e.y,2,120,e)){g.arcTo(e.x,e.y,o.x,o.y);g.hurtE(o,D*.7,o.x,o.y,G.bolt,.4)}}}}
 // 하늘에서 떨어지는 벼락
-function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10-g.up,x+(R()-.5)*8,y);g.fx.push({x,y,r:42,l:1,g:G.bolt,ring:'#e6c4ff'});FX.bolt()}
+function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10-g.up,x+(R()-.5)*8,y,{lv:6,l:.3});g.fx.push({x,y,r:42,l:.95,el:'vio'});FX.bolt()}
 // 적이 쓰러졌을 때
 function kill(e){if(el()=='fire'&&e.bu>0){for(const o of close(e.x,e.y,2,95,e)){o.bu=2;g.ps.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2,vx:(o.x-e.x)*2,vy:(o.y-e.y)*2,l:.35,r:16,g:G.f1})}}
  else if(el()=='ice'&&e.slow>0&&on()){const v=g.val(),n=8,D=(12+g.rank*3)*v.shard();g.fx.push({x:e.x,y:e.y,r:v.shardR(),l:1,g:G.ice,ring:'#d5f4ff'});

@@ -86,16 +86,20 @@ function pay(i){const P=g.P;P.gold+=PAY;g.FX.coin();for(let j=0;j<12;j++){const 
 /* ========== 번개 줄기 ========== o가 없으면 가는 줄기 하나(필살기, 특기, 새끼 용이 함께 쓴다).
  o: lv 강화 단계, from/to 움직이는 끝점(함수), l 남는 시간. 단계마다 줄기 수, 굵기, 곁가지, 바깥 빛이 달라진다 */
 const LV=[{n:1,w:.8,b:1,k:['rgba(255,205,60,.34)','rgba(255,238,140,.85)']},{n:1,w:.85,b:0,k:['rgba(255,190,40,.34)','rgba(255,232,120,.9)']},{n:1,w:1.6,b:4,k:['rgba(255,180,30,.4)','rgba(255,230,110,.95)']},
- {n:2,w:1.5,b:4,k:['rgba(120,170,255,.38)','rgba(255,236,130,.95)']},{n:2,w:2,b:6,k:['rgba(90,130,255,.46)','rgba(170,225,255,.95)']},{n:3,w:2.3,b:8,k:['rgba(170,80,255,.5)','rgba(225,195,255,.95)']}];
+ {n:2,w:1.5,b:4,k:['rgba(120,170,255,.38)','rgba(255,236,130,.95)']},{n:2,w:2,b:6,k:['rgba(90,130,255,.46)','rgba(170,225,255,.95)']},{n:3,w:2.3,b:8,k:['rgba(170,80,255,.5)','rgba(225,195,255,.95)']},
+ // 6 먹구름 벼락(보라), 7 튀는 번개와 새끼 용(금색): 필살기가 쓰는 0번보다 굵고 또렷하다
+ {n:1,w:2.1,b:5,k:['rgba(150,60,255,.6)','rgba(215,160,255,.95)'],g:'vio'},{n:1,w:1.7,b:4,k:['rgba(255,170,10,.65)','rgba(255,222,70,1)'],g:'bolt'}];
 // 가운데를 거듭 꺾어 만든 줄기
 function zig(a,b,x,y,amp){let p=[[a,b],[x,y]];const n=cl(Math.ceil(Math.log2(max(16,hypot(x-a,y-b))/13)),1,6);for(let i=0;i<n;i++){const q=[p[0]];for(let j=1;j<p.length;j++){const[u,v]=p[j-1],[s,t]=p[j],d=hypot(s-u,t-v)||1,o=(R()-.5)*amp;q.push([(u+s)/2-(t-v)/d*o,(v+t)/2+(s-u)/d*o],p[j])}p=q;amp*=.54}return p}
 function shape(q){const s=LV[q.lv||0],[a,b]=q.from?q.from():q.a,[x,y]=q.to?q.to():q.b,d=hypot(x-a,y-b),n=max(1,s.n-(q.j||0));q.e=[a,b,x,y];q.s=[];
  for(let i=0;i<n;i++)q.s.push([zig(a,b,x,y,min(70,d*(.2+.09*i))),i?.62:1]);
  const m=q.s[0][0];for(let i=0,nb=q.j?s.b>>1:s.b;i<nb;i++){const p=m[1+(R()*(m.length-2)|0)];if(!p)break;const h=atan2(y-b,x-a)+(R()<.5?-1:1)*(.45+R()*.7),l=min(d*.4,16+R()*(20+s.b*6));q.s.push([zig(p[0],p[1],p[0]+cos(h)*l,p[1]+sin(h)*l,l*.4),.36])}}
 const arcAt=(a,b,x,y,o)=>({a:[a,b],b:[x,y],l:.15,z:0,...o});
-function arcs(L,t){c.lineJoin='round';c.lineCap='round';for(const q of L){if(!q.s||Math.abs(t-q.z)>.045){shape(q);q.z=t}const s=LV[q.lv||0],f=min(1,q.l/.07),w=s.w*(q.j?.75:1),e=q.e;
+function arcs(A,t){c.lineJoin='round';c.lineCap='round';for(const q of A){if(!q.s||Math.abs(t-q.z)>.045){shape(q);q.z=t}const s=LV[q.lv||0],f=min(1,q.l/.07),w=s.w*(q.j?.75:1),e=q.e,L=G[s.g]||(q.lv>4?G.vio:q.lv>3?G.cyan:G.bolt);
+  // 밝은 배경에서도 보이게 짙은 테두리를 먼저 깐다
+  c.globalCompositeOperation='source-over';c.strokeStyle=s.g=='bolt'?'#5a2c00':'#1c0c50';c.globalAlpha=.6*f;for(const[p,m]of q.s){c.lineWidth=5.6*w*m+2;c.beginPath();p.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]));c.stroke()}c.globalCompositeOperation='lighter';
   for(const[u,k]of[[8.5,s.k[0]],[3.4,s.k[1]],[1.5,'#fff']]){c.globalAlpha=f;c.strokeStyle=k;for(const[p,m]of q.s){c.lineWidth=u*w*m;c.beginPath();p.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]));c.stroke()}}
-  if(q.lv){put(q.lv>4?G.vio:q.lv>3?G.cyan:G.bolt,e[2],e[3],12+q.lv*4.5+R()*5,.75*f);put(G.white,e[2],e[3],5+q.lv*1.6,.9*f);if(!q.j)put(q.lv>4?G.vio:q.lv>3?G.cyan:G.bolt,e[0],e[1],11+q.lv*3,.7*f)}}
+  if(q.lv){put(L,e[2],e[3],12+q.lv*4.5+R()*5,.75*f);put(G.white,e[2],e[3],5+q.lv*1.6,.9*f);if(!q.j)put(L,e[0],e[1],11+q.lv*3,.7*f)}}
  c.lineCap='butt'}
 // 번개 무기 한 발의 겉모습. 맞은 순서대로 L에 적이 들어온다. 맞힐 적이 없으면 화면 위 끝까지 뻗는다
 function volt(L,lv,l){const P=g.P,muz=(m=0)=>()=>[P.x+m*24*g.scale(),P.y-(m?6:34)*g.scale()],pt=e=>{let p=[e.x,e.y+(e.oy||0)];return()=>e.dead?p:(p=[e.x,e.y+(e.oy||0)])},out=[];
