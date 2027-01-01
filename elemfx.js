@@ -42,11 +42,13 @@ const bird=i=>rim('ph'+i,PW*.68|0,PH*.68|0,'#7a1404',3.6,x=>{x.scale(.68,.68);co
  phoenix(x,u,i/FR*T);grain(x,PW,PH,34,['#ff3a08','#ffe88a','#c81a04'],.42,.2,i+2)});
 // 불새가 나오기 전에 한 번에 한 장씩 미리 만들어 둔다(처음 나올 때 끊기지 않게)
 let wm=0;const warm=()=>{if(wm<FR)bird(wm++)};
-function drawBird(b){const z=96+(b.r-15)*5,a=atan2(b.vy,b.vx)+PI/2,o=min(1,b.l*3)*(g.eb.some(e=>hypot(e.x-b.x,e.y-b.y)<z*.45)?.78:1),X=j=>b.x-b.vx*j,Y=j=>b.y-b.vy*j;
+// 너비는 별 수(b.n, 4는 으뜸)마다 기체 너비의 이만큼. 늘 기체보다 작게 둔다
+const BW=[,.45,.53,.61,.66];
+function drawBird(b){const z=BW[b.n||1]*84*g.scale(),a=atan2(b.vy,b.vx)+PI/2,o=min(1,b.l*3)*(g.eb.some(e=>hypot(e.x-b.x,e.y-b.y)<z*.45)?.78:1),X=j=>b.x-b.vx*j,Y=j=>b.y-b.vy*j;
  // 적 총알이 몸에 겹치면 조금 비쳐 총알이 먼저 보인다. 뒤로는 불길이 남는다
- over();for(let i=5;i>0;i--){const n=floor(g.t*30)+i*7;at(tongue(n%3),X(.035*i)+(noise(n)-.5)*9,Y(.035*i)+(noise(n+3)-.5)*6,z*(.36-.045*i),a,(1-i/6.5)*.8*o)}
+ over();for(let i=5;i>0;i--){const n=floor(g.t*30)+i*7;at(tongue(n%3),X(.035*i)+(noise(n)-.5)*z*.1,Y(.035*i)+(noise(n+3)-.5)*z*.07,z*(.36-.045*i),a,(1-i/6.5)*.8*o)}
  glow();put(G.f1,b.x,b.y,z*.66,.5*o);over();at(bird(floor(g.t*16)%FR),b.x,b.y+z*.05,z,a,o);
- if(R()<.6)g.ps.push({x:b.x+(R()-.5)*z*.6,y:b.y+(R()-.5)*20,vx:-b.vx*.15+(R()-.5)*40,vy:-b.vy*.15+30,l:.3,r:6+R()*4,g:G.f0})}
+ if(R()<.6)g.ps.push({x:b.x+(R()-.5)*z*.6,y:b.y+(R()-.5)*z*.2,vx:-b.vx*.15+(R()-.5)*40,vy:-b.vy*.15+30,l:.3,r:z*(.07+R()*.05),g:G.f0})}
 
 /* ========== 조각 그림 ========== 모두 위(-y)로 날아가는 모습 */
 // 불길 한 가닥: 뾰족한 끝이 위

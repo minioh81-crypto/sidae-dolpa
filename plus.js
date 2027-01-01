@@ -126,7 +126,7 @@ function ownTick(dt){const n=pk('own'),P=g.P,E=ev('own');if(n&&g.gx.who=='haram'
  if(w=='seorin'){const r=E?250:190;g.fx.push({x:P.x,y:P.y,r,l:1,el:'ice',wave:1});const near=tgt(P.x,P.y,r+30),A=(near.length?near:L.slice(0,1)).slice(0,5);for(const e of A){g.fx.push({x:e.x,y:e.y,r:26,l:.85,el:'ice'});hurt(e,D/Math.sqrt(A.length),G.ice);if(!e.dead&&e!=g.boss)e.slow=max(e.slow||0,E?1.8:1.1)}g.snd('shield',.35,1.6)}
  else if(w=='ure'){const k=E?4:2;for(let i=0;i<k;i++){const e=L[i%L.length];if(e.dead)continue;g.arc(e.x+(R()-.5)*60,-10-g.gx.up,e.x,e.y,{lv:6,l:.32});g.fx.push({x:e.x,y:e.y,r:40,l:.9,el:'vio'});hurt(e,D/k,G.bolt)}FX.bolt()}
  else if(w=='ara'){const k=E?4:2;for(let i=0;i<k;i++){const s=i%2?1:-1,j=i>>1;g.fb.push({x:P.x+s*(26+j*30),y:P.y-20,vx:s*(j?95:40),vy:-430,d:D/2*(E?.85:1),r:20,l:1.7,L:1.7,k:'pk',tw:1,g:G.wind,p:9,hit:new Set})}g.snd('roll',.4,1.4)}
- else{const k=E?2:1;for(let i=0;i<k;i++)g.fb.push({x:P.x+(k>1?(i?26:-26):0),y:P.y-24,vx:k>1?(i?90:-90):0,vy:-300,d:D/k,r:E?20:15,l:2.4,L:2.4,k:'pk',ho:6,bird:1,g:G.f0});g.snd('fire',.35,1.3)}}
+ else{const k=E?2:1;for(let i=0;i<k;i++)g.fb.push({x:P.x+(k>1?(i?26:-26):0),y:P.y-24,vx:k>1?(i?90:-90):0,vy:-300,d:D/k,r:E?20:15,l:2.4,L:2.4,k:'pk',ho:6,bird:1,n:E?4:n,g:G.f0});g.snd('fire',.35,1.3)}}
 // 든 무기가 맞힐 때, 1.2초마다 한 번 그 속성의 힘이 터진다. heroes.js의 hit이 부른다
 function weapon(e){const n=pk('wpn');if(!n||wpT>0||g.P.ultT>0||g.S!='play'||e.dead)return;const E=ev('wpn'),D=g.dps()*.072*n*(E?1.15:1),k=mel(),x=e.x,y=e.y+(e==g.boss?20:0);wpT=E?1:1.2;
  if(k=='fire'){const r=E?95:62;g.fx.push({x,y,r:r*.8,l:.9,el:'fire'});hurt(e,D*.8,G.f0);for(const o of tgt(x,y,r).filter(o=>o!=e).slice(0,4))hurt(o,D*.35,G.f0)}
