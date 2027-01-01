@@ -47,7 +47,7 @@ const PK={
  moon:{n:'달빛 방패',m:9,e:'방패',v:n=>n?'1개':'없음',ok:P=>!P.sh,i:ic('#2a78b0','M25,8 A13,13 0 1 0 32,25 A11,11 0 1 1 25,8Z')},
  heal:{n:'샘물 한 모금',m:9,e:'하트',v:n=>g.P.hp+(n?1:0)+'개',ok:P=>P.hp<g.HP(),i:ic('#c83a58','M17,9 H23 V17 H31 V23 H23 V31 H17 V23 H9 V17 H17Z')}};
 // 능력 그림: img/perks.webp 한 줄(tools/make_icons.py), 자리는 PK에 적은 순서, 그 뒤에 주인공 넷과 무기 속성 넷. 못 받으면 위의 한 색 그림을 쓴다
-const PN=Object.keys(PK).filter(k=>k!='own'&&k!='wpn'),PX=k=>k=='own'?PN.length+Math.max(0,Object.keys(WHO).indexOf(g.gx.who)):k=='wpn'?PN.length+4+Object.keys(ELW).indexOf(mel()):PN.indexOf(k),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=2');
+const PN=Object.keys(PK).filter(k=>k!='own'&&k!='wpn'),PX=k=>k=='own'?PN.length+Math.max(0,Object.keys(WHO).indexOf(g.gx.who)):k=='wpn'?PN.length+4+Object.keys(ELW).indexOf(mel()):PN.indexOf(k),PI_=new Image;LATER.perks=()=>LATEPIC(PI_,'img/perks.webp?v=3');
 // 진화: n 이름, d 설명, k 카드 색. 세기는 공격력으로 치면 8~12% 정도
 const EV={
  get own(){const q=mwho();return{n:'으뜸 '+q.n,d:q.d,k:q.c}},
