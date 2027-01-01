@@ -7,7 +7,7 @@ let D={at:{n:0,d:''},bb:{on:'',x:{},s:{},q:{},r:{}},ed:{w:0,s:0},hs:{},fc:{}};  
 const load=o=>{D={...D,...o};BY.load()};
 
 /* ========== 스테이지 어려움 단계 ========== hm 적 체력, r 쏘는 빠르기, v 총알 속도, bh 보스 체력, bs 보스 공격 속도, g 금화, x 경험. 단계마다 1-1부터 차례로 깬다: 어느 장의 x-1은 앞 단계로 그 장을 끝까지(x-10) 깨고, 같은 단계로 앞 장도 끝까지 깨면 열린다. 이미 깬 곳은 늘 열려 있다. 초월의 보스는 새 기술을 하나 더 쓴다(beyond.js) */
-const DF=[{n:'보통',hm:1,r:1,v:1,bh:1,bs:1,g:1,x:1,k:'#ffcf4a'},{n:'어려움',hm:1.32,r:1.17,v:1.09,bh:1.37,bs:1.18,g:1.5,x:1.4,k:'#ff6a4a'},{n:'악몽',hm:1.7,r:1.37,v:1.17,bh:1.85,bs:1.37,g:2,x:1.8,k:'#c07aff'},{n:'초월',hm:2.05,r:1.5,v:1.22,bh:2.1,bs:1.5,g:2.6,x:2.3,k:'#5ff0dc'}];
+const DF=[{n:'보통',hm:1,r:1,v:1,bh:1,bs:1,g:1,x:1,k:'#ffcf4a'},{n:'어려움',hm:1.4,r:1.25,v:1.1,bh:1.4,bs:1.25,g:1.5,x:1.4,k:'#ff6a4a'},{n:'악몽',hm:1.85,r:1.75,v:1.22,bh:1.75,bs:1.74,g:2,x:1.8,k:'#c07aff'},{n:'초월',hm:2.35,r:2.1,v:1.3,bh:2.1,bs:2.1,g:2.6,x:2.3,k:'#5ff0dc'}];
 const starsAt=(ch,n,d)=>d?D.hs[ch+'-'+n]?.[d-1]||0:g.stars(ch)[n]||0,can=(ch,n,d)=>!d||starsAt(ch,n,d)>0||(n>1?starsAt(ch,n-1,d)>0:starsAt(ch,10,d-1)>0&&(ch<2||starsAt(ch-1,10,d)>0)),
  has=(ch,d)=>{for(let n=1;n<11;n++)if(can(ch,n,d))return true;return false}, // 그 장에서 이 단계를 고를 수 있는지
  dneed=(ch,d)=>starsAt(ch,10,d-1)>0?`${DF[d].n} ${ch-1}-10까지 돌파하면 열려요`:`${DF[d-1].n} ${ch}-10까지 돌파하면 열려요`,
