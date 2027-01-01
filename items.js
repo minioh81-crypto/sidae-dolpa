@@ -58,7 +58,7 @@ function base(){if(!pads.length||!ready())return;const t=now();for(const p of pa
   c.globalAlpha=1}}
 // 무기 빛과 그림, 이름은 총알 위에 그려 늘 잘 보인다
 function draw(i,t){if(i.k=='wp')return drawW(i,t);const y=i.y,pop=min(1,i.t*4),q=(pop<1?.4+.75*pop:1+.03*sin(i.t*5))*46,a=ART[i.k]||i.k,al=i.al??1,na=al*cl((NAMED-i.t)*3,0,1);
- c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38*al;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=al;c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
+ c.globalCompositeOperation='source-over';if(SH[i.k]){c.globalAlpha=.38*al;c.drawImage(SH[i.k],i.x-q/2+6,y-q/2+9,q,q)}c.globalAlpha=al;if(i.k=='hole'&&g.BH?.ok())g.BH.mini(i.x,y,t,al,q/46);else c.drawImage(IC[i.k],i.x-q/2,y-q/2,q,q);
  c.globalCompositeOperation='lighter';put(G.gold,i.x,y,30,(.16+.06*sin(t*7))*al);c.globalCompositeOperation='source-over';const py=full()&&power(i.k);if(na>.03)tx(py?'금화 +'+PAY:NAME[i.k]||'',cl(i.x,34,W-34),y+36,12,py?'#ffd76a':HUE[a]||'#fff2c8','center',na)}
 function drawW(i,t){const w=weapon(i),k=WP[w].k,n=g.ch-1,r=ER[n],same=g.P.wp==w,y=i.y+(n==1?1.4*sin(now()*1.6+i.x):0);if(y<-40-g.up)return;
  c.globalCompositeOperation='lighter';put(G[WP[w].g],i.x,y,r*1.7+2*sin(t*5),.4);c.globalCompositeOperation='source-over';
