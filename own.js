@@ -28,7 +28,7 @@ function trial(w,P){const k=OWNK.find(k=>OWN[k].w==w),t=OWN[k].t;if(D.t.includes
 const hold=k=>OWNMIR.leg&&lv(k)==3&&!mir5();
 // 타고 싸운 만큼 경험치 n을 먹는다. 결과 화면의 한 줄을 돌려주고, 등급이 오르면 알린다
 function eat(k,n){n=Math.round(n);if(!has(k)||n<1)return'';const o=g.own(k),l=lv(k);if(l>3)return'';const a=o.x||0;let b=Math.min(OWNX[3],a+n);if(hold(k))b=Math.min(b,OWNX[3]-1);o.x=b;let m=l;while(m<4&&b>=OWNX[m])m++;if(m>l){o.r=o.t=m+1;grade(k);g.up(k,m)}
- const q=GRADES[m],T=OWNX[Math.min(3,m)];return RW(CR()[k].n,`<b style="color:${q.k}">${q.n}</b> +${b-a} ${bar(b/T,q.k)} <i>${num(b)}/${num(T)}</i>`,m>l?'on':'')}
+ const q=GRADES[m],T=OWNX[Math.min(3,m)];return RW(CR()[k].n,`<b style="color:${q.k}">${q.n}</b> ${m>3?'다 자랐어요':`+${b-a} <i>${num(b)}/${num(T)}</i>`}`,m>l?'on':'')}
 const bar=(f,k)=>`<s class="xb ox"><i style="width:${Math.min(100,f*100)}%;background:${k}"></i></s>`;
 // 강화 화면의 아래 칸: 등급과 경험치
 function ui(k){const l=lv(k),o=g.own(k),q=GRADES[l],T=OWNX[Math.min(3,l)],nx=OWN[k].q[l];return`<div class="cd ev ow"><section><b style="color:${q.k}">${q.n} 등급</b>${l>3?`<p>${OWN[k].ev[2]}</p>`:`${bar((o.x||0)/T,q.k)}<small>경험치 ${num(o.x||0)}/${num(T)} · 타고 싸우면 쌓여요</small><small>${hold(k)?'전설이 되려면 시대의 미르가 5단계여야 해요':`${GRADES[l+1].n} 등급: ${TRAIT[nx][0]}`}</small>`}</section></div>`}

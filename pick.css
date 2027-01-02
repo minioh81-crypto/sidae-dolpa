@@ -38,3 +38,4 @@ body[data-skin] #w #cn.by #cu[data-why],body[data-skin] #w #cn.by #cu:disabled{b
 #cn .og button{width:calc(var(--u)*46)!important}
 #cn .ev .xb,.ow .ox{display:block;margin:calc(var(--u)*4) 0}.ow small{display:block}
 #w #ug .rk .gr{flex:none;width:calc(var(--u)*34)!important;white-space:nowrap}
+#cn .tq:has(i:nth-child(4)){gap:calc(var(--u)*3)}#cn .tq:has(i:nth-child(4)) i{font-size:.64em;padding:0 calc(var(--u)*5)}
