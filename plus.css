@@ -79,3 +79,12 @@ body[data-skin] #mv{height:calc(var(--u)*342)}
 .at .pl{position:relative;display:block;height:calc(var(--u)*46);--c:calc(var(--u)*23)}.at .p1,.at .p2{--c:calc(var(--u)*30)}.at .pl u{position:absolute;left:50%;bottom:0;width:var(--c);height:var(--c);margin-left:calc(var(--c)*-.5);transform:translate(calc(var(--c)*var(--x)),calc(var(--c)*var(--y)*-1));background:url(img/coin.webp) 0 0/1600% 100%;filter:drop-shadow(0 1px 1px #0009)}.at .p7 u{margin-left:calc(var(--c)*-1.5)}.at .p7 img{position:absolute;left:50%;bottom:0;height:100%;margin-left:calc(var(--u)*16);filter:drop-shadow(0 0 4px #9fe0ff88)}
 /* 임무: 왼쪽에 그림, 보상에는 금화 */
 #rc #xl .qr{grid-template-columns:calc(var(--u)*40) 1fr auto}.qr .qi{grid-column:1;grid-row:1/4;align-self:center;display:grid;place-items:center;width:calc(var(--u)*40);height:calc(var(--u)*40);font-size:calc(var(--u)*34)}.qr .qi .mi{width:1em;height:1em}.qr>:is(b,p,s){grid-column:2}.qr>button{grid-column:3!important;grid-row:1/4!important}.qr .qp{display:flex;align-items:center;gap:.15em}
+/* 새끼 용 각성 */
+.srs{white-space:nowrap}.srs i{font-style:normal;color:#5a5f70;text-shadow:none}.srs i.on{color:#ffcf4a;text-shadow:0 1px 2px #000a}
+#hxp.srs,#hxp .srs{font-size:1.35em;letter-spacing:.08em}.srs i.new{display:inline-block;animation:srn .6s cubic-bezier(.2,1.8,.4,1)}@keyframes srn{from{transform:scale(3.4);opacity:0}}@media(prefers-reduced-motion:reduce){.srs i.new{animation:none}}
+:is(#hxr,#ug .aw) .spc{font-style:normal;color:var(--gold)}
+#ug .cd.aw{grid-template-columns:1fr auto}#ug .cd.aw button{width:calc(var(--u)*128)}#ug .aw .srs{margin-left:.3em}
+#ug .cd.sw button{height:calc(var(--u)*40)}#ug[data-t=b] .sc .cd.sw{padding-block:calc(var(--u)*1)}
+#ug .b3{grid-template-columns:1fr auto auto auto}#ug .b3 button{width:calc(var(--u)*68)}
+#ug #g-bno2{width:100%;height:calc(var(--u)*36)}
+#ug .by .nx{white-space:nowrap}#ug .cd.aw.mx{grid-template-columns:1fr}#ug[data-t=b] .sc:has(.mx)>.cd{padding-block:calc(var(--u)*4)}#ug[data-t=b] .sc:has(.mx){gap:calc(var(--u)*4)}#ug .sc:has(.mx) .vs{padding-block:calc(var(--u)*3);font-size:.95em}#ug .sc:has(.mx) .cd{row-gap:calc(var(--u)*4)}#ug .sc:has(.mx) .b3 button{height:calc(var(--u)*40)}
