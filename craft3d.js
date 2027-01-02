@@ -20,7 +20,7 @@ gl.bufferData=(t,d,u)=>{const o=held[t];o.d=d;o.u=u;G.bufferData(t,d,u)};
 gl.bindTexture=(t,o)=>{const n=live(o,'createTexture');G.bindTexture(t,o.o);if(n&&o.im)paint(o)};
 gl.deleteBuffer=o=>{if(o?.gen==GEN)G.deleteBuffer(o.o);if(o)o.o=o.d=o.gen=null};
 gl.deleteTexture=o=>{if(o?.gen==GEN)G.deleteTexture(o.o);if(o)o.o=o.im=o.gen=null};
-// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림, 5 탄 사람, 5.3 탄 사람의 갑옷, 6 고삐, 7 엔진 불꽃. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸)
+// 꼭짓점: p 자리, g 방향, h 그림 자리, k 색(rgb)과 종류(0 그림, 1 몸통, 2 단색, 3 쇠붙이, 4 장비 그림, 5 탄 사람, 5.3 탄 사람의 갑옷, 6 고삐, 7 엔진 불꽃. 0보다 작으면 그림인데 날개를 따라가지 않는 다리와 몸, -2는 목도 따라가지 않는 앞발)
 const VS=`attribute vec3 p;attribute vec3 g;attribute vec2 h;attribute vec4 k;uniform vec4 rot;uniform vec4 w;uniform vec4 fd;uniform vec4 nk;uniform vec4 tl;uniform vec4 bd;uniform vec4 jt;uniform float zm;varying vec2 uv;varying vec3 n;varying vec4 kc;varying vec2 b;varying vec3 tx;varying vec3 ty;
 vec3 turn(vec3 v){float a=rot.x,c=cos(a),k=sin(a);v=vec3(v.x*c+v.z*k,v.y,v.z*c-v.x*k);a=rot.w;c=cos(a);k=sin(a);v=vec3(v.x,v.y*c-v.z*k,v.z*c+v.y*k);a=rot.z;c=cos(a);k=sin(a);v=vec3(v.x*c-v.y*k,v.y*c+v.x*k,v.z);a=rot.y;c=cos(a);k=sin(a);return vec3(v.x,v.y*c-v.z*k,v.z*c+v.y*k);}
 void main(){tx=turn(vec3(1.,0.,0.));ty=turn(vec3(0.,1.,0.));vec3 q=p;n=g;uv=h;kc=k;b=vec2(g.z,p.y);
@@ -28,7 +28,7 @@ void main(){tx=turn(vec3(1.,0.,0.));ty=turn(vec3(0.,1.,0.));vec3 q=p;n=g;uv=h;kc
  if(k.a>6.5){float e=min(g.x+(zm-1.)*1.15/g.y,jt.z*(1.+.1*sin(jt.x*2.+g.z)+.07*sin(jt.y+g.z*2.)));q.y-=h.y*g.y*e;q.x+=h.y*h.y*g.y*(jt.w+.05*sin(jt.x-h.y*3.+g.z));n=vec3(0.,0.,1.);}
  if(k.a<4.5){   // 5 탄 사람: 자리를 이미 계산해 와서 휘지 않는다
  // 살아 있는 용의 움직임. 아래 bend()가 같은 식을 자바스크립트로 쓴다. 고칠 때는 함께 고친다
- float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-max(bd.w,0.)*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));W*=1.+min(k.a,0.);   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
+ float s=sign(p.x),d=abs(p.x)-w.z,m=1.-smoothstep(.3,.4,abs(p.x)),W=1.-max(bd.w,0.)*(1.-smoothstep(.28,.33,abs(p.x)))*max(smoothstep(nk.z+.17,nk.z+.27,p.y),smoothstep(.2,.35,nk.w-p.y));W*=1.+clamp(k.a,-1.,0.);m*=1.-clamp(-k.a-1.,0.,1.);   // m 몸 줄기, W 날개(머리와 꼬리에 단 뿔, 장비는 날개를 따라 접히지 않는다)
  if(bd.w>0.){q.xz*=1.+bd.x*m;float lg=max(0.,-p.z-.1)*m;q.y+=lg*bd.y;}                    // 숨쉬기, 다리 흔들기
  if(d>0.){float f=(p.x>0.?fd.y:fd.x)*smoothstep(0.,.2,d)*W,y=q.y-fd.z,c=cos(f),z=sin(f);      // 날개 접기: 어깨에서 뒤로 젖히고, 손목에서 한 번 더 접는다
   float o=max(0.,d-.38),g=f*.55,i=d-o,X=i+o*cos(g),Y=y-o*sin(g);d=max(-w.z*.4,X*c+min(Y,0.)*z*.55+max(Y,0.)*z);q.y=fd.z+Y*c-X*z;q.z+=f*.05;
@@ -144,28 +144,30 @@ const make=(top,bot,o)=>{const T=half(top,o.cy,o,1),B=o.one?half(top,o.cy,o,-1):
 // 통째로 만든 3D 모형(img/d3_<용>.m3d, tools/make_dragon.py). 움직임은 그림으로 세운 용과 같은 식을 쓴다
 const raw=(buf,im)=>{const l=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,l)));let a=4+l;const p=new Int16Array(buf,a,h.n*4);a+=h.n*8;const n=new Int8Array(buf,a,h.n*4);a+=h.n*4;const t=new Uint16Array(buf,a,h.n*2);a+=h.n*4;return{h,p,n,t,e:new Uint16Array(buf,a,h.m*3),im,tex:null}};
 /* 다 자란 모형 하나를 단계에 맞게 빚는다. G: ys 어깨, yn 목 끝(머리 시작), yh 엉덩이의 앞뒤 자리와
- hd 머리 크기, wg 날개 크기, nk 목 길이, tl 꼬리 길이, sp 뿔과 등 가시 길이, bd 몸 굵기. 마지막에 날개 끝을 ±1로 맞춘다(rs 그만큼 커진 배율) */
+ hd 머리 크기, wg 날개 크기, nk 목 길이, tl 꼬리 길이, sp 뿔과 등 가시 길이, bd 몸 굵기, ay 이보다 앞의 옆으로 뻗은 것은 날개가 아니라 앞발. 마지막에 날개 끝을 ±1로 맞춘다(rs 그만큼 커진 배율) */
 const solid=(R,G,o)=>{const{h,p,n,t,e}=R,v=new Float32Array(h.n*12),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},pf=(L,y)=>{const f=cl((y-h.y0)/(h.y1-h.y0)*h.ny,0,h.ny-.001),i=f|0;return lerp(L[i],L[i+1],f-i)},sg=L=>L.map((_,i)=>{let a=0,c=0;for(let j=max(0,i-3);j<=min(h.ny,i+3);j++){a+=L[j];c++}return a/c}),HW=sg(h.hw),TP=sg(h.top);
  const Y1=y=>y>G.ys?(y>G.yn?G.ys+(G.yn-G.ys)*G.nk+(y-G.yn)*G.hd:G.ys+(y-G.ys)*G.nk):y<G.yh?G.yh+(y-G.yh)*G.tl:y,fat=y=>lerp(G.bd,G.hd,ss(G.yn-.12,G.yn+.04,y)),X0=.13;let mx=0;
  for(let i=0;i<h.n;i++){const k=i*12;let x=p[i*4]/32767*h.s,y=p[i*4+1]/32767*h.s,z=p[i*4+2]/32767*h.s;const X=abs(x),q=cl((z+.1)/.07,0,1);
-  v[k+11]=X<.21?q*q*(3-2*q)-1:0;                                                      // 날갯짓을 따라가지 않는 몸과 다리
-  const w=X>.22?1:ss(X0-.03,X0+.09,X)*(y<G.yn+.03?1:0)*(y>G.yh-.25?1:0),yb=Y1(y),r=pf(HW,y),zc=pf(TP,y)-r*.6;
+  const arm=y>(G.ay??9);const paw=arm?ss(-.03,-.1,z):0;v[k+11]=arm?-1-paw:X<.21?q*q*(3-2*q)-1:0;                                                      // 날갯짓을 따라가지 않는 몸과 다리
+  const w=arm?0:X>.22?1:ss(X0-.03,X0+.09,X)*(y<G.yn+.03?1:0)*(y>G.yh-.25?1:0),yb=Y1(y),r=pf(HW,y),zc=pf(TP,y)-r*.6;
   // 몸: 머리에서 목으로 이어지며 굵기가 바뀌고, 몸에서 튀어나온 뿔과 가시만 따로 길어진다
-  const b=fat(y);let bx=x*b,bz=zc+(z-zc)*b;if(z>zc&&w<1){const d=Math.hypot(x,z-zc),r0=r*1.02+.006;if(d>r0){const f=1+(G.sp-1)*(1-r0/d);bx=x*b*f;bz=zc+(z-zc)*b*f}}
+  const b=fat(y);let bx=x*b,bz=zc+(z-zc)*b;if(z>zc&&w<1){const d=Math.hypot(x,z-zc),r0=r*1.02+.006;if(d>r0&&!(paw>0)){const f=1+(G.sp-1)*(1-r0/d);bx=x*b*f;bz=zc+(z-zc)*b*f}}
   // 날개: 뿌리에서 바깥으로 커진다
   const s=x<0?-1:1,wx=s*(X0*G.bd+(X-X0)*G.wg),wy=G.ys+(y-G.ys)*lerp(1,G.wg,ss(X0,X0+.15,X)),wz=z*G.wg;
   x=lerp(bx,wx,w);y=lerp(yb,wy,w);z=lerp(bz,wz,w);v[k]=x;v[k+1]=y;v[k+2]=z;mx=max(mx,abs(x));for(let c=0;c<3;c++)v[k+3+c]=n[i*4+c]/127;v[k+6]=t[i*2]/65535;v[k+7]=t[i*2+1]/65535}
  // 날개 끝을 ±1로. 장비와 탄 사람이 앉을 자리(몸 너비와 등 높이, 날개 앞 가장자리와 높이)를 잰다
  const rs=1/mx,ny=h.ny,NG=48;let y0=-9,y1=9,end=[0,0,0];for(let k=0;k<v.length;k+=12){v[k]*=rs;v[k+1]*=rs;v[k+2]*=rs;if(v[k]>end[0])end=[v[k],v[k+1],v[k+2]];y0=max(y0,v[k+1]);y1=min(y1,v[k+1])}
  const ya=G.ys+(G.yn-G.ys)*G.nk,inv=y=>{y/=rs;return y>G.ys?(y>ya?G.yn+(y-ya)/G.hd:G.ys+(y-G.ys)/G.nk):y<G.yh?G.yh+(y-G.yh)/G.tl:y},Y=j=>y0+(y1-y0)*j/ny,hw=[],top=[];for(let j=0;j<=ny;j++){const y=inv(Y(j)),b=fat(y)*rs,r=pf(HW,y),T=pf(TP,y);hw.push(r*b);top.push((T-r*.6)*rs+r*.6*b)}
- const E0=new Float32Array(NG+1).fill(-9),E1=new Float32Array(NG+1).fill(9),Z=new Float32Array((NG+1)*(ny+1)).fill(-9);for(let k=0;k<v.length;k+=12){const i=Math.round(abs(v[k])*NG),y=v[k+1],j=cl(Math.round((y-y0)/(y1-y0)*ny),0,ny);E0[i]=max(E0[i],y);E1[i]=min(E1[i],y);const c=i*(ny+1)+j;Z[c]=max(Z[c],v[k+2])}
+ const E0=new Float32Array(NG+1).fill(-9),E1=new Float32Array(NG+1).fill(9),Z=new Float32Array((NG+1)*(ny+1)).fill(-9);for(let k=0;k<v.length;k+=12){if(p[k/3+1]/32767*h.s>(G.ay??9))continue;const i=Math.round(abs(v[k])*NG),y=v[k+1],j=cl(Math.round((y-y0)/(y1-y0)*ny),0,ny);E0[i]=max(E0[i],y);E1[i]=min(E1[i],y);const c=i*(ny+1)+j;Z[c]=max(Z[c],v[k+2])}
  const Vf=y=>cl((y-y0)/(y1-y0),0,1),wz=(X,f)=>{const i=Math.round(abs(X)*NG),j=Math.round(f*ny);for(let r=0;r<9;r++)for(const[a,b]of[[0,r],[0,-r],[-1,r],[1,r],[-1,-r],[1,-r]]){const z=Z[cl(i+a,0,NG)*(ny+1)+cl(j+b,0,ny)];if(z>-8)return z}return 0};
  // sl(y): 그 자리에서 몸을 가로로 자른 테두리 [x, z, x, z]들. 날개는 뿌리까지만. 장비가 살에 딱 붙게 한다(wear.js의 kit)
  const sl=y=>{const L=[];for(let k=0;k<e.length;k+=3){const a=e[k]*12,b=e[k+1]*12,c=e[k+2]*12,p=v[a+1]>y,q=v[b+1]>y,r=v[c+1]>y;if(p==q&&q==r||abs(v[a])>.3)continue;const s=[];for(const[i,j,o]of[[a,b,p!=q],[b,c,q!=r],[c,a,r!=p]])if(o){const t=(y-v[i+1])/(v[j+1]-v[i+1]);s.push(lerp(v[i],v[j],t),lerp(v[i+2],v[j+2],t))}L.push(s)}return L};
  R.tex=R.tex||texture(R.im,1024);
  // 부위 자리(grow.js의 at과 같은 비율): h 머리, a 뒷발톱, w 날개, t 꼬리, b 등에 앉는 자리
  const E=(X,b)=>(b?E1:E0)[Math.round(X*NG)],hd=Vf(lerp(ya*rs,y0,.45)),at={h:[.5,hd],a:[.5-.05*rs*G.bd,Vf(-.2*rs)],w:[.84,Vf((E(.68)+E(.68,1))/2)],t:[.5,.93],b:[.5,Vf(.05*rs)]};
- return{top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs,far:1,end,sl,sy:y=>Y1(y)*rs}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
+ // box: 눈에 보이는 위아래 끝. 높이 든 머리는 가까워서 더 크게 보이므로 따로 잰다(그림을 찍는 tools/make_stages.cjs가 쓴다)
+ let q0=-9,q1=9;for(let k=0;k<v.length;k+=12){const y=v[k+1]*4.2/(4.2-v[k+2]);q0=max(q0,y);q1=min(q1,y)}
+ return{box:[q0+.012,q1-.012,y0,y1],top:{...upload(v,e,null,R.tex),k:{hw,zc:j=>top[j]-hw[j]*.6,dep:j=>hw[j]*.6,Y,ny,q:(y0-y1)/ny,edge:(X,b)=>Vf((b?E1:E0)[Math.round(abs(X)*NG)]),wing:()=>0,wz,rs,far:1,end,sl,sy:y=>Y1(y)*rs}},bot:null,o:{...o,cy:y0/(y0-y1),as:(y0-y1)/2,hd,rs,at},tone:G.tone,ac:G.ac,belly:[0,0,0,0],solid:1}};
 const drop=m=>{for(const k of[m.top,...Object.values(m.gs||{})]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}},dropJet=m=>{dropPart(m.fire);for(const k of[m.top,m.bot]){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb);gl.deleteTexture(k.t)}},dropTex=R=>{if(R.tex){gl.deleteTexture(R.tex);R.tex=null}};
 // 장비: draw가 도구로 모양을 쌓고, tex는 장비 그림 모음(1024칸, 모든 장비가 함께 쓴다)이다. 결과를 모형의 gear에 넣으면 함께 돌아간다
 const part=(m,draw)=>{const v=[],e=[];draw({...m.top.k,...tools(v,e)});return upload(v,e,null,m.top.t)},dropPart=k=>{if(k){gl.deleteBuffer(k.vb);gl.deleteBuffer(k.eb)}};   // 겉그림 없이 색만 있는 부품(park.js의 바퀴와 프로펠러)

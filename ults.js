@@ -141,6 +141,32 @@ const U={
    every(.1,'a',dt,()=>{hit((x,y,r)=>hypot(x-u.x,y-u.y)<104+r,.46,G.vio);g.shake=max(g.shake,5)});for(let i=0;i<2;i++){const b=R()*T,r=170+R()*60;g.ps.push({x:u.x+cos(b)*r,y:u.y+sin(b)*r,vx:-cos(b)*r*2-sin(b)*260,vy:-sin(b)*r*2+cos(b)*260,l:.42,r:6+R()*5,g:i?G.vio:G.white})}
    if(u.t>1.95){u.z=1;hit((x,y,r)=>hypot(x-u.x,y-u.y)<250+r,8.8,G.vio);burst(u.x,u.y,190,46,G.vio);g.fx.push({x:u.x,y:u.y,r:260,l:1,g:G.white,ring:'#d79bff'});FX.boom(1);snd('big',1,.6);g.shake=max(g.shake,20);g.flash=max(g.flash,.45)}},
   draw(){if(!u.z)g.SC().hole(u.x,u.y,100*min(1,u.t*2.2,max(.15,(1.95-u.t)*7)),u.t)}},
+ /* 주인공 전용 기체(own.js)의 새 무기 넷. 신수의 큰 모습은 그 기체의 전설 그림이다(ultart.js의 beast) */
+ qfea:{n:'주작 강림',d:'거대한 주작이 하늘을 두 번 가르고 불바다를 남겨요',
+  go(){snd('roar',1,1.25);snd('big',.7,.7);for(let i=0;i<2;i++)u.L.push({i,l:9,y:H+190,x:i?235:125,h:new Set})},
+  tick(dt,on){for(const l of u.L){const t=u.t-.08-l.i*1;if(t<0)continue;const k=t/1.05;if(k>1){l.l=0;continue}l.go=1;l.y=H+190-(H+420+g.up)*(k<.5?2*k*k:1-2*(1-k)*(1-k))*1;l.x+=((marks(1)[0]?.x??180)-l.x)*min(1,dt*2.5);hit((x,y,r)=>y>l.y-60-r&&y<l.y+150&&abs(x-l.x)<175+r,6,G.f0,{seen:l.h});if(gate('ul',.1)){noise(.3,1100,160,.42);g.shake=max(g.shake,11)}for(let i=0;i<3;i++)g.ps.push({x:l.x+(R()-.5)*300,y:l.y+70+R()*60,vx:(R()-.5)*60,vy:80+R()*120,l:.5+R()*.4,r:12+R()*16,g:R()<.5?G.f0:G.f1})}
+   if(on&&u.t>.5){const top=min(...u.L.map(l=>l.i?H:l.y),H);every(.15,'b',dt,()=>hit((x,y)=>u.t>1.1||y>top+60,.36,G.f1))}}},
+ qclw:{n:'청룡 승천',d:'청룡이 회오리를 감아 올라가며 적을 빨아들여요',
+  go(){const P=g.P;u.x=P.x;u.y=P.y-60;snd('roar',1,1.1);noise(2.3,300,1700,.55,'bandpass',1.1)},
+  tick(dt,on){const m=marks(1)[0],k=min(1,dt*4);u.x+=((m?cl(m.x,70,290):180)-u.x)*k;u.y+=((m?cl(m.y,130,400):230)-u.y)*k;if(!on)return;
+   for(const e of alive()){if(mid(e)||DEF[e.k].sea)continue;const X=u.x-e.x,Y=u.y-e.y,q=hypot(X,Y);if(q>250||q<16)continue;const v=min(220*dt,q);e.x+=X/q*v;if(e.x0!=null)e.x0+=X/q*v;e.y+=Y/q*v}
+   every(.1,'a',dt,()=>{hit((x,y,r)=>abs(x-u.x)<96+r&&abs(y-u.y)<210+r,.5,G.wind);if(gate('ul',.18))FX.wind();g.shake=max(g.shake,6)});
+   if(u.t>1.95&&!u.z){u.z=1;hit((x,y,r)=>hypot(x-u.x,y-u.y)<260+r,4.4,G.wind);burst(u.x,u.y,190,34,G.wind);g.fx.push({x:u.x,y:u.y,r:250,l:1,g:G.white,ring:'#8affd0'});snd('big',.9,1);g.shake=max(g.shake,16);g.flash=max(g.flash,.35)}}},
+ qfng:{n:'백호의 포효',d:'커다란 백호가 나타나 세 번 포효해 모두 얼리고 부수어요',
+  /* X, Y 입의 자리, AT 포효하는 때. 소리 물결(u.L)이 지나간 곳의 적이 맞고 얼어붙는다 */
+  X:180,Y:322,AT:[.55,1.05,1.55],
+  go(){noise(.5,300,1400,.25,'bandpass',1)},
+  tick(dt,on){const hold=e=>{chill(e,e.big);if(!e.big)e.ice=max(e.ice||0,.5)},b=e=>e.slow=2,X=180,Y=322,i=u.z||0;
+   if(u.t<.5)for(let j=0;j<2;j++){const a=R()*T,d=150+R()*130;g.ps.push({x:X+cos(a)*d,y:Y+sin(a)*d,vx:-cos(a)*d*2.6,vy:-sin(a)*d*2.6,l:.36,r:4+R()*5,g:G.ice})}
+   if(i<3&&u.t>U.qfng.AT[i]){u.z=i+1;u.L.push({t:0,h:new Set,p:i});if(!i)FX.roar();FX.boom(1);g.shake=max(g.shake,22);g.flash=max(g.flash,i?.16:.34);for(let j=0;j<22;j++){const a=R()*T,v=260+R()*460;g.ps.push({x:X+cos(a)*40,y:Y+sin(a)*26,vx:cos(a)*v,vy:sin(a)*v,l:.35+R()*.4,r:4+R()*9,g:G.ice})}}
+   if(u.z&&u.t<2)g.shake=max(g.shake,7);
+   for(const l of u.L){l.t+=dt;if(l.t<.8)hit((x,y,r)=>hypot(x-X,y-Y)<l.t*1000+40+r,l.p>1?6:4.6,G.ice,{e:hold,b,seen:l.h})}}},
+ qhrn:{n:'기린의 뇌우',d:'기린이 하늘을 뛰며 발굽마다 벼락을 내리고 번개로 이어요',
+  go(){const m=marks(5);u.p=[[70,430],[285,350],[95,255],[270,170],[180,100]].map(([x,y],i)=>m[i]?{x:cl(x*.5+m[i].x*.5,40,320),y:cl(y*.5+m[i].y*.5,70,470)}:{x,y});snd('roar',.8,1.4)},
+  at(t){const P=g.P,q=min(4.999,t/.36),i=floor(q),k=q-i,a=i?u.p[i-1]:{x:P.x,y:P.y},b=u.p[min(4,i)];return{x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k)-sin(k*PI)*60,a:Math.atan2(b.x-a.x,a.y-b.y)*.55,i,k}},
+  tick(dt,on){const n=min(5,floor(u.t/.36));while((u.z||0)<n){const q=u.p[u.z||0];u.z=(u.z||0)+1;u.L.push({x:q.x,y:q.y,l:9});for(let i=0;i<3;i++)arcTo(q.x+(R()-.5)*120,-20-g.up,q.x,q.y);hit((x,y,r)=>hypot(x-q.x,y-q.y)<150+r,1,G.bolt);hit(()=>true,1.15,G.vio);g.fx.push({x:q.x,y:q.y,r:88,l:.8,g:G.vio,ring:'#f0d8ff'});FX.zap();noise(.3,5000,300,.45,'bandpass',.5);g.shake=max(g.shake,13);g.flash=max(g.flash,.22)}
+   if(!on){for(const l of u.L)l.l=min(l.l,.01);return}
+   if(u.L.length>1)every(.12,'b',dt,()=>{for(let i=1;i<u.L.length;i++)arcTo(u.L[i-1].x,u.L[i-1].y,u.L[i].x,u.L[i].y);hit((x,y,r)=>true,.5,G.vio);if(gate('ul',.16))noise(.12,6500,2200,.14,'bandpass',1.5)})}},
  /* 4장: 시간 무기 */
  sand:{n:'모래 폭풍',d:'금빛 모래가 하늘을 덮어 모든 적을 느리게 해요',
   tick(dt,on){if(!on)return;every(.12,'a',dt,n=>{hit(()=>true,.92,G.gold,{e:e=>{e.slow=max(e.slow||0,1.6)},b:b=>{b.slow=max(b.slow||0,1)}});if(n%2)noise(.2,3800,900,.16,'bandpass',.8);g.shake=max(g.shake,5)});
