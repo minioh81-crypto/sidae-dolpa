@@ -168,7 +168,9 @@ function best(w,s){const n=w>D.ed.w;D.ed.w=max(D.ed.w,w);D.ed.s=max(D.ed.s,s);re
 
 /* ========== 출석 ========== 하루에 한 번. 빠진 날이 있어도 이어서 받는다 */
 const GIFT=[50,80,120,150,200,250,400],due=()=>D.at.d!=g.X.day();
-const attUI=()=>{const n=D.at.n,b=due()?n%7:n?(n-1)%7:-1;return`<div class="at">${GIFT.map((p,i)=>`<div class="${i<(due()?n%7:n?(n-1)%7+1:0)?'ok':''}${i==b&&due()?' now':''}"><i>${i+1}일</i><b>${p}</b><em>${i==6&&n<7?'금화와 알':'금화'}</em></div>`).join('')}</div>`};
+// 날이 갈수록 쌓이는 금화 더미. 첫 7일째에는 알도 함께 놓는다
+const PILE=[[1],[2],[2,1],[3,1],[3,2],[4,3],[5,4,2]],pile=(i,egg)=>`<span class="pl p${i+1}">${egg?'<img src="img/egg_frost.webp" alt="">':''}${PILE[i].map((m,r)=>Array.from({length:m},(_,j)=>`<u style="--x:${(j-(m-1)/2)*.62};--y:${r*.42}"></u>`).join('')).join('')}</span>`;
+const attUI=()=>{const n=D.at.n,b=due()?n%7:n?(n-1)%7:-1;return`<div class="at">${GIFT.map((p,i)=>`<div class="${i<(due()?n%7:n?(n-1)%7+1:0)?'ok':''}${i==b&&due()?' now':''}"><i>${i+1}일</i>${pile(i,i==6&&n<7)}<b>${p}</b><em>${i==6&&n<7?'금화와 알':'금화'}</em></div>`).join('')}</div>`};
 const claim=()=>{if(!due())return;const p=GIFT[D.at.n%7];D.at={n:D.at.n+1,d:g.X.day()};g.pay(p);g.X.check();BY.check();return p};
 
 /* ========== 축하 창과 알림 ========== */
