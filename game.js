@@ -760,7 +760,7 @@ const bossName=(n,c=ch)=>{const b=stgs(c)[n].boss;return DEF[b]?.n||CX[c].info.b
 const bossRun=(n,bh=1,bs=1)=>start(n,{cp:{b:1,n:'보스'},bh,bs,kill:0,hitN:0,score:0});
 // 결과 그림 k: 'w' 이겼을 때(빛살과 환한 주인공), 'l' 쓰러졌을 때(어두운 주인공). 없으면 글씨만 나온다. 기체 그림은 넣지 않는다(팡팡 님 결정). stat은 숫자 칸
 const stat=a=>`<span class="tl">${a.map(([n,v])=>`<span><b>${v}</b>${n}</span>`).join('')}</span>`;
-function end(h,p,b,f,k){const v=$('ev');v.hidden=!k;$('en').dataset.k=k||'';if(k)v.innerHTML=`<i></i><img class="eh" src="img/${WR.face(who)}.webp${FV}" alt="">`;$('er').hidden=$('e5').hidden=true;$('eh').textContent=h;$('ep').innerHTML=p;$('e1').textContent=b;$('e1').onclick=()=>{audio();FX.btn();f()};$('e2').onclick=()=>{FX.btn();home()};$('e2').textContent=HO.to;show('en')}
+function end(h,p,b,f,k){const v=$('ev');v.hidden=!k;$('en').dataset.k=k||'';if(k)v.innerHTML=`<i></i><img class="eh${WR.face(who)==who?' il':''}" src="img/${WR.face(who)}.webp${FV}" alt="">`;$('er').hidden=$('e5').hidden=true;$('eh').textContent=h;$('ep').innerHTML=p;$('e1').textContent=b;$('e1').onclick=()=>{audio();FX.btn();f()};$('e2').onclick=()=>{FX.btn();home()};$('e2').textContent=HO.to;show('en')}
 // 쓰러졌을 때 바로 강화하러 갔다가, 돌아오면 다시 도전하는 화면으로 온다
 const loseEnd=(...a)=>{end(...a,'l');YH.put();$('e5').hidden=false};
 $('e5').onclick=()=>{audio();FX.btn();S='map';NAV.go('craft.up',()=>{S='over';show('en')})};

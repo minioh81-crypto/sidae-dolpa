@@ -32,7 +32,7 @@ for n, (a, b, fx, fy, z, r, side) in N.items():
     Image.fromarray(q).save(f'{D}/{n}.webp', quality=86, method=6)
     x = min(max(fx, a + r), b - r)
     src.crop((x - r, fy - r, x + r, fy + r)).resize((320, 320), Image.LANCZOS).save(f'{D}/{n}_i.webp', quality=86, method=6)
-    f = ease(ramp(w, 170)); f = f if side else f[::-1]
+    f = ease(ramp(w, 170)); e = ease(ramp(w, 70)); f = f * e[::-1] if side else f[::-1] * e
     k = p.crop((0, 90, w, 1040)); k.putalpha(Image.fromarray(np.tile((f * 255).astype('u1'), (950, 1))))
     k.save(f'{D}/{n}_k.webp', quality=86, method=6)
     print(n, 'pick 얼굴', round((fx - a) / w, 3), round((fy - 90) / w, 3))

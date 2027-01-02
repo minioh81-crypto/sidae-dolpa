@@ -3,13 +3,13 @@
 // el 속성, sd 얼굴이 놓이는 쪽(-1 왼쪽), rim 빛 색, k 속성 색, ab 늘 켜진 특기, am 속성 무기를 들었을 때의 특기
 // p 고르는 화면의 얼굴 자리 [그림 너비, 얼굴 가운데 x, 얼굴 가운데 y](너비에 대한 비율), px 얼굴이 놓일 x(화면 너비 360)
 const HERO={
- haram:{n:'하람',t:'불꽃 조종사',el:'fire',sd:-1,rim:'#ffcf6b',k:'#ffb35c',ab:'적이 터질 때 크게 폭발해요',am:'맞은 적이 더 타고, 쓰러지면 불이 옮겨붙어요',p:[276,0.48,0.608],px:132,bg:'#4a1f0c'},
- ara:{n:'아라',t:'시간 기술자',el:'wind',sd:1,rim:'#9ff0ea',k:'#86f0c4',ab:'방패가 다시 차고, 총알을 막으면 반격해요',am:'맞히는 동안 방패가 더 빨리 차요',p:[276,0.416,0.537],px:199,bg:'#123a34'},
- seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 얼어 작아지고 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[276,0.413,0.552],px:114,bg:'#173a60'},
- ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[276,0.442,0.432],px:206,bg:'#371c5c'}},
+ haram:{n:'하람',t:'불꽃 조종사',el:'fire',sd:-1,rim:'#ffcf6b',k:'#ffb35c',ab:'적이 터질 때 크게 폭발해요',am:'맞은 적이 더 타고, 쓰러지면 불이 옮겨붙어요',p:[300,0.48,0.608],px:152,bg:'#4a1f0c'},
+ ara:{n:'아라',t:'시간 기술자',el:'wind',sd:1,rim:'#9ff0ea',k:'#86f0c4',ab:'방패가 다시 차고, 총알을 막으면 반격해요',am:'맞히는 동안 방패가 더 빨리 차요',p:[300,0.416,0.537],px:204,bg:'#123a34'},
+ seorin:{n:'서린',t:'얼음 저격수',el:'ice',sd:-1,rim:'#bfe6ff',k:'#9fdcff',ab:'가까이 온 적 총알이 얼어 작아지고 느려져요',am:'맞은 적이 쓰러지면 얼음 조각이 튀어요',p:[300,0.413,0.552],px:150,bg:'#173a60'},
+ ure:{n:'우레',t:'번개 곡예사',el:'bolt',sd:-1,rim:'#d9a8ff',k:'#d9a8ff',ab:'회피하면 가까운 적에게 벼락이 떨어져요',am:'거듭 맞은 적에게 큰 벼락이 치고 옮겨붙어요',p:[300,0.442,0.432],px:200,bg:'#371c5c'}},
 HK=Object.keys(HERO),
 // 주인공 그림(얼굴, 자세, 의상)을 새로 만들면 숫자를 올린다. 휴대폰에 남은 예전 그림이 나오지 않는다
-FV='?v=5',fv=n=>HK.includes(n.split(/[_-]/)[0])?FV:n.startsWith('g_')||n=='loot'||n=='final'?'?v=2':n=='icons'||n=='supply'?'?v=3':'',PICKED='<em class="pkd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10 3.2"/></svg>선택됨</em>',HIT='<s class="hit" aria-hidden="true"></s>',nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
+FV='?v=6',fv=n=>HK.includes(n.split(/[_-]/)[0])?FV:n.startsWith('g_')||n=='loot'||n=='final'?'?v=2':n=='icons'||n=='supply'?'?v=3':'',PICKED='<em class="pkd"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.9 9.2 10 3.2"/></svg>선택됨</em>',HIT='<s class="hit" aria-hidden="true"></s>',nextHero=(w,d=1)=>HK[(HK.indexOf(w)+d+HK.length)%HK.length],
 // 속성마다 무기. 기체마다 네 속성이 하나씩 들어간다(드레드노트는 얼음, 이지스는 불이 없다)
 ELEM={fire:{n:'불',w:['fire','mist','rocket','spin','plasma','drak','hfla']},wind:{n:'바람',w:['wind','shot','sat','ward','hpla','clig','dhol']},ice:{n:'얼음',w:['ice','frost','ap','swal','laser','cmis','ddrk']},bolt:{n:'번개',w:['bolt','gun','bomb','photon','twin','doom','hbom','clas','dneb']}};
 
