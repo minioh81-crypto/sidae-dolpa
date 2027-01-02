@@ -263,19 +263,19 @@ def _bond(n):   # 유대: 빛나는 심장 앞의 새끼 용
     im=b*(.45+.55*sm(.7,1.0,f))[...,None]+(np.exp(-((f-.84)/.035)**2)*1.1+.5*np.exp(-((f-.84)/.12)**2))[...,None]*h3('#ff8aa4')+(1-sm(.3,.84,f))[...,None]*h3('#ff3a5a')*.3
     im=over(im,rimlit(q,'#ffd0c0',1.1),1,.5)+sparks(35,24,'#ffd0b8',(0,.1),1.05,.95);done(n,im,.45)
 @k
-def _save(n):   # 구조술: 밧줄을 두른 구명 고리와 내미는 빛
-    b=back(161,'#040a10','#123c58','#e8a060',(0,.35),14)
-    w=nz(163,4,3);wl=-.45+.06*np.sin(X*7+1)+.12*(w-.5);wa=sm(0,.04,wl-Y);b=b*(1-wa[...,None])+wa[...,None]*grad(np.clip(.25+.9*nz(165,5,5,(0*Y,Y*2.4))-.4*(wl-Y),0,1),[(0,'#041420'),(.5,'#14587a'),(1,'#a8e0ee')])
-    def r():
-        g=grp(-.5,.3,.18,(0,.02,.1),1.0);wh=R_('#c8c0b2','#f6f0e4',4,.42,0,.12);rd=R_('#8a1a12','#e23a26',4,.36,0,.12)
-        for i in range(8):
-            a0=i*pi/4+.03;o=tube([(cos(a0+j*(pi/4-.0)/8)*.6,sin(a0+j*(pi/4-.0)/8)*.6,0) for j in range(9)],.235,rd if i%2 else wh,g)
-        rp=R_('#7a5a30','#dcb878',9,.8,0,.5)
-        for i in range(4):
-            a=i*pi/2+pi/8+.03+pi/4;ring((cos(a)*.6,sin(a)*.6,0),.255,.035,go(),g,(pi/2,0,a));a2=a+pi/2;tube([(cos(a)*.86,sin(a)*.86,.06),(cos(a+pi/8)*1.04,sin(a+pi/8)*1.04,.0),(cos(a+pi/4)*1.0,sin(a+pi/4)*1.0,.0),(cos(a+3*pi/8)*1.04,sin(a+3*pi/8)*1.04,.0),(cos(a2)*.86,sin(a2)*.86,.06)],.04,rp,g)
-    a=rimlit(obj(n,r,2.2,(1,.92,.8),(.6,.8,1)),'#ffe0b8',.7);im=over(b,a)+(sm(.0,.05,-.72+.05*np.sin(X*8)+.1*(w-.5)-Y)*.75)[...,None]*h3('#7ac4d8')*.4+sparks(39,16,'#e0f4ff',(0,-.55),.9,.9);done(n,im,.45)
+def _graze(n):   # 스치기: 몸을 기울여 총알 사이로 빠져나가는 용과 둘레를 감아 도는 바람
+    b=back(181,'#03080f','#0f4a66','#7ae8ff',(0,0),18)
+    def streak(x,y,a,L,w,col):   # 빗나가는 총알과 꼬리
+        u=(X-x)*cos(a)+(Y-y)*sin(a);v=-(X-x)*sin(a)+(Y-y)*cos(a);t=np.clip(-u/L,0,1);q=np.exp(-(v/(w*(1-.8*t)+.004))**2)*(u<w)*(1-t)**1.3;h=np.exp(-(np.hypot(u,v)/w)**2)
+        return q[...,None]*h3(col)*1.3+(h**2.5)[...,None]*h3('#fff2dc')*.7+h[...,None]*h3(col)*.8
+    def swirl(r,a0,a1,w):
+        d=np.hypot(X*.96,Y*1.04);a=(np.arctan2(Y,X)-a0)%(2*pi);k=np.clip(a/(a1-a0),0,1);return(np.exp(-((d-r)/(w*(.25+k)))**2)*k**1.5*(1-k**5)*(a<a1-a0))[...,None]
+    im=b+swirl(.82,.3,3.1,.05)*h3('#8af4ff')*1.3+swirl(.82,3.5,6.2,.05)*h3('#8af4ff')*1.3
+    im=over(im,rimlit(pic('mir3',1.2,(0,.0),-28),'#b8f6ff',1.1),1,.5)
+    for q in((-.62,-.5,-1.35,1.0),(.66,-.55,-1.75,1.1),(-.3,.5,-1.5,.5)):im=im+streak(q[0],q[1],q[2],q[3],.085,'#ff2a12')
+    im=im+sparks(45,26,'#c0f8ff',(0,0),1.1,.95);done(n,im,.45)
 BABY='baby_mir1'
-ORDER=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','save']
+ORDER=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','graze']
 if __name__=='__main__':
     only=sys.argv[1:]
     for q in only or ORDER:K[q](q);print(q,flush=True)

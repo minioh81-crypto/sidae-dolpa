@@ -67,7 +67,7 @@ const pk=k=>min(PK[k].m,g.P?.pk?.[k]||0),ev=k=>!!EV[k]&&(g.P?.pk?.[k]||0)>PK[k].
 // 다음 능력까지 필요한 경험. 작은 적 1, 큰 적 4, 중간 보스 12
 const need=n=>17+n*7;
 const val={atk:()=>(1+.06*pk('atk')+(g.P.combo>14?.08*pk('combo'):0)+(g.P.hp==1||g.P.hp==2&&ev('last')?.15*pk('last'):0)+(wind>0&&ev('cd')?.2:0)),big:()=>ev('crit')?2.5:2,again:()=>ev('ult')?25:0,crit:()=>.05*pk('crit'),rate:()=>1+.06*pk('rate')+(ev('rate')&&storm<3?.3:0)+(ev('combo')&&g.P.combo>14?.12:0),cd:()=>1-.08*pk('cd'),ult:()=>1+.12*pk('ult'),coin:()=>1+(R()<(ev('gold')?.5:.15*pk('gold'))?1:0),
- foe:()=>1+.045*min(16,picks())};                                // 능력을 고른 만큼 새로 나오는 적도 단단해진다
+ foe:()=>1+.045*min(16,picks()/(1+.06*g.sk('e')))};                                // 능력을 고른 만큼 새로 나오는 적도 단단해진다. 깨우침으로 더 고른 몫은 뺀다
 function block(){const P=g.P;if(!(R()<(ev('skin')?.3:.1*pk('skin'))))return false;P.inv=.8;g.snd('shield',.6);g.fx.push({x:P.x,y:P.y-46,l:1,s:'버텼다!'},{x:P.x,y:P.y,r:60,l:1,g:G.white,ring:'#dfeaf4'});return true}
 let wind=0,storm=0,cut=0;                                       // wind 회피 뒤 힘이 나는 시간, storm 폭풍의 손 차례(0~8초), cut 다음 칼바람까지
 function dodged(){const n=pk('burst'),P=g.P,v=ev('burst');wind=2;if(n)for(let i=0;i<n*4+4;i++){const a=i*T/(n*4+4);g.fb.push({x:P.x,y:P.y,vx:cos(a)*430,vy:sin(a)*430,d:g.dps()*(v?.18:.12),r:7,l:.8,L:.8,k:'pk',w:14,el:v?'vio':'blue',g:v?G.vio:G.cyan,...v&&{p:4,hit:new Set}})}}

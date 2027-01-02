@@ -26,7 +26,7 @@ body[data-skin] #wr .wc .no canvas{filter:brightness(.85) grayscale(.35) opacity
 #lc i{font-size:.64em;letter-spacing:-.05em}#ho .sp span em{font-size:1em}#hgo small{opacity:1}
 #sy .sv b.lg{font-size:1em;letter-spacing:-.04em}
 /* 주는 곳: 줄이 많은 칸도 테두리 안에 */
-#sy .sf button{padding-block:calc(var(--u)*7)!important}.sf p{gap:.36em .5em}
+#sy .sf button{padding-block:calc(var(--u)*7)!important}.sf p{gap:.24em .5em}
 /* 마을의 내 이름: 그림 속 둥지의 뿔 끝이 높이 99에서 시작하므로 판은 96에서 끝난다. 경험치(--p)는 얼굴 둘레의 고리로 차오른다 */
 #ho #lc{top:calc(var(--u)*55);width:calc(var(--u)*126);height:calc(var(--u)*40);grid-template-rows:repeat(3,auto);align-content:space-between}
 #ho #lc :is(img,s){grid-area:1/1/4/2!important;align-self:center;justify-self:center}#ho #lc img{width:calc(var(--u)*33);height:calc(var(--u)*33);border:0}

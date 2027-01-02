@@ -45,11 +45,14 @@ const josa=(...a)=>g.josa(...a),kd=k=>KIND[CR[k].kind]||KIND.mir,own=k=>{const o
 /* ========== 조종사 ========== 출격하면 경험을 얻고, 레벨이 오를 때마다 기량 점수 1점과 금화. 30레벨이면 기량을 모두 끝까지 올린다.
  필요한 경험(need)은 보통 30곳을 별 3개로 한 번씩 깨면 15레벨, 어려움과 악몽까지 깨면 30레벨이 되게 맞췄다. 쉬는 주인공도 BENCH만큼 함께 얻는다.
  공격력 상한을 지키려고 COM(모든 조종사 공통 기량)에는 공격력을 넣지 않는다 */
-const COM={d:['행운',l=>`금화 +${l*2}%`],e:['깨우침',l=>`출격 중 능력 경험 +${l*6}%`],f:['유대',l=>`새끼 용의 힘 +${l*8}%`],r:['구조술',l=>`동료 구하기가 ${l*12}% 쉬워지고 금화 ${l}개 더`]};
-const PILOT={haram:{n:'하람',t:'견습 비행사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['큰 폭발',l=>`폭발 범위 +${l*6}%, 피해 +${l*10}%`],c:['기합',l=>`필살기를 ${l*10}% 채우고 출격`]}},
- ara:{n:'아라',t:'견습 항법사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['방패술',l=>`방패가 ${l*6}% 빨리 다시 차요`],c:['반격술',l=>`방패 반격 피해 +${l*30}%`]}},
- seorin:{n:'서린',t:'견습 저격수',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['서릿발',l=>`얼음 조각 범위 +${l*8}%, 피해 +${l*12}%`],c:['차가운 눈',l=>`언 총알이 ${55+l*6}% 작아져요`]}},
- ure:{n:'우레',t:'견습 곡예사',s:{a:['사격술',l=>`공격력 +${(l*2.5).toFixed(1).replace('.0','')}%`],b:['벼락술',l=>`회피 벼락 피해 +${l*12}%`],c:['잔상',l=>`회피 벼락이 적 ${3+l}마리에게 떨어져요`]}}},PMAX=30,SMAX=k=>k in COM?5:3;
+// 기량 하나: [이름, 무엇이 좋은지 한 줄(13자 안팎), [[무엇이, 단계 -> 값], ...]]. 줄은 둘까지다. 칸이 좁아 문장 대신 '지금 값 → 다음 값'으로 보여 준다
+const PC=(k,m='+')=>l=>l?`${m}${+(l*k).toFixed(1)}%`:'0%',AIM=['사격술','모든 무기가 세져요',[['공격력',PC(2.5)]]];
+// 깨우침으로 더 고른 능력은 적을 단단하게 하지 않는다(plus.js의 foe). 스치기는 회피로 흘린 총알이 채우는 필살기를 늘린다(game.js)
+const COM={d:['행운','금화를 더 모아요',[['금화',PC(3)],['줍는 거리',PC(6)]]],e:['깨우침','능력을 더 자주 골라요',[['능력 경험',PC(6)]]],f:['유대','새끼 용, 동료와 함께',[['용, 동료 힘',PC(10)],['구출 쉽게',PC(12)]]],g:['스치기','회피로 총알을 흘려요',[['흘린 필살기',PC(20)]]]};
+const PILOT={haram:{n:'하람',t:'견습 비행사',s:{a:AIM,b:['큰 폭발','적이 크게 터져요',[['폭발 범위',PC(6)],['폭발 피해',PC(10)]]],c:['기합','채우고 출격해요',[['필살기',l=>l*10+'%']]]}},
+ ara:{n:'아라',t:'견습 항법사',s:{a:AIM,b:['방패술','방패가 빨리 차요',[['방패 대기',PC(6,'-')]]],c:['반격술','막은 총알을 되쏴요',[['반격 피해',PC(30)]]]}},
+ seorin:{n:'서린',t:'견습 저격수',s:{a:AIM,b:['서릿발','얼음 조각이 커져요',[['얼음 범위',PC(8)],['얼음 피해',PC(12)]]],c:['차가운 눈','총알을 작게 얼려요',[['총알 크기',l=>`-${55+l*6}%`]]]}},
+ ure:{n:'우레',t:'견습 곡예사',s:{a:AIM,b:['벼락술','회피 벼락이 세져요',[['벼락 피해',PC(12)]]],c:['잔상','벼락이 더 떨어져요',[['벼락 수',l=>3+l+'개']]]}}},PMAX=30,SMAX=k=>k in COM?5:3;
 const BENCH=.3;let pl={};
 const pilot=w=>pl[w]||(pl[w]={x:0,s:{a:0,b:0,c:0}}),need=l=>8+8*l,
  plv=w=>{let x=pilot(w).x,l=1;while(l<PMAX&&x>=need(l))x-=need(l++);return{l,x,n:need(l)}},pts=w=>plv(w).l-1-Object.values(pilot(w).s).reduce((a,b)=>a+b,0),sk=k=>pilot(g.who).s[k]||0,
@@ -77,7 +80,7 @@ const setOf=(w,k)=>SET[w][CR[k].of||k]||SET[w]['@'+CR[k].set]||['새로운 짝',
 
 /* ========== 게임에 주는 값 ========== */
 const tr=q=>traitV(g.cr,q);   // 기체의 특성(tier.js)
-const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+tr('ult')+sp('ult')+g.wear.bonus('ult'),hearts:()=>floor(lv('b')/3)+tr('heart'),keep:()=>lv('b')*.05+tr('keep'),dodge:()=>1-lv('w')*.02-tr('roll')-sp('dodge')-g.wear.bonus('dodge'),gold:()=>1+lv('t')*.04+tr('gold')+sk('d')*.02+sp('gold')+g.wear.bonus('gold')+g.vil.plus(6)-1,pull:()=>(74+lv('t')*4)*(1+tr('pull'))*(1+g.wear.bonus('pull')),
+const val={atk:()=>(1+lv('a')*.05)*(1+sk('a')*.025)*(1+TIER[tier()-1].a/100),ult:()=>1+lv('h')*.04+tr('ult')+sp('ult')+g.wear.bonus('ult'),hearts:()=>floor(lv('b')/3)+tr('heart'),keep:()=>lv('b')*.05+tr('keep'),dodge:()=>1-lv('w')*.02-tr('roll')-sp('dodge')-g.wear.bonus('dodge'),gold:()=>1+lv('t')*.04+tr('gold')+sk('d')*.03+sp('gold')+g.wear.bonus('gold')+g.vil.plus(6)-1,pull:()=>(74+lv('t')*4)*(1+tr('pull'))*(1+g.wear.bonus('pull'))*(1+sk('d')*.06),
  blast:()=>g.who=='haram'?1+sk('b')*.06+sp('blast'):1,blastD:()=>g.who=='haram'?1+sk('b')*.1:1,shield:()=>g.who=='ara'?11*(1-sk('b')*.06-sp('shield')-g.wear.bonus('guard')-(g.wear.match()=='sera'?.1:0)):11,counter:()=>g.who=='ara'?1+sk('c')*.3:1,start:()=>(g.who=='haram'?sk('c')*10:0)+tr('start'),
  shard:()=>1+sk('b')*.12,shardR:()=>80*(1+sk('b')*.08),cold:()=>sk('c')*.06,bolt:()=>1+sk('b')*.12,bolts:()=>3+sk('c')};
 
@@ -88,7 +91,7 @@ const SRC={part:['기체 강화','up','craft.up'],trait:['기체 특성','c','cr
 /* 능력치 한 줄: k 열쇠, n 이름, i 그림, c 색, v 지금 값, z 처음 값, d 설명, a [[주는 곳, 이름, 글, 켜졌는지]] */
 function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(v*100)}%`,m=v=>v<.0005?'0%':`-${N(v*100)}%`,c=u=>v=>v?`+${v}${u}`:'0'+u,o=own(g.cr),K=kd(g.cr).n,w=g.who,B=g.base,Y=g.plus.BY,S=PILOT[w].s,
  q=(k,n,v,f=p)=>[k,n,f(v),v>0],part=(k,v,f)=>q('part',`${K[k]} ${o.p[k]}레벨`,v,f),skill=(k,v,f)=>q('skill',`${(S[k]||COM[k])[0]} ${sk(k)}단계`,v,f),trait=(k,f)=>q('trait','기체 특성',tr(k),f),duo=(k,f)=>q('duo','단짝',sp(k),f),wear=(k,f)=>{const e=g.wear.parts(k);return[q('suit','의상',e.suit,f),q('set','장비 세트',e.set,f),q('own','보유 효과',e.own,f),...CR[g.cr].set?[q('match','의상 짝',e.match,f)]:[]]};
- const r=(CR[g.cr].own?4:g.rank-1)*.16,cd=B.cd*val.dodge(),sh=g.wear.parts('guard').suit,sm=g.wear.match()=='sera',pb=Y.baby(),pw=pb?Y.bpow(pb):0,pw0=pw/(1+.08*sk('f')),I=(k,n,i,c,v,z,d,a)=>({k,n,i,c,v,z,d,a});
+ const r=(CR[g.cr].own?4:g.rank-1)*.16,cd=B.cd*val.dodge(),sh=g.wear.parts('guard').suit,sm=g.wear.match()=='sera',pb=Y.baby(),pw=pb?Y.bpow(pb):0,pw0=pw/(1+.1*sk('f')),I=(k,n,i,c,v,z,d,a)=>({k,n,i,c,v,z,d,a});
  const own4={haram:()=>[I('x1','폭발 범위','h','#e8743a',p(val.blast()-1),'','적이 터질 때 폭발이 퍼지는 넓이예요',[skill('b',sk('b')*.06),duo('blast')]),I('x2','폭발 피해','fl','#e8743a',p(val.blastD()-1),'','적이 터질 때 둘레에 주는 피해예요',[skill('b',sk('b')*.1)]),I('x3','시작 필살기','h','#e8743a',`${val.start()}%`,'','필살기를 이만큼 채우고 출격해요',[skill('c',sk('c')*10,c('%')),trait('start',c('%'))])],
   ara:()=>[I('x1','반격 피해','a','#3ec8a0',p(val.counter()-1),'','방패가 총알을 막을 때 되쏘는 피해예요',[skill('c',val.counter()-1)])],
   seorin:()=>[I('x1','얼음 범위','star','#7fc8f0',p(val.shardR()/80-1),'','얼음 조각이 튀는 넓이예요',[skill('b',sk('b')*.08)]),I('x2','얼음 피해','h','#7fc8f0',p(val.shard()-1),'','얼음 조각이 주는 피해예요',[skill('b',sk('b')*.12)]),I('x3','언 총알','m','#7fc8f0',m(.55+val.cold()),'-55%','가까이 온 적 총알이 얼어 작아지는 만큼이에요',[skill('c',val.cold(),m)])],
@@ -102,11 +105,12 @@ function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(
   :I('shield','방패','arm','#5fa8d8',sm?'45초마다':sh?'1개':'없음','',sm?'방패를 두르고 출격하고, 깨져도 45초마다 다시 차요':sh?'방패를 두르고 출격해서 한 번 막아 줘요':'천상의 세라핌 의상을 입으면 생겨요',[q('suit','의상',sh?1:0,c('개')),...CR[g.cr].set=='sera'?[['match','의상 짝',sm?'다시 차요':'없음',sm]]:[]]),
  ...own4[w](),
  I('pet','새끼 용 힘','e','#8ac86a',pb?`${N(pw*100)}%`:'없음','',pb?'새끼 용이 내 공격력의 이만큼으로 함께 싸워요':'함께 나는 새끼 용이 없어요',[q('pet',pb?`${Y.BB[pb].n} ${Y.blv(pb).l}레벨`:'새끼 용',pw0),skill('f',pw-pw0)]),
- I('gold','금화 획득','t',HEX.t,p(val.gold()-1),'','스테이지를 깰 때 받는 금화가 이만큼 늘어요',[part('t',lv('t')*.04),trait('gold'),skill('d',sk('d')*.02),duo('gold'),...wear('gold'),q('vil','마을 건물',g.vil.plus(6)-1)]),
- I('pull','줍는 거리','gift','#c9a45e',p(val.pull()/74-1),'','아이템과 금화를 이만큼 멀리서 끌어와요. 서로 곱해져요',[part('t',lv('t')*4/74),trait('pull'),q('suit','의상',g.wear.parts('pull').suit),q('own','보유 효과',g.wear.parts('pull').own)]),
+ I('gold','금화 획득','t',HEX.t,p(val.gold()-1),'','스테이지를 깰 때 받는 금화가 이만큼 늘어요',[part('t',lv('t')*.04),trait('gold'),skill('d',sk('d')*.03),duo('gold'),...wear('gold'),q('vil','마을 건물',g.vil.plus(6)-1)]),
+ I('pull','줍는 거리','gift','#c9a45e',p(val.pull()/74-1),'','아이템과 금화를 이만큼 멀리서 끌어와요. 서로 곱해져요',[part('t',lv('t')*4/74),trait('pull'),skill('d',sk('d')*.06),q('suit','의상',g.wear.parts('pull').suit),q('own','보유 효과',g.wear.parts('pull').own)]),
  I('perk','능력 경험','star','#d8b458',p(sk('e')*.06),'','출격 중 능력을 고르는 때가 빨리 와요',[skill('e',sk('e')*.06)]),
  I('xp','주인공 경험','cup','#8fa9c4',p(g.vil.plus(3)-1),'','출격하고 받는 주인공 경험이 이만큼 늘어요',[q('vil','마을 건물',g.vil.plus(3)-1)]),
- I('save','구조','p','#e07a5a',p(sk('r')*.12),'','동료 구하기가 이만큼 쉬워지고 금화도 더 받아요',[skill('r',sk('r')*.12)])]}
+ I('save','구조','p','#e07a5a',p(sk('f')*.12),'','동료 구하기가 이만큼 쉬워져요',[skill('f',sk('f')*.12)]),
+ I('graze','스치기','w',HEX.w,p(sk('g')*.2),'','회피로 총알을 흘릴 때 필살기가 이만큼 더 차요',[skill('g',sk('g')*.2)])]}
 // 고른 직업 기술의 이름. 숫자가 아니라 싸우는 모습이 달라지므로 이름만 보여 준다
 const jobList=(w=g.who)=>{const j=job(w),n=jopen(w);return j[0]==null?[]:[...jrow(w).flatMap((r,i)=>i<n&&j[i]!=null?[r[j[i]][2]]:[]),JM[w][j[0]][mnow(w)][0]]};
 // 주는 곳마다 모은 것: {k, n 이름, i 그림, to 가는 곳, a [[능력치, 글]]}
@@ -114,7 +118,8 @@ const sources=(L=stats())=>Object.entries(SRC).map(([k,[n,i,to]])=>({k,n,i,to,a:
 
 /* ========== 저장 ========== 예전 공용 강화에 쓴 금화는 모두 돌려준다 */
 const OLD={a:l=>40+l*45,h:l=>120+l*220,u:l=>60+l*70,g:l=>50+l*60};
-function load(s){pl=s.pl||{};let back=0;if(!s.pl&&s.up)for(const k in OLD)for(let i=0;i<(s.up[k]||0);i++)back+=OLD[k](i);refund=back;return back}
+// 공통 기량 구조술(r)은 유대와 하나가 되었다. 쓴 점수는 저절로 돌아오고, 몇 점인지(rb)는 마을에서 한 번 알려 준다
+function load(s){pl=s.pl||{};for(const p of Object.values(pl))if(p.s&&'r'in p.s){if(p.s.r)p.rb=p.s.r;delete p.s.r}let back=0;if(!s.pl&&s.up)for(const k in OLD)for(let i=0;i<(s.up[k]||0);i++)back+=OLD[k](i);refund=back;return back}
 let refund=0;
 
 /* ========== 단계별 겉모습 ========== 2, 4단계는 1, 3단계 그림의 결을 따라 빛나는 무늬를 새긴다 */
@@ -180,7 +185,7 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;i
 let hot='';
 const who2=(f=w=>plv(w).l+'레벨')=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.tile(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${f(w)}</i></button>`).join('')}</div>`;
 // 능력 그림: img/skills.webp 한 줄에 6칸(tools/make_skills.py의 ORDER와 같은 순서). SKP는 [특기, b, c]와 모두가 함께 쓰는 것
-const SKO=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','save'],SKP={haram:{z:'zfire',b:'blast',c:'charge'},ara:{z:'zwind',b:'guard',c:'parry'},seorin:{z:'zice',b:'spike',c:'eye'},ure:{z:'zbolt',b:'thunder',c:'ghost'}},SKC={a:'aim',d:'luck',e:'tome',f:'bond',r:'save'},
+const SKO=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','graze'],SKP={haram:{z:'zfire',b:'blast',c:'charge'},ara:{z:'zwind',b:'guard',c:'parry'},seorin:{z:'zice',b:'spike',c:'eye'},ure:{z:'zbolt',b:'thunder',c:'ghost'}},SKC={a:'aim',d:'luck',e:'tome',f:'bond',g:'graze'},
  skpic=(w,q)=>{const i=SKO.indexOf(SKP[w][q]||SKC[q]);return`<i class="kp" style="background-position:${i%6*20}% ${(i/6|0)*50}%"></i>`};
 // 기량 다시 고르기: 금화가 들고, 먼저 창으로 묻는다
 const RCOST=300,respent=w=>plv(w).l-1-pts(w);
@@ -191,8 +196,8 @@ function pilotUI(){const w=g.who,v=plv(w),s=pilot(w).s,n=pts(w);
 // 능력: 특기와 기량 일곱을 작은 칸으로, 고른 것만 아래에 자세히
 let skS='a';
 function skUI(w,s,n){const A={...PILOT[w].s,...COM},k=skS,cell=q=>{const l=s[q]||0;return`<button class="kc" data-ks="${q}" id="g-k${q}" aria-pressed="${q==k}">${skpic(w,q)}<b>${q=='z'?'특기':A[q][0]}</b>${q=='z'?'<small>타고난 힘</small>':pips(l,SMAX(q))}${q!='z'&&n>0&&l<SMAX(q)?'<u>+</u>':''}</button>`};let d;
- if(k=='z')d=`<div class="cd sk kd kz">${skpic(w,'z')}<section><b>${PILOT[w].n}의 특기</b><p class="ha">${g.about(w)}</p></section></div>`;else{const[nm,f]=A[k],l=s[k]||0,m=SMAX(k);d=`<div class="cd sk kd">${skpic(w,k)}<section><b>${nm} <em>${l}/${m}</em></b><small>${l?`지금 ${f(l)}`:'아직 배우지 않았어요'}${l<m?`<br><em>다음 ${f(l+1)}</em>`:''}</small></section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}
- return`<h3 class="kh"><span>${PILOT[w].n}만의 능력</span></h3><div class="kg">${['z','a','b','c'].map(cell).join('')}</div><h3 class="kh"><span>모든 주인공 공통 능력</span></h3><div class="kg">${['d','e','f','r'].map(cell).join('')}</div>${d}`}
+ if(k=='z')d=`<div class="cd sk kd kz">${skpic(w,'z')}<section><b>${PILOT[w].n}의 특기</b><p class="ha">${g.about(w)}</p></section></div>`;else{const[nm,t,R]=A[k],l=s[k]||0,m=SMAX(k);d=`<div class="cd sk kd">${skpic(w,k)}<section><b>${nm} <em>${l}/${m}</em></b><small>${t}</small>${R.map(([n,f])=>`<p class="kv"><span>${n}</span><b>${f(l)}</b>${l<m&&f(l+1)!=f(l)?`<i aria-label="다음">→</i><em>${f(l+1)}</em>`:''}</p>`).join('')}</section><button class="go" id="g-s${k}" data-sk="${k}" ${l>=m?'disabled':n>0?'':WHY('주인공 레벨이 오르면 받아요','기량 점수가 없어요')}>${l<m?'배우기':'최대'}</button></div>`}
+ return`<h3 class="kh"><span>${PILOT[w].n}만의 능력</span></h3><div class="kg">${['z','a','b','c'].map(cell).join('')}</div><h3 class="kh"><span>모든 주인공 공통 능력</span></h3><div class="kg">${['d','e','f','g'].map(cell).join('')}</div>${d}`}
 
 /* 직업 탭: 한 줄에 두 갈래씩 네 줄. 누르면 아래에 설명이 나오고, 거기서 고르거나 바꾼다 */
 let jw='',js=null,jb=0;                                       // jw 지금 보는 주인공, js 보고 있는 칸 [줄, 번호], jb 보고 있는 직업
@@ -219,7 +224,7 @@ function promo(w,done){const i=jwait(w),o=$('jp'),end=()=>{o.classList.remove('o
  const see=n=>{z=n;if(!i){const m=o.querySelector('.im');m.src=`img/${w}_q${n}.webp${FV}`;m.style.animation='none';m.offsetWidth;m.style.animation=''}for(const b of o.querySelectorAll('.o2'))b.setAttribute('aria-pressed',b.dataset.n==n);$('jp-ok').textContent=two[n][2]+(i%2?' 익히기':' 되기');o.querySelectorAll('canvas').forEach((v,m)=>{const q={w,b:i?job(w)[0]:m,k:two[m][0],lv:max(plv(w).l,lv)};if(m==n){v.dataset.on=1;SHOW.play(v,q)}else{delete v.dataset.on;SHOW.still(v,q)}})};o.classList.add('on');see(0);
  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.btn();if(b.dataset.n)return see(+b.dataset.n);if(b.id=='jp-ok'){jobSet(w,i,z);g.FX.win();return promo(w,done)}end()};$('jp-0').focus({preventScroll:true})}
 // 예전부터 레벨을 올려 둔 주인공: 마을에서 한 번 알려 준다
-const nudged=new Set;function nudge(){const w=g.who;if(jwait(w)<0||nudged.has(w))return;nudged.add(w);g.plus.pop({h:'직업을 고를 수 있어요',p:`${PILOT[w].n}의 레벨이 ${plv(w).l}이라 새 등급과 직업이 열렸어요.<br>직업마다 싸우는 방법이 달라져요.`,b:'고르러 가기',f:()=>promo(w,()=>g.redraw())});setTimeout(g.plus.pump,300)}
+const nudged=new Set;function nudge(){const w=g.who,B=HK.filter(k=>pl[k]?.rb);if(B.length){const t=B.map(k=>`<span style="white-space:nowrap">${PILOT[k].n} <b class="ck">${pl[k].rb}점</b></span>`).join(', ');for(const k of B)delete pl[k].rb;g.save();g.plus.pop({h:'새 공통 능력',p:`구조술은 <b class="ck">유대</b>와 하나가 되고, 회피를 살리는 <b class="ck">스치기</b>가 생겼어요.<br>구조술에 쓴 점수를 돌려드려요.<br>${t}`,b:'보러 가기',no:'나중에',f:()=>{skS='g';NAV.go('hero.grow')}});return setTimeout(g.plus.pump,300)}if(jwait(w)<0||nudged.has(w))return;nudged.add(w);g.plus.pop({h:'직업을 고를 수 있어요',p:`${PILOT[w].n}의 레벨이 ${plv(w).l}이라 새 등급과 직업이 열렸어요.<br>직업마다 싸우는 방법이 달라져요.`,b:'고르러 가기',f:()=>promo(w,()=>g.redraw())});setTimeout(g.plus.pump,300)}
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
