@@ -127,7 +127,7 @@ function drawBoss(b){if(b.gone)return;WF=WF||white(I.fort);EF=EF||white(I.feng);
  if(m){if(m.t<1.1)lane(m.x,56);else{const w=27*min(1,(m.t-1.1)*8,(2.5-m.t)*6)*(1+.08*sin(g.t*60)),y=b.y+90;g.Z.ray(c,m.x,y,PI/2,H-y+100,w*2.2,'flame','#ff4a3a');c.globalCompositeOperation='lighter';put(G.red,m.x,y,60);put(G.white,m.x,y,30);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
  c.save();c.translate(b.x+j,b.y);c.rotate(b.a);c.globalAlpha=1;c.drawImage(I.fort,-FW/2,-h/2,FW,h);if(b.f>0){c.globalAlpha=.1;c.drawImage(WF,-FW/2,-h/2,FW,h);c.globalAlpha=1}
  for(const e of b.eng)if(e.hp>0){const eh=e.w*I.feng.naturalHeight/I.feng.naturalWidth;c.drawImage(I.feng,e.x-e.w/2,e.y-eh/2,e.w,eh);if(e.f>0){c.globalAlpha=.55;c.drawImage(EF,e.x-e.w/2,e.y-eh/2,e.w,eh);c.globalAlpha=1}prop(e.x,e.y+eh*.38,e.w*.66)}
- for(const s of[-49,49])prop(s,88,30);TP.forEach(([x,y],i)=>tur(x,y,b.ta[i]-b.a,30,g.AV.back(b,i)));
+ for(const s of[-49,49.5])prop(s,65,30);TP.forEach(([x,y],i)=>tur(x,y,b.ta[i]-b.a,30,g.AV.back(b,i)));
  c.globalCompositeOperation='lighter';put(G.f0,0,12,17+5*sin(g.t*7),.9);if(m)put(G.red,0,100,30+m.t*22,min(1,m.t));c.globalCompositeOperation='source-over';c.globalAlpha=1;c.restore();
  for(const e of b.eng)if(e.hp>0&&e.hp<e.mx&&g.S!='bossdie'){const x=b.x+e.x,y=b.y+e.y+50;c.fillStyle='#071f1ecc';c.fillRect(x-17,y,34,4);c.fillStyle='#ff9a4a';c.fillRect(x-16,y+1,32*max(0,e.hp/e.mx),2)}}
 
