@@ -9,16 +9,17 @@ from scipy.sparse.csgraph import connected_components
 import meshoptimizer as mo
 src,name=sys.argv[1:3];K=755;src+='/'+name;who,suit=name.split('_');fem=who in('ara','seorin')
 P=np.fromfile(src+'.pos','<f4').reshape(-1,3);UV=np.fromfile(src+'.uv','<f4').reshape(-1,2);E=np.fromfile(src+'.idx','<u2').reshape(-1,3).astype(np.int64)
-V=np.stack([-P[:,2],P[:,1],P[:,0]],1)*K;V[:,1]-=17.5;own=np.fromfile(src+'.own','u1');V[:,2]-=np.median(V[own!=3,2]) # own: 0 몸, 1 머리, 2 땋은 머리, 3 등에 진 것(tools/make_own.py)
+V=np.stack([-P[:,2],P[:,1],P[:,0]],1)*K;V[:,1]-=17.5;own=np.fromfile(src+'.own','u1');V[:,2]-=np.median(V[own<3,2]) # own: 0 몸, 1 머리, 2 땋은 머리, 3 등에 진 것(tools/make_own.py), 4 치마(아라 수호 기사, tools/make_knight.py)
 # 이음새에서 갈라진 점을 하나로 묶는다
 _,W=np.unique(np.round(V*4).astype(int),axis=0,return_inverse=True);W=W.ravel();n=W.max()+1;cnt=np.bincount(W,minlength=n)
 X=np.stack([np.bincount(W,V[:,k],n)/cnt for k in range(3)],1);F=W[E]
 im=Image.open(src+'.jpg').convert('RGB');T=np.asarray(im)/255.;c=T[(UV[:,1]%1*2047).astype(int),(UV[:,0]%1*2047).astype(int)];C=np.stack([np.bincount(W,c[:,k],n)/cnt for k in range(3)],1)
 # 관절 (x, y): 그림에서 잰 자리. z는 그 둘레 점의 가운데
 base=suit=='base';job=suit in('ram','eng','snipe','clone','bomb','guard','frost','thun');hero=suit=='hero' or job;prop=np.bincount(W[own==3],minlength=n)>0;hdm=np.bincount(W[own==1],minlength=n)>0;hair=(np.bincount(W[own==2],minlength=n)>0)&~hdm;hdm&=~(np.bincount(W[own==0],minlength=n)>0)|base
-tail=hair|(hdm&(X[:,2]<-50)) # 깊이를 잴 때 묶은 머리는 뺀다
+sk4=np.bincount(W[own>=4],minlength=n)>0;skO=np.bincount(W[own==4],minlength=n)>0
+tail=hair|sk4|(hdm&(X[:,2]<-50)) # 깊이를 잴 때 묶은 머리는 뺀다
 def z(x,y,r=26):
-    m=(abs(X[:,1]-y)<12)&(abs(X[:,0]-x)<r)&~(tail&(y>90))&~prop;q=X[m,2];return (q.min()+q.max())/2 if m.any() else 0
+    m=(abs(X[:,1]-y)<12)&(abs(X[:,0]-x)<r)&~(tail&((y>90)|sk4))&~prop;q=X[m,2];return (q.min()+q.max())/2 if m.any() else 0
 def fix(X,F): # 떨어져 나온 조각: 심연(남)의 어깨 갑옷은 어깨로 옮기고 앞에 뜬 조각은 버린다
     k,l=connected_components(coo_matrix((np.ones(len(F)*2),(np.r_[F[:,0],F[:,1]],np.r_[F[:,1],F[:,2]])),(n,n)));bad=np.zeros(n,bool)
     for i in np.flatnonzero(np.bincount(l)>100):
@@ -51,7 +52,7 @@ for s,g in(('L',-1),('R',1)):
 J={k:np.array([x,y,z(x,y)]) for k,(x,y) in J.items()}
 lr=dict(th=32 if fem else 36,ca=25 if fem else 29)
 for k in('thL','thR','caL','caR'): # 다리의 깊이는 옷자락이 없는 앞면에서 잰다
-    m=(abs(X[:,1]-J[k][1]+(14 if k[0]=='t' else -14))<9)&(abs(X[:,0]-J[k][0])<11);J[k][2]=np.percentile(X[m,2],90)-lr[k[:2]]
+    m=~sk4&(abs(X[:,1]-J[k][1]+(14 if k[0]=='t' else -14))<9)&(abs(X[:,0]-J[k][0])<11);J[k][2]=np.percentile(X[m,2],90)-lr[k[:2]]
 if name=='ure_emp':J['thR'][2]=J['thL'][2];J['caR'][2]=J['caL'][2]
 if fem:J['head'][2]=J['chest'][2]-2
 END={'hips':(0,70),'chest':(0,235),'head':(0,345),'foL':(-o['wr'][0],o['wr'][1]),'foR':o['wr']};END={k:np.array([x,y,z(x,y)]) for k,(x,y) in END.items()}
@@ -93,22 +94,24 @@ elif name=='ara_emp':coat=low&(zz<-34)&(red|(far>1.3))&((y<-22)|(zz<-52))
 elif name=='seorin_emp':coat=low&((far>1.3)|(red&(y<-64)))&~((red|(zz>30))&(y>-62)&(abs(x)<75))
 else:coat=low&False
 if suit!='dark' and not hero:coat&=(zz-zl<16)|(far>1.75)
+if name=='ara_guard':coat=sk4
 coat=coat.astype(float)
-for _ in range(14):coat=.4*coat+.6*(Ad@coat)
+for _ in range(0 if name=='ara_guard' else 14):coat=.4*coat+.6*(Ad@coat)
 coat=(coat>.42).astype(float)
 # 작은 섬 지우기
 for v in(1,0):
     m=np.flatnonzero(coat==v);k,l=connected_components(G[m][:,m]);s=np.bincount(l);coat[m[s[l]<120]]=1-v
+if name=='ara_guard':coat=skO.astype(float)
 w0=coat.copy()
-for _ in range(2):coat=.5*coat+.5*(Ad@coat)
+for _ in range(0 if name=='ara_guard' else 2):coat=.5*coat+.5*(Ad@coat)
 cape=np.zeros(n,bool);hd=hdm|hair
-hard[hd]=B.index('head');hard[prop]=B.index('chest');coat[prop]=0;w0[prop]=0
+hard[sk4]=0;hard[hd]=B.index('head');hard[prop]=B.index('chest');coat[prop]=0;w0[prop]=0
 if name=='ure_emp':cape=(x>20)&(y>-70)&(y<215)&(zz<20)&(red|((zz<-38)&(x>40)));hard[cape]=B.index('chest');coat[cape]=0
 R=np.zeros((n,len(B)));R[np.arange(n),hard]=1
 for _ in range(10):R=.4*R+.6*(Ad@R)
 m=(w0>.5)&(y>-45);R[m]=0;R[m,0]=1
 for _ in range(2):R[m]=(.5*R+.5*(Ad@R))[m]
-R[prop]=0;R[prop,1]=1 # 등에 진 것은 휘지 않는다
+R[sk4]=0;R[sk4,0]=1;R[prop]=0;R[prop,1]=1 # 등에 진 것은 휘지 않는다
 f=np.clip((24-y)/42,0,1);coat*=f*f*(3-2*f) # 허리 쪽은 천천히 옷자락으로 넘어간다
 if hair.any():
     f=np.clip((y-170)/110,0,1);f=f*f*(3-2*f);R[hair]=0;R[hair,B.index('head')]=f[hair];R[hair,B.index('chest')]=1-f[hair]
@@ -140,7 +143,7 @@ N/=np.maximum(1e-9,np.linalg.norm(N,axis=1,keepdims=True))
 # 속 다리: 옷자락이 날릴 때 그 밑이 비지 않게 바지색 기둥을 넣는다
 bn=np.array(B)[top[:,0]];vb,vw,vc,vn=top[W],wt[W],coat[W],N[W]
 ins=0
-if w0.any() and name not in('ure_emp','ara_emp'):
+if w0.any() and name not in('ure_emp','ara_emp','ara_guard'):
     n1=len(V);pv=[];pb=[];pw=[];pn=[];pu=[];pe=[]
     for s_ in'LR':
         for a,b_,ra,rb,y0,y1,p0,p1 in(('th','ca',lr['th']-8,lr['ca']-9,.02,1,*((-130,-85) if name=='seorin_emp' else (-95,-25))),('ca','ft',lr['ca']-9,lr['ca']-13,0,.4,-235,-175)):
