@@ -12,7 +12,8 @@ TRAIT={ult:['필살기 8% 빨리',.08],roll:['회피 6% 빨리',.06],gold:['금�
  flare:['불이 번지면 폭발이 커짐',1],hush:['방패가 깨지면 시간이 느려짐',1],chill:['필살기로 적 총알을 얼림',1],storm:['회피를 이으면 벼락이 늘어남',1]},
 FUSE_LV=3,LEG=10;   // 합성에 필요한 재료 기체의 단계, 전설 합성 기체 하나에 드는 전설 조각
 
-const gradeOf=k=>GRADE_OF[k=='tmig'||k=='tmis'?'tmir':k]||[1],traitUI=k=>gradeOf(k).slice(1).map(q=>`<i>${TRAIT[q][0]}</i>`).join(''),
+const gradeOf=k=>GRADE_OF[k=='tmig'||k=='tmis'?'tmir':k]||[1],traitUI=k=>{const s=gradeOf(k).slice(1),o=OWN[k]?.q;return o?o.map((q,i)=>`<i class="${i<s.length?'':'lk'}"><s style="--k:${GRADES[i+1].k}">${GRADES[i+1].n}</s>${TRAIT[q][0]}</i>`).join(''):s.map(q=>`<i>${TRAIT[q][0]}</i>`).join('')},   // 전용 기체는 아직 안 열린 것도 흐리게, 열리는 등급과 함께
+ 
  traitV=(k,q)=>gradeOf(k).includes(q)?TRAIT[q][1]:0;
 
 const TRAITS=g=>{
