@@ -20,7 +20,7 @@ const BB={ember:{r:1,n:'피로스',me:'불꽃처럼 붉은',b:'mir',tint:['#d840
  dawn:{r:4,n:'에오스',me:'새벽',b:'mir',a:5,hd:.08,tint:['#f0a020',.86],g:'gold',k:'#ffd86a',p:1.3,d:'빛줄기 세 갈래를 쏴요',sp:()=>'한 판에 한 번, 하트가 하나 남으면 하트를 채워 줘요',at:[3,6],qn:20,ho:'끝없는 비행 12번째 하늘 넘기',un:()=>[h.D().ed.w,12]}};
 const KS=Object.keys(BB),night=()=>Object.values(g.X.data.rm).filter(v=>v>2).length;
 const BMAX=10,bneed=l=>40*l,blv=k=>{let x=bb().x[k]||0,l=1;while(l<BMAX&&x>=bneed(l))x-=bneed(l++);return{l,x,n:bneed(l)}},has=k=>k in bb().x,bcount=()=>Object.keys(bb().x).length,
- bpow=k=>(.04+.005*blv(k).l)*GD[BB[k].r].m*(1+.08*g.sk('f')),bsize=k=>{const l=blv(k).l;return l<4?38:l<8?47:56},bage=k=>{const l=blv(k).l;return l<4?'갓 깬 용':l<8?'자란 용':'다 자란 용'},
+ bpow=k=>(.04+.005*blv(k).l)*GD[BB[k].r].m*(1+.1*g.sk('f')),bsize=k=>{const l=blv(k).l;return l<4?38:l<8?47:56},bage=k=>{const l=blv(k).l;return l<4?'갓 깬 용':l<8?'자란 용':'다 자란 용'},
  cool=k=>({moon:9,night:13})[k]-(has(k)?blv(k).l-1:0)*.3,need=k=>GD[BB[k].r].need,sh=k=>bb().s[k]||0,full=k=>!has(k)&&sh(k)>=need(k),ready=()=>KS.some(full),price=k=>GD[BB[k].r].dr+GD[BB[k].r].lv*(blv(k).l-1);
 // 예전 저장: 조건을 채워 이미 깨운 용은 그 퀘스트를 끝낸 것으로 한다
 function load(){const d=bb();d.x=d.x||{};if(!d.s){d.s={};d.q={};for(const k in d.x)d.q[k]=1}d.q=d.q||{};d.r=d.r||{};if(baby())pics(baby())}

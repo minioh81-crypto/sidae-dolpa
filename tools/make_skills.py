@@ -263,19 +263,17 @@ def _bond(n):   # 유대: 빛나는 심장 앞의 새끼 용
     im=b*(.45+.55*sm(.7,1.0,f))[...,None]+(np.exp(-((f-.84)/.035)**2)*1.1+.5*np.exp(-((f-.84)/.12)**2))[...,None]*h3('#ff8aa4')+(1-sm(.3,.84,f))[...,None]*h3('#ff3a5a')*.3
     im=over(im,rimlit(q,'#ffd0c0',1.1),1,.5)+sparks(35,24,'#ffd0b8',(0,.1),1.05,.95);done(n,im,.45)
 @k
-def _save(n):   # 구조술: 밧줄을 두른 구명 고리와 내미는 빛
-    b=back(161,'#040a10','#123c58','#e8a060',(0,.35),14)
-    w=nz(163,4,3);wl=-.45+.06*np.sin(X*7+1)+.12*(w-.5);wa=sm(0,.04,wl-Y);b=b*(1-wa[...,None])+wa[...,None]*grad(np.clip(.25+.9*nz(165,5,5,(0*Y,Y*2.4))-.4*(wl-Y),0,1),[(0,'#041420'),(.5,'#14587a'),(1,'#a8e0ee')])
+def _aid(n):   # 응급 처치: 금테를 두른 붉은 심장에 흰 십자, 둘레에 감도는 회복의 빛
+    b=back(171,'#03110c','#125a44','#8affd0',(0,.05),16)
+    H='M20,35 C7,25 3,18 4,12 C5,5 15,3 20,11 C25,3 35,5 36,12 C37,18 33,25 20,35Z'
     def r():
-        g=grp(-.5,.3,.18,(0,.02,.1),1.0);wh=R_('#c8c0b2','#f6f0e4',4,.42,0,.12);rd=R_('#8a1a12','#e23a26',4,.36,0,.12)
-        for i in range(8):
-            a0=i*pi/4+.03;o=tube([(cos(a0+j*(pi/4-.0)/8)*.6,sin(a0+j*(pi/4-.0)/8)*.6,0) for j in range(9)],.235,rd if i%2 else wh,g)
-        rp=R_('#7a5a30','#dcb878',9,.8,0,.5)
-        for i in range(4):
-            a=i*pi/2+pi/8+.03+pi/4;ring((cos(a)*.6,sin(a)*.6,0),.255,.035,go(),g,(pi/2,0,a));a2=a+pi/2;tube([(cos(a)*.86,sin(a)*.86,.06),(cos(a+pi/8)*1.04,sin(a+pi/8)*1.04,.0),(cos(a+pi/4)*1.0,sin(a+pi/4)*1.0,.0),(cos(a+3*pi/8)*1.04,sin(a+3*pi/8)*1.04,.0),(cos(a2)*.86,sin(a2)*.86,.06)],.04,rp,g)
-    a=rimlit(obj(n,r,2.2,(1,.92,.8),(.6,.8,1)),'#ffe0b8',.7);im=over(b,a)+(sm(.0,.05,-.72+.05*np.sin(X*8)+.1*(w-.5)-Y)*.75)[...,None]*h3('#7ac4d8')*.4+sparks(39,16,'#e0f4ff',(0,-.55),.9,.9);done(n,im,.45)
+        g=grp(-.12,.32,0,(0,-.02,.1),.86);plate(H,go(),.16,.12,0,g);plate(H,mat('#c01020',.35,.22,.35,1),.15,.13,.14,g,.84)
+        for m,d,w in((go(),.05,.235),(mat('#e8ddd0',.05,.35,.08,1),.06,.17)):
+            L=w*2.6;plate([[(-w,-L),(w,-L),(w,-w),(L,-w),(L,w),(w,w),(w,L),(-w,L),(-w,w),(-L,w),(-L,-w),(-w,-w)]],m,d,.035,.36 if w>.2 else .42,g,.9,(0,.06))
+        ring((0,-.02,.1),1.02,.022,go(),None,(1.15,.3,0));ring((0,-.02,.1),.94,.014,go(),None,(1.2,-.5,.2))
+    a=rimlit(obj(n,r,2.0,(1,.94,.86),(.45,1,.8)),'#b8ffe2',.7);im=over(b,a)+glow((0,0),1.0,'#3affb0',.1)+sparks(43,34,'#b8ffe0',(0,0),1.1,1.0,.2);done(n,im,.5)
 BABY='baby_mir1'
-ORDER=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','save']
+ORDER=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','aid']
 if __name__=='__main__':
     only=sys.argv[1:]
     for q in only or ORDER:K[q](q);print(q,flush=True)
