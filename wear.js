@@ -300,7 +300,7 @@ function paint(){if(!cv?.isConnected||!$('wr').classList.contains('on'))return;c
  raf=requestAnimationFrame(tick)}
 // 전투기와 우주선: 불꽃 끝이 아래에서 잘리지 않게 조금 작게, 위로 올려 그린다(불꽃이 긴 혜성은 더 작게). 연기를 볼 때만 좌우로 움직인다
 let up1=.09;function jet(c,k,r,x,W,H,as,t,on){const s=tab=='s'?'sm':slot.j,pt=PARTS[s]&&on[s],a=g.art(r,k),o=look1(on,CR[k].jet),z=s=='sm'?.62:k=='come'?.64:.74;up1+=((s=='sm'?.16:.09)-up1)*.2;const w=min(W*.72,H*z/as),R=roll+.16*sin(t*.9),y=H*(.5-up1)+(CR[k].cy[a][0]-.5)*as*w,px=u=>x+(s=='sm'?sin(u*1.6)*W*.035:0),X=px(t);
- if(o.s){const L=g.PN.LIFE,tr=[],M=Craft3D.ok&&g.model(k,r,o),q=M&&g.PN.tail((X,s)=>{const p=Craft3D.rim(M,X),a=Craft3D.where(M,{roll:R,pitch:-.05},[p[0]*s,p[1],p[2]]);return[a.x*w,a.y*w]});for(let i=0;i<40;i++)tr.push({t:t-i*L/40,x:px(t-i*L/40),y,o:q});g.PN.smoke(c,o.s,tr,w,t,w*1.2/L)}
+ if(o.s){const L=g.PN.LIFE,tr=[],M=Craft3D.ok&&g.model(k,r,o),q=M&&g.PN.tail((X,s)=>{const p=Craft3D.rim(M,X),a=Craft3D.where(M,{roll:R,pitch:-.05},[p[0]*s,p[1],p[2]]);return[a.x*w,a.y*w]});for(let i=0;i<40;i++)tr.push({t:t-i*L/40,x:px(t-i*L/40),y,o:q});g.PN.smoke(c,o.s,tr,w,t,min(w*1.2,H-y-(q?q[1]:w*.3))/L)}
  if(Craft3D.ok){const q=w*Craft3D.EXT,i=Craft3D.render(g.model(k,r,o),{roll:R,pitch:-.05});CAST(c,i,X,y,q);c.drawImage(i,X-q/2,y-q/2,q,q)}else c.drawImage(I[k+a],X-w/2,y-w*as*CR[k].cy[a][0],w,w*as);
  if(o.f)g.PN.fire(c,o.f,k,a,X,y,w,t,R);
  if(pt){const z=min(W*.5,H*.62);c.save();c.translate(W*.76,H*.68+sin(t*1.6)*H*.012);const f=c.createRadialGradient(0,0,0,0,0,z*.62);f.addColorStop(0,'#05070dd0');f.addColorStop(.6,'#05070d90');f.addColorStop(1,'#05070d00');c.fillStyle=f;c.fillRect(-z,-z,z*2,z*2);partAt(c,pt,-z/2,-z*.4,z,z*.8);c.restore()}}
