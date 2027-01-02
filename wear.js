@@ -77,7 +77,7 @@ const SI={};function suitIm(w,m,id){return id&&lazy(w+'_'+m+'_'+id)}const jobIm=
  
 // 얼굴 그림은 주인공 일러스트(tools/make_illust.py). 승급해서 고른 직업의 얼굴이 있으면 그것이 먼저다. 입은 의상은 상점과 탄 모습의 3D에서 보인다
 // bust 배경 없는 반신, tile 배경이 있는 네모 얼굴(프로필처럼 작은 자리), faceIm 전투 화면에 그릴 그림
-const bust=w=>{const j=g.jf(w);faceIm(w);return j!=null?w+'_q'+j:w},tile=w=>g.jf(w)!=null?bust(w):w+'_i',faceIm=w=>{const j=g.jf(w);return j!=null&&jobIm(w,j)||g.I[w]};
+const bust=w=>{const j=g.jf(w);faceIm(w);return j!=null?w+'_q'+j:w},tile=w=>bust(w)+'_i',faceIm=w=>{const j=g.jf(w);return j!=null&&jobIm(w,j)||g.I[w]};
 /* ========== 용 장비 ========== 단위: 용 너비의 절반이 1. f 머리(0)에서 꼬리(1), A 등 가운데(0)에서 옆구리(±PI/2) */
 const ST=rgb('#aebccb'),DK=rgb('#59636f'),GD=rgb('#e2a548'),RD=rgb('#c8242c'),LE=rgb('#7a4524'),
 // 등 가시 위로 지나가게 가운데를 볼록하게 한다
