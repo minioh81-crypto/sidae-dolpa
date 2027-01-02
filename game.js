@@ -599,7 +599,7 @@ function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.glob
  // 대화하는 동안에는 기체, 금화, 아이템, 위쪽 표시를 감춘다. 보스와 얼굴 그림에 겹치지 않게
  const dk=stN1().w=='dark',tk=S=='say';if(!dk&&!tk)LO.draw();if(!tk)IT.drops(it,t);
  C2.over();C3.over();C4.over();SB.over();SK.under();SC.over();HA.over();QT.draw();UL.draw();if(!tk){PL.draw();JB.draw(c,ghost)}SPC.over();if(P.hp>0&&!tk){safe(()=>LV2.under(c,wide()));if(!safe(craft))safe(()=>drawCraft(P.x,P.y,wide(),{roll:0,pitch:0}));safe(()=>SK.onCraft())}
- c.globalCompositeOperation='lighter';for(const f of fx)if(!f.s){if(f.el){GX.EX.burst(f);continue}const q=1-f.l;put(f.g,f.x,f.y,f.r*(.5+q),f.l);put(G.white,f.x,f.y,f.r*.6*(1-q*.6),f.l);if(f.ring||f.r>34){c.globalAlpha=f.l;c.strokeStyle=f.ring||'#ffe0a0';c.lineWidth=6*f.l;c.beginPath();c.arc(f.x,f.y,f.r*(.3+q*.9),0,T);c.stroke()}}
+ c.globalCompositeOperation='lighter';for(const f of fx)if(!f.s){if(f.el){GX.EX.burst(f);continue}const q=1-f.l;put(f.g,f.x,f.y,f.r*(.5+q),f.l*(f.soft?.35:1));if(!f.soft)put(G.white,f.x,f.y,f.r*.6*(1-q*.6),f.l);if(f.ring||f.r>34){c.globalAlpha=f.l;c.strokeStyle=f.ring||'#ffe0a0';c.lineWidth=6*f.l;c.beginPath();c.arc(f.x,f.y,f.r*(.3+q*.9),0,T);c.stroke()}}
  c.globalCompositeOperation='source-over';weather();if(dk&&!tk)LO.draw();AV.shift(eb,1);for(const b of eb)if(b.fr&&!b.p)HR.bead(c,b);else if(b.p||!GX.BK.small(c,b))put(b.p?G.bn:G[b.g],b.x,b.y,12);
  if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'&&!tk){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#2dffb4'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
  SK.over();AV.shift(eb,-1);if(!tk)IT.over();HN.over();UL.name();for(const q of nm)tx(q.s,q.x,q.y,q.k?21:13,q.k?'#ffd23a':'#fff','center',min(1,q.l*1.6),q.k?'#7a1c08':'#071f1e');

@@ -24,7 +24,7 @@ const reset=()=>{wait=on=q=ult=met=heat=cold=link=0;ds=9};
 // 주작: 불이 번질 때마다 폭발이 커지고, 안 번지면 식는다. heroes.js의 kill이 spread를, 폭발 범위가 blast를 부른다
 const spread=n=>{if(has('flare'))heat=min(leg()?10:6,heat+n)},blast=()=>1+heat*.06;
 // 청룡: 방패가 깨지면 시간이 느려진다
-const shield=()=>{if(has('hush')){g.slow=max(g.slow,leg()?1.7:1.1);g.fx.push({x:g.P.x,y:g.P.y,r:120,l:.7,g:G.wind,ring:'#8affd0'})}};
+const shield=()=>{if(has('hush')){g.slow=max(g.slow,leg()?1.7:1.1);g.fx.push({x:g.P.x,y:g.P.y,r:120,l:.7,g:G.wind,ring:'#8affd0',soft:1})}};
 function dodge(){if(has('storm')){link=ds<3.2?min(leg()?4:2,link+1):0;ds=0;if(link)g.fx.push({x:g.P.x,y:g.P.y-64,l:.9,s:`벼락 +${link}`})}if(wait>0)return;const s=has('shade');if(!s&&!has('pierce'))return;wait=WAIT;on=s?SHADE:PIERCE;q=0;side=g.P.x>180?-1:1;g.FX.ready();g.fx.push({x:g.P.x,y:g.P.y-64,l:1,s:s?'그림자 분신!':'관통탄!'})}
 const hurt=()=>{if(has('time')){g.slow=max(g.slow,.9);g.fx.push({x:g.P.x,y:g.P.y,r:170,l:1,g:G.gold,ring:'#fff0b0'},{x:g.P.x,y:g.P.y-64,l:1,s:'시간이 느려져요!'})}};
 const spot=()=>({x:g.P.x+side*58,y:g.P.y+16});
