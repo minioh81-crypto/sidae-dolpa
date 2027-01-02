@@ -20,7 +20,7 @@ L=T@np.array([.3,.59,.11]);r,g,b=T[...,0],T[...,1],T[...,2]
 # A 칠, G 빛, K 밝은 빛, s2 2장 쇠 빛깔, s3 3장 선체, x 엔진, f 엔진 앞(없으면 날개 앞), x0 날개 판이 시작하는 곳, gun, ex 배기관 [x, y]
 KW={'juj':dict(A=(.72,.12,.05),G=(1,.42,.1),K=(1,.85,.5),s2=(.86,.95,1.06),s3=(.5,.56,.95),x=.27,x0=.325,gun=(.062,.33),ex=(.075,0)),
  'chr':dict(A=(.05,.4,.28),G=(.12,1,.62),K=(.78,1,.9),s2=(.84,.96,.9),s3=(.36,.72,.78),x=.29,x0=.345,gun=(.07,.42),ex=(.1,-.16)),
- 'bhk':dict(A=(.07,.2,.58),G=(.22,.68,1),K=(.85,.97,1),s2=(.9,.97,1.06),s3=(.62,.7,1.),cap=.4,x=.31,f=.15,x0=.375,gun=(.1,.62),ex=(.13,.02)),
+ 'bhk':dict(A=(.07,.2,.58),G=(.22,.68,1),K=(.85,.97,1),s2=(.9,.97,1.06),s3=(.62,.7,1.),cap=.4,x=.31,f=.15,x0=.375,gun=(.1,.5),ex=(.13,.045)),
  'grn':dict(A=(.34,.1,.56),G=(.68,.28,1),K=(.94,.82,1),s2=(.9,.88,1.),s3=(.62,.46,.95),cap=.24,x=.3,f=.13,x0=.355,gun=(.07,.3),ex=(.07,-.08))}[key]
 A,GL,HK,s2,s3=(np.array(KW[q]) for q in('A','G','K','s2','s3'))
 if key=='juj':hot=ss(.5,.8,r)*ss(.2,.45,r-b);e0=ss(.05,.17,r-g)
@@ -159,7 +159,7 @@ for sx in(-1,1):
   for px in(.58,.74):q=le(sx,px)[0]-.1;gear(np.array([sx*px,q,top(sx,px,q)+.008]),.032,9,.012)
 if era==4:
  # 허리 뒤의 시계 판. 탄 사람의 뒤에 온다
- cy=dict(juj=-.2,chr=-.3,bhk=-.3,grn=-.2)[key];z=max(top(1,0,cy),top(1,.03,cy))+.004;gear(np.array([0,cy,z]),.088,18,.016);gear(np.array([0,cy,z+.016]),.072,12,.01,'face')
+ cy=dict(juj=-.2,chr=-.3,bhk=-.19,grn=-.2)[key];z=max(top(1,0,cy),top(1,.03,cy))+.004;gear(np.array([0,cy,z]),.088,18,.016);gear(np.array([0,cy,z+.016]),.072,12,.01,'face')
 v=np.concatenate(pv);nn=np.concatenate(pn);uu=np.concatenate(pu);ee=np.concatenate(pe);s=float(abs(v).max())
 h=json.dumps(dict(n=len(v),m=len(ee),s=s,add=1-PAL/S)).encode();h+=b' '*(-len(h)%4);p16=np.zeros((len(v),4),'<i2');p16[:,:3]=np.round(v/s*32767);n8=np.zeros((len(v),4),'i1');n8[:,:3]=np.round(nn*127);assert len(v)+len(P)<65536
 open(f'{out}/d3_{key}_{era}.m3d','wb').write(struct.pack('<I',len(h))+h+p16.tobytes()+n8.tobytes()+np.round(uu*65535).astype('<u2').tobytes()+ee.astype('<u2').tobytes());W.save(f'{out}/d3_{key}_{era}.webp',quality=86,method=6)
