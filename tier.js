@@ -17,21 +17,23 @@ const gradeOf=k=>GRADE_OF[k=='tmig'||k=='tmis'?'tmir':k]||[1],traitUI=k=>{const 
  traitV=(k,q)=>gradeOf(k).includes(q)?TRAIT[q][1]:0;
 
 const TRAITS=g=>{
-const{G,c,put,cvs,ps}=g,{sin,min,max}=Math,has=q=>gradeOf(g.kit()).includes(q);
+const{G,c,put,cvs,ps}=g,{sin,cos,min,max}=Math,has=q=>gradeOf(g.kit()).includes(q);
 const WAIT=6,SHADE=2.5,PIERCE=3;   // 분신과 관통탄은 WAIT초에 한 번만 켜진다
 let wait=0,on=0,q=0,side=1,ult=0,met=0,heat=0,cold=0,link=0,ds=9;   // heat 불이 번진 수, cold 총알을 얼리는 남은 시간, link 이어진 회피, ds 지난 회피 뒤의 시간
 const leg=()=>gradeOf(g.kit())[0]>3;
 const reset=()=>{wait=on=q=ult=met=heat=cold=link=0;ds=9};
 // 주작: 불이 번질 때마다 폭발이 커지고, 안 번지면 식는다. heroes.js의 kill이 spread를, 폭발 범위가 blast를 부른다
-const spread=n=>{if(has('flare'))heat=min(leg()?10:6,heat+n)},blast=()=>1+heat*.06;
+const spread=n=>{if(has('flare'))heat=min(leg()?10:6,heat+n)},blast=()=>1+heat*.06,
+// 주작이 타오르게 한 적의 폭발 그림. 많이 번질수록 크다
+ boom=(x,y,r)=>{if(has('flare')&&heat>.5&&JFX[0].naturalWidth){g.HA.add('fwave',x,y,{r:r*.8,l:.42});return true}};
 // 청룡: 방패가 깨지면 시간이 느려진다
-const shield=()=>{if(has('hush')){g.slow=max(g.slow,leg()?1.7:1.1);g.fx.push({x:g.P.x,y:g.P.y,r:120,l:.7,g:G.wind,ring:'#8affd0',soft:1})}};
-function dodge(){if(has('storm')){link=ds<3.2?min(leg()?4:2,link+1):0;ds=0;if(link)g.fx.push({x:g.P.x,y:g.P.y-64,l:.9,s:`벼락 +${link}`})}if(wait>0)return;const s=has('shade');if(!s&&!has('pierce'))return;wait=WAIT;on=s?SHADE:PIERCE;q=0;side=g.P.x>180?-1:1;g.FX.ready();g.fx.push({x:g.P.x,y:g.P.y-64,l:1,s:s?'그림자 분신!':'관통탄!'})}
+const shield=()=>{if(has('hush')){g.slow=max(g.slow,leg()?1.7:1.1);if(JFX[1].naturalWidth){g.HA.add('gale',g.P.x,g.P.y,{r:104,l:.6});g.HA.add('dial',g.P.x,g.P.y,{r:62,l:leg()?1.5:1,v:-2.2})}else g.fx.push({x:g.P.x,y:g.P.y,r:120,l:.7,g:G.wind,ring:'#8affd0',soft:1})}};
+function dodge(){if(has('storm')){link=ds<3.2?min(leg()?4:2,link+1):0;ds=0;if(link&&JFX[1].naturalWidth)for(let i=0;i<link;i++){const b=(i-(link-1)/2)*.9;g.HA.add('zap',g.P.x+sin(b)*96,g.P.y-50-cos(b)*50,{r:26,l:.4,f:[g.P.x+sin(b)*30,g.P.y-14]})}if(link)g.fx.push({x:g.P.x,y:g.P.y-64,l:.9,s:`벼락 +${link}`})}if(wait>0)return;const s=has('shade');if(!s&&!has('pierce'))return;wait=WAIT;on=s?SHADE:PIERCE;q=0;side=g.P.x>180?-1:1;g.FX.ready();g.fx.push({x:g.P.x,y:g.P.y-64,l:1,s:s?'그림자 분신!':'관통탄!'})}
 const hurt=()=>{if(has('time')){g.slow=max(g.slow,.9);g.fx.push({x:g.P.x,y:g.P.y,r:170,l:1,g:G.gold,ring:'#fff0b0'},{x:g.P.x,y:g.P.y-64,l:1,s:'시간이 느려져요!'})}};
 const spot=()=>({x:g.P.x+side*58,y:g.P.y+16});
 function tick(dt){const P=g.P;wait=max(0,wait-dt);heat=max(0,heat-dt*1.1);ds+=dt;if(ds>3.2)link=0;
  // 백호: 필살기를 쓰는 동안과 그 뒤에 나온 적 총알이 모두 얼어 작고 느려진다
- if(has('chill')){if(P.ultT>0)cold=leg()?4.5:2.5;else cold=max(0,cold-dt);if(cold>0)for(const b of g.eb){b.x-=b.vx*dt*.35;b.y-=b.vy*dt*.35;if(!b.fr){b.fr=.5;b.r*=.5}}}
+ if(has('chill')){if(P.ultT>0){if(!cold&&JFX[1].naturalWidth)g.HA.add('veil',P.x,P.y,{r:118,l:.9});cold=leg()?4.5:2.5}else cold=max(0,cold-dt);if(cold>0)for(const b of g.eb){b.x-=b.vx*dt*.35;b.y-=b.vy*dt*.35;if(!b.fr){b.fr=.5;b.r*=.5}}}
  if(!met&&(g.boss||g.S=='warn')){met=1;if(has('siege')){P.ult=min(100,P.ult+TRAIT.siege[1]);g.fx.push({x:P.x,y:P.y-64,l:1.2,s:`필살기 +${TRAIT.siege[1]}%`})}}
  // 필살기가 끝나면 작은 적을 끌어모으는 블랙홀이 남는다
  if(P.ultT>0)ult=1;else if(ult){ult=0;if(has('well')&&g.S=='play'){const e=g.target(P.x,P.y);g.SC().well(e?e.x:P.x,e?max(110,e.y):230,92,g.dps()*.09,2.4)}}
@@ -45,4 +47,4 @@ function draw(){if(on<=0||!g.P||g.S!='play')return;const P=g.P;
  if(has('shade')){const i=pic();if(!i)return;const s=spot(),w=84*g.scale()*.9,h=w*i.height/i.width,a=min(1,on*3,(SHADE-on)*6);c.save();c.globalCompositeOperation='lighter';put(G.vio,s.x,s.y,w*.75,.5*a);c.globalCompositeOperation='source-over';c.globalAlpha=.72*a;c.drawImage(i,s.x-w/2,s.y-h/2+3*sin(g.t*6),w,h);c.restore()}
  else{c.save();c.globalCompositeOperation='lighter';put(G.vio,P.x,P.y-30,26+4*sin(g.t*20),.8*min(1,on*3));c.restore()}
  c.globalAlpha=1}
-return{spread,blast,shield,get link(){return link},reset,dodge,hurt,tick,draw,get on(){return on}}};
+return{spread,blast,boom,shield,get link(){return link},reset,dodge,hurt,tick,draw,get on(){return on}}};

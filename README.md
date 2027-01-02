@@ -33,6 +33,7 @@
 불, 얼음, 번개, 독, 바람과 불새, 새끼 용의 공격은 `elemfx.js`가 그립니다. 빛만 더하면 밝은 배경에서 묻히므로 짙은 테두리가 있는 그림을 먼저 놓습니다. 효과를 터뜨릴 때는 `fx`에 `el`(fire, ice, bolt, vio, wind, psn, gold, moon)을 적고, 새끼 용을 더하면 `PET`에 한 줄을 더합니다. 모두 적 총알보다 먼저 그려 총알을 덮지 않습니다.
 
 직업 기술의 그림은 `jobfx.js`가 그립니다. 불, 회오리, 폭발, 번개, 먹구름은 `tools/make_jobfx.py`가 계산으로 만든 움직이는 그림(`img/jobfx1.webp`, `jobfx2.webp`)이고, 대포, 방패, 탈, 북, 포탑은 `tools/make_jobprops.py`가 Blender로 만듭니다(`img/jobfx3.webp`). 다시 만들면 도구가 찍어 주는 자리 표를 `SH`에 옮기고 그림 주소의 `?v=`를 올립니다. 충격파 고리는 `hoop`을 쓰면 실선이 아니라 결이 있는 고리로 나옵니다. 기술 모습이 바뀌면 고르는 칸의 그림 `img/jobskill.webp`도 다시 찍습니다.
+- 전용 기체의 무기와 필살기 그림(img/jobfx4.webp): `tools/make_ownfx.py`
 
 보스가 나타날 때의 소리는 `voices.js`가 소리 파일 없이 만듭니다. 새 보스는 `KIND`에 한 줄을 적고, 적지 않으면 포효가 납니다. 새 소리를 만들면 크기를 재서 `UP`에 적습니다.
 
