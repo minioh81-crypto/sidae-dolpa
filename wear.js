@@ -14,11 +14,10 @@ PARTS={je:[0,0],jw:[0,1],jg:[0,2],jt:[0,3],te:[3,0],tw:[3,1],tn:[3,2],td:[3,3]},
 IT={...JSUIT,pad:{s:'arm',n:'숲 바람 가죽 갑옷',p:160,d:'나뭇잎빛 자락이 흩날리는 가죽 갑옷',f:1},plate:{s:'arm',n:'은빛 기사 갑옷',p:420,d:'금빛 용을 수놓은 은빛 갑옷',f:1},scale:{s:'arm',n:'황금 용왕 갑옷',p:850,d:'황금 깃을 겹겹이 두른 용왕의 갑옷',f:1},
  red:{s:'cape',n:'숲 바람 망토',p:180,d:'금빛 잎을 수놓은 초록 망토'},night:{s:'cape',n:'은빛 날개 망토',p:450,d:'은빛 날개를 펼친 푸른 망토'},phoenix:{s:'cape',n:'태양 망토',p:900,d:'황금 태양이 타오르는 붉은 망토'},
  // 한 벌: e 세트 효과(grow.js의 val이 쓴다. gold 금화, ult 필살기 충전, dodge 회피 재사용, pull 끌어당기기, guard 방패), a 몸 둘레의 빛, f 서 있는 그림(_f 앞, _b 뒤)이 있는지
- dark:{s:'suit',n:'흑룡 비행복',p:900,d:'검은 용 비늘을 두른 비행복',e:{gold:.03},w:HK,f:1},
+ dark:{s:'suit',n:'흑룡 비행복',p:900,d:'검은 용 비늘을 두른 비행복',e:{gold:.06},w:HK,f:1},
  fire:{s:'suit',n:'홍염의 흑룡',p:1800,d:'불꽃을 두른 검은 용의 예복',e:{ult:.1},a:'fire',w:HK,f:1},
  sera:{s:'suit',n:'천상의 세라핌',p:2200,d:'하늘 깃털과 금빛 태양의 예복',e:{guard:.15},g:{ult:.02},a:'holy',w:HK,f:1},
  abys:{s:'suit',n:'심연의 지배자',p:2600,d:'보랏빛 심연을 두른 예복',e:{dodge:.08,pull:.25},a:'void',w:HK,f:1},
- emp:{s:'suit',n:'황금 제국 예복',p:1200,d:'황금 날개 어깨와 붉은 자수의 예복',e:{gold:.06},w:HK,f:1},
  hero:{s:'suit',n:'영웅의 전투복',p:2000,d:'주인공마다 모양이 다른 전투복',e:{dodge:.05,gold:.04},w:HK,f:1},
  s1:{s:'sad',n:'가죽 안장',p:120,d:'허리를 세우고 말 타듯 앉아요'},s2:{s:'sad',n:'강철 전투 안장',p:380,d:'검은 가죽에 강철을 두른 안장'},s3:{s:'sad',n:'황금 비단 안장',p:800,d:'붉은 비단을 깐 황금 안장'},
  h0:{s:'helm',n:'가죽 굴레',p:110,d:'이마와 콧등에 두른 가죽 굴레'},h1:{s:'helm',n:'강철 이마 갑옷',p:200,d:'이마와 콧등을 덮는 강철판'},h2:{s:'helm',n:'황금 비늘 투구',p:600,d:'황금 비늘판에 붉은 보석을 박은 투구'},
@@ -68,7 +67,9 @@ shineSet=()=>Object.keys(SETS).find(k=>inSet(SETS[k],g.who,g.cr)==6)||'';
 const EF={gold:v=>`금화가 ${v}% 늘어요`,ult:v=>`필살기가 ${v}% 빨리 차요`,dodge:v=>`회피가 ${v}% 빨리 돌아와요`,pull:v=>`아이템을 ${v}% 멀리서 끌어와요`,guard:v=>vw=='ara'?`방패가 ${v}% 빨리 돌아와요`:'방패를 두르고 출격해요'},efs=q=>Object.entries(q.e).map(([k,v])=>EF[k](Math.round(v*1000)/10)).join('<br>');
 let data;const fresh=()=>({o:{},x:{},q:{},d:{},j:{},v:{},p:Object.fromEntries(HK.map(k=>[k,{}]))});data=fresh();
 // 저장된 것 가운데 지금도 있는 장비만 읽는다. data.o는 가진 개수다(예전 저장은 모두 1)
-let paid=0;function load(s){data=fresh();if(s){paid=Object.keys(GONE).reduce((a,i)=>a+(s.o?.[i]>0?Math.round(GONE[i]*(.7+.3*min(99,s.o[i]))):0),0);for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));for(const i in s.x)if(IT[i]?.s=='suit'&&data.o[i])data.x[i]=max(0,min(SUITG[3][2],+s.x[i]||0));for(const i in JSUIT){const l=s.l?.[i]|0,q=s.q?.[i]; // l은 등급이 생기기 전의 단계(1~3)
+// 황금 제국 예복(emp)은 2027-01-02에 흑룡 비행복에 합쳤다. 비행복이 경험치와 입은 자리를 이어받고, 예복에 쓴 금화는 돌려준다
+const EMP=1200;function noEmp(s){if(!s.o?.emp)return 0;s=Object.assign(s,JSON.parse(JSON.stringify(s)));s.o.dark=s.o.dark||1;s.x={...s.x,dark:max(+s.x?.dark||0,+s.x?.emp||0)};delete s.o.emp;delete s.x.emp;for(const w in s.p||{})if(s.p[w]?.suit=='emp')s.p[w].suit='dark';for(const w in s.v||{})if(s.v[w]=='emp')s.v[w]='dark';return EMP}
+let paid=0;function load(s){data=fresh();if(s){const em=noEmp(s);paid=Object.keys(GONE).reduce((a,i)=>a+(s.o?.[i]>0?Math.round(GONE[i]*(.7+.3*min(99,s.o[i]))):0),em);for(const i in s.o)if(IT[i])data.o[i]=max(1,min(99,s.o[i]|0));for(const i in s.x)if(IT[i]?.s=='suit'&&data.o[i])data.x[i]=max(0,min(SUITG[3][2],+s.x[i]||0));for(const i in JSUIT){const l=s.l?.[i]|0,q=s.q?.[i]; // l은 등급이 생기기 전의 단계(1~3)
  if(data.o[i]&&l&&s.x?.[i]==null)data.x[i]=SUITG[min(3,l)-1][2];if(Array.isArray(q))data.q[i]=[max(0,min(999,q[0]|0))]}const put=(to,from,t)=>{for(const k in SLOT[t]){const i=from?.[k];if(IT[i]?.s==k&&data.o[i])to[k]=i}};put(data.d,s.d,'d');put(data.j,s.j,'j');for(const w in data.p){put(data.p[w],s.p?.[w],'p');const v=s.v?.[w];if(data.p[w].suit&&(v=='gear'||IT[v]?.s=='suit'&&data.o[v]&&(!IT[v].w||IT[v].w.includes(w))))data.v[w]=v}}for(const m of'sj')suitIm(g.who,m,wearing(seen()));faceIm(g.who);bodyOf(g.who,seen());return paid}
 // 몸을 통째로 바꾸는 옷: 한 벌이나 갑옷
 const wearing=on=>on?.suit||on?.arm;
@@ -142,7 +143,7 @@ const DRAW={
   ring(-.05,ST);ring(-.03,GD,.009);const C=[0,y-.055,z],R=.066,S=(r,c,k0=0,k1=1)=>{const n=12;b.cone(Array.from({length:n+1},(_,i)=>[C[0],C[1]-cos(lerp(k0,k1,i/n)*PI)*r,C[2]]),Array.from({length:n+1},(_,i)=>max(.001,sin(lerp(k0,k1,i/n)*PI)*r)),[c],3,18)};S(R,DK);S(R+.006,GD,.43,.57);b.cone([[0,y+.05,z],[0,y+.02,z],[0,y-.0,z]],[.026,.034,.03],[ST],3,12);
   for(const[h,n,o]of[[-.95,1,0],[-.5,6,0],[0,8,.4],[.52,6,.5]])for(let i=0;i<n;i++){const t=i/n*T+o,q=Math.sqrt(1-h*h),d=[cos(t)*q,h,sin(t)*q],P=l=>d.map((v,k)=>C[k]+v*l);b.cone([P(.058),P(.071),P(.076),P(.142)],[.02,.019,.0145,.001],[GD,GD,ST],3,10)}}};
 // 모형에 장비를 붙인다. 한 번 만든 조합은 모형에 남겨 다시 쓴다
-function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Object.keys(SLOT.d).map(s=>on[s]||'').join();m.gs=m.gs||{};if(key==',,,'||!inked()){m.gear=null;return m}
+function fit(m,k,on=data.d){if(!m||!m.o?.one||!m.top?.k)return m;const key=Object.keys(SLOT.d).map(s=>on[s]||'').join();m.gs=m.gs||{};if(key==',,,'||!inked()||CR[k]?.own){m.gear=null;return m}
  if(!m.gs[key])m.gs[key]=Craft3D.gear(m,tex(),q=>{const b=kit(q),sf=g.seatAt(k,m);for(const s in SLOT.d)if(on[s])DRAW[s](b,on[s],sf,m.o.hd||.13,k)});m.gear=m.gs[key];return m}
 
 /* ========== 주인공 장비 ========== 자세: r 그냥 탐, s 안장에 앉음, j 뛰어오름
@@ -182,7 +183,7 @@ function bodyOf(w,on={}){if(!Craft3D.ok)return null;const mo=on.suit?modelOf(w+'
 function meshOf(b,P,put,pn,rein){const p=BODY.build(b,P);rein?.(p);const m=Craft3D.man(b,p,put,pn),L=[];if(b.cape)L.push(Craft3D.man(b.cape,BODY.cape(b,p,P),put,pn));m.more=L;return m}
 // 용에 탄 사람: Craft3D.render의 man에 넣는다. 용이 바로 있을 때는 등이 보이게 숙이고, 기울면 허리를 세운다. 꼭짓점은 1초에 서른 번까지만 다시 계산한다
 function man(k=g.cr,r=g.rank,who=g.who,on=seen(who)){if(CR[k].jet)return null;const b=bodyOf(who,on);if(!b)return null;return(m,z,o)=>{const now=performance.now(),lod=o.px&&o.px<400,key=k+r+!!data.d.sad+lod;if(b.key==key&&now-b.at<30)return b.mesh;b.key=key;b.at=now;
- const K=m.top.k,S=K.rs?.00122:.0015,sad=data.d.sad,y0=-(g.spot(k,r,'b')[1]+(sad?.004:-.01))*2,up=sad?(K.rs?.03:.055):.012;let j=0;while(j<K.ny&&K.Y(j)>y0)j++;const z0=K.zc(j)+K.dep(j)+up+38*S,rl=o.roll||0,pose={lod,...BODY.ridePose({lean:(sad?.8:.95)-.5*min(1,abs(sin(rl))),t:now/1000,sway:-.12*sin(rl)})},hy=-(g.spot(k,r,'h')[1]+.045)*2;
+ const K=m.top.k,S=K.rs?.00122:.0015,sad=!CR[k].own&&data.d.sad,y0=-(g.spot(k,r,'b')[1]+(sad?.004:-.01))*2,up=sad?(K.rs?.03:.055):.012;let j=0;while(j<K.ny&&K.Y(j)>y0)j++;const z0=K.zc(j)+K.dep(j)+up+38*S,rl=o.roll||0,pose={lod,...BODY.ridePose({lean:(sad?.8:.95)-.5*min(1,abs(sin(rl))),t:now/1000,sway:-.12*sin(rl)})},hy=-(g.spot(k,r,'h')[1]+.045)*2;
  return b.mesh=meshOf(b,pose,(a,h,c)=>[-a*S,y0+c*S,z0+h*S],(a,h,c)=>[-a,c,h],p=>{for(const[s,q]of[['L',1],['R',-1]]){const e=Craft3D.bend([q*.07,hy,.06],z);BODY.rein(p,s,[-e[0]/S,(e[2]-z0)/S,(e[1]-y0)/S])}})}}
 // 서 있는 사람을 ang만큼 돌려 h 높이로 그린다(가운데가 0). 3D 모형을 아직 못 받았으면 false이고, 그때는 같은 모형을 찍은 그림(_f, _b)이 같은 크기와 자리로 보인다
 function standing(c,w,id,ang,h,on){const b=Craft3D.ok&&(on?dressed(w,on):modelOf(w+'_'+id));if(!b)return false;const l=on||IT[id]?.s!='suit'?0:tab=='p'&&slot.p=='job'&&jn||stage(id);const S=1/308,now=performance.now();if(b.key!='stand'||(!b.m||b.cape)&&now-b.at>30){b.key='stand';b.at=now;b.mesh=meshOf(b,BODY.standPose(now/1000),(x,y,z)=>[x*S,(y+14)*S,z*S],(x,y,z)=>[x,y,z])}const z=h*1.32;const im=Craft3D.render({man:b.mesh},{roll:ang});halo(c,im,-z/2,-z/2,z,z,l);c.drawImage(im,-z/2,-z/2,z,z);return true}
@@ -203,7 +204,7 @@ function ride(c,x,y,w,roll,o={}){const who=o.who||g.who,k=o.k||g.cr,r=o.r||g.ran
 const LF=Craft3D.ok&&Craft3D.life();
 let jw={},hot=false,back,tab='d',vw='haram',vk='mir',slot={p:'job',d:'sad',j:'jp'},jn=null,look='f',pickd=null,raf=0,roll=0,tilt=0,grab=null,cv,cx,zoom=1,note='',ang=0,spin=0,aim=null,still=0,turned=0,last=0;
 let vs='sky';const jetty=()=>tab=='j'||tab=='s'&&g.era>1,strip=(o,q)=>{for(const i of q.i)if(o[IT[i].s]==i)delete o[IT[i].s]};const missing=q=>q.i.filter(i=>!data.o[i]),price=i=>Math.round(IT[i].p*g.vil.off(1)),cost=q=>Math.round(missing(q).reduce((a,i)=>a+price(i),0)*.9),setOn=(q,t)=>{const o={};for(const i of q.i)if(SLOT[t][IT[i].s])o[IT[i].s]=i;return o};
-const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:tab=='j'?data.j:data.d,ofCraft=()=>tab!='p',
+const dragons=()=>Object.keys(CR).filter(k=>!CR[k].jet&&!CR[k].own&&CR[k].un()),worn=()=>tab=='p'?data.p[vw]:tab=='j'?data.j:data.d,ofCraft=()=>tab!='p',
 // 이 마을의 시대에 맞는 전투기나 우주선. 가진 것이 없으면 모두 보여 준다
 jets=()=>{const a=Object.keys(CR).filter(k=>CR[k].jet==g.era),o=a.filter(k=>CR[k].un());return o.length?o:a.filter(k=>!CR[k].set)},fleet=()=>jetty()?jets():dragons(),has=(i,w)=>!IT[i].w||IT[i].w.includes(w),items=()=>Object.keys(IT).filter(i=>IT[i].s==slot[tab]&&!IT[i].j&&has(i,vw)),
 // 보고 있는 주인공의 직업 의상(두 벌 가운데 고른 것, 입은 것, 지금 직업 순서). 지금 칸이 입히는 자리(직업 의상도 한 벌이다)

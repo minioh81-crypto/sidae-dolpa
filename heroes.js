@@ -30,13 +30,14 @@ function hit(e,d){g.wpn?.(e);if(!on()||g.P.ultT>0)return;const k=el();
 // 하늘에서 떨어지는 벼락
 function sky(x,y){for(let i=0;i<2;i++)g.arcTo(x+(R()-.5)*50,-10-g.up,x+(R()-.5)*8,y,{lv:6,l:.3});g.fx.push({x,y,r:42,l:.95,el:'vio'});FX.bolt()}
 // 적이 쓰러졌을 때
-function kill(e){if(el()=='fire'&&e.bu>0){for(const o of close(e.x,e.y,2,95,e)){o.bu=2;g.ps.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2,vx:(o.x-e.x)*2,vy:(o.y-e.y)*2,l:.35,r:16,g:G.f1})}}
+function kill(e){if(el()=='fire'&&e.bu>0){for(const o of close(e.x,e.y,2,95,e)){o.bu=2;g.QT?.spread(1);g.ps.push({x:(e.x+o.x)/2,y:(e.y+o.y)/2,vx:(o.x-e.x)*2,vy:(o.y-e.y)*2,l:.35,r:16,g:G.f1})}}
  else if(el()=='ice'&&e.slow>0&&on()){const v=g.val(),n=8,D=(12+g.rank*3)*v.shard();g.fx.push({x:e.x,y:e.y,r:v.shardR(),l:1,g:G.ice,ring:'#d5f4ff'});
   for(let i=0;i<n;i++){const a=i/n*T+R()*.4;g.ps.push({x:e.x,y:e.y,vx:cos(a)*260,vy:sin(a)*260,l:.38,r:9,g:G.ice,ic:a})}
   for(const o of close(e.x,e.y,6,v.shardR(),e)){o.slow=max(o.slow||0,1.5);o.fz=1;o.boom=(o.boom||0)+D}}}
 // 회피를 시작할 때
-function dodge(){if(el()!='bolt')return;const P=g.P,v=g.val(),D=g.dps()*.45*v.bolt(),a=close(P.x,P.y,v.bolts(),420).filter(e=>e.y<P.y+40);for(const e of a){sky(e.x,e.y);g.hurtE(e,D,e.x,e.y,G.bolt,.6)}
- const b=g.boss;if(b&&g.S=='play'&&b.md!='in'&&a.length<v.bolts()){sky(b.x,b.y);g.hurtB(D,b.x,b.y+20,G.bolt)}}
+const xn=()=>g.QT?.link||0;   // 기린(tier.js)의 늘어난 벼락
+function dodge(){if(el()!='bolt')return;const P=g.P,v=g.val(),D=g.dps()*.45*v.bolt(),a=close(P.x,P.y,v.bolts()+xn(),420).filter(e=>e.y<P.y+40);for(const e of a){sky(e.x,e.y);g.hurtE(e,D,e.x,e.y,G.bolt,.6)}
+ const b=g.boss;if(b&&g.S=='play'&&b.md!='in'&&a.length<v.bolts()+xn()){sky(b.x,b.y);g.hurtB(D,b.x,b.y+20,G.bolt)}}
 const burn=(e,dt,f)=>{if(!(e.bu>0))return;e.bu-=dt;e.bnT=(e.bnT||0)+dt;if(R()<.3)g.ps.push({x:e.x+(R()-.5)*g.rOf(e)*1.4,y:e.y+(R()-.5)*g.rOf(e),vx:(R()-.5)*20,vy:-70,l:.35,r:8+R()*6,g:R()<.5?G.f1:G.f2});if(e.bnT>.4){e.bnT=0;f(g.dps()*BURN*.4)}};
 function tick(dt){const P=g.P;if(P.out)return;const k=el();
  if(k=='fire'){for(const e of[...g.en])if(!e.dead)burn(e,dt,d=>g.hurtE(e,d,e.x,e.y,G.f1,0));const b=g.boss;if(b&&g.S=='play'&&b.md!='in')burn(b,dt,d=>g.hurtB(d,b.x+(R()-.5)*40,b.y+10,G.f1))}

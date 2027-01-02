@@ -67,10 +67,10 @@ function xp(n){n=Math.round(n*g.vil.plus(3));const w=g.who,a=plv(w).l;pilot(w).x
 
 /* ========== 탑승 세트 ========== 조종사와 기체의 짝마다 이름과 특기가 있다. 1단계는 타기만 해도, 2, 3단계는 함께 자라면 켜진다 */
 const SP={ult:['필살기 충전',[5,10]],gold:['금화',[5,10]],dodge:['회피 재사용',[2.5,5]],blast:['폭발 범위',[5,10]],shield:['방패 재충전',[5,10]]},
-SET={haram:{tmir:['시간을 달리는 불꽃','blast'],mir:['불꽃 형제','blast'],seol:['눈보라 질주','dodge'],heuk:['밤의 약탈자','gold'],hawk:['불타는 활주로','ult'],star:['유성 돌격대','blast'],rag:['세상의 끝을 여는 자','blast'],tri:['붉은 에이스','blast'],swal:['바람을 앞지르는 자','dodge'],byeo:['천둥 폭격대','blast'],turt:['불굴의 돌격선','ult'],kite:['되받는 방패','ult'],come:['세 갈래 불꽃','gold'],'@fire':['홍염의 형제','blast'],'@sera':['빛을 단 불꽃','ult'],'@abys':['심연을 태우는 자','gold']},
- ara:{tmir:['세 시대의 지도','shield'],mir:['푸른 하늘의 서약','shield'],seol:['서리꽃 수호','shield'],heuk:['달그림자 추적','dodge'],hawk:['폭풍의 항로','gold'],star:['시간의 항해','ult'],rag:['새벽을 약속한 배','shield'],tri:['노을의 곡예','dodge'],swal:['폭풍을 읽는 눈','gold'],byeo:['먹구름 항로','ult'],turt:['바다를 지킨 약속','shield'],kite:['두 겹의 방패','shield'],come:['거울 별의 항로','dodge'],'@fire':['불길 속의 항로','ult'],'@sera':['천상의 맹세','shield'],'@abys':['밤을 읽는 별','dodge']},
- seorin:{tmir:['멈춘 시간의 눈','ult'],mir:['불과 얼음','ult'],seol:['설원의 여왕','ult'],heuk:['검은 서리','gold'],hawk:['북풍 정찰대','dodge'],star:['얼어붙은 별','ult'],rag:['영원한 겨울의 함대','ult'],tri:['겨울 노을','gold'],swal:['눈보라 추격자','ult'],byeo:['차가운 천둥','ult'],turt:['얼음 바다의 성','dodge'],kite:['서리 방패','dodge'],come:['얼음 꼬리별','ult'],'@fire':['불꽃을 겨눈 눈','ult'],'@sera':['새벽의 저격수','dodge'],'@abys':['소리 없는 심연','dodge']},
- ure:{tmir:['시대를 넘는 공연','dodge'],mir:['천둥 용춤','dodge'],seol:['눈 속의 번개','dodge'],heuk:['먹구름 유랑단','gold'],hawk:['벼락 비행단','ult'],star:['은하 순회공연','ult'],rag:['종말의 마지막 무대','ult'],tri:['하늘 서커스','dodge'],swal:['폭풍 곡예단','dodge'],byeo:['벼락의 주인','ult'],turt:['바다 위의 북소리','gold'],kite:['번개 방패','ult'],come:['앙코르 혜성','gold'],'@fire':['불꽃 축제','ult'],'@sera':['빛의 무대','dodge'],'@abys':['한밤의 공연','gold']}},
+SET={haram:{juj:['불에서 태어난 둘','blast'],tmir:['시간을 달리는 불꽃','blast'],mir:['불꽃 형제','blast'],seol:['눈보라 질주','dodge'],heuk:['밤의 약탈자','gold'],hawk:['불타는 활주로','ult'],star:['유성 돌격대','blast'],rag:['세상의 끝을 여는 자','blast'],tri:['붉은 에이스','blast'],swal:['바람을 앞지르는 자','dodge'],byeo:['천둥 폭격대','blast'],turt:['불굴의 돌격선','ult'],kite:['되받는 방패','ult'],come:['세 갈래 불꽃','gold'],'@fire':['홍염의 형제','blast'],'@sera':['빛을 단 불꽃','ult'],'@abys':['심연을 태우는 자','gold']},
+ ara:{chr:['바람을 부르는 맹세','shield'],tmir:['세 시대의 지도','shield'],mir:['푸른 하늘의 서약','shield'],seol:['서리꽃 수호','shield'],heuk:['달그림자 추적','dodge'],hawk:['폭풍의 항로','gold'],star:['시간의 항해','ult'],rag:['새벽을 약속한 배','shield'],tri:['노을의 곡예','dodge'],swal:['폭풍을 읽는 눈','gold'],byeo:['먹구름 항로','ult'],turt:['바다를 지킨 약속','shield'],kite:['두 겹의 방패','shield'],come:['거울 별의 항로','dodge'],'@fire':['불길 속의 항로','ult'],'@sera':['천상의 맹세','shield'],'@abys':['밤을 읽는 별','dodge']},
+ seorin:{bhk:['설산의 두 사냥꾼','ult'],tmir:['멈춘 시간의 눈','ult'],mir:['불과 얼음','ult'],seol:['설원의 여왕','ult'],heuk:['검은 서리','gold'],hawk:['북풍 정찰대','dodge'],star:['얼어붙은 별','ult'],rag:['영원한 겨울의 함대','ult'],tri:['겨울 노을','gold'],swal:['눈보라 추격자','ult'],byeo:['차가운 천둥','ult'],turt:['얼음 바다의 성','dodge'],kite:['서리 방패','dodge'],come:['얼음 꼬리별','ult'],'@fire':['불꽃을 겨눈 눈','ult'],'@sera':['새벽의 저격수','dodge'],'@abys':['소리 없는 심연','dodge']},
+ ure:{grn:['천둥을 타는 광대','ult'],tmir:['시대를 넘는 공연','dodge'],mir:['천둥 용춤','dodge'],seol:['눈 속의 번개','dodge'],heuk:['먹구름 유랑단','gold'],hawk:['벼락 비행단','ult'],star:['은하 순회공연','ult'],rag:['종말의 마지막 무대','ult'],tri:['하늘 서커스','dodge'],swal:['폭풍 곡예단','dodge'],byeo:['벼락의 주인','ult'],turt:['바다 위의 북소리','gold'],kite:['번개 방패','ult'],come:['앙코르 혜성','gold'],'@fire':['불꽃 축제','ult'],'@sera':['빛의 무대','dodge'],'@abys':['한밤의 공연','gold']}},
 TIER=[{a:3,t:'함께 타기',ok:()=>true},{a:6,t:'주인공 4레벨, 기체 3단계',ok:(w,k)=>plv(w).l>=4&&g.mine(k).t>=3},{a:11,t:'주인공 8레벨, 기체 5단계',ok:(w,k)=>plv(w).l>=8&&g.mine(k).t>=5}];
 const setOf=(w,k)=>SET[w][CR[k].of||k]||SET[w]['@'+CR[k].set]||['새로운 짝','ult'],tier=(w=g.who,k=g.cr)=>TIER.reduce((a,t,i)=>t.ok(w,k)?i+1:a,0),
  sp=k=>{const n=tier();return n>1&&setOf(g.who,g.cr)[1]==k?SP[k][1][n-2]/100:0};
@@ -88,12 +88,12 @@ const SRC={part:['기체 강화','up','craft.up'],trait:['기체 특성','c','cr
 /* 능력치 한 줄: k 열쇠, n 이름, i 그림, c 색, v 지금 값, z 처음 값, d 설명, a [[주는 곳, 이름, 글, 켜졌는지]] */
 function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(v*100)}%`,m=v=>v<.0005?'0%':`-${N(v*100)}%`,c=u=>v=>v?`+${v}${u}`:'0'+u,o=own(g.cr),K=kd(g.cr).n,w=g.who,B=g.base,Y=g.plus.BY,S=PILOT[w].s,
  q=(k,n,v,f=p)=>[k,n,f(v),v>0],part=(k,v,f)=>q('part',`${K[k]} ${o.p[k]}레벨`,v,f),skill=(k,v,f)=>q('skill',`${(S[k]||COM[k])[0]} ${sk(k)}단계`,v,f),trait=(k,f)=>q('trait','기체 특성',tr(k),f),duo=(k,f)=>q('duo','단짝',sp(k),f),wear=(k,f)=>{const e=g.wear.parts(k);return[q('suit','의상',e.suit,f),q('set','장비 세트',e.set,f),q('own','보유 효과',e.own,f),...CR[g.cr].set?[q('match','의상 짝',e.match,f)]:[]]};
- const r=(g.rank-1)*.16,cd=B.cd*val.dodge(),sh=g.wear.parts('guard').suit,sm=g.wear.match()=='sera',pb=Y.baby(),pw=pb?Y.bpow(pb):0,pw0=pw/(1+.08*sk('f')),I=(k,n,i,c,v,z,d,a)=>({k,n,i,c,v,z,d,a});
+ const r=(CR[g.cr].own?4:g.rank-1)*.16,cd=B.cd*val.dodge(),sh=g.wear.parts('guard').suit,sm=g.wear.match()=='sera',pb=Y.baby(),pw=pb?Y.bpow(pb):0,pw0=pw/(1+.08*sk('f')),I=(k,n,i,c,v,z,d,a)=>({k,n,i,c,v,z,d,a});
  const own4={haram:()=>[I('x1','폭발 범위','h','#e8743a',p(val.blast()-1),'','적이 터질 때 폭발이 퍼지는 넓이예요',[skill('b',sk('b')*.06),duo('blast')]),I('x2','폭발 피해','fl','#e8743a',p(val.blastD()-1),'','적이 터질 때 둘레에 주는 피해예요',[skill('b',sk('b')*.1)]),I('x3','시작 필살기','h','#e8743a',`${val.start()}%`,'','필살기를 이만큼 채우고 출격해요',[skill('c',sk('c')*10,c('%')),trait('start',c('%'))])],
   ara:()=>[I('x1','반격 피해','a','#3ec8a0',p(val.counter()-1),'','방패가 총알을 막을 때 되쏘는 피해예요',[skill('c',val.counter()-1)])],
   seorin:()=>[I('x1','얼음 범위','star','#7fc8f0',p(val.shardR()/80-1),'','얼음 조각이 튀는 넓이예요',[skill('b',sk('b')*.08)]),I('x2','얼음 피해','h','#7fc8f0',p(val.shard()-1),'','얼음 조각이 주는 피해예요',[skill('b',sk('b')*.12)]),I('x3','언 총알','m','#7fc8f0',m(.55+val.cold()),'-55%','가까이 온 적 총알이 얼어 작아지는 만큼이에요',[skill('c',val.cold(),m)])],
   ure:()=>[I('x1','벼락 피해','a','#c08af0',p(val.bolt()-1),'','회피할 때 떨어지는 벼락의 피해예요',[skill('b',val.bolt()-1)]),I('x2','벼락 수','h','#c08af0',`${val.bolts()}개`,'3개','회피할 때 떨어지는 벼락의 수예요',[skill('c',sk('c'),c('개'))])]};
- return[I('atk','공격력','a',HEX.a,N(B.atk*(1+r)*val.atk(),0),B.atk+'','무기 1단계일 때의 힘이에요. 오른 곳끼리 서로 곱해져요',[part('a',lv('a')*.05),q('part',`모습 ${g.rank}단계`,r),skill('a',sk('a')*.025),q('duo','단짝',TIER[tier()-1].a/100)]),
+ return[I('atk','공격력','a',HEX.a,N(B.atk*(1+r)*val.atk(),0),B.atk+'','무기 1단계일 때의 힘이에요. 오른 곳끼리 서로 곱해져요',[part('a',lv('a')*.05),q('part',CR[g.cr].own?'신수의 힘':`모습 ${g.rank}단계`,r),skill('a',sk('a')*.025),q('duo','단짝',TIER[tier()-1].a/100)]),
  I('hp','하트','b',HEX.b,`${3+val.hearts()}개`,'3개','이만큼 맞으면 쓰러져요',[part('b',floor(lv('b')/3),c('개')),trait('heart',c('개'))]),
  I('keep','화력 유지','m','#1fa87a',p(val.keep()),'','맞아도 무기 단계가 내려가지 않을 확률이에요',[part('b',lv('b')*.05),trait('keep')]),
  I('ult','필살기 충전','h',HEX.h,p(val.ult()-1),'','필살기가 이만큼 빨리 차요',[part('h',lv('h')*.04),trait('ult'),duo('ult'),...wear('ult')]),
@@ -144,7 +144,8 @@ let tab='c',sel='a',back=null,seen=0,raf=0,spin=0,vs=0,grab=null,pops=[],cv,cx;
 const gemOk=o=>!!o.k||o.t>4||o.g.length>=UPG[o.t].n,
  // 다음 승급에 필요한 보석을 글로
  gemTx=t=>{const q=UPG[t],d=q.df?g.plus.DF[q.df].n+'부터, ':'';return q.mid?`${d}5번이나 10번 보스를 이기면 얻어요`:`${d}서로 다른 ${q.n}개 장의 10번 보스`};
-const canUp=k=>{const o=own(k);return o.t<5&&gemOk(o)&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},dots=()=>({up:canUp(g.cr),pt:pts(g.who)>0,jb:jwait(g.who)>=0}),ready=()=>canUp(g.cr)||pts(g.who)>0;
+const capK=k=>CR[k].own?MAXL:capOf(own(k).t);   // 전용 기체는 처음부터 끝까지 올릴 수 있다
+const canUp=k=>{const o=own(k);return !CR[k].own&&o.t<5&&gemOk(o)&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},dots=()=>({up:canUp(g.cr),pt:pts(g.who)>0,jb:jwait(g.who)>=0}),ready=()=>canUp(g.cr)||pts(g.who)>0;
 const list=()=>Object.keys(CR).filter(k=>CR[k].un());
 let fresh=0;function open(b,t){back=b;if(t)tab=t;seen=0;fresh=1;g.show('ug');draw();fresh=0}   // fresh: 막 연 화면이면 큰 그림은 화면이 뜬 다음 프레임부터 그린다
 const pips=(n,m)=>`<s class="pp">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</s>`;
@@ -159,11 +160,11 @@ const FXN={h:'필살기 충전',a:'공격력',w:'회피 재사용',t:'금화 획
 // 고른 부위를 잇는 선 색(night.css의 ln, lt)
 const LN=on=>getComputedStyle(document.body).getPropertyValue(on?'--lt':'--ln');
 const crop=(k,r,q,D=46,z=.36)=>{const a=g.art(r,k),i=g.I[k+a],as=i.naturalHeight/i.naturalWidth,[x,y]=spot(k,r,q),S=D/z,u=v=>`calc(var(--u)*${v.toFixed(1)})`;return`background-image:url(${i.src});background-size:${u(S)} auto;background-position:${u(D/2-(.5+x)*S)} ${u(D/2-(CR[k].cy[a][0]*as+y)*S)}`};
-function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capOf(o.t),p=cost(sel,l),need=needOf(o.t),full=KEY.filter(q=>o.p[q]>=need).length;
+function craftUI(){const k=g.cr,o=own(k),K=kd(k),r=seen||o.r,l=o.p[sel],c=capK(k),p=cost(sel,l),need=needOf(o.t),full=KEY.filter(q=>o.p[q]>=need).length;
  return`<div class="gs"><canvas id="gv" role="img" aria-label="${CR[k].n} ${r}단계 모습. 옆으로 끌면 돌아가요"></canvas>${TURNER(CR[k].n,'g-l','g-r')}${KEY.map(q=>`<button class="pin" id="g-${q}" data-part="${q}" aria-pressed="${q==sel}" aria-label="${K.n[q]} ${o.p[q]}레벨" style="${PIN[q][0]?'right':'left'}:0;top:calc(var(--u)*${PIN[q][1]+22});--q:${HEX[q]};--n:${o.p[q]/c*100}"><i class="rg" style="${crop(k,r,q)}"></i><b>${K.n[q]}</b><em>${o.p[q]}</em></button>`).join('')}
-  <div class="rk"><i>${seen>o.t?'미리 보기':'모습'}</i>${[1,2,3,4,5].map(i=>`<button id="g-r${i}" data-see="${i}" aria-pressed="${i==r}" class="${i>o.t?'no':''}" aria-label="${i}단계 ${i>o.t?'미리 보기':'모습으로 바꾸기'}">${i}</button>`).join('')}</div></div>
+  <div class="rk"><i>${seen>o.t?'미리 보기':'모습'}</i>${(CR[k].own?[2,3,4,5]:[1,2,3,4,5]).map(i=>`<button id="g-r${i}" data-see="${i}" aria-pressed="${i==r}" class="${i>o.t?'no':''}${CR[k].own?' gr':''}" ${CR[k].own?`style="--k:${GRADES[i-1].k}"`:''} aria-label="${CR[k].own?GRADES[i-1].n+' 등급':i+'단계'} ${i>o.t?'미리 보기':'모습으로 바꾸기'}">${CR[k].own?GRADES[i-1].n:i}</button>`).join('')}</div></div>
  <div class="cd up" style="--q:${HEX[sel]}"><i class="ib im" style="${crop(k,r,sel,44)}"></i><section><b>${K.n[sel]} <em>${l}레벨</em></b><s class="sg">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'f':i>=c?'z':i==l?'x':''}"></i>`).join('')}</s></section><button class="go" id="g-up" data-up="1" ${l>=MAXL?'disabled':l>=c?WHY('이 단계에서는 다 올렸어요','먼저 승급해 주세요'):SHORT(g.gold,p)}>${l>=MAXL?'최대':l>=c?'승급 먼저':`강화<i>${CO}${num(p)}</i>`}</button><p class="vs"><span>${FXN[sel]}</span><b>${FXV[sel](l)}</b>${l<MAXL?`<u></u><b class="nx">${FXV[sel](l+1)}</b>`:''}</p></div>
- ${o.t>4?`<div class="cd ev"><section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section></div>`:`<div class="cd ev"><section><b>${o.t+1}단계 승급</b><small>${!gemOk(o)?`승급 보석: ${gemTx(o.t)}${o.g.length?` (받은 곳: ${o.g.map(c=>c+'장').join(', ')})`:''}`:full<5?`다섯 부위를 모두 ${need}레벨까지`:CR[k].ev[o.t-1]}</small></section><button class="go g2" id="g-ev" data-ev="1" ${canUp(k)?'':full<5?WHY(`${need}레벨이 된 부위 ${full}/5`,`부위를 모두 ${need}레벨로 올려 주세요`):!gemOk(o)?WHY(gemTx(o.t),`승급 보석 ${o.g.length}/${UPG[o.t].n}`):SHORT(g.gold,upCost(o.t))}>승급<i>${CO}${num(upCost(o.t))}</i></button><p class="cs">${KEY.map(q=>`<span style="--q:${HEX[q]};--n:${min(100,o.p[q]/need*100)}">${MI(q)}<i>${min(need,o.p[q])}/${need}</i></span>`).join('')}<span style="--q:#1fa87a;--n:${gemOk(o)?100:o.g.length/UPG[o.t].n*100}">${MI('m')}<i>${gemOk(o)?UPG[o.t].n:o.g.length}/${UPG[o.t].n}</i></span></p></div>`}`}
+ ${CR[k].own?g.own.ui(k):o.t>4?`<div class="cd ev"><section><b>${CR[k].n} 최종 단계</b><p>${CR[k].ev[3]}</p></section></div>`:`<div class="cd ev"><section><b>${o.t+1}단계 승급</b><small>${!gemOk(o)?`승급 보석: ${gemTx(o.t)}${o.g.length?` (받은 곳: ${o.g.map(c=>c+'장').join(', ')})`:''}`:full<5?`다섯 부위를 모두 ${need}레벨까지`:CR[k].ev[o.t-1]}</small></section><button class="go g2" id="g-ev" data-ev="1" ${canUp(k)?'':full<5?WHY(`${need}레벨이 된 부위 ${full}/5`,`부위를 모두 ${need}레벨로 올려 주세요`):!gemOk(o)?WHY(gemTx(o.t),`승급 보석 ${o.g.length}/${UPG[o.t].n}`):SHORT(g.gold,upCost(o.t))}>승급<i>${CO}${num(upCost(o.t))}</i></button><p class="cs">${KEY.map(q=>`<span style="--q:${HEX[q]};--n:${min(100,o.p[q]/need*100)}">${MI(q)}<i>${min(need,o.p[q])}/${need}</i></span>`).join('')}<span style="--q:#1fa87a;--n:${gemOk(o)?100:o.g.length/UPG[o.t].n*100}">${MI('m')}<i>${gemOk(o)?UPG[o.t].n:o.g.length}/${UPG[o.t].n}</i></span></p></div>`}`}
 function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;if(cv.dataset.on&&HUSH()){raf=requestAnimationFrame(paint);return}cv.dataset.on=1;const b=cv.getBoundingClientRect(),z=min(2,devicePixelRatio||1),W=Math.round(b.width*z),H=Math.round(b.height*z);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  const t=performance.now()/1000,k=g.cr,q=CR[k],o=own(k),r=seen||o.r,im=g.I[k+g.art(r,k)],as=im.naturalHeight/im.naturalWidth,w=min(W*.68,H*(q.jet?.78:.98)/as)*(g.sol.has(k)?[.78,.85,.91,.96,1][r-1]:1),x=W/2,y=H*(q.jet?.455:.48)+(q.cy[g.art(r,k)][0]-.5)*as*w,c=cx,L=G[q.g];if(!grab){spin+=vs;vs*=.94;const m=Math.round(spin/T)*T;if(abs(vs)<.02)spin+=(m-spin)*.05}
  const roll=spin+.16*sin(t*.9),glow=(a,b,s,al)=>{c.globalAlpha=al;c.drawImage(L,a-s,b-s,s*2,s*2)};
@@ -223,7 +224,7 @@ const nudged=new Set;function nudge(){const w=g.who;if(jwait(w)<0||nudged.has(w)
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
  return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${g.wear.tile(w)}.webp${FV}" alt="">${HIT}<em class="pkw">${PILOT[w].n}</em></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
- ${TIER.map((t,i)=>`<div class="cd tr ${i<n?'on':'off'}"><i class="lb">${i+1}</i><section><b>공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}`:'함께 타면 바로 켜져요'}</p></section><span>${i<n?'켜졌어요':t.t.replace(', ','<br>')}</span></div>`).join('')}
+ ${TIER.map((t,i)=>`<div class="cd tr ${i<n?'on':'off'}"><i class="lb">${i+1}</i><section><b>공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}`:'함께 타면 바로 켜져요'}</p></section><span>${i<n?'켜졌어요':(CR[k].own?t.t.replace('기체 3단계','희귀 등급').replace('기체 5단계','전설 등급'):t.t).replace(', ','<br>')}</span></div>`).join('')}
  ${suitUI(w,k)}`}
 // 의상 세트: 같은 세트의 의상을 입고 탔는지
 const suitUI=(w,k)=>{const s=CR[k].set,q=CSET[s];if(!q)return'';const on=g.wear.match()==s;return`<div class="cd tr ${on?'on':'off'}"><i class="lb">${MI('suit')}</i><section><b>${q.n} 의상</b><p>${w=='ara'&&q.ta||q.t}</p></section><span>${on?'켜졌어요':'이 의상을<br>입고 타기'}</span></div>`}
@@ -234,7 +235,7 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  else if(d.who){js=null;g.choose(hot=d.who)}
  else if(d.part)sel=d.part;else if(d.ks)skS=d.ks;
  else if(d.see){const r=+d.see,o=own(g.cr);seen=r;if(r<=o.t){o.r=r;g.pick(g.cr);g.save()}}
- else if(d.up){const o=own(g.cr),l=o.p[sel],p=cost(sel,l);if(l<capOf(o.t)&&g.gold>=p){g.gold-=p;o.p[sel]++;g.save();g.FX.power();pops.push({k:sel,t:performance.now()/1000})}}
+ else if(d.up){const o=own(g.cr),l=o.p[sel],p=cost(sel,l);if(l<capK(g.cr)&&g.gold>=p){g.gold-=p;o.p[sel]++;g.save();g.FX.power();pops.push({k:sel,t:performance.now()/1000})}}
  else if(d.sk){const s=pilot(g.who).s;if(pts(g.who)>0&&(s[d.sk]||0)<SMAX(d.sk)){s[d.sk]=(s[d.sk]||0)+1;g.save();g.FX.power()}}
  else if(d.j){js=[+d.j[0],+d.j[1]];if(!js[0])jb=js[1]}
  else if(d.m)js=['m',+d.m];
@@ -248,12 +249,12 @@ $('ug').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  const y=$('g-sc')?.scrollTop||0;draw();hot='';if($('g-sc'))$('g-sc').scrollTop=y;$(id)?.focus({preventScroll:true})};
 // 승급 재료 주기. 최종 단계까지 필요한 만큼만 받는다
 // 보스를 이겼을 때 승급 보석을 준다. c 장, n 스테이지, d 난이도. got 받았는지, h, n 모은 수와 필요한 수, t 못 받은 까닭. 알릴 것이 없으면 null
-function gem(k,c,n,d){const o=own(k),q=UPG[o.t];if(!q||n%5)return null;const last=n==10,N=q.n,r=(got,t)=>({got,h:o.k?N:o.g.length,n:N,ok:gemOk(o),t});
+function gem(k,c,n,d){const o=own(k),q=UPG[o.t];if(!q||n%5||CR[k].own)return null;const last=n==10,N=q.n,r=(got,t)=>({got,h:o.k?N:o.g.length,n:N,ok:gemOk(o),t});
  if(gemOk(o))return last?r(0,'다 모았어요'):null;if(!last&&!q.mid)return null;if(d<q.df)return last?r(0,`${g.plus.DF[q.df].n}부터 나와요`):null;if(o.g.includes(c))return last?r(0,'다른 장의 보스가 줘요'):null;
  o.g.push(c);return r(1)}
 /* 예전 기록을 한 번 옮긴다(game.js의 ready). 모아 둔 재료(m)는 하나를 다음 승급 한 번으로 치고, 남는 것은 금화 OLDGEM개씩 돌려준다.
  단계가 부위 레벨보다 낮게 저장된 기록(PR #186 때 옛 미르가 1단계로 돌아간 것)은 그 레벨까지 올릴 수 있는 단계로 되돌린다 */
-function regem(all){let kept=0,back=0;for(const[i,o]of Object.entries(all)){if(!CR[i])continue;o.t=o.t||1;const top=max(0,...Object.values(o.p||{}))*(o.p&&!o.v?2:1);while(o.t<5&&top>capOf(o.t))o.r=++o.t;const m=o.m||0,k=o.t<5&&m>0?1:0;if(k){o.k=1;kept++}back+=(m-k)*OLDGEM;delete o.m}return{kept,back}}
+function regem(all){let kept=0,back=0;for(const[i,o]of Object.entries(all)){if(!CR[i]||CR[i].own)continue;o.t=o.t||1;const top=max(0,...Object.values(o.p||{}))*(o.p&&!o.v?2:1);while(o.t<5&&top>capOf(o.t))o.r=++o.t;const m=o.m||0,k=o.t<5&&m>0?1:0;if(k){o.k=1;kept++}back+=(m-k)*OLDGEM;delete o.m}return{kept,back}}
 
 /* ========== 출격: 조종사가 올라타는 장면 ==========
  0~1.2초 조종사 얼굴, 1.1~2.05초 뛰어오르기, 2.05초 올라탐과 세트 이름, 2.65초부터 날아오름 */
