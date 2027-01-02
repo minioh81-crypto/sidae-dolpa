@@ -231,7 +231,8 @@ function init(){tex=new Map;gl=cv.getContext('webgl',{alpha:true,antialias:false
  const e=[];for(const m of MESH){m.at=e.length*2;for(let j=0;j<m.y;j++)for(let i=0;i<m.x;i++){const w=m.x+1,k=j*w+i;e.push(k,k+1,k+w,k+1,k+w+1,k+w)}m.n=e.length-m.at/2}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(e),gl.STATIC_DRAW);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);return true}
 ok=init();cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',()=>{ok=init()});
-const texOf=(key,im)=>{let t=tex.get(key);if(t)return t;const w=im.naturalWidth||im.width,s=w>280?512:256,o=document.createElement('canvas');o.width=o.height=s;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,s,s);
+// 길쭉한 그림(전함, 구축함)은 판도 길쭉하게 만든다. 정사각형에 눌러 담으면 짧은 쪽에 맞춰 흐린 단계가 골라져 긴 쪽이 뭉개진다
+const texOf=(key,im)=>{let t=tex.get(key);if(t)return t;const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,m=max(w,h),s=m>900?1024:w>280||h>500?512:256,f=q=>2**ceil(Math.log2(s*q/m)),o=document.createElement('canvas');o.width=f(w);o.height=f(h);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,o.width,o.height);
  t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o);gl.generateMipmap(gl.TEXTURE_2D);for(const[k,z]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,z);tex.set(key,t);return t};
 // 스테이지를 새로 시작할 때 쓰지 않는 그림을 비워 휴대폰 메모리를 아낀다
 function reset(){who=null;if(ok){for(const t of tex.values())gl.deleteTexture(t);cv.width=cv.height=1024}tex.clear()}

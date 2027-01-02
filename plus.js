@@ -106,7 +106,7 @@ function orbDraw(){if(!orbs)return;for(const o of orbs){if(o.o<=0)continue;const
    c.fillStyle='#0b101c';c.globalAlpha=.75*o.o;pl(w,29,v?37:21);if(nr)pl(wd(q.n,12),big?-52:-65,big?21:34);c.restore();
    if(v)say(v.n,o.x,y+43,12,'#ffe6a0',o.o);say(d,o.x,y+(v?59:44),12.5,v?'#8fe0ff':'#ffd98a',o.o);
    if(nr){say(q.n,o.x,y-(big?37:50),12,'#fff',o.o);if(!big)for(let j=0;j<q.m;j++)star(o.x+(j-(q.m-1)/2)*13,y-39,5,j<=n?'#e9b64c':'#ffffff38',o.o)}}else c.restore()}
- if(!orbs.end&&orbs.t<3.4&&orbs[0].y>120&&!orbs.some(near))say(orbs.some(o=>o.up)?'진화할 수 있어요!':'하나를 골라 날아가세요',180,orbs[0].y-42,15,'#fff4dc',min(1,3.4-orbs.t))}
+ if(!orbs.end&&orbs.t<3.4&&orbs[0].y>120&&!(RS.talking&&orbs[0].y<190)&&!orbs.some(near))say(orbs.some(o=>o.up)?'진화할 수 있어요!':'하나를 골라 날아가세요',180,orbs[0].y-42,15,'#fff4dc',min(1,3.4-orbs.t))}
 const FT=z=>`700 ${z}px "Noto Sans KR","Noto Sans CJK KR",sans-serif`,say=(s,x,y,z,f,a)=>{c.globalAlpha=a;c.font=FT(z);c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#0b101c';c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1},
  star=(x,y,r,f,a)=>{c.globalAlpha=a;c.beginPath();for(let i=0;i<10;i++){const q=i*PI/5-PI/2,z=i%2?r*.45:r;c.lineTo(x+cos(q)*z,y+sin(q)*z)}c.fillStyle=f;c.fill();c.globalAlpha=1};
 // 멈춤 화면에 보여 줄 고른 능력: 전투 중 구슬과 같은 그림, 이름, 단계. 많을수록 작게(n1, n2, n3)
