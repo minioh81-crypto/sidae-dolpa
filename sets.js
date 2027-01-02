@@ -9,11 +9,12 @@ const CSET={
 SHINE={sky:{k:'#8fe0ff'},star:{k:'#b8b0ff'},king:{k:'#ffa84a'},
  scout:{k:'#b8e07a'},silver:{k:'#9ad8ff'},ace:{k:'#ffcf5a'},meteor:{k:'#ff8a6a'},grid:{k:'#5ae8ff'},emper:{k:'#e0b0ff'}};
 // 사는 기체: p 금화, t 조건, n 필요한 수, v 지금 수(game.js가 주는 s에서 읽는다). 셈은 예전에 한 것까지 모두 더한 값이다
-const fuse=(p,...f)=>({p,f,t:`재료 두 대를 ${FUSE_LV}단계까지`,n:2,v:s=>f.filter(s.mat).length}),BUY={
+// fuse: q 합성에 필요한 도전 하나 [글, 수, 지금 수]. 재료 둘과 도전까지 셋을 채워야 한다
+const fuse=(p,q,...f)=>({p,f,q,t:`재료 두 대를 ${FUSE_LV}단계까지, ${q[0]}`,n:3,v:s=>f.filter(s.mat).length+(q[2](s)>=q[1])}),BUY={
  hong:{p:3000,t:'보스 쓰러뜨리기',n:30,v:s=>s.tot('boss')},blaz:{p:4000,t:'적 격파',n:3000,v:s=>s.tot('kill')},
  baek:{p:4500,t:'피격 2번 이하로 돌파',n:20,v:s=>s.tot('neat')},valk:{p:5000,t:'동료 구하기',n:40,v:s=>s.tot('save')},sera:{p:5500,t:'어려움 이상의 별',n:30,v:s=>s.hstar},
- // 전설은 다른 시대의 영웅 기체 두 대(f)를 3단계(tier.js의 FUSE_LV)까지 키워 합성한다. 재료는 사라지지 않는다
- simy:fuse(6500,'heuk','byeo'),ecli:fuse(7000,'byeo','come'),abys:fuse(8000,'come','heuk')},
+ // 전설은 다른 시대의 영웅 기체 두 대(f)를 3단계(tier.js의 FUSE_LV)까지 키우고 도전 하나를 이루면 합성한다. 재료는 사라지지 않는다. 전설 조각(LEG)으로 받을 때는 둘 다 없어도 된다
+ simy:fuse(6500,['오늘의 균열 닫기',7,s=>s.rift],'heuk','byeo'),ecli:fuse(7000,['시련의 탑 넘은 층',20,s=>s.tower],'byeo','come'),abys:fuse(8000,['심연의 눈 이기기',10,s=>s.won('abyss')],'come','heuk')},
 // 뺀 기체(2026-12-31) -> 강화를 물려받은 기체와 예전 이름. 예전 기록은 game.js의 heir가 옮긴다
 HEIR={hawk:['tri','실버 머스탱'],star:['kite','샛별'],infe:['blaz','인페르노']};
 // 기체 표(game.js의 CR)에 들어갈 줄. has(기체): 샀고 그림도 받았는지. five: 다섯 단계 그림이 모두 있다
