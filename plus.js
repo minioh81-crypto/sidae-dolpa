@@ -141,10 +141,7 @@ const shard=(x,y,a,d,q,no)=>g.fb.push({x,y,vx:cos(a)*330,vy:sin(a)*330,d,r:9,l:.
 /* ========== 한 프레임 ========== */
 let spt=0;
 function reset(){ot=1.5;wpT=0;RS.reset();BY.reset();spt=1;wind=storm=cut=wait=0;orbs=null;fl=[]}
-// 응급 처치(주인공 공통 기량): 맞은 뒤 정해진 시간 동안 안 맞으면 하트 1개. ad는 {h 그때까지 맞은 수, t 버틴 시간, n 쓴 횟수}
-function aid(dt){const P=g.P,n=g.aid();if(!n||g.S!='play'||P.out||P.nx||P.hp<1)return;const a=P.ad=P.ad||{h:P.hitN,t:0,n:0};if(a.h!=P.hitN){a.h=P.hitN;a.t=0}if(P.hp>=g.HP()||a.n>=n){a.t=0;return}
- if((a.t+=dt)<g.aidT())return;a.n++;a.t=0;P.hp++;FX.heal();g.fx.push({x:P.x,y:P.y,r:80,l:1,g:G.white,ring:'#8effd8'},{x:P.x,y:P.y-56,l:1.5,s:'응급 처치! 하트 +1'})}
-function tick(dt){const P=g.P;aid(dt);BY.tick(dt);RS.tick(dt);
+function tick(dt){const P=g.P;BY.tick(dt);RS.tick(dt);
  const n=pk('spark');if(n&&g.S=='play'&&!P.out&&P.dodge<=0){spt-=dt;if(spt<0){spt=1.6;for(let i=0;i<n;i++)g.fb.push({x:P.x+(i-(n-1)/2)*22,y:P.y-10,vx:(i-(n-1)/2)*150,vy:-300,d:g.dps()*(ev('spark')?.136:.085),r:7,l:2,L:2,k:'pk',ho:7,w:19,el:ev('spark')?'blue':'gold',g:ev('spark')?G.ice:G.gold})}}
  wind=max(0,wind-dt);if(g.S=='play'&&!P.out&&!P.nx){storm=(storm+dt)%8;if(ev('atk')&&P.dodge<=0&&!(P.stun>0)&&g.t>1&&(cut-=dt)<0){cut=3;g.fb.push({x:P.x,y:P.y-34,vx:0,vy:-520,d:g.dps()*.3,r:44,l:1.6,L:1.6,k:'pk',cut:1,g:G.red,p:99,hit:new Set});g.snd('roll',.5,1.5)}}
  for(const b of g.fb)if(b.ho){let e=null,m=260;const L=g.boss&&g.boss.md!='in'?[g.boss,...g.en]:g.en;for(const o of L)if(!o.dead&&o.y>0){const z=hypot(o.x-b.x,o.y-b.y);if(z<m){m=z;e=o}}if(e){const v=hypot(b.vx,b.vy)||1,a=atan2(e.y-b.y,e.x-b.x),k=min(1,dt*b.ho);b.vx+=(cos(a)*440-b.vx)*k;b.vy+=(sin(a)*440-b.vy)*k;if(b.fx&&m<g.DEF[e.k]?.r+14){BY.near(b,e)}}}

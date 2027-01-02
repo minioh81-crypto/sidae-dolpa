@@ -263,17 +263,19 @@ def _bond(n):   # 유대: 빛나는 심장 앞의 새끼 용
     im=b*(.45+.55*sm(.7,1.0,f))[...,None]+(np.exp(-((f-.84)/.035)**2)*1.1+.5*np.exp(-((f-.84)/.12)**2))[...,None]*h3('#ff8aa4')+(1-sm(.3,.84,f))[...,None]*h3('#ff3a5a')*.3
     im=over(im,rimlit(q,'#ffd0c0',1.1),1,.5)+sparks(35,24,'#ffd0b8',(0,.1),1.05,.95);done(n,im,.45)
 @k
-def _aid(n):   # 응급 처치: 금테를 두른 붉은 심장에 흰 십자, 둘레에 감도는 회복의 빛
-    b=back(171,'#03110c','#125a44','#8affd0',(0,.05),16)
-    H='M20,35 C7,25 3,18 4,12 C5,5 15,3 20,11 C25,3 35,5 36,12 C37,18 33,25 20,35Z'
-    def r():
-        g=grp(-.12,.32,0,(0,-.02,.1),.86);plate(H,go(),.16,.12,0,g);plate(H,mat('#c01020',.35,.22,.35,1),.15,.13,.14,g,.84)
-        for m,d,w in((go(),.05,.235),(mat('#e8ddd0',.05,.35,.08,1),.06,.17)):
-            L=w*2.6;plate([[(-w,-L),(w,-L),(w,-w),(L,-w),(L,w),(w,w),(w,L),(-w,L),(-w,w),(-L,w),(-L,-w),(-w,-w)]],m,d,.035,.36 if w>.2 else .42,g,.9,(0,.06))
-        ring((0,-.02,.1),1.02,.022,go(),None,(1.15,.3,0));ring((0,-.02,.1),.94,.014,go(),None,(1.2,-.5,.2))
-    a=rimlit(obj(n,r,2.0,(1,.94,.86),(.45,1,.8)),'#b8ffe2',.7);im=over(b,a)+glow((0,0),1.0,'#3affb0',.1)+sparks(43,34,'#b8ffe0',(0,0),1.1,1.0,.2);done(n,im,.5)
+def _graze(n):   # 스치기: 몸을 기울여 총알 사이로 빠져나가는 용과 둘레를 감아 도는 바람
+    b=back(181,'#03080f','#0f4a66','#7ae8ff',(0,0),18)
+    def streak(x,y,a,L,w,col):   # 빗나가는 총알과 꼬리
+        u=(X-x)*cos(a)+(Y-y)*sin(a);v=-(X-x)*sin(a)+(Y-y)*cos(a);t=np.clip(-u/L,0,1);q=np.exp(-(v/(w*(1-.8*t)+.004))**2)*(u<w)*(1-t)**1.3;h=np.exp(-(np.hypot(u,v)/w)**2)
+        return q[...,None]*h3(col)*1.3+(h**2.5)[...,None]*h3('#fff2dc')*.7+h[...,None]*h3(col)*.8
+    def swirl(r,a0,a1,w):
+        d=np.hypot(X*.96,Y*1.04);a=(np.arctan2(Y,X)-a0)%(2*pi);k=np.clip(a/(a1-a0),0,1);return(np.exp(-((d-r)/(w*(.25+k)))**2)*k**1.5*(1-k**5)*(a<a1-a0))[...,None]
+    im=b+swirl(.82,.3,3.1,.05)*h3('#8af4ff')*1.3+swirl(.82,3.5,6.2,.05)*h3('#8af4ff')*1.3
+    im=over(im,rimlit(pic('mir3',1.2,(0,.0),-28),'#b8f6ff',1.1),1,.5)
+    for q in((-.62,-.5,-1.35,1.0),(.66,-.55,-1.75,1.1),(-.3,.5,-1.5,.5)):im=im+streak(q[0],q[1],q[2],q[3],.085,'#ff2a12')
+    im=im+sparks(45,26,'#c0f8ff',(0,0),1.1,.95);done(n,im,.45)
 BABY='baby_mir1'
-ORDER=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','aid']
+ORDER=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','graze']
 if __name__=='__main__':
     only=sys.argv[1:]
     for q in only or ORDER:K[q](q);print(q,flush=True)
