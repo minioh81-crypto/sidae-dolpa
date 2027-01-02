@@ -95,7 +95,7 @@ function shape(q){const s=LV[q.lv||0],[a,b]=q.from?q.from():q.a,[x,y]=q.to?q.to(
  for(let i=0;i<n;i++)q.s.push([zig(a,b,x,y,min(70,d*(.2+.09*i))),i?.62:1]);
  const m=q.s[0][0];for(let i=0,nb=q.j?s.b>>1:s.b;i<nb;i++){const p=m[1+(R()*(m.length-2)|0)];if(!p)break;const h=atan2(y-b,x-a)+(R()<.5?-1:1)*(.45+R()*.7),l=min(d*.4,16+R()*(20+s.b*6));q.s.push([zig(p[0],p[1],p[0]+cos(h)*l,p[1]+sin(h)*l,l*.4),.36])}}
 const arcAt=(a,b,x,y,o)=>({a:[a,b],b:[x,y],l:.15,z:0,...o});
-function arcs(A,t){c.lineJoin='round';c.lineCap='round';for(const q of A){if(!q.s||Math.abs(t-q.z)>.045){shape(q);q.z=t}const s=LV[q.lv||0],f=min(1,q.l/.07),w=s.w*(q.j?.75:1),e=q.e,L=G[s.g]||(q.lv>4?G.vio:q.lv>3?G.cyan:G.bolt);
+function arcs(A,t){c.lineJoin='round';c.lineCap='round';for(const q of A){if((!q.lv||q.lv>5)&&ULTART.zap?.(q,t))continue;if(!q.s||Math.abs(t-q.z)>.045){shape(q);q.z=t}const s=LV[q.lv||0],f=min(1,q.l/.07),w=s.w*(q.j?.75:1),e=q.e,L=G[s.g]||(q.lv>4?G.vio:q.lv>3?G.cyan:G.bolt);
   // 밝은 배경에서도 보이게 짙은 테두리를 먼저 깐다
   c.globalCompositeOperation='source-over';c.strokeStyle=s.g=='bolt'?'#5a2c00':'#1c0c50';c.globalAlpha=.6*f;for(const[p,m]of q.s){c.lineWidth=5.6*w*m+2;c.beginPath();p.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]));c.stroke()}c.globalCompositeOperation='lighter';
   for(const[u,k]of[[8.5,s.k[0]],[3.4,s.k[1]],[1.5,'#fff']]){c.globalAlpha=f;c.strokeStyle=k;for(const[p,m]of q.s){c.lineWidth=u*w*m;c.beginPath();p.forEach((a,i)=>c[i?'lineTo':'moveTo'](a[0],a[1]));c.stroke()}}

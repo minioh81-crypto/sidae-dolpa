@@ -42,7 +42,7 @@ const U={
   tick(dt,on){if(on)every(.25,'a',dt,()=>hit((x,y)=>y>g.P.y-u.t*900-60,1.6,G.psn,{e:e=>poison(e,2),b:b=>poison(b,2)}))}},
  bolt:{n:'하늘의 심판',d:'벼락이 적을 골라 내리쳐요',
   tick(dt,on){if(on)every(.16,'a',dt,()=>{const m=marks(6).sort((p,q)=>(q==g.boss||mid(q))-(p==g.boss||mid(p))||R()-.5).slice(0,3),s=new Set;while(m.length<2)m.push({x:30+R()*(W-60),y:120+R()*300});
-    for(const q of m){const x=q.x,y=q.y;arcTo(x+(R()-.5)*90,-20-g.up,x,y);arcTo(x+(R()-.5)*60,-20-g.up,x,y);u.L.push({x,y,l:.22});g.fx.push({x,y,r:44,l:1,g:G.bolt,ring:'#fff2b0'});hit((X,Y,r)=>hypot(X-x,Y-y)<34+r*.6,1.05,G.bolt,{seen:s})}
+    for(const q of m){const x=q.x,y=q.y;arcTo(x+(R()-.5)*90,-20-g.up,x,y);u.L.push({x,y,l:.22});g.fx.push({x,y,r:44,l:1,g:G.bolt,ring:'#fff2b0'});hit((X,Y,r)=>hypot(X-x,Y-y)<34+r*.6,1.05,G.bolt,{seen:s})}
     noise(.18,6000,500,.3,'bandpass',.5);if(gate('ul',.3))FX.zap();g.shake=max(g.shake,9);if(gate('uf',.45))g.flash=max(g.flash,.18)});for(const l of u.L)l.l-=dt}},
  wind:{n:'용오름',d:'회오리가 적을 빨아들여 갈아요',
   go(){const P=g.P;u.x=P.x;u.y=P.y-70;noise(2.2,400,1500,.5,'bandpass',1.2)},
@@ -77,8 +77,8 @@ const U={
   tick(dt,on){if(on)every(.05,'a',dt,n=>{for(const m of[-1,1]){const a=-m*(.25+R()*.5);g.fb.push({x:180+m*(60+R()*130),y:H+14,vx:sin(a)*700,vy:-cos(a)*700,a,d:bul(.2),r:10,l:1.9,L:1.9,k:'swal',big:1,g:G.ice})}if(gate('ul',.1))tone(1600+R()*900,2900,.09,'triangle',.07)})}},
  bomb:{n:'벼락 융단 폭격',d:'먹구름에서 폭탄이 쏟아져요',
   go(){noise(1.4,500,90,.6,'lowpass',2)},
-  tick(dt,on){if(on&&u.t>.2)every(.2,'a',dt,()=>{const m=marks(3),L=[];for(const q of m)L.some(o=>hypot(o.x-q.x,o.y-q.y)<74)||L.push({x:q.x,y:min(q.y,H-80)});while(L.length<3)L.push({x:30+R()*300,y:110+R()*330});const h=new Set;u.L.push(...L.map(q=>({x:q.x,y:q.y,w:.3,l:.62,h})))});
-   for(const l of u.L){l.l-=dt;l.w-=dt;if(l.w>0||l.z)continue;l.z=1;hit((x,y,r)=>hypot(x-l.x,y-l.y)<58+r*.7,1.9,G.bolt,{seen:l.h});g.fx.push({x:l.x,y:l.y,r:78,l:1,g:G.bolt,ring:'#fff2b0'});for(let i=0;i<3;i++){const a=R()*T;arcTo(l.x,l.y,l.x+cos(a)*82,l.y+sin(a)*82)}if(gate('ul',.12)){FX.boom(1);g.shake=max(g.shake,11)}if(gate('uf',.5)){FX.zap();g.flash=max(g.flash,.16)}}}},
+  tick(dt,on){if(on&&u.t>.2)every(.2,'a',dt,()=>{const m=marks(3),L=[];for(const q of m)L.some(o=>hypot(o.x-q.x,o.y-q.y)<74)||L.push({x:q.x,y:min(q.y,H-80)});while(L.length<3)L.push({x:30+R()*300,y:110+R()*330});const h=new Set;u.L.push(...L.map(q=>({x:q.x,y:q.y,w:.3,l:.86,h})))});
+   for(const l of u.L){l.l-=dt;l.w-=dt;if(l.w>0||l.z)continue;l.z=1;hit((x,y,r)=>hypot(x-l.x,y-l.y)<58+r*.7,1.9,G.bolt,{seen:l.h});g.fx.push({x:l.x,y:l.y,r:78,l:1,g:G.bolt,ring:'#fff2b0'});if(gate('ul',.12)){FX.boom(1);g.shake=max(g.shake,11)}if(gate('uf',.5)){FX.zap();g.flash=max(g.flash,.16)}}}},
  spin:{n:'붉은 소용돌이',d:'제자리에서 돌며 둘레를 쓸어요. 가까울수록 세요',
   tick(dt,on){if(on)every(.1,'a',dt,n=>{const P=g.P,q=(x,y)=>hypot(x-P.x,y-P.y);hit((x,y,r)=>q(x,y)<200+r,.86,G.f1);hit((x,y,r)=>q(x,y)>=200+r&&q(x,y)<520+r,.66,G.f0);if(gate('ul',.1)){noise(.12,2600,700,.24,'bandpass',1);tone(240,90,.08,'square',.04)}g.shake=max(g.shake,5)})}},
  ward:{n:'천 개의 방패',d:'빛의 방패가 벽처럼 솟아 적을 밀어내요',
