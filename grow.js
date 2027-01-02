@@ -145,7 +145,7 @@ const gemOk=o=>!!o.k||o.t>4||o.g.length>=UPG[o.t].n,
  // 다음 승급에 필요한 보석을 글로
  gemTx=t=>{const q=UPG[t],d=q.df?g.plus.DF[q.df].n+'부터, ':'';return q.mid?`${d}5번이나 10번 보스를 이기면 얻어요`:`${d}서로 다른 ${q.n}개 장의 10번 보스`};
 const capK=k=>CR[k].own?MAXL:capOf(own(k).t);   // 전용 기체는 처음부터 끝까지 올릴 수 있다
-const canUp=k=>{const o=own(k);return !CR[k].own&&o.t<5&&gemOk(o)&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},dots=()=>({up:canUp(g.cr),pt:pts(g.who)>0,jb:jwait(g.who)>=0}),ready=()=>canUp(g.cr)||pts(g.who)>0;
+const canUp=k=>{const o=own(k);return !CR[k].own&&o.t<5&&gemOk(o)&&KEY.every(q=>o.p[q]>=needOf(o.t))&&g.gold>=upCost(o.t)},dots=()=>({up:canUp(g.cr),pt:pts(g.who)>0,jb:jwait(g.who)>=0}),ready=()=>canUp(g.cr);
 const list=()=>Object.keys(CR).filter(k=>CR[k].un());
 let fresh=0;function open(b,t){back=b;if(t)tab=t;seen=0;fresh=1;g.show('ug');draw();fresh=0}   // fresh: 막 연 화면이면 큰 그림은 화면이 뜬 다음 프레임부터 그린다
 const pips=(n,m)=>`<s class="pp">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</s>`;
