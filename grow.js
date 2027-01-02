@@ -133,7 +133,7 @@ const atOf=(L,a)=>L[L.length>3?a-1:a<3?0:a<5?1:2],spot=(k,r,q)=>{const a=g.art(r
 const pin=(a,b,k)=>Craft3D.ok?Craft3D.at([a*2,-b*2,.03]):{x:a*k,y:b};
 // 전투 중: 10레벨부터 그 부위가 빛나고, 20레벨이면 꼬리빛이 길어진다. x,y 기체 자리, w 너비
 function aura(c,x,y,w,t,roll){const L=G[CR[g.cr].g],k=cos(roll||0);
- for(const q of['h','a','t','b']){const n=lv(q);if(n<5)continue;const[a,b]=spot(g.cr,g.rank,q),r=w*(n<10?.09:.14)*(1+.15*sin(t*6+b*9));for(const m of q=='a'&&abs(a)>.02?[-1,1]:[1]){const p=pin(a*m,b,k);g.put(L,x+p.x*w,y+p.y*w,r*1.5,n<10?.25:.4)}}
+ for(const q of['h','a','t','b']){const n=lv(q);if(n<5)continue;const[a,b]=spot(g.cr,g.rank,q),r=w*(n<10?.09:.14)*(1+.15*sin(t*6+b*9));for(const m of q=='a'&&abs(a)>.02?[-1,1]:[1]){const p=pin(a*m,b,k);g.put(L,x+p.x*w,y+p.y*w,r*1.5,(n<10?.25:.4)*(q=='h'&&OWN[g.cr]?.3:1))}}
  if(lv('w')>4){const[a,b]=spot(g.cr,g.rank,'w'),n=lv('w')<10?26:46;for(const m of[-1,1]){const p=pin(a*m,b,k),X=x+p.x*w,Y=y+p.y*w,f=c.createLinearGradient(0,Y,0,Y+n);f.addColorStop(0,CR[g.cr].k);f.addColorStop(1,'#0000');c.globalAlpha=.45;c.fillStyle=f;c.beginPath();c.moveTo(X-2.4,Y);c.lineTo(X+2.4,Y);c.lineTo(X,Y+n);c.fill()}}
  if(tier()>2)for(let i=0;i<3;i++){const a=t*1.7+i*T/3;g.put(L,x+cos(a)*w*.5,y+sin(a)*w*.36,5,.5)}
  c.globalAlpha=1}
