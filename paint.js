@@ -42,7 +42,9 @@ const PT={
  crown:(u,v)=>{const a=abs(u),z=a+(v-.5)*.35,y=v*4.6-a*2.7+20,f=y-floor(y);let c=mix(K.s[3],K.s[0],ss(0,.3,f));c=mix(c,K.s[1],edge(.52,f,.03));if(a<.07)c=K.s[0];return mix(mix(c,K.s[2],edge(.66,z,.02)),K.s[0],edge(.62,z,.015)*(1-edge(.68,z,.015)))}};
 
 /* ========== 연기와 불꽃의 색 ========== 연기는 [가닥의 자리(기체 너비가 1), 색] */
-const RB=['#ff5a5a','#ff9d3c','#ffe25a','#5fd878','#4aa8ff','#a878ff'],SM={smw:[[-.2,'#f4f7fb'],[.2,'#f4f7fb']],smb:[[-.2,'#6cc4ff'],[.2,'#6cc4ff']],smp:[[-.2,'#ff8fb6'],[.2,'#ff8fb6']],smt:[[-.17,'#e8394a'],[.17,'#2f6fe0']],smr:RB.map((k,i)=>[(i-2.5)*.115,k])},
+const RB=['#ff5a5a','#ff9d3c','#ffe25a','#5fd878','#4aa8ff','#a878ff'],
+ // 연기 가닥 [가운데에서의 차례(-1 왼쪽, 1 오른쪽), 색]. 모든 가닥은 꼬리 한곳에서 나온다
+ SM={smw:[[-1,'#f4f7fb'],[1,'#f4f7fb']],smb:[[-1,'#6cc4ff'],[1,'#6cc4ff']],smp:[[-1,'#ff8fb6'],[1,'#ff8fb6']],smt:[[-1,'#e8394a'],[1,'#2f6fe0']],smr:RB.map((k,i)=>[i-2.5,k])},
  FL={fli:['#2a7cff','#bfe6ff'],flg:['#12b86a','#c8ffd8'],flv:['#8a3cff','#ecd0ff'],flp:['#ff3d8c','#ffd6e6'],fls:['#ff9a14','#fff2b8']};
 
 /* ========== 그림에 칠하기 ========== 밝고 어두운 결(판 이음매, 나사, 그늘)은 원래 그림에서 가져오고 색만 바꾼다. 조종석과 엔진 불꽃은 그대로 둔다 */
@@ -65,15 +67,21 @@ function skin(im,k,a,pt,fl,bot,W=512){const f=PT[pt],F=FL[fl];if(!f&&!F)return i
  x.putImageData(D,0,0);o.naturalWidth=W;o.naturalHeight=H;return o}
 
 /* ========== 전투와 상점에서 그리기 ========== */
-// 연기: 지나온 자리(tr [{t,x,y}], 새것부터)를 따라 뒤로 흘러가며 넓게 퍼진다. 총알과 헷갈리지 않게 빛나지 않는 부드러운 띠로만 그린다
-const LIFE=.85;
-// from(ox, i) 가닥이 나오는 자리에서 기체 가운데까지의 거리 [옆, 아래]. 비우면 기체 아래쪽
-function smoke(c,id,tr,w,t,v=230,from=null){const S=SM[id];if(!S||tr.length<3)return;const thin=S.length>2;c.save();c.globalCompositeOperation='source-over';c.lineCap='butt';
- for(const[ox,k]of S){c.fillStyle=k;const P=[],D=w*.02;for(let i=0;i<tr.length;i++){const a=tr[i],q=(t-a.t)/LIFE;if(q>1)break;const z=thin?.115*w*(1+q*.9):w*(.05+.2*pow(q,.7)),O=a.o?.[ox]||from?.(ox),cx=a.x+(O?O[0]:ox*w)*(thin?1+q*.9:1+q*.25)+(thin?0:sin(a.t*19+ox*20)*w*.035*q),y=a.y+(O?O[1]-D:w*.3)+(t-a.t)*v;P.push([cx,y,z/2*(thin?1:1+.12*sin(a.t*43+ox*9)),q,O])}
-  for(const[m,al]of thin?[[1.02,.62]]:[[1.25,.28],[.75,.46]])for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];c.globalAlpha=al*(1-b[3])*min(1,b[3]*(b[4]?30:9));c.beginPath();c.moveTo(a[0]-a[2]*m,a[1]);c.lineTo(a[0]+a[2]*m,a[1]);c.lineTo(b[0]+b[2]*m,b[1]+.4);c.lineTo(b[0]-b[2]*m,b[1]+.4);c.fill()}}
+// 연기: 지나온 자리(tr [{t,x,y,o}], 새것부터)를 따라 꼬리에서 뒤로 흘러가며 퍼진다. 총알과 헷갈리지 않게 빛나지 않는 부드러운 띠로만 그린다
+// LIFE 연기가 남는 시간(초). 전투에서 길이는 LIFE*230으로, 기체 길이와 비슷하다. 더 길거나 짧게 하려면 여기만 고친다
+const LIFE=.45;
+// 꼬리 자리: f(가운데에서의 거리, 쪽)이 주는 뒤쪽 가장자리(craft3d.js의 rim) 가운데 가장 뒤
+const tail=f=>{const q=[f(0,1),f(.12,1),f(.12,-1)];return[q[0][0],max(...q.map(p=>p[1]))]};
+// o는 기체 가운데에서 꼬리까지의 거리 [옆, 아래]. 비우면 기체 아래쪽
+function smoke(c,id,tr,w,t,v=230){const S=SM[id];if(!S||tr.length<3)return;const thin=S.length>2;c.save();c.globalCompositeOperation='source-over';
+ for(const[ox,k]of S){const P=[];for(const a of tr){const q=(t-a.t)/LIFE;if(q>1)break;const e=pow(q,.7),z=w*(thin?.03+.032*e:.05+.11*e),O=a.o||[0,w*.3];P.push([a.x+O[0]+ox*w*(thin?.03+.032*e:.05+.07*e)+(thin?0:sin(a.t*19+ox*4)*w*.02*q),a.y+O[1]-w*.03+(t-a.t)*v,z/2*(thin?1:1+.1*sin(a.t*43+ox*2)),q])}
+  const n=P.length,A=P[0],Z=P[n-1];if(n<2||Z[1]-A[1]<1)continue;
+  // 마디가 보이지 않게 한 가닥을 한 번에 칠하고, 끝으로 갈수록 사라지게 한다
+  for(const[m,al]of thin?[[1.04,.66]]:[[1.3,.3],[.75,.5]]){const G0=c.createLinearGradient(0,A[1],0,Z[1]);for(let i=0;i<=8;i++){const q=A[3]+(Z[3]-A[3])*i/8;G0.addColorStop(i/8,k+(floor(255*al*pow(1-q,1.2))|256).toString(16).slice(1))}
+   c.fillStyle=G0;c.beginPath();for(const p of P)c.lineTo(p[0]-p[2]*m,p[1]);for(let i=n;i--;)c.lineTo(P[i][0]+P[i][2]*m,P[i][1]);c.fill()}}
  c.restore()}
 // 전투에서 지나온 자리를 모은다
-let tr=[];function trail(c,id,x,y,w,t,on,at){if(!SM[id]){tr=[];return}if(tr[0]&&(t<tr[0].t||t-tr[0].t>.2))tr=[];const o={};if(on&&at)for(const[ox]of SM[id]){const p=at(abs(ox)*2,ox<0?-1:1);o[ox]=[p[0]-x,p[1]-y]}if(on&&(!tr[0]||t-tr[0].t>.022))tr.unshift({t,x,y,o});while(tr.length&&t-tr[tr.length-1].t>LIFE)tr.pop();smoke(c,id,on?[{t,x,y,o},...tr]:tr,w,t)}
+let tr=[];function trail(c,id,x,y,w,t,on,at){if(!SM[id]){tr=[];return}if(tr[0]&&(t<tr[0].t||t-tr[0].t>.2))tr=[];let o=null;if(on&&at){const p=tail(at);o=[p[0]-x,p[1]-y]}if(on&&(!tr[0]||t-tr[0].t>.022))tr.unshift({t,x,y,o});while(tr.length&&t-tr[tr.length-1].t>LIFE)tr.pop();smoke(c,id,on?[{t,x,y,o},...tr]:tr,w,t)}
 // 불꽃: 엔진마다 고른 색의 빛이 일렁이며 길게 뻗는다. 기체 위에 더하는 빛으로 그린다
 function fire(c,id,k,a,x,y,w,t,roll=0,big=1){const F=FL[id],q=both(EN[k+a]);if(!F||!q.length)return;const i=I[k+a],h=w*i.naturalHeight/i.naturalWidth,cy=CR[k].cy[a][0],s=cos(roll);if(abs(s)<.15)return;c.save();c.globalCompositeOperation='lighter';
  q.forEach(([ex,v0,v1,hw],n)=>{const X=x+(ex-.5)*w*s,Y=y+(v0+(v1-v0)*.12-cy)*h,l=(v1-v0)*h*(2.1+.25*sin(t*37+n*2.1)+.12*sin(t*61+n))*big,r=hw*w*abs(s);for(const[m,z,k2,al]of[[1.45,1,F[0],.85],[.75,.7,F[1],.75]]){const g0=c.createLinearGradient(0,Y,0,Y+l*z);g0.addColorStop(0,k2+'00');g0.addColorStop(.12,k2);g0.addColorStop(1,k2+'00');c.globalAlpha=al;c.fillStyle=g0;c.beginPath();c.moveTo(X-r*m*.8,Y);c.quadraticCurveTo(X-r*m*1.1,Y+l*z*.4,X,Y+l*z);c.quadraticCurveTo(X+r*m*1.1,Y+l*z*.4,X+r*m*.8,Y);c.fill()}});c.restore()}
@@ -93,4 +101,4 @@ const LV={};function live(im,k,a,f,t,W=160){const id=[k,a,f,W,im.naturalWidth||i
 let ct=0;const cards=(root,t)=>{if(t>=ct&&t-ct<.04)return;ct=t;const R=root.getBoundingClientRect();for(const e of root.querySelectorAll('img')){const m=/img\/(\w+?)(\d)\.webp/.exec(e.src),id=m&&m[1]+m[2];if(!m||!CR[m[1]]?.jet||!EN[id]||!e.complete||!e.naturalWidth||e.closest('.no'))continue;const r=e.getBoundingClientRect();if(!r.width||r.bottom<R.top||r.top>R.bottom)continue;
  let c=e.nextElementSibling;if(!c?.classList.contains('lv')){c=document.createElement('canvas');c.className='lv';e.after(c);const W=c.width=min(320,e.offsetWidth*2.5|0||160);c.height=Math.round(W*e.naturalHeight/e.naturalWidth);const q=getComputedStyle(e);c.style.cssText=`position:absolute;pointer-events:none;margin:0;object-fit:${q.objectFit};object-position:${q.objectPosition};filter:${q.filter}`}
  c.style.left=e.offsetLeft+'px';c.style.top=e.offsetTop+'px';c.style.width=e.offsetWidth+'px';c.style.height=e.offsetHeight+'px';const x=c.getContext('2d'),i=live(e,m[1],+m[2],'',t,c.width);x.clearRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);e.style.opacity=0}};
-return{burn,live,cards,skin,smoke,trail,fire,exh:id=>id=='blaz5'?[]:both(EN[id]),PT,SM,FL,EN,LIFE,reset(){tr=[]}}};
+return{burn,live,cards,skin,smoke,trail,tail,fire,exh:id=>id=='blaz5'?[]:both(EN[id]),PT,SM,FL,EN,LIFE,reset(){tr=[]}}};
