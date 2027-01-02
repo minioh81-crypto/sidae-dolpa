@@ -66,6 +66,8 @@ const PET={ember:{i:()=>comet('e',['#8a1804','#ff6a14','#ff3a0a','#ffd84a']),w:2
 function pet(b){const q=PET[b.fx||b.pt],o=min(1,b.l*4);if(!q){over();at(tracer(b.g),b.x,b.y,12,atan2(b.vy,b.vx)+PI/2,o);glow();return}
  const a=atan2(b.vy,b.vx)+PI/2,w=q.w*1.35*(b.z||1),i=q.i(),h=q.s?0:w*i.height/i.width*.24;glow();put(G[q.g],b.x,b.y,w*1.05,.55*o);
  over();for(let j=3;j>0;j--)at(i,b.x-b.vx*.02*j,b.y-b.vy*.02*j,w*(1-j*.16),a,(.42-j*.09)*o);
+ // 각성한 용(b.st 1, 2): 둘레를 휘감는 작은 빛과 긴 꼬리
+ if(b.st){const v=hypot(b.vx,b.vy)||1,nx=-b.vy/v,ny=b.vx/v;glow();for(let m=0;m<b.st+1;m++)for(let j=0;j<5;j++){const u=b.l*16+m*T/(b.st+1)+j*.5,d=sin(u)*w*.62;put(G[q.g],b.x+nx*d-b.vx*.011*j,b.y+ny*d-b.vy*.011*j,w*(.24-j*.034),(.95-j*.16)*o)}over()}
  at(i,b.x-b.vx/460*h,b.y-b.vy/460*h,w,q.s?g.t*q.s:a,o);glow()}
 // 구한 동료가 쏘는 빛: 속성 색에 짙은 테두리
 const TR=new Map,tracer=k=>{if(!TR.has(k)){const n='tr'+TR.size,D=Object.keys(G).find(q=>G[q]==k),K={ice:['#0a4c9c','#7ad0ff'],psn:['#143c08','#7ee02e'],vio:['#3a0a7a','#b870ff'],bolt:['#7a4a00','#ffd020'],gold:['#7a4a00','#ffc83a'],cyan:['#0a5a78','#5ae8ff'],wind:['#0a5c40','#3ae8a0'],red:['#7a0a0a','#ff5a4a']}[D]||['#8a1804','#ff8a2a'];TR.set(k,()=>rim(n,26,56,K[0],2.4,x=>{path(x,'M13,4 C21,12 23,22 20,32 L13,52 L6,32 C3,22 5,12 13,4Z',K[1]);path(x,'M13,10 C17,16 18,23 16,30 L13,40 L10,30 C8,23 9,16 13,10Z','#ffffff')}))}return TR.get(k)()};

@@ -104,7 +104,7 @@ function stats(){const N=(v,n=1)=>+v.toFixed(n)+'',p=v=>abs(v)<.0005?'0%':`+${N(
  w=='ara'?I('shield','방패 대기','arm','#5fa8d8',`${N(val.shield())}초`,'11초','막은 뒤 방패가 다시 차는 시간이에요',[skill('b',sk('b')*.06,m),duo('shield',m),q('suit','의상',sh,m),...CR[g.cr].set=='sera'?[q('match','의상 짝',sm?.1:0,m)]:[]])
   :I('shield','방패','arm','#5fa8d8',sm?'45초마다':sh?'1개':'없음','',sm?'방패를 두르고 출격하고, 깨져도 45초마다 다시 차요':sh?'방패를 두르고 출격해서 한 번 막아 줘요':'천상의 세라핌 의상을 입으면 생겨요',[q('suit','의상',sh?1:0,c('개')),...CR[g.cr].set=='sera'?[['match','의상 짝',sm?'다시 차요':'없음',sm]]:[]]),
  ...own4[w](),
- I('pet','새끼 용 힘','e','#8ac86a',pb?`${N(pw*100)}%`:'없음','',pb?'새끼 용이 내 공격력의 이만큼으로 함께 싸워요':'함께 나는 새끼 용이 없어요',[q('pet',pb?`${Y.BB[pb].n} ${Y.blv(pb).l}레벨`:'새끼 용',pw0),skill('f',pw-pw0)]),
+ I('pet','새끼 용 힘','e','#8ac86a',pb?`${N(pw*100)}%`:'없음','',pb?'새끼 용이 내 공격력의 이만큼으로 함께 싸워요':'함께 나는 새끼 용이 없어요',[q('pet',pb?`${Y.BB[pb].n} ${Y.blv(pb).l}레벨${Y.star(pb)?` 별 ${Y.star(pb)}개`:''}`:'새끼 용',pw0),skill('f',pw-pw0)]),
  I('gold','금화 획득','t',HEX.t,p(val.gold()-1),'','스테이지를 깰 때 받는 금화가 이만큼 늘어요',[part('t',lv('t')*.04),trait('gold'),skill('d',sk('d')*.03),duo('gold'),...wear('gold'),q('vil','마을 건물',g.vil.plus(6)-1)]),
  I('pull','줍는 거리','gift','#c9a45e',p(val.pull()/74-1),'','아이템과 금화를 이만큼 멀리서 끌어와요. 서로 곱해져요',[part('t',lv('t')*4/74),trait('pull'),skill('d',sk('d')*.06),q('suit','의상',g.wear.parts('pull').suit),q('own','보유 효과',g.wear.parts('pull').own)]),
  I('perk','능력 경험','star','#d8b458',p(sk('e')*.06),'','출격 중 능력을 고르는 때가 빨리 와요',[skill('e',sk('e')*.06)]),
