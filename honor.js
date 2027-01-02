@@ -38,7 +38,7 @@ function under(x,y,w,t,dodge,dk){const h=g.hero(g.who),gl=G[HL[h.el]]||G.gold,fl
 function over(){if(cut>.95)return;const u=cut/.95,a=min(1,u*7,(1-u)*5),h=g.hero(g.who),i=g.faceIm(g.who),e=1-(1-min(1,u*3))**3,s=h.sd||1,y=196,H2=54*min(1,u*6,(1-u)*6);if(!i?.naturalWidth||H2<1)return;
  c.save();c.globalAlpha=a;c.beginPath();c.moveTo(-10,y-H2+16);c.lineTo(W+10,y-H2-16);c.lineTo(W+10,y+H2-16);c.lineTo(-10,y+H2+16);c.closePath();c.save();c.clip();c.fillStyle='#0a080c';c.fillRect(0,y-90,W,180);const g0=c.createLinearGradient(0,0,W,0);g0.addColorStop(s<0?0:1,h.k+'66');g0.addColorStop(s<0?1:0,'#0000');c.fillStyle=g0;c.fillRect(0,y-90,W,180);
  c.strokeStyle=h.k;for(let j=0;j<9;j++){const Y=y-60+j*15,X=((j*83+cut*1500*(j%2?1:.7))%(W+160))-80;c.globalAlpha=a*.35;c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y);c.lineTo(X+80,Y-7);c.stroke()}
- const z=250,k=z/i.naturalWidth,x=s<0?lerp(-120,-14,e)+u*8:lerp(W-z+120,W-z+14,e)-u*8;c.globalAlpha=a;c.drawImage(i,x,y-H2-(s<0?2:22),z,i.naturalHeight*k);c.restore();
- c.strokeStyle='#fff6e0';c.lineWidth=2;for(const d of[-1,1]){c.beginPath();c.moveTo(-10,y+d*H2+16);c.lineTo(W+10,y+d*H2-16);c.stroke()}c.restore();tx(h.n,s<0?W-26:26,y+12,34,h.k,s<0?'right':'left',a)}
+ const z=340,k=z/i.naturalWidth,x=(s<0?lerp(-90,112,e)+u*8:W-lerp(-90,112,e)-u*8)-z/2;c.globalAlpha=a;c.drawImage(i,x,y-86-s*4,z,i.naturalHeight*k);c.restore();
+ c.strokeStyle='#fff6e0';c.lineWidth=2;for(const d of[-1,1]){c.beginPath();c.moveTo(-10,y+d*H2+16);c.lineTo(W+10,y+d*H2-16);c.stroke()}c.restore();tx(h.n,s<0?230:W-230,y+14,42,h.k,s<0?'left':'right',a)}
 const lerp=(a,b,k)=>a+(b-a)*k;
 return{LR,TRAIL,TK,has,next,gained,rows,wake,cur,sw,ult,tick,under,over,reset(){cut=9},set cut(v){cut=v}}};
