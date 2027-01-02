@@ -69,3 +69,8 @@ function layout(box,who,hit){let y=TOP;HK.forEach((k,i)=>{const h=HERO[k],b=box.
   im.style.width=u(w);im.style.transform=`translate(${u(h.px-w*fx)},${u(m-w*fy)})`;q.style.transform=`translateY(${u(m-28+(h.px>180?10:-8))})`;if(i)box.querySelector('#pl'+(i-1)).style.transform=`translateY(${a}px)`})}
 const about=k=>`${HERO[k].ab}<br><em style="color:${HERO[k].k}">${ELEM[HERO[k].el].n} 무기</em> ${HERO[k].am}`;
 return{bead,hit,kill,dodge,tick,draw,reset,say,build,layout,about,on,close}};
+// 이미 떠 있는 그림 칸(im)을 다른 얼굴로 바꿀 때 쓴다. src만 바꾸면 새 그림이 올 때까지 앞사람 얼굴이 남으므로, 다 올 때까지 숨긴다(player.css의 data-wait)
+function swapPic(im,u){if(im.dataset.u==u)return;im.dataset.u=u;im.dataset.wait=1;im.src=u;
+ const ok=()=>{if(im.dataset.u==u)delete im.dataset.wait},no=()=>{if(im.dataset.u==u)im.dataset.u=''};(im.decode?im.decode():Promise.reject()).catch(()=>new Promise((f,x)=>{if(im.complete)return im.naturalWidth?f():x();im.onload=f;im.onerror=x})).then(ok,no)}
+// 곧 나올 얼굴을 미리 받아 둔다. 최근 여섯 장은 메모리에서 비워지지 않게 쥐고 있는다
+const WARM=[];function warmPic(u){if(WARM.some(i=>i.u==u&&!i.bad))return;const i=new Image;i.u=u;i.onerror=()=>{i.bad=1};i.src=u;i.decode?.().catch(()=>{});WARM.push(i);if(WARM.length>6)WARM.shift()}

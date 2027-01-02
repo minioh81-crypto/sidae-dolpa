@@ -127,12 +127,14 @@ function voice(w){if(voS){const o=voS;voS=null;o.g.gain.setTargetAtTime(0,AC.cur
  const i=voN[w]=(voN[w]||0)%VO.length+1,b=B['v_'+w+i];if(!AC||!b)return;const s=AC.createBufferSource(),g=AC.createGain(),o={s,g,w};s.buffer=b;g.gain.value=1.3;s.connect(g).connect(sg);s.onended=()=>{if(voS==o)voS=null};s.start(AC.currentTime+.12);voS=o}
 // 대화 목소리(snd/t_<번호>.mp3). 있는 줄은 story.js의 VOX에 적혀 있고, 번호는 말하는 이와 글로 정해진다(vid). 글을 고치면 그 줄은 목소리 없이 글자만 나온다.
 // 나올 대화의 것만 미리 받아(hear) 쓰고, 대화가 끝나면 비운다. 늦게 오면 그 줄이 떠 있는 동안에 온 것만 튼다. 대화가 시작되면 음악이 작아지고, 다 끝나면 돌아온다(줄마다 오르내리지 않는다)
-let tkS=null,tkN=null,tkQ=[];
-const hear=L=>{for(const l of L||[]){const n=vid(l);if(VOX.has(n)&&!tkQ.includes(n)){tkQ.push(n);getS(n)}}};
+const LATE=.9;let tkS=null,tkN=null,tkB=null,tkQ=[];
+const talkPic=k=>k=='boss'?`img/${CI().pic}.webp`:`img/${WR.face(k)}.webp${FV}`,hear=L=>{for(const l of L||[]){warmPic(talkPic(l[0]));const n=vid(l);if(VOX.has(n)&&!tkQ.includes(n)){tkQ.push(n);getS(n)}}};
 const duck=v=>{if(AC&&cur)cur.g.gain.setTargetAtTime(v,AC.currentTime,.15)};
-function hush(){tkN=null;if(!tkS)return;const o=tkS;tkS=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.03);o.s.stop(AC.currentTime+.15)}
-function tell1(l){hush();const n=vid(l);if(!VOX.has(n))return;hear([l]);tkN=n;const end=performance.now()+2500,go=()=>{if(tkN!=n)return;if(!AC||!B[n]){if(performance.now()<end)setTimeout(go,60);return}
- const s=AC.createBufferSource(),g=AC.createGain(),o={s,g};s.buffer=B[n];g.gain.value=1.4;s.connect(g).connect(sg);s.onended=()=>{if(tkS==o)tkS=null};s.start();tkS=o;duck(.4)};go()}
+function hush(){tkN=tkB=null;if(!tkS)return;const o=tkS;tkS=null;o.g.gain.setTargetAtTime(0,AC.currentTime,.03);o.s.stop(AC.currentTime+.15)}
+function tell1(l){hush();const n=vid(l);if(!VOX.has(n))return;hear([l]);tkN=n;const t0=performance.now(),end=t0+2500,go=()=>{if(tkN!=n)return;if(!AC||!B[n]||$('di').dataset.wait&&performance.now()<t0+LATE*1e3){if(performance.now()<end)setTimeout(go,60);return}
+ const s=AC.createBufferSource(),g=AC.createGain(),o={s,g};s.buffer=B[n];g.gain.value=1.4;s.connect(g).connect(sg);s.onended=()=>{if(tkS==o)tkS=null};s.start();tkS=o;o.beat=beat(s.buffer);o.at=performance.now()+min(.3,AC.outputLatency||0)*1e3;tkB=o;duck(.4)};go()}
+// 글자가 목소리를 따라 나오게 하는 표: 20ms마다 그때까지 말한 소리의 비율(0~1). 쉬는 동안에는 글자도 쉰다
+function beat(b){const a=b.getChannelData(0),w=b.sampleRate/50|0,v=[];let m=0,t=0;for(let i=0;i+w<=a.length;i+=w){let q=0;for(let j=0;j<w;j+=8)q+=a[i+j]*a[i+j];v.push(q=Math.sqrt(q));m=max(m,q)}const on=v.map(q=>q>m*.08?1:0),all=on.reduce((x,y)=>x+y,0)||1;return on.map(q=>(t+=q)/all)}
 const told0=()=>{hush();duck(1);for(const n of tkQ){delete B[n];delete raw[n];delete sget[n]}tkQ=[]};
 function setMute(m){muted=m;if(AC)out.disconnect(),m||out.connect(AC.destination);$('mw').style.display=m?'none':'';$('mu').setAttribute('aria-label',m?'소리 켜기':'소리 끄기');store.set({m})}
 
@@ -655,7 +657,11 @@ const NM=Object.fromEntries(HK.map(k=>[k,HERO[k].n])),LINES={intro:{haram:[['har
 const CX=[,{info:{title:'1장 고대의 하늘',mid:'수문장',boss:'이무기',LINES,warn:'강한 기운이 다가온다',bgm:'bgm',bb:'bossbgm',pic:'bh',midPic:'e3'}},C2,C3,C4],CI=()=>CX[ch].info,stgs=c=>CX[c].ST||ST1,stOf=c=>c==4?stars4:c==3?stars3:c==2?stars2:stars;
 let typ=null;const show=id=>{for(const k of['in','ti','dl','en','ld','mp','ug','cf','se','rc','wr','ho','gc','sy'])$(k).classList.toggle('on',k==id);SIDE.menu(id);if(scrollY||visualViewport?.offsetTop)scrollTo(0,0);if(mode!=kind())fit();if(id&&S=='map'&&!want)music('home');NAV.show(id);$('hb').classList.toggle('on',!id||id=='ti'||id=='mp'||id=='ho');$('pa').style.display=$('mu').style.display=id?'none':'';$('gs').style.display=id?'':'none'};
 const told=new Set;function talk(L,f){S='say';PL.tshut();sayQ=[...L[who]];hear(sayQ);after=f;flame(false);drag=null;next()}
-function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){told0();show(null);const f=after;after=null;f();return}show('dl');tell1(l);const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;$('di').src=`img/${b?CI().pic:WR.face(k)}.webp${b?'':FV}`;$('di').className=b?'':'h il';$('dl').dataset.at=b?'':k==who?'l':'r';$('dl').style.setProperty('--k',b?'#0000':HERO[k].k);$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';$('dt').dataset.s=s;$('dt').textContent='';let i=0;typ=setInterval(()=>{$('dt').textContent=s.slice(0,++i);if(i%2&&!tkS)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
+function next(){if(typ){clearInterval(typ);typ=null;$('dt').textContent=$('dt').dataset.s;return}const l=sayQ.shift();if(!l){told0();show(null);const f=after;after=null;f();return}show('dl');const k=l[0],s=l[1].replace('{n}',CR[cr].n).replace('{n이}',josa(CR[cr].n,'이','가')),b=k=='boss';$('dn').textContent=NM[k]||CI().boss;swapPic($('di'),talkPic(k));$('di').className=b?'':'h il';$('dl').dataset.at=b?'':k==who?'l':'r';$('dl').style.setProperty('--k',b?'#0000':HERO[k].k);$('di').style.cssText=k==who||b?'left:'+(b?(ch>1?'7%':'22%'):'-4%'):'right:-4%';tell1(l);type(s)}
+// 얼굴, 글, 목소리를 함께 시작한다. 얼굴이나 목소리가 늦으면 LATE초까지 기다린다. 목소리가 나오면 글자가 말을 따라가고, 소리를 껐거나 목소리가 없으면 1초에 22자씩 나온다
+function type(s){const e=$('dt'),t0=performance.now(),vo=tkN&&!muted&&opt.fx>0&&AC?.state=='running';let i=0,t1=0,n=0;e.dataset.s=s;e.textContent='';
+ typ=setInterval(()=>{const t=performance.now();let k=i;if(tkB&&!muted&&opt.fx>0){const b=tkB.beat;k=Math.ceil(s.length*(b[floor((t-tkB.at)/20)]??(t<tkB.at?0:1)))}else{if(!t1&&(t-t0>LATE*1e3||!$('di').dataset.wait&&!vo))t1=t;if(t1)k=1+floor((t-t1)/45)}
+  if(k<=i)return;i=min(k,s.length);e.textContent=s.slice(0,i);if(n++%2&&!tkS)FX.say();if(i>=s.length){clearInterval(typ);typ=null}},30)}
 $('dl').onclick=()=>{audio();next()};
 $('dk').onclick=e=>{e.stopPropagation();audio();FX.btn();if(S!='say')return;clearInterval(typ);typ=null;sayQ=[];next()};
 HR.say(CX);HR.build($('pk'),k=>{audio();choose(k,1);title(1)});
