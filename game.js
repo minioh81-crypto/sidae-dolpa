@@ -50,7 +50,7 @@ const LOAD=(()=>{let st=0,n=0,m=1,f=null;const e=$('lw'),pct=()=>{const p=Math.r
  return{get st(){return st},all(a){n=0;m=a.length||1;pct();return Promise.all(a.map(p=>p.then(()=>{n++;pct()})))},at(k,g){if(st>=k)return g();f=[k,g];pct();e.classList.add('on')},need:g=>LOAD.at(2,g),drop(k){if(f&&f[0]==k)hide()},
   to(k){st=k;if(f&&f[0]<=k){const g=f[1];hide();g()}}}})();
 // 의상과 세트인 기체(sets.js)의 그림은 산 기체만 받는다. 사면 바로 받고, 다 오면 기체가 열린다
-const got={},setPics=k=>[...[1,2,3,4,5].map(a=>k+a),...k=='bhk'?['bhkroar']:[]],getSet=k=>got[k]||(got[k]=Promise.all(setPics(k).map(n=>grab(n))).then(()=>{got[k]=1})),
+const got={},setPics=k=>[...[1,2,3,4,5].map(a=>k+a),...k=='bhk'?['tigerline']:[]],getSet=k=>got[k]||(got[k]=Promise.all(setPics(k).map(n=>grab(n))).then(()=>{got[k]=1})),
 // 산 기체의 목록(저장 칸 cb). 예전 저장에는 없고, 그때는 의상을 사면 세 대가 함께 왔으므로 산 의상에서 만든다
 boughtOf=s=>(s.cb||Object.keys(CSET).filter(q=>s.wr?.o?.[q]).flatMap(q=>CSET[q].c)).filter(k=>CR[k]?.buy);let cb=[],ct=[];   // ct 살 수 있게 됐다고 알린 기체
 // 소리는 기다리지 않고 뒤에서 받는다. 늦게 와도 도착하는 대로 켜진다
