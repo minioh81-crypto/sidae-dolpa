@@ -42,7 +42,7 @@ def solid(name):
             for m in(-1,1):
                 j=random.random();r=.034;lift=.24+.16*u;tube([(0,y,.06),(m*W*.45,y+lift*.45,.10),(m*W*(.86+.1*j),y+lift*(.95+.15*j),.03),(m*W*(.9+.1*j),y+lift*1.35,-.02)],r,M,None,[1,1.05,.8,.1])
         tube([(0,-.98,.08),(.015,-.5,.14),(-.01,.1,.14),(0,.62,.10),(.01,.97,.04)],.045,shade(1,[(0,'#8a5a18',0),(.5,'#ffcf6a',.4),(1,'#fff6d0',2.5)],.25,1),None,[.8,1,.8,.55,.08])
-    if name=='ob':   # 얼음 송곳니 하나: 뿌리는 위, 끝은 아래. 안쪽(오른쪽)으로 살짝 휜다
+    if name=='of':   # 얼음 송곳니 하나: 뿌리는 위, 끝은 아래. 안쪽(오른쪽)으로 살짝 휜다
         scene(100,240,2.72);M=shade(1,[(0,'#ffffff',.55),(.3,'#d4f1ff',.25),(.62,'#62b6f2',.10),(1,'#0f4aa0',.08)],.08,.05,vein=('#eafaff',1.1),vs=3.2,coat=1,bump=.18,lo=-1.15,hi=.95)
         P=[(-.13,.86),(-.17,.55),(-.16,.15),(-.08,-.3),(.05,-.72),(.20,-1.12)];tube([(x,y,.1) for x,y in P],.27,M,None,[1.02,1.04,.9,.66,.36,.02])
         tube([(x-.11,y,.28-.03*i) for i,(x,y) in enumerate(P[:5])],.032,shade(1,[(0,'#ffffff',1.6),(1,'#dff4ff',.9)],.1),None,[.3,1,1,.8,.1])
@@ -77,13 +77,13 @@ def frost(i,w=560):
             c=(k+rg.random()*.8)/n;L=L0*(.45+.75*rg.random());q=q0+rg.normal()*.02;d=(th-c+.5)%1-.5;v=(r-q)/L;m=(v>0)&(v<1);wd=.0042*(1-v)*(.7+rg.random()*.7);f=np.where(m,np.clip(1.25-np.abs(d)/np.maximum(wd,1e-5),0,1)*sm(0,.25,v),0);lit=np.where(d>0,1.,.55);al=np.maximum(al,f*.95);t=np.where(f>.05,np.maximum(t,f*lit*(.55+.45*v)),t)
     e=r+(a-.5)*.10;fog=np.exp(-((e-.71)/.055)**2)*(.35+1.1*sm(.35,.7,b));tr=sm(.30,.70,e)*(1-sm(.70,.78,e))*sm(.42,.75,b)*.65;al=np.clip(al+fog+tr,0,1)*(1-sm(.96,1,r));t=np.clip(np.maximum(t,fog*.9)+tr*.4+.1,0,1)
     return img(ramp(t,(0,'#0c3a8a'),(.3,'#2f8fe6'),(.62,'#9adcff'),(1,'#ffffff')),al)
-Z={'oa':(1,88,200),'ob':(1,100,240),'oc':(1,136,256),'od':(2,150,340),'oe':(1,560,560)}
+Z={'oa':(1,88,200),'of':(1,100,240),'oc':(1,136,256),'od':(2,150,340),'oe':(1,560,560)}
 if __name__=='__main__':
     for n in sys.argv[1:] or Z:
-        if n in('oa','ob','oc'):solid(n)
+        if n in('oa','of','oc'):solid(n)
         else:
             for i in range(Z[n][0]):(claw if n=='od' else frost)(i).save(f'{OUT}/{n}{i}.png')
-    P={'oe':[(0,0)],'od':[(562,0),(714,0)],'oa':[(866,0)],'ob':[(562,342)],'oc':[(664,342)]};o=Image.new('RGBA',(956,600));S=[]
+    P={'oe':[(0,0)],'od':[(562,0),(714,0)],'oa':[(866,0)],'of':[(562,342)],'oc':[(664,342)]};o=Image.new('RGBA',(956,600));S=[]
     for n,(c,w,h) in Z.items():
         for i in range(c):o.paste(Image.open(f"{OUT}/{n}{i if n in('od','oe') else ''}.png").convert('RGBA').resize((w,h),Image.LANCZOS),P[n][i])
         S.append(f"{n}:[3,{w},{h},{','.join(f'{x},{y}' for x,y in P[n])}]")

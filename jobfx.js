@@ -5,7 +5,7 @@ const JFX=[new Image,new Image,new Image,new Image],SH={col:[0,160,288,0,0,162,0
 // 물건은 tools/make_jobprops.py가 Blender로 만든다(img/jobfx3.webp): 대포, 방패, 탈, 북, 포탑
 Object.assign(SH,{pc:[2,200,300,0,0],pa:[2,240,280,202,0],pm:[2,200,250,444,0],pd:[2,150,150,646,0],pp:[2,120,160,798,0]});
 // 전용 기체의 무기와 필살기(heroarms.js, ultart.js)는 tools/make_ownfx.py가 만든다(img/jobfx4.webp): 불깃, 송곳니, 뿔, 바람 발톱, 서리 물결
-Object.assign(SH,{oa:[3,88,200,866,0],ob:[3,100,240,562,342],oc:[3,136,256,664,342],od:[3,150,340,562,0,714,0],oe:[3,560,560,0,0]});
+Object.assign(SH,{oa:[3,88,200,866,0],of:[3,100,240,562,342],oc:[3,136,256,664,342],od:[3,150,340,562,0,714,0],oe:[3,560,560,0,0]});
 // 받자마자 캔버스에 펴 둔다. 전투에서 처음 쓸 때 그림을 푸느라 멈칫하지 않는다
 LATER.jobfx=()=>Promise.all(JFX.map(async(i,n)=>{await LATEPIC(i,`img/jobfx${n+1}.webp?v=1`);if(!i.naturalWidth)return;const o=document.createElement('canvas');o.width=o.naturalWidth=i.naturalWidth;o.height=i.naturalHeight;o.getContext('2d').drawImage(i,0,0);JFX[n]=o})).then(()=>LATER.ownic?.());
 const JOBFX=g=>{
