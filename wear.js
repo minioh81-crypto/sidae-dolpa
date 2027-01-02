@@ -75,9 +75,9 @@ const wearing=on=>on?.suit||on?.arm;
 // 한 벌과 갑옷 그림은 많아서 입거나 볼 때 받는다. 아직이면 undefined
 const SI={};function suitIm(w,m,id){return id&&lazy(w+'_'+m+'_'+id)}const jobIm=(w,j)=>lazy(w+'_q'+j);function lazy(k){let i=SI[k];if(!i){i=SI[k]=new Image;i.onload=()=>{i.ok=1};i.onerror=()=>setTimeout(()=>delete SI[k],2000);i.src=`img/${k}.webp${FV}`}return i.ok?i:undefined}
  
-// 얼굴 그림도 입은 의상을 따른다(tools/make_busts.cjs). dk 1이면 어두운 배경에 쓰는 테두리 빛이 있는 그림
-// 승급해서 고른 직업의 얼굴이 먼저다. 직업 탭에서 '입은 옷 모습'을 고르면(jf가 빈 값) 입은 의상을 따른다
-const bust=(w,dk)=>{const s=wearing(seen(w)),j=g.jf(w);faceIm(w);return j!=null?w+'_q'+j:s?w+'_p_'+s+(dk?'-dark':''):w+(dk?'-dark':'')},faceIm=w=>{const s=wearing(seen(w)),j=g.jf(w);return(j!=null?jobIm(w,j):s&&suitIm(w,'p',s+'-dark'))||g.I[w+'-dark']};
+// 얼굴 그림은 주인공 일러스트(tools/make_illust.py). 승급해서 고른 직업의 얼굴이 있으면 그것이 먼저다. 입은 의상은 상점과 탄 모습의 3D에서 보인다
+// bust 배경 없는 반신, tile 배경이 있는 네모 얼굴(프로필처럼 작은 자리), faceIm 전투 화면에 그릴 그림
+const bust=w=>{const j=g.jf(w);faceIm(w);return j!=null?w+'_q'+j:w},tile=w=>g.jf(w)!=null?bust(w):w+'_i',faceIm=w=>{const j=g.jf(w);return j!=null&&jobIm(w,j)||g.I[w]};
 /* ========== 용 장비 ========== 단위: 용 너비의 절반이 1. f 머리(0)에서 꼬리(1), A 등 가운데(0)에서 옆구리(±PI/2) */
 const ST=rgb('#aebccb'),DK=rgb('#59636f'),GD=rgb('#e2a548'),RD=rgb('#c8242c'),LE=rgb('#7a4524'),
 // 등 가시 위로 지나가게 가운데를 볼록하게 한다
@@ -333,4 +333,4 @@ const BACK=.3,cash=i=>Math.round(IT[i].p*BACK),used=i=>[data.d,data.j,...Object.
 function sell(i,n){n=min(n,spare(i));if(!(n>0))return 0;data.o[i]-=n;if(!data.o[i])delete data.o[i];const c=n*cash(i);g.gold+=c;return c}
 // 상점에서 처음 보이는 옷 그림. AHEAD가 미리 받는다
 const faces=w=>Object.keys(IT).filter(i=>(IT[i].s=='suit'||IT[i].s=='arm')&&has(i,w)).map(i=>`img/${w}_${IT[i].f?'f':'s'}_${i}.webp${FV}`);
-return{seen,shineSet,setOf,whole6,won,eat,full,faces,face:bust,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,self,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};
+return{seen,shineSet,setOf,whole6,won,eat,full,faces,face:bust,tile,faceIm,look:k=>look1(data.j,CR[k].jet),bodyOf,meshOf,self,ico,rar:RAR,cash,used,spare,sell,has:i=>!!data.o[i],count:i=>data.o[i]||0,give(i){data.o[i]=min(99,(data.o[i]||0)+1)},match,parts,bonus,SETS,load,fit,pilot,man,ride,open,IT,get data(){return data},get on(){return data.d}}};

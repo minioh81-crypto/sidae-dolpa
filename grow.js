@@ -177,7 +177,7 @@ function paint(){if(!cv?.isConnected||!$('ug').classList.contains('on'))return;i
 /* 조종사 탭 */
 // 고른 주인공에게는 '선택됨', 나머지에는 '선택하기'가 붙는다. hot은 방금 고른 주인공(한 번만 번쩍인다)
 let hot='';
-const who2=(f=w=>plv(w).l+'레벨')=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.face(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${f(w)}</i></button>`).join('')}</div>`;
+const who2=(f=w=>plv(w).l+'레벨')=>`<div class="wh">${HK.map(w=>`<button data-who="${w}" id="g-w${w}" aria-pressed="${w==g.who}" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}">${HIT}${w==g.who?PICKED:'<em class="pkn">선택하기</em>'}<img src="img/${g.wear.tile(w)}.webp${FV}" alt=""><b>${PILOT[w].n}</b><i>${f(w)}</i></button>`).join('')}</div>`;
 // 능력 그림: img/skills.webp 한 줄에 6칸(tools/make_skills.py의 ORDER와 같은 순서). SKP는 [특기, b, c]와 모두가 함께 쓰는 것
 const SKO=['zfire','zwind','zice','zbolt','aim','blast','charge','guard','parry','spike','eye','thunder','ghost','luck','tome','bond','save'],SKP={haram:{z:'zfire',b:'blast',c:'charge'},ara:{z:'zwind',b:'guard',c:'parry'},seorin:{z:'zice',b:'spike',c:'eye'},ure:{z:'zbolt',b:'thunder',c:'ghost'}},SKC={a:'aim',d:'luck',e:'tome',f:'bond',r:'save'},
  skpic=(w,q)=>{const i=SKO.indexOf(SKP[w][q]||SKC[q]);return`<i class="kp" style="background-position:${i%6*20}% ${(i/6|0)*50}%"></i>`};
@@ -201,7 +201,7 @@ const JIO='bomb ram often big carpet lava wave brand van trail last fin guard en
 const SHOW=JOBSHOW(g),PV=(t,x)=>`<button class="pv" id="g-pv" data-pv="1" aria-label="${t} 장면 크게 보기"><canvas ${x}></canvas><i>크게</i></button>`,seeing=()=>{const w=g.who,l=plv(w).l;return js[0]=='m'?{w,b:jb,m:js[1],lv:max(l,JLV[js[1]])}:{w,b:js[0]?jb:js[1],k:JROW(w,jb)[js[0]][js[1]][0],lv:max(l,GRADE[js[0]+1][1])}};
 function bigShow(){const w=g.who,q=js[0]=='m'?JM[w][jb][js[1]]:JROW(w,jb)[js[0]][js[1]].slice(2);g.plus.pop({key:'show',top:1,h:q[0],p:`<canvas class="pvb" role="img" aria-label="${q[0]} 장면"></canvas>${q[1]}`,b:'닫기',s:()=>SHOW.play($('px').querySelector('.pvb'),{...seeing(),wide:1}),f:jobPaint});g.plus.pump()}
 function jobUI(){const w=g.who,j=job(w),n=jopen(w),J=JOB[w];if(jw!=w||!js){jw=w;jb=j[0]??0;const q=jwait(w),i=q<0?max(0,n-1):q;js=[i,j[i]??0]}if(js[0]>0&&j[0]!=null)jb=j[0];const M=js[0]=='m',R=JROW(w,jb),q=M?[]:R[js[0]][js[1]],i=js[0],lk=i>=n,cur=j[i]==js[1],no=j[0]==null&&i>0,p=j[i]==null||!pilot(w).jf?0:JCOST;
- return`${who2(k=>jwait(k)>=0?'<u></u>승급 가능':jname(k)||`${plv(k).l}레벨 견습`)}${j[0]==null?'':`<div class="pf"><span>프로필 얼굴</span>${['승급한 모습','입은 옷 모습'].map((t,z)=>`<button id="g-pf${z}" data-pf="${z}" aria-pressed="${z==(pilot(w).pf||0)}">${t}</button>`).join('')}</div>`}
+ return`${who2(k=>jwait(k)>=0?'<u></u>승급 가능':jname(k)||`${plv(k).l}레벨 견습`)}${j[0]==null?'':`<div class="pf"><span>프로필 얼굴</span>${['승급한 모습','기본 모습'].map((t,z)=>`<button id="g-pf${z}" data-pf="${z}" aria-pressed="${z==(pilot(w).pf||0)}">${t}</button>`).join('')}</div>`}
  <div class="jr" style="--k:${J.k};--p:${n*25}%">${R.map((r,i)=>{const o=i<n,c=z=>`<button class="ch ${o&&j[i]==z&&(!i||jb==j[0])?'on':''}" id="g-j${i}${z}" data-j="${i}${z}" aria-pressed="${js[0]==i&&js[1]==z}"><i>${JI(r[z][0])}</i><b>${r[z][2]}</b></button>`;return`<div class="rw ${o?'on':''} ${o&&j[i]==null?'wt':''}">${c(0)}<div class="m"><i><u>${GRADE[i+1][1]}</u></i><b>${GRADE[i+1][0]}</b></div>${c(1)}</div>`}).join('')}${mstrip(w,jb)}</div>
  ${M?mcard(w,jb):`<div class="cd jd">${PV(q[2],'')}<section><b>${q[2]}</b><p>${q[3]}</p><button class="go" id="g-jok" data-jok="1" ${cur&&!lk?'disabled':lk?WHY(`${plv(w).l}레벨이에요`,`${GRADE[i+1][1]}레벨이 되면 고를 수 있어요`):no?WHY('직업이 먼저예요','맨 윗줄에서 직업을 먼저 골라 주세요'):SHORT(g.gold,p)}>${lk?`${GRADE[i+1][1]}레벨에 열려요`:cur?'고른 기술':j[i]==null?'고르기':`바꾸기<i>${p?CO+num(p):'처음은 무료'}</i>`}</button></section></div>`}`}
 // 큰 기술(jobs.js의 JM): 5, 15, 30레벨에 저절로 배운다. mnow는 지금 주로 쓰는 것
@@ -222,7 +222,7 @@ const nudged=new Set;function nudge(){const w=g.who;if(jwait(w)<0||nudged.has(w)
 
 /* 세트 탭 */
 function setUI(){const w=g.who,k=g.cr,[nm,s]=setOf(w,k),n=tier();
- return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${g.wear.face(w)}.webp${FV}" alt="">${HIT}<em class="pkw">${PILOT[w].n}</em></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
+ return`<div class="st"><button data-who="${nextHero(w)}" id="g-sw" class="${w==hot?'hot':''}" style="--k:${HERO[w].k}" aria-label="주인공 바꾸기, 지금 ${PILOT[w].n}"><img src="img/${g.wear.tile(w)}.webp${FV}" alt="">${HIT}<em class="pkw">${PILOT[w].n}</em></button><i>+</i><img src="img/${k}${g.art(g.rank,k)}.webp" alt="">${TURNER(CR[k].n,'g-l','g-r')}</div><div class="hd"><b>${nm}</b><small>${PILOT[w].n}, ${CR[k].n}의 단짝 효과 ${n}단계</small></div>
  ${TIER.map((t,i)=>`<div class="cd tr ${i<n?'on':'off'}"><i class="lb">${i+1}</i><section><b>공격력 +${t.a}%</b><p>${i?`${SP[s][0]} ${SP[s][1][i-1]}% ${s=='gold'||s=='blast'?'늘어요':'빨라져요'}`:'함께 타면 바로 켜져요'}</p></section><span>${i<n?'켜졌어요':t.t.replace(', ','<br>')}</span></div>`).join('')}
  ${suitUI(w,k)}`}
 // 의상 세트: 같은 세트의 의상을 입고 탔는지

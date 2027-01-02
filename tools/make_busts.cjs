@@ -1,4 +1,5 @@
-/* 얼굴 그림(img/<이름>.webp, -dark, img/<이름>_p_<의상>.webp, -dark)을 3D 모형에서 찍는다. 크레딧 0.
+/* 2027-01-02부터 게임의 얼굴은 make_illust.py의 일러스트를 쓴다. 이 도구를 base로 돌리면 img/<이름>.webp를 덮어쓰니 주의.
+   얼굴 그림(img/<이름>.webp, -dark, img/<이름>_p_<의상>.webp, -dark)을 3D 모형에서 찍는다. 크레딧 0.
  프로필, 메뉴, 대화, 결과, 필살기 장면이 입은 의상 그대로 보여 주는 그림이다. 모형이나 의상을 바꾸면 다시 돌리고 heroes.js의 FV 숫자를 올린다.
  쓰는 법: node tools/make_busts.cjs [이름_의상 ...]   필요한 것: playwright와 크롬 */
 const http=require('http'),fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),{chromium}=require('playwright'),OUT=process.env.OUT||path.join(root,'img');
