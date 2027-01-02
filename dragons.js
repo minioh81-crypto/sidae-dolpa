@@ -15,9 +15,11 @@ ST.h={hd:1.45,wg:1.18,nk:.96,tl:1,sp:1.4,bd:1.26,tone:[1.12,1.08,.6]};
 const MY={tmir:{wg:1.07,sp:1.3,tl:1.05}},my=(k,s)=>{const o={...s};for(const q in MY[k]||{})o[q]*=MY[k][q];return o};
 const RAW={},ON={};
 // 시대의 미르(tmir)는 미르(mir)와 모형이 같고 겉그림만 다르다
-// 전용 기체는 장마다 차림이 다르다(ER): 2장 강철판, 3장 빛나는 선. 모형은 d3_<열쇠>_<장>, tools/make_era.py가 만든다
-const ER={juj:[2,3]},sk=k=>ER[k]?.includes(g.era)?k+'_'+g.era:k;
-const load=k=>{let s=RAW[k];if(!s||s.x&&performance.now()-s.x>8000){s=RAW[k]={};Promise.all([fetch(`img/d3_${k.replace(/^t/,"")}.m3d?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()),new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=`img/d3_${k}.webp?v=1`})]).then(([b,i])=>{s.r=Craft3D.raw(b,i)}).catch(()=>{s.x=performance.now()})}return s.r};
+// 전용 기체는 장마다 차림이 다르다(ER): 2장 강철판과 엔진, 3장 빛나는 칼날과 추진기, 4장 태엽과 시계. 겉그림과 부품(d3_<열쇠>_<장>)은 tools/make_era.py가 만든다
+const ER=Object.fromEntries(['juj','chr','bhk','grn'].map(k=>[k,[2,3,4]])),sk=k=>ER[k]?.includes(g.era)?k+'_'+g.era:k;
+// 몸 R에 부품 A를 붙인다. 겉그림의 위쪽 A.h.add만큼이 몸의 그림이다
+const join=(R,A)=>{const n=R.h.n,N=n+A.h.n,f=A.h.s/R.h.s,p=new Int16Array(N*4),o=new Int8Array(N*4),t=new Uint16Array(N*2),e=new Uint16Array((R.h.m+A.h.m)*3);p.set(R.p);A.p.forEach((v,i)=>p[n*4+i]=v*f);o.set(R.n);o.set(A.n,n*4);R.t.forEach((v,i)=>t[i]=i%2?v*A.h.add:v);t.set(A.t,n*2);e.set(R.e);A.e.forEach((v,i)=>e[R.h.m*3+i]=v+n);return{...R,h:{...R.h,n:N,m:R.h.m+A.h.m},p,n:o,t,e}};
+const load=k=>{let s=RAW[k];if(!s||s.x&&performance.now()-s.x>8000){s=RAW[k]={};const bin=f=>fetch(`img/d3_${f}.m3d?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject()),e=k.split('_');Promise.all([bin(e[0].replace(/^t/,'')),new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=`img/d3_${k}.webp?v=1`}),e[1]&&bin(k)]).then(([b,i,a])=>{s.r=a?join(Craft3D.raw(b,i),Craft3D.raw(a,i)):Craft3D.raw(b,i)}).catch(()=>{s.x=performance.now()})}return s.r};
 // 용 k의 r단계 모형. 받는 동안과 못 받았을 때는 null이고, 그때는 그림으로 세운 용이 나온다. 휴대폰 메모리를 아끼려고 마지막에 쓴 넷만 둔다
 const get=(k,r=1)=>{if(!LM[k]||!Craft3D.ok)return null;const kk=sk(k),id=kk+r,o=ON[id];if(o){o.at=performance.now();return o.m}const R=load(kk);if(!R)return null;const m=Craft3D.solid(R,{...LM[k],...my(k,(LM[k].own?OST:ST)[r]),ac:Craft3D.hex(LM[k].ac)},{...Craft3D.KIND[g.CR[k].kind],one:1,rk:r,ac:g.CR[k].k});ON[id]={m,k:kk,at:performance.now()};
  const L=Object.keys(ON).filter(i=>i!=id).sort((a,b)=>ON[b].at-ON[a].at);for(const i of L.slice(3)){const o=ON[i];Craft3D.drop(o.m);delete ON[i];if(!Object.values(ON).some(q=>q.k==o.k))Craft3D.dropTex(RAW[o.k].r)}return m};
