@@ -18,6 +18,7 @@ const grain=(x,w,h,n,K,z=1,o=.3,seed=5)=>{x.save();x.globalCompositeOperation='s
 const FR=10,PZ=230,PI_=new Image,okP=()=>PI_.naturalWidth>0;LATER.phoenix=()=>LATEPIC(PI_,'img/phoenix.webp?v=1');
 const bird=i=>rim('ph'+i,PZ,PZ,'#5a0c02',3,x=>{const u=sin(i/FR*T),N=PI_.naturalWidth,h=PZ/2,z=.9,fold=.9+.1*u,bd=.1;   // bd까지는 몸통이라 움직이지 않는다
  for(let k=-h;k<h;k+=2){const d=abs(k)/h,e=max(0,d-bd),X=(min(d,bd)+e*fold)*h*z*(k<0?-1:1),y=-u*e*e*30,w=2*z*(d>bd?fold:1);x.drawImage(PI_,(k+h)/PZ*N,0,2/PZ*N,N,h+X,h*(1-z)+y+6,w+.7,PZ*z)}});
+ELEMFX.bird=i=>okP()?bird(i):null;   // 하람의 불사조(jobs.js)도 같은 불새를 쓴다
 // 불새가 나오기 전에 한 번에 한 장씩 미리 만들어 둔다(처음 나올 때 끊기지 않게)
 let wm=0;const warm=()=>{if(okP()&&wm<FR)bird(wm++)};
 // 너비는 별 수(b.n, 4는 으뜸)마다 기체 너비의 이만큼. 늘 기체보다 작게 둔다
