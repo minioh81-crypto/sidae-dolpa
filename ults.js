@@ -152,11 +152,15 @@ const U={
    for(const e of alive()){if(mid(e)||DEF[e.k].sea)continue;const X=u.x-e.x,Y=u.y-e.y,q=hypot(X,Y);if(q>250||q<16)continue;const v=min(220*dt,q);e.x+=X/q*v;if(e.x0!=null)e.x0+=X/q*v;e.y+=Y/q*v}
    every(.1,'a',dt,()=>{hit((x,y,r)=>abs(x-u.x)<96+r&&abs(y-u.y)<210+r,.5,G.wind);if(gate('ul',.18))FX.wind();g.shake=max(g.shake,6)});
    if(u.t>1.95&&!u.z){u.z=1;hit((x,y,r)=>hypot(x-u.x,y-u.y)<260+r,4.4,G.wind);burst(u.x,u.y,190,34,G.wind);g.fx.push({x:u.x,y:u.y,r:250,l:1,g:G.white,ring:'#8affd0'});snd('big',.9,1);g.shake=max(g.shake,16);g.flash=max(g.flash,.35)}}},
- qfng:{n:'백호의 포효',d:'포효로 얼린 뒤 거대한 얼음 송곳니로 두 번 물어뜯어요',
-  go(){snd('roar',1,.8);FX.frz()},
-  tick(dt,on){const hold=e=>{chill(e,e.big);if(!e.big)e.ice=max(e.ice||0,.5)},b=e=>e.slow=2;
-   if(on&&u.t>.15&&u.t<.95)every(.16,'a',dt,()=>{hit((x,y,r)=>hypot(x-g.P.x,y-g.P.y)<u.t*1150+r,.45,G.ice,{e:hold,b});g.shake=max(g.shake,8)});
-   for(const[i,t]of[[1,1.18],[2,1.92]])if((u.z||0)<i&&u.t>t){u.z=i;hit(()=>true,6.6,G.ice,{e:hold,b});snd('big',1,1.2);FX.frz();noise(.5,8000,1400,.4,'highpass');g.shake=max(g.shake,20);g.flash=max(g.flash,.4);for(let j=0;j<34;j++){const a=R()*T,v=160+R()*420;g.ps.push({x:180+cos(a)*130,y:285+sin(a)*40,vx:cos(a)*v,vy:sin(a)*v,l:.4+R()*.4,r:4+R()*8,g:G.ice})}}}},
+ qfng:{n:'백호의 포효',d:'커다란 백호가 나타나 세 번 포효해 모두 얼리고 부수어요',
+  /* X, Y 입의 자리, AT 포효하는 때. 소리 물결(u.L)이 지나간 곳의 적이 맞고 얼어붙는다 */
+  X:180,Y:322,AT:[.55,1.05,1.55],
+  go(){noise(.5,300,1400,.25,'bandpass',1)},
+  tick(dt,on){const hold=e=>{chill(e,e.big);if(!e.big)e.ice=max(e.ice||0,.5)},b=e=>e.slow=2,X=180,Y=322,i=u.z||0;
+   if(u.t<.5)for(let j=0;j<2;j++){const a=R()*T,d=150+R()*130;g.ps.push({x:X+cos(a)*d,y:Y+sin(a)*d,vx:-cos(a)*d*2.6,vy:-sin(a)*d*2.6,l:.36,r:4+R()*5,g:G.ice})}
+   if(i<3&&u.t>U.qfng.AT[i]){u.z=i+1;u.L.push({t:0,h:new Set,p:i});if(!i)FX.roar();FX.boom(1);g.shake=max(g.shake,22);g.flash=max(g.flash,i?.16:.34);for(let j=0;j<22;j++){const a=R()*T,v=260+R()*460;g.ps.push({x:X+cos(a)*40,y:Y+sin(a)*26,vx:cos(a)*v,vy:sin(a)*v,l:.35+R()*.4,r:4+R()*9,g:G.ice})}}
+   if(u.z&&u.t<2)g.shake=max(g.shake,7);
+   for(const l of u.L){l.t+=dt;if(l.t<.8)hit((x,y,r)=>hypot(x-X,y-Y)<l.t*1000+40+r,l.p>1?6:4.6,G.ice,{e:hold,b,seen:l.h})}}},
  qhrn:{n:'기린의 뇌우',d:'기린이 하늘을 뛰며 발굽마다 벼락을 내리고 번개로 이어요',
   go(){const m=marks(5);u.p=[[70,430],[285,350],[95,255],[270,170],[180,100]].map(([x,y],i)=>m[i]?{x:cl(x*.5+m[i].x*.5,40,320),y:cl(y*.5+m[i].y*.5,70,470)}:{x,y});snd('roar',.8,1.4)},
   at(t){const P=g.P,q=min(4.999,t/.36),i=floor(q),k=q-i,a=i?u.p[i-1]:{x:P.x,y:P.y},b=u.p[min(4,i)];return{x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k)-sin(k*PI)*60,a:Math.atan2(b.x-a.x,a.y-b.y)*.55,i,k}},

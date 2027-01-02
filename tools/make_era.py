@@ -20,8 +20,8 @@ L=T@np.array([.3,.59,.11]);r,g,b=T[...,0],T[...,1],T[...,2]
 # A 칠, G 빛, K 밝은 빛, s2 2장 쇠 빛깔, s3 3장 선체, x 엔진, f 엔진 앞(없으면 날개 앞), x0 날개 판이 시작하는 곳, gun, ex 배기관 [x, y]
 KW={'juj':dict(A=(.72,.12,.05),G=(1,.42,.1),K=(1,.85,.5),s2=(.86,.95,1.06),s3=(.5,.56,.95),x=.27,x0=.325,gun=(.062,.33),ex=(.075,0)),
  'chr':dict(A=(.05,.4,.28),G=(.12,1,.62),K=(.78,1,.9),s2=(.84,.96,.9),s3=(.36,.72,.78),x=.29,x0=.345,gun=(.07,.42),ex=(.1,-.16)),
- 'bhk':dict(A=(.07,.2,.58),G=(.22,.68,1),K=(.85,.97,1),s2=(.9,.97,1.06),s3=(.62,.7,1.),x=.31,f=.15,x0=.375,gun=(.1,.62),ex=(.13,.02)),
- 'grn':dict(A=(.34,.1,.56),G=(.68,.28,1),K=(.94,.82,1),s2=(.9,.88,1.),s3=(.62,.46,.95),x=.3,f=.13,x0=.355,gun=(.07,.3),ex=(.07,-.08))}[key]
+ 'bhk':dict(A=(.07,.2,.58),G=(.22,.68,1),K=(.85,.97,1),s2=(.9,.97,1.06),s3=(.62,.7,1.),cap=.4,x=.31,f=.15,x0=.375,gun=(.1,.62),ex=(.13,.02)),
+ 'grn':dict(A=(.34,.1,.56),G=(.68,.28,1),K=(.94,.82,1),s2=(.9,.88,1.),s3=(.62,.46,.95),cap=.24,x=.3,f=.13,x0=.355,gun=(.07,.3),ex=(.07,-.08))}[key]
 A,GL,HK,s2,s3=(np.array(KW[q]) for q in('A','G','K','s2','s3'))
 if key=='juj':hot=ss(.5,.8,r)*ss(.2,.45,r-b);e0=ss(.05,.17,r-g)
 elif key=='chr':hot=ss(.62,.85,g)*ss(.25,.45,g-r);e0=ss(.1,.28,g-r)
@@ -121,7 +121,8 @@ def gear(c,ra,teeth=14,h=.018,cell='gear'):
  t=np.arange(teeth*4)*2*np.pi/(teeth*4);rr=np.where((np.arange(teeth*4)%4)<2,ra,ra*.84 if cell=='gear' else ra);n=len(t);lo=np.stack([rr*np.cos(t),rr*np.sin(t),0*t],1)+c;up=lo+[0,0,h];i=np.arange(n);j=(i+1)%n
  add(np.concatenate([lo,up]),np.concatenate([np.stack([i,j,i+n],1),np.stack([j,j+n,i+n],1)]),'brass')
  v=np.concatenate([up,[c+np.array([0,0,h])]]);d=(v-c)/ra;uv=np.stack([.5+d[:,0]*.5,.5-d[:,1]*.5],1);add(v,np.stack([i,j,0*i+n],1),cell,1,uv)
-def le(sx,xx):k=(abs(P[:,0]*sx-xx)<.018);q=P[k];f=q[:,1].max();t=q[q[:,1]>f-.07];return f,t[:,2].max()
+WB=P[:,1]<KW.get('cap',9)   # 백호의 벌린 앞발과 기린의 뿔은 날개로 보지 않는다
+def le(sx,xx):k=(abs(P[:,0]*sx-xx)<.018)&WB;q=P[k];f=q[:,1].max();t=q[q[:,1]>f-.07];return f,t[:,2].max()
 def sm(L):L=np.array(L);return np.convolve(np.r_[L[0],L,L[-1]],[.25,.5,.25],'valid')
 def top(sx,xx,yy):k=(abs(P[:,0]*sx-xx)<.03)&(abs(P[:,1]-yy)<.03);return P[k][:,2].max() if k.any() else 0
 n0=9;X0=KW['x0'];XS=np.linspace(X0,.9,n0)
