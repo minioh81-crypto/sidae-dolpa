@@ -150,6 +150,11 @@ G.spear=cvs(24,60,x=>{const P=[[12,1],[17.5,34],[12,59],[6.5,34]],f=(k,...p)=>{x
 const put=(g,x,y,r,a=1)=>{c.globalAlpha=a;c.drawImage(g,x-r,y-r,r*2,r*2)};
 const tx=(s,x,y,z,f='#fff4dc',al='left',a=1,o='#101216')=>{c.globalAlpha=a;c.font=`400 ${z}px ${U.font}"Black Han Sans","Noto Sans CJK KR",sans-serif`;c.textAlign=al;c.lineJoin='round';c.lineWidth=z*.22;c.strokeStyle=o;c.strokeText(s,x,y);c.fillStyle=f;c.fillText(s,x,y);c.globalAlpha=1};
 // 가운데로 맞춘 글이 화면 밖으로 잘리지 않는 x. 글의 너비를 재서 양쪽 끝에서 8만큼 안에 둔다
+// 짧은 알림(fx의 글)의 자리. 새 글은 제자리에 두고, 겹치는 먼저 글을 한 줄씩 비켜 준다. 위쪽 표시와 보스 이름 띠(bw)도 피하고, 자리가 없으면 먼저 글을 그리지 않는다
+let bw=null;
+function words(){const L=fx.filter(f=>f.s),o=[],top=116-UP,b=bw;bw=null;for(let i=L.length;i--;){const f=L[i],x=inX(f.s,f.x,18),w=c.measureText(f.s).width,y0=f.y-(1.25-f.l)*24,s=y0<top+50?1:-1;let y=max(top,y0),n=0,q;
+  for(;n<7;n++){if(b&&y>b[0]-4&&y-18<b[1]){y=s>0?b[1]+22:b[0]-8;continue}if(!(q=o.find(q=>abs(q.x-x)<(q.w+w)/2+6&&abs(q.y-y)<21)))break;y=q.y+s*21.5}
+  if(n>6||y<top)continue;o.push({x,y,w});f.u=f.u==null?y-y0:lerp(f.u,y-y0,.3);tx(f.s,x,y0+f.u,18,'#8effd8','center',min(1,f.l*2))}}
 const inX=(s,x,z)=>{c.font=`400 ${z}px ${U.font}"Black Han Sans","Noto Sans CJK KR",sans-serif`;const h=min(W/2,c.measureText(s).width/2+8);return max(h,min(W-h,x))};
 const Pa=(x,d,f,s,w=1.5)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(s){x.strokeStyle=s;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke(p)}};
 const rg=(x,a,b,r,...k)=>{const g=x.createRadialGradient(a-r*.35,b-r*.4,0,a,b,r);k.forEach((q,i)=>g.addColorStop(i/(k.length-1),q));return g};
@@ -302,7 +307,7 @@ const LEVUP=[0,{h:[1.2,1.55],v:[1,1.15],r:[.95,1.17],b:[1.35,1.45],s:[.92,1.13],
 // 어려움부터 스테이지마다 EVEN에 한 번 더 곱하는 값(보통에는 쓰지 않는다)
 const EVUP=[0,{7:.9,9:.85,10:.88},{3:1.06,4:.88,6:.86,8:.88},{2:1.15,4:1.05,6:.9,9:.92},{2:.85,7:.93,8:.88,10:.94}];
 // 유난히 어렵거나 쉬운 스테이지를 고르게 하는 값. 쏘는 빠르기, 보스 체력, 보스 공격 빠르기에 함께 곱한다
-const EVEN=[0,{5:.88,6:.84,8:.86,9:.92},{1:1.04,3:1.12,6:.93,7:.9,8:1.18,9:.82,10:.9},{3:1.08,4:1.04,8:1.2,9:.95,10:1.04},{3:1.15,7:.76,8:.88,9:1.06}];
+const EVEN=[0,{2:.84,5:.88,6:.84,8:.86,9:.92},{1:1.04,3:1.12,6:.93,7:.9,8:1.18,9:.82,10:.9},{3:1.08,4:1.04,8:1.2,9:.95,10:1.04},{3:1.15,7:.76,8:.88,9:1.06}];
 // 회피를 다시 쓸 때까지 걸리는 시간(초). 강화, 의상, 세트, 능력, 직업 기술로 줄어도 회피를 쓴 뒤 DMIN초(P.ds로 센다)는 기다린다.
 // 무적(공중제비 0.8초, 회전 0.62초)이 끊임없이 이어지지 않게 하는 한계다. 조작 연습과 회피가 빨리 차는 게임장 규칙에는 없다
 const DCD=1.7,DMIN=1.1,dmin=()=>TR.on||AK.has('roll')?0:DMIN,dcd=()=>max(dmin(),DCD*GR.val.dodge()*PL.val.cd()*JB.cd());
@@ -358,7 +363,7 @@ const coins=(x,y,n)=>{for(let i=0;i<n;i++)drop(x+(R()-.5)*24,y,'coin',{vy:-60-R(
 // 보스 이름 뒤의 띠: 양옆이 옅어지는 검은 판과 위아래 붉은 선
 // 보스 이름 뒤의 어두운 판. 공격 빛이 지나가도 읽힌다
 function nameBand(s){const w=s.length*16+34,g=c.createLinearGradient(8,0,8+w,0);g.addColorStop(0,'#080a12c8');g.addColorStop(.75,'#080a12b0');g.addColorStop(1,'#080a1200');c.fillStyle=g;c.fillRect(8,89,w,23)}
-function band(y,h,a){const L=(...q)=>{const l=c.createLinearGradient(0,0,W,0);q.forEach(([p,k])=>l.addColorStop(p,k));return l};c.globalAlpha=a;c.fillStyle=L([0,'#0b0d1400'],[.2,'#0b0d14dc'],[.8,'#0b0d14dc'],[1,'#0b0d1400']);c.fillRect(0,y,W,h);c.fillStyle=L([0,'#ff7a5a00'],[.5,'#ff8a62'],[1,'#ff7a5a00']);c.fillRect(0,y,W,1.5);c.fillRect(0,y+h-1.5,W,1.5);c.globalAlpha=1}
+function band(y,h,a){bw=[y-UP*.4,y-UP*.4+h];const L=(...q)=>{const l=c.createLinearGradient(0,0,W,0);q.forEach(([p,k])=>l.addColorStop(p,k));return l};c.globalAlpha=a;c.fillStyle=L([0,'#0b0d1400'],[.2,'#0b0d14dc'],[.8,'#0b0d14dc'],[1,'#0b0d1400']);c.fillRect(0,y,W,h);c.fillStyle=L([0,'#ff7a5a00'],[.5,'#ff8a62'],[1,'#ff7a5a00']);c.fillRect(0,y,W,1.5);c.fillRect(0,y+h-1.5,W,1.5);c.globalAlpha=1}
 function kill(e){const d=DEF[e.k],big=HEAVY(e.k);e.dead=1;PL.kill(e);!/^(cap|chs|hun)/.test(e.k)&&X.kill(e.k,MID(e.k)&&!d.half);HR.kill(e);JB.kill(e);if(e.pn){fx.push({x:e.x,y:e.y,r:70,l:1,g:G.mist,ring:'#b6f05a'});for(const o of en)if(o!=e&&!o.dead&&hypot(o.x-e.x,o.y-e.y)<80+DEF[o.k].r)poison(o,2)}P.combo++;P.ct=2;X.add('combo',P.combo);GO.add('c',P.combo);P.score+=d.s+min(50,P.combo)*10;if(!e.xt)P.kill++;P.kc++;P.ult=min(100,P.ult+({e1:2,e5:3,e2:4,ee:10,e3:14,e4:12,lion:30}[e.k]??d.ug)*.7*GR.val.ult()*PL.val.ult());
  burst(e.x,e.y,big?78:36,big?30:12);shards(e,big?4:2);FX.boom(big);snd(big?'big':'pop',big?.9:.5,big?1:1.1,.05);shake=max(shake,big?13:3.5);hs=max(hs,big?.11:.028);if(big){zoom=.06;slow=max(slow,.22);vib(35)}
  if(who=='haram'){const r=(big?105:60)*GR.val.blast();fx.push({x:e.x,y:e.y,r,l:1,g:G.f1,ring:'#ffb347'});for(const o of en)if(o!=e&&!o.dead&&hypot(o.x-e.x,o.y-e.y)<r)o.boom=(o.boom||0)+(14+rank*3)*GR.val.blastD()}
@@ -589,7 +594,7 @@ function draw(){if(mode!=kind())fit();c.setTransform(K,0,0,K,0,(UP+TP)*K);c.glob
  c.globalCompositeOperation='source-over';weather();if(dk&&!tk)LO.draw();AV.shift(eb,1);for(const b of eb)if(b.fr&&!b.p)HR.bead(c,b);else if(b.p||!GX.BK.small(c,b))put(b.p?G.bn:G[b.g],b.x,b.y,12);
  if(P.hp>0&&P.dodge<=0&&!P.out&&S!='evo'&&!tk){c.globalAlpha=1;for(const[q,k]of[[4.9,'#071f1e'],[3.9,'#2dffb4'],[2.3,'#fff']]){c.fillStyle=k;c.beginPath();c.arc(P.x,P.y,q,0,T);c.fill()}}
  SK.over();AV.shift(eb,-1);if(!tk)IT.over();HN.over();UL.name();for(const q of nm)tx(q.s,q.x,q.y,q.k?21:13,q.k?'#ffd23a':'#fff','center',min(1,q.l*1.6),q.k?'#7a1c08':'#071f1e');
- for(const f of fx)if(f.s)tx(f.s,inX(f.s,f.x,18),f.y-(1.25-f.l)*24,18,'#8effd8','center',min(1,f.l*2));
+ words();
  c.restore();if(flash>0&&opt.fl){c.globalAlpha=min(.8,flash)*LV[opt.fl];c.fillStyle='#fff';c.fillRect(0,-90-UP,W,H+180+UP);c.globalAlpha=1}edge();hud();TR.draw()}
 function hud(){if(S=='evo'||S=='say')return;PL.hud();const[gd,gm,mt]=U.col,{plate:pl,bar,icon}=U;c.save();c.translate(0,-UP);{const g=c.createLinearGradient(0,0,0,72);g.addColorStop(0,'#080a12b0');g.addColorStop(.75,'#080a1280');g.addColorStop(1,'#080a1200');c.fillStyle=g;c.fillRect(-20,-20,W+40,92)}c.globalAlpha=.94;pl('hud',8,8,146,54);pl('hud2',160,8,92,54);pl('hud2',258,8,94,54);c.globalAlpha=1;
  tx(P.score.toLocaleString('en-US'),20,33,20,gd);for(let i=0;i<HP();i++){const x=28+i*20,y=48;c.beginPath();c.moveTo(x,y+7);c.bezierCurveTo(x-14,y-3,x-7,y-12,x,y-5);c.bezierCurveTo(x+7,y-12,x+14,y-3,x,y+7);const g=c.createLinearGradient(0,y-8,0,y+7);g.addColorStop(0,'#ff9aa0');g.addColorStop(.45,'#e8323f');g.addColorStop(1,'#7a0f1c');c.fillStyle=i<P.hp?g:'#000a';c.fill();c.lineWidth=1.6;c.strokeStyle=mt;c.stroke();if(i<P.hp){c.fillStyle='#fffb';c.beginPath();c.ellipse(x-3.6,y-4,2,1.2,-.6,0,T);c.fill()}}
@@ -603,7 +608,7 @@ function hud(){if(S=='evo'||S=='say')return;PL.hud();const[gd,gm,mt]=U.col,{plat
  if(S=='warn'){const a=.5+.5*sin(t*9);band(250,120,1);tx(CI().warn,180,297,21,'#ff9a80','center',.5+a*.5);tx(MID1()?nmM:nmB,180,343,34,'#ffe6b0','center')}c.restore();
  if(S!='play'&&S!='pause'||P.out)return;
  const bt=(x,q,s,on,ic)=>{const y=594,pk=press&&abs(x-btnX()[press.k])<1?max(0,1-(performance.now()-press.t)/220):0;if(pk){c.save();c.translate(x,y);c.scale(1-.14*pk,1-.14*pk);c.translate(-x,-y)}c.globalAlpha=1;pl(on?'acton':'act',x-32,y-32,64,64);if(on){c.globalCompositeOperation='lighter';put(G.gold,x,y,46+4*sin(t*7),.4);c.globalCompositeOperation='source-over'}c.globalAlpha=1;if(q<1){c.lineCap='butt';c.lineWidth=3.4;c.strokeStyle='#000a';c.beginPath();c.arc(x,y,21.5,0,T);c.stroke();c.strokeStyle=gm;c.beginPath();c.arc(x,y,21.5,-PI/2,-PI/2+T*max(0,q));c.stroke()}icon(ic,x,y-5,.92,q<1?'#b9b4a8':'#ffe6a8',q<1?'#77736a':'#e09a38');tx(s,x,y+17,12.5,'#fff4dc','center');if(pk)c.restore()};
- const bx=btnX();if(XT.m)XT.hud();bt(bx.d,P.dl===0?0:1-P.cd/(P.cdm||DCD),P.dl==null?'회피':`회피 ${P.dl}`,false,'roll');if(!noU()){bt(bx.u,P.ult/100,'필살',P.ult>=100,'burst');c.globalAlpha=1;c.drawImage(IC[P.wp],bx.u+10,560,24,24)}if(N==1&&t<8&&!ed&&!AK.m&&!TR.on){const a=min(1,8-t);tx('끌어서 이동',180,396,16,'#fff4dc','center',a);tx('가운데 톡톡: 공중제비',180,418,16,'#fff4dc','center',a);tx('왼쪽, 오른쪽 톡톡: 그쪽으로 회전',180,440,16,'#fff4dc','center',a)}const o=it.find(i=>i.k=='wp'),o2=it.some(i=>i!=o&&i.k=='wp'&&abs(i.y-o.y)<9);if(o&&N<4&&o.y>110&&o.y<530&&!PL.busy)tx(it.some(i=>i.k=='wp'&&IT.weapon(i)==P.wp)?'같은 무기를 먹으면 강해져요':'마음에 드는 무기를 골라요',o2?180:cl(o.x,100,260),o.y>450?o.y-46:o.y+82,14,'#fff4dc','center')}
+ const bx=btnX();if(XT.m)XT.hud();bt(bx.d,P.dl===0?0:1-P.cd/(P.cdm||DCD),P.dl==null?'회피':`회피 ${P.dl}`,false,'roll');if(!noU()){bt(bx.u,P.ult/100,'필살',P.ult>=100,'burst');c.globalAlpha=1;c.drawImage(IC[P.wp],bx.u+10,560,24,24)}if(N==1&&t<8&&!ed&&!AK.m&&!TR.on){const a=min(1,8-t);tx('끌어서 이동',180,396,16,'#fff4dc','center',a);tx('가운데 톡톡: 공중제비',180,418,16,'#fff4dc','center',a);tx('왼쪽, 오른쪽 톡톡: 그쪽으로 회전',180,440,16,'#fff4dc','center',a)}const o=it.find(i=>i.k=='wp'),o2=it.some(i=>i!=o&&i.k=='wp'&&abs(i.y-o.y)<9);const sw=it.some(i=>i.k=='wp'&&IT.weapon(i)==P.wp);if(o&&N<4&&o.y>110&&o.y<530&&!PL.busy&&!bw&&!(sw&&P.lv>4))tx(sw?'같은 무기를 먹으면 강해져요':'마음에 드는 무기를 골라요',o2?180:cl(o.x,100,260),o.y>450?o.y-46:o.y+82,14,'#fff4dc','center')}
 
 /* ========== 2장과 3장 연결 (ch2.js, ch3.js) ========== */
 const GX={suit:k=>WR.full(k),

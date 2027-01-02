@@ -3,7 +3,7 @@
 // 그림은 img/zones.webp(tools/make_zones.py). 회색 그림에 색을 입혀 두고 쓴다. 새 보스는 EL에 재질을 적는다(없으면 장의 기본 재질)
 const ZONEART=g=>{
 const{sin,cos,PI,abs,min,max,ceil,floor,hypot}=Math,{T,W,H,G,c,put}=g,A=new Image,KS=['flame','bolt','water','mist','ice','plasma'];
-LATER.zones=()=>LATEPIC(A,'img/zones.webp?v=1').then(()=>LATEPIC(pr,'img/perch.webp?v=1'));
+LATER.zones=()=>LATEPIC(A,'img/zones.webp?v=1').then(()=>LATEPIC(pr,'img/perch.webp?v=1')).then(()=>LATEPIC(SH,'img/wship2.webp?v=2'));
 // 1장에서 구름뿐인 스테이지의 포탑이 앉는 바위섬. 값은 바위섬의 너비
 const pr=new Image,PERCH={e4:150,m1_4:285,m1_7:215,b8:285};
 function perch(e){const w=PERCH[e.k];if(!w||g.ch!=1||!pr.naturalWidth)return;const t=g.t,y=e.y+3;c.globalCompositeOperation='source-over';
@@ -57,14 +57,24 @@ function hotC(c,x,y,r,e,k,f,age=1,long=0){c.save();c.translate(x,y);const z=r*(l
 function hotO(c,x,y,r,a0,a1,e,k,f){if(!ok()){c.globalAlpha=f;c.strokeStyle=k;c.lineWidth=12;c.beginPath();c.arc(x,y,r,a0,a1);c.stroke();return}const o=strip(e,k),w=25,L=16,n=max(8,ceil(r*(a1-a0)/L)),d=(a1-a0)/n,l=d*r+1.2,V=w*128/80;for(let i=0;i<n;i++){const a=a0+(i+.5)*d,X=x+cos(a)*r,Y=y+sin(a)*r;if(X<-30||X>W+30||Y<-40-g.up||Y>H+110)continue;const ed=min(1,(i+1)/3,(n-i)/3);c.save();c.translate(X,Y);c.rotate(a);c.globalAlpha=f*(a1-a0<T-.01?ed:1);c.drawImage(o,0,((i*L*1.5+floor(g.t*30)*7)%240)|0,128,16,-V/2,-l/2,V,l);c.restore()}
  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5*f;c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.arc(x,y,r,a0,a1);c.stroke();c.restore()}
 
+// 떨어지는 쇳덩이(4-6 고래, 2-2의 세진 기술): 전함 그림에서 떼어 낸 갑판 조각을 들쭉날쭉하게 찢고 녹을 입힌다
+const SH=new Image,iron=()=>{if(!SH.src)SH.src='img/wship2.webp?v=2';return SH.naturalWidth>0};
+const slab=(w,h,n)=>keep('sl'+Math.round(w)+'_'+Math.round(h)+n,()=>mk(ceil(w*2),ceil(h*2),x=>{x.scale(2,2);const r=i=>{const v=sin(i*91.7+n*37.3+w)*437.5;return v-floor(v)},p=[],e=min(13,h*.17),A=max(8,ceil(w/9)),B=max(6,ceil(h/9)),J=i=>e*(i%3?r(i)*.45:r(i));for(let i=0;i<A;i++)p.push([w*(i+.5*r(i+60))/A,J(i)]);for(let i=0;i<B;i++)p.push([w-J(i+100),h*(i+.5*r(i+160))/B]);for(let i=A;i>0;i--)p.push([w*(i-.5*r(i+260))/A,h-J(i+200)]);for(let i=B;i>0;i--)p.push([J(i+300),h*(i-.5*r(i+360))/B]);
+ x.beginPath();p.forEach((q,i)=>x[i?'lineTo':'moveTo'](...q));x.closePath();x.save();x.clip();const z=min(112/h,1.5,330/w),a=w*z,b=h*z;x.drawImage(SH,440+(330-a)*r(50),40+(112-b)*r(51),a,b,0,0,w,h);x.globalCompositeOperation='overlay';x.fillStyle='#b0602e';x.globalAlpha=.75;x.fillRect(0,0,w,h);x.globalCompositeOperation='multiply';x.globalAlpha=.45;x.fillStyle='#8a5a3c';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';x.globalAlpha=1;const q=x.createLinearGradient(0,0,w*.3,h);q.addColorStop(0,'#ffe8c880');q.addColorStop(.35,'#ffe0b010');q.addColorStop(1,'#000b');x.fillStyle=q;x.fillRect(0,0,w,h);x.restore();
+ x.lineJoin='round';x.strokeStyle='#160b06';x.lineWidth=7;x.stroke();x.strokeStyle='#d8793c';x.lineWidth=1.3;x.stroke()}));
+// 가장자리가 번지는 그늘
+const soft=(k,w,h)=>keep('so'+k+w+'_'+h,()=>mk(w+60,h+60,x=>{x.shadowColor=k;x.shadowBlur=24;x.shadowOffsetX=2000;x.fillRect(42-2000,42,w-24,h-24)}));
+
 /* ========== 보스 기술의 위험한 자리 (patterns.js의 hz) ========== */
 const el=h=>h.ef=='ice'?'ice':EL[h.id]||(g.ch>2?'plasma':g.ch==2?'flame':'mist');
 function zone(c,h){const u=min(1,h.t/h.T),on=h.t>=h.T,e=el(h),wk=h.ef?EC[h.ef]:'#ff3040',k=h.ef?EC[h.ef]:h.col||CO[e],f=on?min(1,(h.T+h.hold-h.t)*8):1,age=h.t-h.T,sp=h.id=='b3'||h.id=='m1_6'?-1:1;c.save();
  if(h.k=='q'){const x=h.x-h.w/2,y=h.y-h.h/2;
-  if(!on||h.wo){if(h.id=='m3_10')warnQ(c,x,y,h.w,h.h,u,wk,-1);else warnQ(c,x,y,h.w,h.h,u,wk,min(h.w,h.h)<=84&&!h.vx&&!h.vy?1:0)}
-  else if(ok()&&h.id=='m1_7'){const s=min(1,age*9),m=h.x>W/2?-1:1;c.globalAlpha=f*.35;c.fillStyle='#0a1a06';c.fillRect(x,y,h.w,h.h);c.translate(m>0?x-8:x+h.w+8,y);c.scale(m,1);c.globalAlpha=f;c.drawImage(A,400-400*s,514,400*s,224,0,-3,(h.w+12)*s,h.h+6)}
-  else if(ok()&&h.id=='m3_10'){const s=min(1,age*8),b=min(H+90,y+h.h);c.globalAlpha=.3*f;c.fillStyle='#ff60b0';c.fillRect(x+4,y,h.w-8,h.h);c.globalAlpha=f;c.translate(h.x+sin(g.t*14+h.x)*2,b);c.rotate(-PI/2);if(h.x>W/2)c.scale(1,-1);c.drawImage(A,404,514,740,112,-(1-s)*h.h,-h.w*.62,h.h+(b-y-h.h),h.w*1.24)}
+  if(!on||h.wo){if(h.id=='t6'||h.id=='m2_2')iron();if(h.id=='m3_10')warnQ(c,x,y,h.w,h.h,u,wk,-1);else warnQ(c,x,y,h.w,h.h,u,wk,min(h.w,h.h)<=84&&!h.vx&&!h.vy?1:0)}
+  else if(ok()&&h.id=='m1_7'){const s=min(1,age*9),m=h.x>W/2?-1:1;c.globalAlpha=f*.5;c.drawImage(soft('#0a1a06',h.w,h.h),x-30,y-30);c.translate(m>0?x-8:x+h.w+8,y);c.scale(m,1);c.globalAlpha=f;c.drawImage(A,400-400*s,514,400*s,224,0,-3,(h.w+12)*s,h.h+6)}
+  else if(ok()&&h.id=='m3_10'){const s=min(1,age*8),b=min(H+90,y+h.h);c.globalAlpha=.4*f;c.drawImage(soft('#ff60b0',h.w,h.h),x-30,y-30);c.globalAlpha=f;c.translate(h.x+sin(g.t*14+h.x)*2,b);c.rotate(-PI/2);if(h.x>W/2)c.scale(1,-1);c.drawImage(A,404,514,740,112,-(1-s)*h.h,-h.w*.62,h.h+(b-y-h.h),h.w*1.24)}
   else if(ok()&&h.id=='c3'){const m=h.vx<0?-1:1;c.translate(h.x+m*h.w*.5,h.y);c.scale(m,1);c.save();c.scale(-1,1);c.globalAlpha=f;c.translate(30,0);beam(c,190,h.h*.9,'water','#8fd8f0',.85*f,2);c.restore();c.globalAlpha=f;c.drawImage(A,404,630,240,80,-104,-19,114,38)}
+  else if((h.id=='t6'||h.id=='m2_2')&&h.vy>0&&iron()){for(let i=1;i<4;i++)put(G.smoke,h.x+sin(h.t*9+i*2)*h.w*.25,y-i*22,h.w*(.5-i*.07),.34*f);c.globalAlpha=f;c.translate(h.x,h.y);c.rotate(.05*sin(h.t*5+h.w));c.drawImage(slab(h.w,h.h,floor(h.w)%5),-h.w/2,-h.h/2,h.w,h.h)}
+  else if(h.id=='m2_1'&&h.vy<0&&g.I.z1?.naturalWidth){const i=g.I.z1,q=h.w*1.25;c.globalCompositeOperation='lighter';for(let j=0;j<7;j++)put(j<3?G.f1:G.f2,h.x+sin(g.t*40+j)*2,h.y+14+j*11,17-j*1.7,(.85-j*.1)*f);c.globalCompositeOperation='source-over';c.globalAlpha=f;c.translate(h.x,h.y-12);c.rotate(PI);c.drawImage(i,-q/2,-q*i.naturalHeight/i.naturalWidth/2,q,q*i.naturalHeight/i.naturalWidth)}
   else hotQ(c,x,y,h.w,h.h,e,k,f,sp)}
  else if(h.k=='c'){if(!on||h.wo)warnC(c,h.x,h.y,h.r,u,wk);else hotC(c,h.x,h.y,h.r,e,k,f,age,h.hold>.6)}
  else if(h.k=='r'){c.translate(h.x,h.y);c.rotate(h.a);if(!on){const w=h.w,p=.75+.25*sin(g.t*18);c.globalAlpha=.12+.16*u;c.fillStyle=wk;c.fillRect(0,-w/2,1200,w);c.globalAlpha=(.3+.45*u)*p;for(let x=0;x<900;x+=48)c.drawImage(weave(g.ch,wk),0,24-min(24,w/2),48,min(48,w),x,-min(24,w/2),48,min(48,w));c.globalAlpha=.55+.45*u;for(const m of[-1,1]){const o=frame(wk,0);c.save();c.scale(1,m);c.drawImage(o,40,0,8,min(32,w/2+3),0,-w/2-3,1200,min(32,w/2+3));c.restore()}
